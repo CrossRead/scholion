@@ -218,11 +218,12 @@ def needs_source_review(gene: str, variant: str) -> bool:
                for row in catalogue().get("models") or [])
 
 
-def records(data: dict):
+def records(data: dict, selected=None):
     """Expand the tabular on-disk encoding without changing the public API."""
     fields = data.get("record_fields")
     meta = data.get("_meta") or {}
-    for raw in data.get("records") or []:
+    source_rows = (data.get("records") or []) if selected is None else selected
+    for raw in source_rows:
         row = dict(zip(fields, raw)) if fields else dict(raw)
         row.setdefault("protein_changes", protein_changes({"location": row.get("location"),
                                                           "alternativeSequence": row.get("alternative")}))
@@ -238,28 +239,37 @@ def records(data: dict):
 
 @lru_cache(maxsize=3)
 def _indices(path: str, modified: int, size: int, authored_stamp: int = 0) -> tuple[dict, dict, dict]:
-    del authored_stamp
-    data = catalogue()
+    return _build_indices(catalogue())
+
+
+def _build_indices(data: dict) -> tuple[dict, dict, dict]:
     aliases: dict[str, str] = {}
     genes: dict[str, list[dict]] = {}
-    variants: dict[str, set[str]] = {}
+    proteins: dict[str, list[str]] = {}
     for gene_id, gene in (data.get("genes") or {}).items():
         aliases[gene_id.upper()] = gene_id
         for label in [gene.get("symbol"), *(gene.get("aliases") or [])]:
             if label:
                 previous = aliases.get(str(label).upper())
                 aliases[str(label).upper()] = gene_id if previous in (None, gene_id) else ""
-    for record in records(data):
-        for gene_id in record.get("gene_ids") or []:
-            genes.setdefault(gene_id, []).append(record)
-        for identifier in [record.get("id"), record.get("feature_id"),
-                           *(record.get("rsids") or []), *(record.get("protein_changes") or [])]:
-            if identifier:
-                variants.setdefault(str(identifier).casefold(), set()).add(record["id"])
-    return aliases, genes, variants
+    # Index the compact rows. Expanding every sequence annotation is expensive
+    # and the common case asks for positions belonging to just one gene.
+    fields = data.get("record_fields")
+    gene_column = fields.index("gene_ids") if fields and "gene_ids" in fields else None
+    for raw in data.get("records") or []:
+        if fields:
+            ids = raw[gene_column] if gene_column is not None and gene_column < len(raw) else ()
+        else:
+            ids = raw.get("gene_ids")
+        for gene_id in ids or ():
+            genes.setdefault(gene_id, []).append(raw)
+    for accession, protein in (data.get("proteins") or {}).items():
+        for gene_id in protein.get("gene_ids") or []:
+            proteins.setdefault(gene_id, []).append(accession)
+    return aliases, genes, proteins
 
 
-def index() -> tuple[dict, dict, dict]:
+def _lookup() -> tuple[dict, dict, dict]:
     path = core.knowledge_path(ANNOTATIONS)
     try:
         stat = path.stat()
@@ -270,8 +280,27 @@ def index() -> tuple[dict, dict, dict]:
     return _indices(str(path), stat.st_mtime_ns, stat.st_size, authored_stamp)
 
 
+def index() -> tuple[dict, dict, dict]:
+    """Expand the full index for callers that explicitly request the complete catalogue."""
+    aliases = _lookup()[0]
+    by_gene: dict[str, list[dict]] = {}
+    by_variant: dict[str, set[str]] = {}
+    for row in records(catalogue()):
+        for identifier in row.get("gene_ids") or ():
+            by_gene.setdefault(identifier, []).append(row)
+        for label in _variant_labels(row):
+            by_variant.setdefault(label, set()).add(row["id"])
+    return aliases, by_gene, by_variant
+
+
+def _variant_labels(row: dict):
+    identifiers = (row.get("id"), row.get("feature_id"),
+                   *(row.get("rsids") or ()), *(row.get("protein_changes") or ()))
+    return (str(value).casefold() for value in identifiers if value)
+
+
 def gene_id(label: str) -> str:
-    return index()[0].get(str(label).strip().upper(), "")
+    return _lookup()[0].get(str(label).strip().upper(), "")
 
 
 def local_text(value: Any) -> str:
@@ -288,7 +317,7 @@ def model_references(gene: str, variant: str = "") -> list[dict]:
     """Retain authored meanings, including incomplete passports and related loci."""
     identifier = gene_id(gene)
     data = catalogue()
-    aliases = index()[0]
+    aliases = _lookup()[0]
     symbol = str((data.get("genes", {}).get(identifier) or {}).get("symbol") or gene).upper()
     from .i18n import t
     output = []
@@ -367,7 +396,7 @@ def model_references(gene: str, variant: str = "") -> list[dict]:
 
 def statistics(gene: str) -> dict:
     identifier = gene_id(gene)
-    rows = index()[1].get(identifier) or []
+    rows = list(records(catalogue(), _lookup()[1].get(identifier, ())))
     models = model_references(gene)
     full = [row for row in catalogue().get("supported_contexts") or []
             if row.get("hgnc_id") == identifier and not row.get("review_required")
@@ -433,22 +462,21 @@ def reference(gene: str, variant: str = "", *, offset: int = 0, limit: int = 10,
                 "source_release": (data.get("_meta") or {}).get("release"),
                 "source_compared_on": (data.get("_meta") or {}).get("updated"),
                 "clinical_eligibility_upgrade": False}
-    aliases, by_gene, by_variant = index()
-    del aliases
-    records = list(by_gene.get(identifier) or [])
+    _, by_gene, by_protein = _lookup()
+    gene_records = list(records(data, by_gene.get(identifier, ())))
     if variant:
-        matching = by_variant.get(variant.casefold(), set())
-        records = [row for row in records if row["id"] in matching]
+        key = variant.casefold()
+        gene_records = [row for row in gene_records if key in _variant_labels(row)]
     if kind in ("natural", "experimental"):
         wanted = "Natural variant" if kind == "natural" else "Mutagenesis"
-        records = [row for row in records if row["type"] == wanted]
+        gene_records = [row for row in gene_records if row["type"] == wanted]
     needle = query.strip().casefold()
     if needle:
-        records = [row for row in records if needle in " ".join(
-            [row["id"], row["description"], *row["rsids"], *row["protein_changes"]]).casefold()]
-    records.sort(key=lambda row: (row.get("category") != "functional_text_candidate", row["id"]))
+        gene_records = [row for row in gene_records if needle in " ".join(
+            [row["id"], row["description"], *(row.get("rsids") or ()), *(row.get("protein_changes") or ())]).casefold()]
+    gene_records.sort(key=lambda row: (row.get("category") != "functional_text_candidate", row["id"]))
     offset, limit = max(0, int(offset)), max(1, min(int(limit), 100))
-    selected = records[offset:offset + limit]
+    selected = gene_records[offset:offset + limit]
     from .scientific_review import source_refresh_status
     from .i18n import t
     rows = []
@@ -476,9 +504,9 @@ def reference(gene: str, variant: str = "", *, offset: int = 0, limit: int = 10,
         if check.get("status"):
             check["status_label"] = t("variant_knowledge.check_status." + check["status"])
     functions = []
-    for accession, protein in (data.get("proteins") or {}).items():
-        if identifier not in (protein.get("gene_ids") or []):
-            continue
+    accessions = by_protein.get(identifier, ())
+    for accession in accessions:
+        protein = data["proteins"][accession]
         for comment in protein.get("functions") or []:
             for value in comment.get("texts") or []:
                 if value.get("value"):
@@ -498,9 +526,9 @@ def reference(gene: str, variant: str = "", *, offset: int = 0, limit: int = 10,
     return {"schema": 1, "gene": (data["genes"][identifier] or {}).get("symbol") or gene,
             "gene_id": identifier, "variant": variant, "kind": kind, "query": query,
             "records": rows, "models": models, "functions": functions, "source_checks": source_checks,
-            "gene_information": gene_information.reference(data, identifier),
-            "total": len(records), "offset": offset, "limit": limit,
-            "next_offset": offset + limit if offset + limit < len(records) else None,
+            "gene_information": gene_information.reference(data, identifier, accessions),
+            "total": len(gene_records), "offset": offset, "limit": limit,
+            "next_offset": offset + limit if offset + limit < len(gene_records) else None,
             "source_release": (data.get("_meta") or {}).get("release"),
             "source_compared_on": (data.get("_meta") or {}).get("updated"),
             "clinical_eligibility_upgrade": False}

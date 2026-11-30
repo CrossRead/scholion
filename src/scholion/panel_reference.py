@@ -53,7 +53,7 @@ def _gene_function_entry(gene: str, _language: str) -> Dict[str, Any]:
             "knowledge": record("gene_curation.json", "genes", resolved)}
 
 
-def _function_fields(gene: str, rsid: str = "") -> Dict[str, Any]:
+def _function_fields(gene: str, rsid: str = "", *, catalogue_details: bool = True) -> Dict[str, Any]:
     book = core._read_knowledge("panel_reference_context.json")
     resolutions = book.get("_meta", {}).get("position_label_resolutions") or {}
     position_label = (resolutions.get(rsid) or {}).get(gene) or {}
@@ -75,10 +75,14 @@ def _function_fields(gene: str, rsid: str = "") -> Dict[str, Any]:
                      "retrieved": (locus.get("allele_identity") or {}).get("checked_on"),
                      "knowledge": record("loci.json", "loci", rsid)}
     symbol = entry.get("canonical_symbol") or canonical
-    from .variant_annotations import reference as variant_knowledge
-    from .curation_coverage import describe as curation_coverage
-    coverage = curation_coverage(str(symbol), bool(entry.get('description') and entry.get('source')
-                                and entry.get('function_status') not in ('identity_only', 'intergenic_region', 'not_curated')))
+    catalogue_fields = {}
+    if catalogue_details:
+        from .variant_annotations import reference as variant_knowledge
+        from .curation_coverage import describe as curation_coverage
+        has_function = bool(entry.get("description") and entry.get("source") and
+                            entry.get("function_status") not in ("identity_only", "intergenic_region", "not_curated"))
+        catalogue_fields = {"variant_knowledge": variant_knowledge(str(symbol), rsid, limit=5),
+                            "curation_coverage": curation_coverage(str(symbol), has_function)}
     repeat = (book.get("separate_repeats") or {}).get(symbol)
     role = (book.get("patient_gene_roles") or {}).get(symbol) or entry.get("patient_summary")
     if not role:
@@ -88,8 +92,7 @@ def _function_fields(gene: str, rsid: str = "") -> Dict[str, Any]:
     if detail.get("source") and detail["source"] not in additional_sources:
         additional_sources.append(detail["source"])
     return {"gene_function": entry.get("description") or t("reference.gene_unknown"),
-            "variant_knowledge": variant_knowledge(str(symbol), rsid, limit=5),
-            "curation_coverage": coverage,
+            **catalogue_fields,
             "gene_source": entry.get("source"),
             "gene_source_scope": "genomic_annotation" if entry.get("scope") == "genomic_annotation" else "gene_function",
             "gene_curation_status": entry.get("curation_status"),
@@ -154,7 +157,7 @@ def gene_reference_context(gene: str, assertions: List[Dict[str, Any]]) -> Dict[
     return _scientific_context(gene, "", context)
 
 
-def reference_context(spec: Dict[str, Any], level: Any) -> Dict[str, Any]:
+def reference_context(spec: Dict[str, Any], level: Any, *, catalogue_details: bool = True) -> Dict[str, Any]:
     """A position's reference card; never a genotype-specific conclusion."""
     book = core._read_knowledge("panel_reference_context.json")
     gene = str(spec.get("gene") or "").upper()
@@ -179,7 +182,7 @@ def reference_context(spec: Dict[str, Any], level: Any) -> Dict[str, Any]:
     context = {"scope": "reference_only", "level": level,
             "allele_note": core._localized(spec.get("allele_note"), lang()),
             "mechanistic_hypotheses": reference_patterns(gene, spec.get("rsid")),
-            **_function_fields(gene, spec.get("rsid") or ""),
+            **_function_fields(gene, spec.get("rsid") or "", catalogue_details=catalogue_details),
             "variant_context": description or t("reference.variant_unknown"),
             "variant_source": source, "variant_status": "described" if description else "not_curated",
             "notice": t("reference.notice")}

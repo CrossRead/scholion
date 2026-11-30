@@ -310,6 +310,20 @@ class CompleteCPICTables(unittest.TestCase):
 
 
 class LinkedRecordRefresh(unittest.TestCase):
+    def test_source_requests_bind_the_provider_host_and_exact_ncbi_record(self):
+        base = {"model_id": "example", "gene": "SYNTH", "hgnc_id": "HGNC:1"}
+        model = {**base, "sources": [
+            {"url": "https://example.org/article", "pmid": "123"},
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/456/"},
+            {"url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/78/"},
+            {"url": "https://[invalid"},
+        ]}
+        selected = checks.source_requests({"models": [model]})
+        self.assertEqual(selected["pmids"], {"123", "456"})
+        self.assertEqual(selected["clinvar"], {"VCV000000078"})
+        self.assertFalse(selected["cpic_genes"])
+        self.assertNotIn("gencc:HGNC:1", selected["model_bindings"]["example"])
+
     def test_exact_source_changes_invalidate_the_bound_model_and_retain_claim_review_date(self):
         data = {'genes': {'HGNC:1': {'symbol': 'SYNTH', 'ncbi_id': '1'}}, 'models': [
             {'model_id': 'synthetic-model', 'gene': 'SYNTH', 'hgnc_id': 'HGNC:1', 'variant_ids': ['rs100'],

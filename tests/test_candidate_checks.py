@@ -90,7 +90,7 @@ class CandidateChecks(unittest.TestCase):
             'wearables-phenotype-and-goals', 'derived-estimates',
             'associations-and-insights', 'proposals-visit-and-assistant',
         }
-        self.assertFalse(required_families.difference(report['families']))
+        self.assertEqual(required_families, set(report['families']))
         self.assertEqual(['mitochondria'], report['families']['mitochondrial-bam']['scenarios'])
         extra = check_registry.report(support.ROOT, {**contract.PARITY, 'GET /api/new': 'new'},
                                       contract.PLUGIN)

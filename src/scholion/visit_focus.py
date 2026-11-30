@@ -26,6 +26,11 @@ def _reading_row(row: dict, disease_ids: set[str] | None = None) -> dict:
     meaning = row.get('personal_meaning') or {}
     genotype = row.get('genotype') or {}
     assertions = reference.get('gencc_assertions') or []
+    comparison = row.get('genetic_lab_comparison') or {}
+    if (comparison.get('facts') or {}).get('diplotype'):
+        # A haplotype/marker comparison carries no gene-wide disease assertion.
+        # The full gene record remains available in the source details.
+        disease_ids = set()
     focused_assertions = assertions if disease_ids is None else [a for a in assertions if a.get('disease_id') in disease_ids]
     return {'gene': row.get('gene'), 'rsid': row.get('rsid'),
             'function': reference.get('gene_function'),
@@ -71,6 +76,7 @@ def _discussion_genetics(section: dict, data: dict) -> list[dict]:
         candidates.append(_reading_row({**flag, 'summary': flag['factor'],
             'genotype': {'genotype': flag.get('genotype'), 'source': flag.get('genotype_source')}}))
     result = {}
+    seen_measurements: set[tuple] = set()
     for gene in candidates:
         links = []
         comparisons = gene.get('comparisons') or [gene.get('comparison') or {}]
@@ -93,6 +99,12 @@ def _discussion_genetics(section: dict, data: dict) -> list[dict]:
             if not matched or not (comparison.get('eligible') or comparison.get('qualified_context') or hypothesis or context):
                 continue
             for marker in matched:
+                measurement_key = (gene['gene'], gene['rsid'], comparison.get('association_id') or
+                                   comparison.get('id') or comparison.get('source'), marker['key'],
+                                   marker.get('date'), marker.get('value'))
+                if measurement_key in seen_measurements:
+                    continue
+                seen_measurements.add(measurement_key)
                 links.append({'kind': 'context' if context else 'hypothesis' if hypothesis else 'measurement',
                     'level': comparison.get('level'),
                     'marker': marker['key'], 'observation': marker, 'comparison': comparison,
@@ -149,7 +161,7 @@ def build(data: dict, system_keys: list[str] | None, panel_keys: list[str] | Non
     measured = {m['key']: m for m in (analyze_labs()['markers'] if lab_markers is None else lab_markers)}
     attention = {k for k, m in measured.items() if m.get('display_recency') is not False
                  and (m.get('abnormal') or m.get('outside_target'))}
-    abnormal_systems = [key for key, domain in known.items() if attention.intersection(domain['markers'])]
+    abnormal_systems = [key for key, domain in known.items() if attention.intersection(domain['markers'] + domain.get('context_markers', []))]
     adverse_systems = [i['system'] for i in data['agenda']['items'] if i.get('system') in known and any(
         c.get('window') == 365 and c.get('status') in ('away', 'mixed')
         for c in (i.get('trajectory') or {}).get('changes') or [])]
@@ -192,7 +204,7 @@ def build(data: dict, system_keys: list[str] | None, panel_keys: list[str] | Non
                        diplotype.get('message') or t('genome.apoe_unconfirmed'))
             joint = _reading_row({'gene': comparison['gene'], 'rsid': comparison['rsid'],
                 'genotype': {'genotype': genotype}, 'level': comparison['level'],
-                'summary': summary, 'source': comparison['source'],
+                'summary': summary, 'source': comparison['source'], 'genetic_lab_comparison': comparison,
                 'depth_note': '; '.join(str(r.get('rsid'))+': '+str((r.get('genotype') or {}).get('genotype') or '—')
                     +' · DP '+str((r.get('genotype') or {}).get('depth') or '—') for r in components)},
                 concepts.get(comparison['gene'].upper(), set()))

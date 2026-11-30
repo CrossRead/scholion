@@ -28,7 +28,7 @@ def load_profile() -> Dict[str, Any]:
 
 
 @core.in_reading
-def overview(period: int = 365) -> Dict[str, Any]:
+def overview(period: int = 365, *, dashboard: bool = False) -> Dict[str, Any]:
     """Summary for the main screen: red flags, counters, gaps."""
     labs = analyze_labs()
     tests = suggest_tests()
@@ -41,7 +41,18 @@ def overview(period: int = 365) -> Dict[str, Any]:
     cautions = _regimen_cautions()
     controls = treatment_timeline()["overdue"]
     from ..clinical_estimates import panel as clinical_panel
-    feed = attention_feed(labs, cautions, controls, lifestyle(), tests["suggestions"], period)
+    feed = attention_feed(labs, cautions, controls, lifestyle(), tests["suggestions"], period,
+                          catalogue_details=not dashboard)
+    if dashboard:
+        return {
+            "subject_id": core.profile_meta(core.pharmacogenomics()).get("subject_id"),
+            "medications_count": len(core.medications_json().get("medications", [])),
+            "genome_gaps": core.genome_gaps(),
+            "clinical_estimates": clinical_panel(),
+            "attention": {"summary": feed["summary"], "count": feed["count"],
+                          **{group: [_dashboard_insight(item) for item in feed[group]]
+                             for group in ("highlights", "follow_up")}},
+        }
     return {
         "subject_id": core.profile_meta(core.pharmacogenomics()).get("subject_id"),
         "abnormal_count": len(red),
@@ -86,6 +97,20 @@ def overview(period: int = 365) -> Dict[str, Any]:
         "build": _build_freshness(),
         "disclaimer": DISCLAIMER(),
     }
+
+
+def _dashboard_insight(item: dict) -> dict:
+    """Send visible evidence and the destinations of context links to the dashboard."""
+    context = item.get("context") or {}
+    fields = ("id", "system", "destination", "title", "level", "date", "reason",
+              "summaries", "detail_summaries", "trajectory", "provenance")
+    return {**{key: item[key] for key in fields if key in item},
+            "context": {"has_genetics": bool(context.get("genetics") or context.get("comparisons")),
+                        "has_lifestyle": any(row.get("scope") != "patient_report"
+                                             for row in context.get("lifestyle") or []),
+                        "cgm": bool(context.get("cgm"))},
+            "facts": [fact for fact in item.get("facts") or [] if fact.get("record") != "genotype"],
+            "events": [event for event in item.get("events") or [] if event.get("kind") != "genetic_phenotype"]}
 
 
 def _build_freshness() -> Dict[str, Any]:

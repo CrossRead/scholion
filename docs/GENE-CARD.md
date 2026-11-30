@@ -1,5 +1,7 @@
 # Gene card component
 
+The shared card opens with its reading and explanation visible. “Variants and effects”, database annotations and clinician details start collapsed in both languages and registers. Searching or paging through variants keeps the reader’s open section in place.
+
 The gene card is a reusable presentation component, owned by
 `src/scholion/web/gene-cards.js` and `gene-cards.css`. All web entry points use
 it: genome findings, ClinVar, screening, thematic panels, Radar, gene and region
@@ -266,6 +268,10 @@ The gallery imports the actual component, actual CSS and translation catalogues.
 Synthetic services isolate the component contract; surrounding page adapters and
 clinical support helpers retain their separate tests. The generated HTML can be
 opened for visual review. It is not a product route and never reads a profile.
+
+## Membership evidence in body systems
+
+The system membership catalogue assigns evidence to each gene–system pair and scopes each listed position separately. An exact position needs a matching gene and compatible alleles in the available catalogues. A gene-level entry retains its source and has no position genotype. The membership list does not change the radar denominator or the genetic findings count. Single-variant comparisons use the same source-panel reading and laboratory rules in system insights and the visit handout. A visit includes a link when it matches a measured marker or a current reviewed prescription. The evidence level, collection restrictions and studied population travel with the comparison.
 
 ## Curated positions before region summaries
 

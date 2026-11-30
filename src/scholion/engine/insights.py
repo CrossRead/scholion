@@ -12,7 +12,7 @@ from .insight_events import insight_events, _annual_events, _digest, _fact_ident
 @core.in_reading
 def attention_feed(labs: dict, cautions: list[dict], controls: list[dict],
                    wearable: dict, suggestions: list[dict], period: int = 365, *,
-                   today: date | None = None) -> dict:
+                   today: date | None = None, catalogue_details: bool = True) -> dict:
     """Collapse only events about the same lab observation; retain all reasons."""
     if period not in (30, 90, 365):
         raise ValueError("period must be 30, 90 or 365")
@@ -51,7 +51,7 @@ def attention_feed(labs: dict, cautions: list[dict], controls: list[dict],
     thresholds = core._read_knowledge_raw("clinical_thresholds.json").get("markers") or {}
     links = core._read_knowledge_raw("insight_links.json").get("links") or []
     from ..insight_context import prepare_context, attach_context
-    context = prepare_context(items, labs, wearable, phenotype)
+    context = prepare_context(items, labs, wearable, phenotype, catalogue_details=catalogue_details)
     for item in items:
         item["events"].sort(key=lambda e: (e["priority"], e["kind"] in ("abnormal", "repeated_abnormal"), e["id"]))
         item["title"] = item["events"][0]["title"]

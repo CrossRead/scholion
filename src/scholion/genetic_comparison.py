@@ -72,7 +72,8 @@ def observation(marker: dict | None) -> dict:
         reasons.append('date_uncertain')
     if m.get('proposed') or m.get('proposed_rule'):
         reasons.append('proposed')
-    if point.get('unit') and point['unit'] != marker.get('unit'):
+    if (point.get('unit') and point['unit'] != marker.get('unit')
+            and core.unit_identity(point['unit']) != core.unit_identity(marker.get('unit') or '')):
         reasons.append('unit_conflict')
     exact = reading_status(m)
     if exact == 'unknown' and not reasons:
@@ -142,7 +143,7 @@ def collection_reasons(spec: dict, obs: dict) -> list[str]:
     material = aliases.get(raw, raw)
     if spec.get('specimens') and material not in spec['specimens']:
         reasons.append('specimen_unknown' if not material else 'specimen_scope')
-    if spec.get('units') and point.get('unit') not in spec['units']:
+    if spec.get('units') and core.unit_identity(point.get('unit') or '') not in {core.unit_identity(u) for u in spec['units']}:
         reasons.append('unit_scope')
     if spec.get('methods') and point.get('method') not in spec['methods']:
         reasons.append('method_scope')
@@ -251,7 +252,7 @@ def _compare_spec(row: dict, markers: dict, spec: dict) -> dict:
         'hypothesis': spec['summary'] if status == 'hypothesis' else None}
 
 
-def linked_rows(rows: list[dict], markers: dict, system: str) -> list[dict]:
+def linked_rows(rows: list[dict], markers: dict, system: str, *, catalogue_details: bool = True) -> list[dict]:
     """Read only explicitly reviewed cross-system positions, never all genes."""
     have = {(r.get('gene'), r.get('rsid')) for r in rows}
     needed = {(s['gene'], s['rsid']) for s in catalogue().get('links', [])
@@ -273,9 +274,14 @@ def linked_rows(rows: list[dict], markers: dict, system: str) -> list[dict]:
         scan['local_only'] = True
         domain = system_panels._domain(key) or {'markers': []}
         result = system_panels._curated_rows(key, {**spec, 'positions': positions},
-                    domain['markers'], scan, markers, position_only=True)
+                    domain['markers'], scan, markers, position_only=True, catalogue_details=catalogue_details)
+        excluded = {entry['gene'] for entry in result['excluded'] + result['unreadable']}
         for row in result['rows']:
+            if row['gene'] in excluded:
+                continue
+            row['reference_system'] = key
             row['comparisons'] = compare_all(row, markers, system)
+            row['genetic_lab_comparison'] = next(iter(row['comparisons']), None)
             extra.append(row)
             needed.discard((row['gene'], row['rsid']))
     if needed_genes:
@@ -294,10 +300,10 @@ def linked_rows(rows: list[dict], markers: dict, system: str) -> list[dict]:
     return extra
 
 
-def system_comparisons(rows: list[dict], markers: dict, system: str) -> list[dict]:
+def system_comparisons(rows: list[dict], markers: dict, system: str, *, complete: bool = False) -> list[dict]:
     result = []
     seen = set()
-    all_rows = [*rows, *linked_rows(rows, markers, system)]
+    all_rows = rows if complete else [*rows, *linked_rows(rows, markers, system)]
     for row in all_rows:
         items = row.get('comparisons')
         if items is None:

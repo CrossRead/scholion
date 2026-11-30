@@ -20,7 +20,9 @@ class SystemGeneMembership(unittest.TestCase):
                 self.assertTrue(set(spec['systems']) <= domains)
                 self.assertTrue(set(spec['systems']) <= set(index[gene]))
                 for rsid, systems in spec['positions'].items():
-                    self.assertEqual(annotations[rsid]['gene'], gene)
+                    self.assertTrue(memberships.position_matches(gene, rsid, annotations))
+                    if rsid in annotations:
+                        self.assertEqual(annotations[rsid]['gene'], gene)
                     self.assertTrue(set(systems) <= set(spec['systems']))
 
     def test_every_membership_survives_without_a_genotype_in_both_languages(self):
@@ -43,7 +45,9 @@ class SystemGeneMembership(unittest.TestCase):
                     self.assertEqual(0, gen['finding_count'])
                     for row in actual:
                         self.assertFalse((row.get('reading') or {}).get('read'))
-                        self.assertIn(book[row['gene']]['reason'], _system_gene_row(row, 'patient'))
+                        spec = book[row['gene']]
+                        evidence = spec.get('system_evidence', {}).get(system, spec)
+                        self.assertIn(evidence['reason'], _system_gene_row(row, 'patient'))
 
     def test_variant_scope_and_existing_cards(self):
         row = {'gene':'APRT', 'rsid':'rs104894507', 'genotype':{'genotype':'AG'}}
@@ -55,6 +59,29 @@ class SystemGeneMembership(unittest.TestCase):
         book = memberships.catalogue()['genes']
         self.assertIn('gonads', book['CYP1B1']['systems'])
         self.assertNotIn('rs28936700', book['CYP1B1']['positions'])
+
+    def test_system_context_uses_observed_markers_without_changing_score(self):
+        domain = system_panels._domain('renal')
+        measurements = {'phosphorus': {'key': 'phosphorus', 'value': 0.9,
+                                       'date': '2026-10-01', 'series': []}}
+        result = system_panels._labs_layer(domain, {'score': 75, 'total': 2}, measurements)
+        self.assertEqual((75, 2), (result['score'], result['total']))
+        self.assertEqual([measurements['phosphorus']], result['current_markers'])
+        self.assertEqual([], system_panels._labs_layer(domain, {}, {})['current_markers'])
+        self.assertEqual(result['current_markers'], system_panels._labs_layer(domain, None, measurements)['current_markers'])
+
+    def test_exact_positions_and_reasons_remain_scoped(self):
+        book = memberships.catalogue()['genes']
+        for g, rs, system in [('GCKR', 'rs1260326', 'lipids'), ('TM6SF2', 'rs58542926', 'lipids'),
+                              ('WNT16', 'rs2707466', 'musculoskeletal')]:
+            self.assertIn(system, book[g]['positions'][rs])
+            self.assertTrue(memberships.position_matches(g, rs, {}))
+            self.assertFalse(memberships.position_matches('OTHER', rs, {}))
+        for g, entry in book.items():
+            if len(entry['systems']) > 1:
+                evidence = entry['system_evidence']
+                self.assertEqual(set(entry['systems']), set(evidence), g)
+                self.assertEqual(len(evidence), len({e['reason'] for e in evidence.values()}), g)
 
     def test_reassigned_position_falls_back_to_its_gene_reference(self):
         with patch.object(memberships, 'catalogue_records', return_value={'rs104894507': {'gene': 'OTHER'}}):

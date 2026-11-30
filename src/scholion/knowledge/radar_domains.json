@@ -124,7 +124,11 @@
         "ast",
         "ggt"
       ],
-      "why": "The liver enzymes."
+      "why": "The liver enzymes.",
+      "context_markers": [
+        "bilirubin_total",
+        "ammonia"
+      ]
     },
     {
       "key": "micronutrients",
@@ -146,7 +150,11 @@
         "uric_acid",
         "creatinine"
       ],
-      "why": "The kidney panel."
+      "why": "The kidney panel.",
+      "context_markers": [
+        "phosphorus",
+        "egfr_ckdepi"
+      ]
     },
     {
       "key": "immune",

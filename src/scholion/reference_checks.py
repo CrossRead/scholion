@@ -15,7 +15,7 @@ import re
 import time
 import unicodedata
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 import xml.etree.ElementTree as ET
 
 from . import net, variant_annotations as variant_data
@@ -286,23 +286,30 @@ def source_requests(data: dict) -> dict:
             if not isinstance(source, dict):
                 source = {"url": source}
             url, version = str(source.get("url") or ""), str(source.get("version") or "")
+            try:
+                target = urlsplit(url)
+                host = target.hostname or ""
+                path = target.path
+            except ValueError:
+                host, path = "", ""
             pmids = {str(source["pmid"])} if str(source.get("pmid") or "").isdigit() else set()
-            pmids.update(re.findall(r"pubmed\.ncbi\.nlm\.nih\.gov/(\d+)", url))
+            if host == "pubmed.ncbi.nlm.nih.gov" and path.strip("/").isdigit():
+                pmids.add(path.strip("/"))
             output["pmids"].update(pmids)
             keys.update("pubmed:" + value for value in pmids)
             clinical = set(re.findall(r"\b[VR]CV\d+", url + " " + version))
-            match = re.search(r"ncbi\.nlm\.nih\.gov/clinvar/variation/(\d+)", url)
-            if match:
+            match = re.fullmatch(r"/clinvar/variation/(\d+)/?", path)
+            if match and host in {"www.ncbi.nlm.nih.gov", "ncbi.nlm.nih.gov"}:
                 clinical.add("VCV" + match.group(1).zfill(9))
             output["clinvar"].update(clinical)
             keys.update("clinvar:" + value for value in clinical)
             transcripts = set(re.findall(r"\bN[MR]_\d+\.\d+", url + " " + version))
             output["refseq"].update(transcripts)
             keys.update("refseq:" + value for value in transcripts)
-            if "cpicpgx.org" in url and model.get("gene"):
+            if (host == "cpicpgx.org" or host.endswith(".cpicpgx.org")) and model.get("gene"):
                 output["cpic_genes"].add(model["gene"])
                 keys.update("cpic:" + model["gene"] + ":" + kind for kind in ("allele", "diplotype"))
-            if "gencc.org" in url and model.get("hgnc_id"):
+            if (host in {"gencc.org", "thegencc.org"} or host.endswith((".gencc.org", ".thegencc.org"))) and model.get("hgnc_id"):
                 keys.add("gencc:" + model["hgnc_id"])
         if model.get("hgnc_id"):
             keys.add("hgnc:" + model["hgnc_id"])

@@ -81,6 +81,11 @@ for(language of ['en','ru']) for(register of ['patient','clinician']){
   sourced.personal_meaning.mechanism,'Measured context',sourced.personal_meaning.limitations,'gene-card-grid'];
  assert.ok(sequence.every((value,i)=>ordered.includes(value)&&(!i||ordered.indexOf(sequence[i-1])<ordered.indexOf(value))));
  assert.equal(ordered.split(sourced.personal_meaning.comparator).length,2);
+ const catalogued=component.render({...row,reference_context:{...row.reference_context,
+   variant_knowledge:{gene_id:'HGNC:1',gene:'GENE',models:[{effect:'Specific effect'}]}}});
+ assert.match(catalogued,/<details class="gene-card-fold" data-gene-knowledge-fold><summary>/);
+ assert.ok(catalogued.indexOf('data-gene-knowledge-fold')<catalogued.indexOf('Specific effect'));
+ assert.doesNotMatch(catalogued,/<details[^>]*(?:data-gene-knowledge-fold|data-gene-annotations|data-gene-inheritance)[^>]* open/);
  const custom=component.render(row,{annotationHtml:'<p>Annotation slot</p>',
   detailHtml:'<p>Explicit detail slot</p>',extraHtml:'<p>Extra slot</p>',register:register==='patient'?'clinician':'patient'});
  for(const text of ['Annotation slot','Explicit detail slot','Extra slot'])assert.ok(custom.includes(text));

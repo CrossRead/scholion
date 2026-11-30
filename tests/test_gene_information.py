@@ -62,8 +62,32 @@ class GeneInformation(unittest.TestCase):
         result = info.reference(data, 'HGNC:1')
         self.assertTrue(result['observations'][0]['text'].startswith('Isoform 3:\n'))
         self.assertIn('Isoform 3:', '\n'.join(info.lines(result)))
-        with patch.object(va, 'catalogue', return_value=data), patch.object(va, 'gene_id', return_value='HGNC:1'), patch.object(va, 'model_references', return_value=[]), patch.object(va, 'index', return_value=({}, {}, {})):
+        with patch.object(va, 'catalogue', return_value=data), patch.object(va, 'gene_id', return_value='HGNC:1'), patch.object(va, 'model_references', return_value=[]), patch.object(va, '_lookup', return_value=va._build_indices(data)):
             self.assertTrue(va.reference('SYNTH')['functions'][0]['text'].startswith('Isoform 3: '))
+
+    def test_gene_lookup_expands_only_the_selected_records_in_both_catalogue_formats(self):
+        fields = ['id', 'gene_ids', 'feature_id', 'rsids']
+        rows = [['g1', ['HGNC:1'], 'F1', ['rs1']], ['shared', ['HGNC:1', 'HGNC:2'], 'F2', []],
+                ['g2', ['HGNC:2'], 'F3', ['rs3']]]
+        for tabular in (True, False):
+            with self.subTest(tabular=tabular):
+                data = self.data()
+                data.update(record_fields=fields if tabular else None,
+                            records=rows if tabular else [dict(zip(fields, row)) for row in rows])
+                with patch.object(va, 'protein_changes', wraps=va.protein_changes) as expand:
+                    aliases, grouped, proteins = va._build_indices(data)
+                    expand.assert_not_called()
+                    selected = list(va.records(data, grouped[aliases['SYNTH']]))
+                    self.assertEqual(2, expand.call_count)
+                self.assertEqual(['g1', 'shared'], [item['id'] for item in selected])
+                self.assertEqual(['P00001'], proteins['HGNC:1'])
+                with patch.object(va, 'catalogue', return_value=data), patch.object(
+                        va, '_lookup', return_value=(aliases, grouped, proteins)):
+                    full_aliases, full_rows, identifiers = va.index()
+                    self.assertEqual(aliases, full_aliases)
+                    self.assertEqual(selected, full_rows['HGNC:1'])
+                    self.assertEqual({'g1'}, identifiers['rs1'])
+                    self.assertEqual({'shared'}, identifiers['f2'])
 
     def test_refresh_observes_changed_and_removed_gene_context(self):
         base = self.data(); base['records'] = []

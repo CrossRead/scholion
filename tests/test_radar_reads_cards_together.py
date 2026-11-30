@@ -28,6 +28,23 @@ class TestFreshBatch(unittest.TestCase):
         self.assertNotIn('cards', panels.systems())
         self.assertEqual('unknown_register', panels.systems('unknown')['status'])
 
+    def test_navigation_and_summary_agree_with_full_cards(self):
+        full = panels.systems("patient")
+        with mock.patch.object(panels, "_genetics_layer", side_effect=AssertionError("read hidden genetics")):
+            navigation = panels.systems(view="navigation")
+        summary = panels.systems(view="summary")
+        self.assertNotIn("cards", navigation)
+        self.assertNotIn("cards", summary)
+        self.assertEqual([row["key"] for row in full["systems"]], [row["key"] for row in navigation["systems"]])
+        for quick, row, complete in zip(navigation["systems"], summary["systems"], full["systems"]):
+            card = full["cards"][row["key"]]
+            ids = [test["id"] for test in card["tests"]["rows"]]
+            self.assertEqual(complete["genetics"], row["genetics"], row["key"])
+            self.assertEqual(row["genetics"]["status"], quick["genetics"]["status"])
+            self.assertEqual(quick["discussion"]["test_ids"], ids)
+            self.assertEqual(row["discussion"], {"test_ids": ids, "questions": len(card["questions"]["rows"]),
+                                                "has_panel": bool(card["genetics"].get("positions"))})
+
     def test_input_and_coverage_references_are_fresh_after_each_reading(self):
         table = {'G1': {'chrom': '1', 'mean_depth': 30, 'pct_20x': 90, 'pct_10x': 100},
                  'G2': {'chrom': '2', 'mean_depth': 30, 'pct_20x': 95, 'pct_10x': 100},
@@ -101,11 +118,11 @@ const root={isConnected:true,innerHTML:''};
 """ + self.function('viewSecond') + """
 (async()=>{
  const read=viewSecond(root);
- assert.ok(pending['/api/systems?register=patient']);
+ assert.ok(pending['/api/systems?view=navigation']);
  pending['/api/radar']({domains:[]});await Promise.resolve();await Promise.resolve();
  assert.equal(painted,1);assert.ok(root.innerHTML.includes('RADAR'));
  root.isConnected=false;root.innerHTML='NEW SCREEN';
- pending['/api/systems?register=patient']({cards:{}});
+ pending['/api/systems?view=navigation']({cards:{}});
  pending['/api/second-opinion']({});pending['/api/suggest-tests']({});pending['/api/labs']({});
  await read;assert.equal(remembered,0);assert.equal(root.innerHTML,'NEW SCREEN');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -75,6 +75,11 @@ class TestSourceSettingTransaction(unittest.TestCase):
                 self.assertFalse(got['ok'])
                 self.assertEqual(self.config.read_bytes(), self.before)
 
+    def test_home_shorthand_and_absolute_picker_path_bind_the_same_folder(self):
+        with mock.patch.object(Path, 'home', return_value=self.root):
+            self.assertEqual(folder_picker.selected_path('~/' + self.source.name), self.source)
+            self.assertEqual(folder_picker.selected_path(str(self.source)), self.source)
+
     def test_unicode_path_is_saved_by_the_common_store_and_survives_cache_reset(self):
         got = store.set_source_folder('labs_docs', str(self.source))
         self.assertTrue(got['ok'], got)

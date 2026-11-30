@@ -144,3 +144,31 @@ def _read_why_text(code) -> Optional[str]:
     if text.startswith("⟦"):
         text = _t("genome.refused_head." + str(code))
     return _t("system.read_why.unknown") if text.startswith("⟦") else text
+
+
+def _position_state(r: Dict[str, Any]) -> Dict[str, Any]:
+    """One panel position as a state, kept in EVERY register. The patient's
+    density withholds the rows where nothing was found, and the page then
+    showed two rows of a seven-position panel with no word about the other
+    five — as if they had not been checked (owner, 14.09.2026)."""
+    ec = r.get("expect_check") if isinstance(r.get("expect_check"), dict) else None
+    return {"gene": r.get("gene"), "rsid": r.get("rsid"), "kind": r.get("kind"),
+            "state": r.get("state"), "read": r.get("read"), "read_why": r.get("read_why"),
+            "read_why_text": r.get("read_why_text"), "text": r.get("text"),
+            "level": r.get("level"), "level_short": r.get("level_short"), "ladder": r.get("ladder"),
+            "link": r.get("link"), "link_text": r.get("link_text"), "under_load": r.get("under_load"),
+            "read_state": r.get("read_state"), "presumed": r.get("presumed"),
+            "closes_text": r.get("closes_text"), "depth_note": r.get("depth_note"),
+            "local_note": r.get("local_note"), "author_note": r.get("author_note"), "group": r.get("group"),
+            "route": r.get("route"), "mechanism": r.get("mechanism"), "source": r.get("source"),
+            "conclusion_basis": r.get("conclusion_basis"),
+            "reference_context": r.get("reference_context"), "interpretation": r.get("interpretation"),
+            "personal_meaning": r.get("personal_meaning"),
+            "decision_route": r.get("decision_route"),
+            "subclaim_basis": r.get("subclaim_basis"),
+            "not_a_finding_why": r.get("not_a_finding_why"), "needs_confirmation": r.get("needs_confirmation"),
+            "genotype": r.get("genotype"), "unit": "position",
+            "carrier": r.get("carrier"), "clinical_carrier": r.get("clinical_carrier"),
+            "pending": r.get("pending"), "pending_why": r.get("pending_why"),
+            "passport": r.get("passport"), "value_only": r.get("value_only"),
+            "expect": {k: ec.get(k) for k in ("marker", "name", "direction", "gap", "position")} if ec else None}

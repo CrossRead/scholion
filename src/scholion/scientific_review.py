@@ -62,17 +62,22 @@ def _review_sources(values: list[Any], checked: Any, today: date) -> list[dict[s
         if not isinstance(value, str):
             continue
         urls = re.findall(r"https://[^\s;,<>]+", value)
-        if not any('pubmed.ncbi.nlm.nih.gov/' in url for url in urls):
-            urls.extend('https://pubmed.ncbi.nlm.nih.gov/' + pmid + '/'
-                        for pmid in re.findall(r'\bPMID\s*:?\s*(\d+)', value, re.IGNORECASE))
+        linked_pmids = set()
         for url in urls:
             url = url.rstrip(').')
             try:
-                hostname = urlsplit(url).hostname
+                target = urlsplit(url)
+                hostname = target.hostname
             except ValueError:
                 continue
             if hostname:
                 links[url] = {'name': _database_name(url), 'url': url}
+                if hostname == 'pubmed.ncbi.nlm.nih.gov':
+                    linked_pmids.add(target.path.strip('/'))
+        for pmid in re.findall(r'\bPMID\s*:?\s*(\d+)', value, re.IGNORECASE):
+            if pmid not in linked_pmids:
+                url = 'https://pubmed.ncbi.nlm.nih.gov/' + pmid + '/'
+                links[url] = {'name': 'PubMed', 'url': url}
         if not urls and value.strip():
             links[value] = {'name': t('science.record_unlinked'), 'citation': value}
     state = source_refresh_status(checked, today)

@@ -139,7 +139,7 @@ const t=(key,args)=>args.key,errorHtml=x=>x;
 
     def test_old_success_and_error_cannot_replace_a_new_render(self):
         page = (support.ROOT / "src/scholion/web/index.html").read_text(encoding="utf-8")
-        start = page.index("function mount(i){")
+        start = page.index("function mount(i,ping=null){")
         function = page[start:page.index("\n}\n", start) + 2]
         mark_start = page.index("function markCurrentTab(i){")
         function = page[mark_start:page.index("\n}\n", mark_start) + 2] + '\n' + function
@@ -189,7 +189,7 @@ const fetch=()=>new Promise(resolve=>{resolveRead=resolve;});
     def test_external_import_invalidates_answers_without_discarding_unchanged_cache(self):
         page=(support.ROOT / 'src/scholion/web/index.html').read_text(encoding='utf-8')
         start=page.index('let _profileRevision=null,')
-        code=page[start:page.index('function mount(i){',start)]
+        code=page[start:page.index('function mount(i,ping=null){',start)]
         script=r"""
 const assert=require('node:assert/strict');
 let _answerEpoch=0,_sources='sources',_systems='systems',cleared=0,revision='first',reply;

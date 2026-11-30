@@ -103,7 +103,7 @@
     "tests/test_fhir_preserves_measurement_identity.py": 1,
     "tests/test_gencc_panel_snapshot_retains_all_assertions.py": 3,
     "tests/test_gene_function_context.py": 3,
-    "tests/test_genetic_lab_comparison.py": 2,
+    "tests/test_genetic_lab_comparison.py": 3,
     "tests/test_genetic_patterns.py": 1,
     "tests/test_genome_summary_validity.py": 1,
     "tests/test_i18n.py": 5,

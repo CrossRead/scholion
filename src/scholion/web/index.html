@@ -1603,8 +1603,7 @@ async function viewOverview(root){
   if(DISPLAY_MODE==='clinician')return viewVisitSheet(root);
   const read=++overviewRead, valid=()=>root.isConnected&&read===overviewRead&&root.classList.contains('today-view');
   root.className='today-view';
-  const overviewPromise=api('/api/overview?period=365').catch(()=>({error:t('web.common.error')}));
-  const [g,radar]=await Promise.all([api('/api/goal'),api('/api/radar')]);
+  const radar=await api('/api/radar');
   if(!valid())return;
   root.innerHTML=`${pageHead(firstTabLabel(),t('web.page.overview.q'),[])}
     <div class="toolbar today-actions"><button class="cr-btn cr-btn--primary" id="visit-sheet-open">${esc(t('visit.title'))}</button>
@@ -1623,7 +1622,15 @@ async function viewOverview(root){
     <details class="fold" id="today-person"><summary>${esc(t('web.overview.person_h'))}</summary><div data-lazy-body></div></details>
     `;
   wireSystems($('#today-person-map',root),radar.domains||[]);
-  renderGoal($('#ov-goal',root),g);
+  const goalPromise=api('/api/goal');
+  const overviewPromise=api('/api/overview?period=365&view=dashboard').catch(()=>({error:t('web.common.error')}));
+  let phenotype=null, goal=null;
+  function drawGoal(g){
+    if(!valid())return;
+    if(g)renderGoal($('#ov-goal',root),phenotype?{...g,phenotype,period:365}:g);
+    else $('#ov-goal',root).textContent=t('web.common.error');
+  }
+  goalPromise.then(g=>{goal=g;drawGoal(g);},()=>drawGoal(null));
   lazyOverviewBlock(root,'today-person',async box=>renderPerson(box,true,await api('/api/metrics')));
   overviewPromise.then(o=>{
     if(!valid())return;
@@ -1634,7 +1641,8 @@ async function viewOverview(root){
     parts.push(plural(o.medications_count,'count.prescriptions'));if(o.genome_gaps.length)parts.push(plural(o.genome_gaps.length,'count.genes_unread'));
     $('#subhead').textContent=parts.join(' · ');
     box.innerHTML=attentionHTML(o.attention);
-    renderGoal($('#ov-goal',root),{...g,phenotype:o.attention.summary,period:365});
+    phenotype=o.attention.summary;
+    if(goal)drawGoal(goal);
     box.querySelectorAll('[data-visit-item]').forEach(c=>c.onchange=()=>{visitSelectionTouched=true;c.checked?visitSelection.add(c.dataset.visitItem):visitSelection.delete(c.dataset.visitItem);});
     bindTabLinks(box);wireSystems(box,radar.domains||[]);
   });
@@ -3346,25 +3354,61 @@ function rememberSystemCards(index,register,epoch,language){
     _apiCache.set(withLang('/api/system?key='+encodeURIComponent(key)+'&register='+encodeURIComponent(register)),JSON.stringify(card));
   }
 }
+function systemDiscussionHTML(card,recent,pending){
+  let body='';
+  let more=recent.map(m=>{
+    const bits=[m.genome_link?ownerNoteHtml(m):'',m.note?esc(m.note):'',m.corridor_note?esc(m.corridor_note):''].filter(Boolean);
+    return bits.length?`<div class="why"><b>${esc(m.name)}:</b> ${bits.join(' · ')}</div>`:'';}).join('');
+  if(card&&card.status==='ok'){
+    const gen=card.genetics||{}, base=gen.base||{};
+    body+=genSummaryHtml(gen,card);
+    const ids=new Set(((card.tests||{}).rows||[]).map(x=>x.id));
+    const rows=pending.filter(x=>ids.has(x.id));
+    if(rows.length) body+=`<div class="sys-sec">${esc(t('system.layer.tests'))}</div>`+rows.map(x=>testItem(x).outerHTML).join('');
+    const qs=(card.questions||{}).rows||[];
+    body+=`<div class="sys-sec">${esc(t('system.layer.questions'))}</div>`
+      +(qs.length?`<ol>${qs.map(q=>`<li>${esc(q.text)}</li>`).join('')}</ol>`
+                 :`<div class="gen-rest">${esc(t('system.why.'+(card.questions||{}).empty_why))}</div>`);
+    let gl='';
+    if(gen.status==='composed'){
+      gl=esc(t('system.genetics.composed',{source:base.source||'—',version:base.version||'—',base_genes:base.genes||0,positions:(gen.curated||{}).positions||0,read_genes:gen.read_genes||0,read_positions:gen.read_positions||0,findings:gen.finding_count||0,carriers:gen.carrier_count||0,pending:gen.pending_count||0}))
+       +(gen.signature_author_count?' · '+esc(t('system.genetics.signature_author',{n:gen.signature_author_count,date:gen.signature_author_date||'—'})):'')
+       +(gen.signature_open_count?' · '+esc(t('system.genetics.signature_open',{n:gen.signature_open_count})):'');
+      if(gen.withheld_by_classification) gl+=` <span class="muted">· ${esc(t('system.genetics.withheld',{n:gen.withheld_by_classification}))}</span>`;
+    }
+    more+=genTableHtml(gen,card,card.register);
+    if(gl) more+=`<div class="why mt-3"><b>${esc(t('system.layer.genetics'))}:</b> ${gl}</div>`;
+    (gen.unreadable||[]).forEach(u=>{ more+=`<div class="why">${esc(t('system.genetics.unreadable',{gene:u.gene,reason:u.reason||'—'}))}</div>`; });
+    const fg=((card.next||{}).genome||{}).full_genome;
+    if(fg&&fg.text) more+=`<div class="why"><b>${esc(t('system.next.genome'))}:</b> ${esc(fg.text)}</div>`;
+    if(card.verdict_line) more+=`<div class="why muted mt-2">${esc(card.verdict_line)}</div>`;
+    if(card.unread_line) more+=`<div class="why muted">${esc(card.unread_line)}</div>`;
+  }
+  return body+more;
+}
 async function viewSecond(root){
   const register=DISPLAY_MODE,epoch=_answerEpoch,language=LANG;
-  const details=Promise.all([api('/api/systems?register='+encodeURIComponent(register)),
+  const details=Promise.all([api('/api/systems?view=navigation'),
     api('/api/second-opinion'),api('/api/suggest-tests'),api('/api/labs'),
-    sourceBar(['labs','medications','pgx','interactions']),api('/api/overview?period=365')])
+    sourceBar(['labs','medications','pgx','interactions'])])
     .then(replies=>({replies}),error=>({error}));
   const radar=await api('/api/radar');
   if(!root.isConnected) return;
   if(radar.error) throw new Error(radar.error);
   root.innerHTML=pageHead(t('web.tab.second_opinion'),t('web.page.radar.q'),[])
-    +'<div id="sl-first-picture"></div><div id="sl-first-blocks"></div>';
-  renderSystems($('#sl-first-picture',root),radar,details.then(result=>result.replies?.[0]||null));
+    +'<div id="sl-first-picture"></div><div class="sysindex" data-loading-system-index>'
+    +(radar.domains||[]).map(d=>
+      `<button class="cr-btn cr-btn--ghost" data-system="${esc(d.key)}">${esc(t('radar.domain.'+d.key))}</button>`).join('')
+    +'</div><div id="sl-first-blocks"></div>';
+  const summary=details.then(()=>root.isConnected?api('/api/systems?view=summary'):null).catch(()=>null);
+  renderSystems($('#sl-first-picture',root),radar,summary);
   showLoader($('#sl-first-blocks',root));
   const result=await details;
   if(!root.isConnected) return;
   if(result.error) throw result.error;
-  const [sys,d,sug,labs,sb,overview]=result.replies;
+  const [sys,d,sug,labs,sb]=result.replies;
   if(sys.error) throw new Error(sys.error);
-  rememberSystemCards(sys,register,epoch,language);
+
   // The radar's rows are a digest of the labs analysis and do not carry the
   // KIND of a genome link; it is joined back from the analysis by marker key.
   const kinds=Object.fromEntries((labs.markers||[]).map(m=>[m.key,m.genome_link_kind]));
@@ -3421,7 +3465,7 @@ async function viewSecond(root){
   // The figure and the radar belong on this page too (owner, 14.09.2026): it is
   // the page carried to the doctor, and a body with its systems marked is read
   // faster across a desk than a list.
-  renderSystems($('#sl-systems',root), radar,sys);
+  renderSystems($('#sl-systems',root), radar,summary);
   bindTabLinks(root);
   root.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{
     const blk=root.querySelector('[data-sysblock="'+CSS.escape(b.dataset.jump)+'"]');
@@ -3432,16 +3476,15 @@ async function viewSecond(root){
   showLoader($('#sl-tests',root));
   // The same address the card page asks for, register included: one answer
   // in the session's memory, so a click from the radar opens the card at once.
-  const cards=chosen.map(s=>(sys.cards||{})[s.key]||null);
   // «What to test» stays owned by its route: the rows printed here are the
   // suggestions as that route returns them, filtered to the ids the card names.
-  const usedTests=new Set(); let questions=0; const quietRows=[];
-  let blocks=chosen.map((s,i)=>{
-    const dom=byKey[s.key]||{}, card=cards[i];
+  const pendingIds=new Set(pending.map(test=>test.id)), usedTests=new Set(); const quietRows=[];
+  let blocks=chosen.map(s=>{
+    const dom=byKey[s.key]||{}, discussion=s.discussion||{};
+    (discussion.test_ids||[]).filter(id=>pendingIds.has(id)).forEach(id=>usedTests.add(id));
     const recent=(dom.abnormal||[]).filter(m=>!m.stale), stale=(dom.abnormal||[]).filter(m=>m.stale);
     const a=dArrow(dom.delta);
     const delta=dom.prev_score!=null?`<span class="delta"><span style="color:${a.col}">${esc(a.txt||'=')}</span> ${esc(t('web.second.since',{date:fmtDate(dom.prev_date),score:dom.prev_score}))}</span>`:'';
-    const hasPanel=card&&card.status==='ok'&&((card.genetics||{}).positions||[]).length;
     // A block reads top to bottom as a conclusion and its grounds (task 195):
     // the verdict in one sentence, the measurements as a table, the genotype as
     // findings, the questions — and everything else under «More».
@@ -3453,48 +3496,18 @@ async function viewSecond(root){
     // and its prescriptions; every other block is its verdict and one fold. The
     // radar page was twelve screens, each block printed in full whatever it said.
     const needs=['critical','warning'].includes(dom.status);
-    const insight=(overview?.attention?.highlights||[]).find(x=>x.system===s.key);
-    if(insight)h+=attentionItemHTML(insight,false);
+    if(needs)h+=`<div data-system-insight="${esc(s.key)}"></div>`;
     let lead=markerTable(recent);
     if(stale.length) lead+=`<details class="fold"><summary>${esc(t('web.second.stale_lead'))} · ${stale.length}</summary>${markerTable(stale)}</details>`;
     if((acting[s.key]||[]).length)
       lead+=`<div class="sys-sec">${esc(t('system.layer.medications'))}</div><div class="row-l">${acting[s.key].map(p=>esc(p.name+(p.dose?' '+p.dose:''))).join('; ')}</div>`;
-    let body='';
-    if(needs) h+=lead; else body+=lead;
-    let more=recent.map(m=>{
-      const bits=[m.genome_link?ownerNoteHtml(m):'',m.note?esc(m.note):'',m.corridor_note?esc(m.corridor_note):''].filter(Boolean);
-      return bits.length?`<div class="why"><b>${esc(m.name)}:</b> ${bits.join(' · ')}</div>`:'';}).join('');
-    if(card&&card.status==='ok'){
-      const gen=card.genetics||{}, base=gen.base||{};
-      body+=genSummaryHtml(gen,card);
-      const ids=new Set(((card.tests||{}).rows||[]).map(x=>x.id));
-      const rows=pending.filter(x=>ids.has(x.id)); rows.forEach(x=>usedTests.add(x.id));
-      if(rows.length) body+=`<div class="sys-sec">${esc(t('system.layer.tests'))}</div>`+rows.map(x=>testItem(x).outerHTML).join('');
-      const qs=(card.questions||{}).rows||[]; questions+=qs.length;
-      body+=`<div class="sys-sec">${esc(t('system.layer.questions'))}</div>`
-        +(qs.length?`<ol>${qs.map(q=>`<li>${esc(q.text)}</li>`).join('')}</ol>`
-                   :`<div class="gen-rest">${esc(t('system.why.'+(card.questions||{}).empty_why))}</div>`);
-      let gl='';
-      if(gen.status==='composed'){
-        gl=esc(t('system.genetics.composed',{source:base.source||'—',version:base.version||'—',base_genes:base.genes||0,positions:(gen.curated||{}).positions||0,read_genes:gen.read_genes||0,read_positions:gen.read_positions||0,findings:gen.finding_count||0,carriers:gen.carrier_count||0,pending:gen.pending_count||0}))
-         +(gen.signature_author_count?' · '+esc(t('system.genetics.signature_author',{n:gen.signature_author_count,date:gen.signature_author_date||'—'})):'')
-         +(gen.signature_open_count?' · '+esc(t('system.genetics.signature_open',{n:gen.signature_open_count})):'');
-        if(gen.withheld_by_classification) gl+=` <span class="muted">· ${esc(t('system.genetics.withheld',{n:gen.withheld_by_classification}))}</span>`;
-      }
-      more+=genTableHtml(gen,card,card.register);
-      if(gl) more+=`<div class="why mt-3"><b>${esc(t('system.layer.genetics'))}:</b> ${gl}</div>`;
-      (gen.unreadable||[]).forEach(u=>{ more+=`<div class="why">${esc(t('system.genetics.unreadable',{gene:u.gene,reason:u.reason||'—'}))}</div>`; });
-      const fg=((card.next||{}).genome||{}).full_genome;
-      if(fg&&fg.text) more+=`<div class="why"><b>${esc(t('system.next.genome'))}:</b> ${esc(fg.text)}</div>`;
-      if(card.verdict_line) more+=`<div class="why muted mt-2">${esc(card.verdict_line)}</div>`;
-      if(card.unread_line) more+=`<div class="why muted">${esc(card.unread_line)}</div>`;
-    }
+    if(needs) h+=lead;
     // Two doors out of the block, after it has been read: the card of the
     // system, and the panel with its studies for the clinician. A quiet block
     // keeps them inside its fold, so it takes two lines on the page.
-    const doors=`<div class="actions"><button class="cr-btn act" data-system="${esc(s.key)}" title="${esc(t('web.second.open_card_hint'))}">${esc(t('web.second.open_card'))}</button>${hasPanel?`<button class="cr-btn cr-btn--ghost ghost" data-panel="${esc(s.key)}" title="${esc(t('web.panel.open_hint'))}">${esc(t('web.panel.open'))}</button>`:''}</div>`;
+    const doors=`<div class="actions"><button class="cr-btn act" data-system="${esc(s.key)}" title="${esc(t('web.second.open_card_hint'))}">${esc(t('web.second.open_card'))}</button><button hidden class="cr-btn cr-btn--ghost ghost" data-panel="${esc(s.key)}" title="${esc(t('web.panel.open_hint'))}">${esc(t('web.panel.open'))}</button></div>`;
     if(needs){
-      if(body||more) h+=`<details class="fold more"><summary>${esc(t('web.second.more'))}</summary>${body}${more}</details>`;
+      h+=`<details class="fold more" data-system-discussion="${esc(s.key)}"><summary>${esc(t('web.second.more'))}</summary><div data-discussion-body></div></details>`;
       h+=doors;
     }else{
       // A quiet system is one row of one table: its name, its score, its
@@ -3535,11 +3548,44 @@ async function viewSecond(root){
   slb.innerHTML=(blocks||emptyHtml((radar.domains||[]).some(x=>x.status!=='nodata')
       ? t('web.second.no_domain_issues',{n:(radar.domains||[]).filter(x=>x.status!=='nodata').length})
       : t('web.second.no_domain_data')))+silentLine;
+  for(const fold of slb.querySelectorAll('[data-system-discussion]')){
+    const key=fold.dataset.systemDiscussion, box=fold.querySelector('[data-discussion-body]');
+    let loaded=false;
+    fold.ontoggle=async()=>{
+      if(!fold.open||loaded)return;
+      loaded=true;showLoader(box);
+      try{
+        const card=await api('/api/system?key='+encodeURIComponent(key)+'&register='+encodeURIComponent(register));
+        if(!fold.isConnected||epoch!==_answerEpoch||language!==LANG)return;
+        if(card.status!=='ok')throw new Error(card.error||t('web.common.error'));
+        box.innerHTML=systemDiscussionHTML(card,(byKey[key]?.abnormal||[]).filter(m=>!m.stale),pending);
+        bindTabLinks(box);
+      }catch(error){loaded=false;if(fold.isConnected)box.textContent=error.message||String(error);}
+    };
+  }
   // Folded to one line with its count (task 217, stage 0): the watchlist is the
   // general rule for drugs not taken, and it printed as a page of findings.
   $('#sl-pgx',root).innerHTML=drugs?rxFold(t('web.second.pgx_fold'),d.drug_flags.length,drugsBasis+drugs):drugsBasis+drugsEmpty;
   $('#sl-tests',root).innerHTML=proposals.length?`<h2 class="cr-h2 section">${esc(t('web.second.tests_h'))}</h2>`+(tests||testsEmpty)+testsRoutine:'';
-  const qf=$('#sl-qfact b',root); if(qf) qf.textContent=String(questions);
+  summary.then(full=>{
+    if(!root.isConnected||epoch!==_answerEpoch||language!==LANG)return;
+    const qf=$('#sl-qfact b',root);
+    if(full?.status!=='ok'){qf.textContent='—';return;}
+    rememberSystemCards(full,register,epoch,language);
+    const bySystem=new Map(full.systems.map(s=>[s.key,s.discussion]));
+    qf.textContent=String(chosen.reduce((n,s)=>n+(bySystem.get(s.key)?.questions||0),0));
+    root.querySelectorAll('button[data-panel]').forEach(button=>{
+      button.hidden=!bySystem.get(button.dataset.panel)?.has_panel;
+    });
+  });
+  api('/api/overview?period=365&view=dashboard').then(overview=>{
+    if(!root.isConnected||epoch!==_answerEpoch||language!==LANG)return;
+    for(const slot of root.querySelectorAll('[data-system-insight]')){
+      const insight=overview?.attention?.highlights?.find(x=>x.system===slot.dataset.systemInsight);
+      if(insight){slot.innerHTML=attentionItemHTML(insight,false);bindTabLinks(slot);}
+      else if(overview?.error)slot.textContent=overview.error;
+    }
+  }).catch(()=>{if(root.isConnected)root.querySelectorAll('[data-system-insight]').forEach(slot=>{slot.textContent=t('web.common.error');});});
   bindTabLinks(root);
 }
 
@@ -5094,11 +5140,11 @@ function markCurrentTab(i){
 }
 let _profileRevision=null, _profileIdentity=null, _profileSwitchPending=false;
 let _revisionRead=null;
-async function refreshProfileAnswers(mounting=false){
+async function refreshProfileAnswers(mounting=false,ping=null){
   if(_revisionRead) return _revisionRead;
   const epoch=_answerEpoch;
   _revisionRead=(async()=>{
-    const p=await api('/api/ping').catch(()=>null);
+    const p=await (ping||api('/api/ping')).catch(()=>null);
     if(epoch!==_answerEpoch||!p?.profile_revision) return false;
     const switched=_profileIdentity!==null&&!!p.profile_identity&&_profileIdentity!==p.profile_identity;
     const changed=switched||(_profileRevision!==null&&_profileRevision!==p.profile_revision);
@@ -5116,13 +5162,13 @@ async function refreshProfileAnswers(mounting=false){
   })();
   try{return await _revisionRead;}finally{_revisionRead=null;}
 }
-function mount(i){
+function mount(i,ping=null){
   current=i;
   markCurrentTab(i);
   // Each render owns its node. A late response from the previous tab (or
   // language/theme) can only fill a detached node, never the current screen.
   const v=beginView('tab:'+TABS[i][0]);
-  return refreshProfileAnswers(true).then(()=>{if(!v.isConnected)return;viewLifecycle.recontext(v);_profileSwitchPending=false;return TABS[i][1](v);}).catch(e=>{
+  return refreshProfileAnswers(true,ping).then(()=>{if(!v.isConnected)return;viewLifecycle.recontext(v);_profileSwitchPending=false;return TABS[i][1](v);}).catch(e=>{
     if(v.isConnected) v.innerHTML=errorHtml(t('web.common.error_prefix')+e.message);
   });
 }
@@ -5456,16 +5502,16 @@ document.addEventListener('click',async e=>{
   {const mb=$('#menubtn'), mp=$('#menupanel');
    if(mb) mb.onclick=e=>{e.stopPropagation(); mp.hidden=!mp.hidden; mb.setAttribute('aria-expanded',String(!mp.hidden));};
    document.addEventListener('keydown',e=>{if(e.key==='Escape') closeMenu();});}
-  mount(0);
-  api('/api/ping').then(p=>{
+  const ping=api('/api/ping');
+  const firstPage=mount(0,ping);
+  ping.then(p=>{
     if(!p)return;
     if(p.version){_version=p.version;renderContainerStamp();$('#ver').textContent=t('web.header.build',{version:_version});
       const mn=$('#menupanel .mnote:not(#mupd)'); if(mn) mn.textContent=t('web.header.build',{version:_version});}
     _synthetic=!!p.synthetic; renderDemoBanner();
   }).catch(()=>{});
   api('/api/version').then(u=>{_update=u; renderUpdateNote();}).catch(()=>{});
-  loadRecompute();
-  loadPatients();
+  firstPage.then(()=>{loadRecompute();loadPatients();});
   if(window.ScholionHost){
     if(window.ScholionHost.initialTab) goTab(window.ScholionHost.initialTab);
     window.ScholionHost.refresh=refreshVisibleProfile;

@@ -103,9 +103,8 @@ def set_source_folder(domain: str, folder: str) -> Dict[str, Any]:
     if not isinstance(folder, str) or not folder.strip():
         return {"ok": False, "reason": "empty_path", "error": _t("server.pick.empty_path")}
     try:
-        fp = Path(folder.strip()).expanduser()
-        if not fp.is_absolute():
-            fp = fp.absolute()
+        from .folder_picker import selected_path
+        fp = selected_path(folder)
         if not fp.exists() or not fp.is_dir():
             return {"ok": False, "reason": "folder_not_found", "error": _t("store.folder_not_found", path=fp)}
         next(fp.iterdir(), None)

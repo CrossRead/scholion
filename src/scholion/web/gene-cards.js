@@ -220,7 +220,7 @@
       <details><summary>${e(t('gene_information.clinical'))} · ${list(info.clinical_assertions).length}</summary>${p(t('gene_information.clinical_scope'),'cr-caption')}${list(info.clinical_assertions).length?`<div class="gene-knowledge-table" tabindex="0"><table class="cr-table cr-table--compact"><thead><tr><th>${e(t('gene_information.disease'))}</th><th>${e(t('gene_information.inheritance'))}</th><th>${e(t('gene_information.validity'))}</th></tr></thead><tbody>${info.clinical_assertions.map(r=>`<tr><td>${e(r.disease)}${p(r.disease_id,'cr-caption')}</td><td>${e(r.inheritance||'—')}</td><td>${e(r.validity||'—')}${p([r.submitter,r.submission,r.submitted_on].filter(Boolean).join(' · '),'cr-caption')}${r.pmids?p('PMID: '+r.pmids,'cr-caption'):''}${link(r.url)}</td></tr>`).join('')}</tbody></table></div>`:p(t('gene_information.no_clinical'))}${p([info.clinical_source?.provider,info.clinical_source?.compared_on].filter(Boolean).join(' · '),'cr-caption')}${link(info.clinical_source?.url)}</details></section>`:'';
     const functions=geneInfo||list(data.functions).map(f=>`<details><summary>${e(t('reference_updates.function'))} · ${e(f.provider)}</summary>${p(f.text)}${p(f.compared_on,'cr-caption')}${link(f.url)}</details>`).join('');
     const checks=list(data.source_checks).map(c=>`<p class="cr-caption">${e([c.provider,c.scope_label||c.scope,c.status_label||c.status,c.compared_on||'—'].join(' · '))} ${link(c.url)}${c.error?' · '+e(c.error):''}</p>`).join('');
-    const models=list(data.models).map((m,i)=>`<details class="gene-knowledge-model" data-knowledge-model="${e(m.id)}"${data.variant&&i===0?' open':''}>
+    const models=list(data.models).map(m=>`<details class="gene-knowledge-model" data-knowledge-model="${e(m.id)}">
       <summary>${e(list(m.variant_ids).join(' · '))} · ${e(m.effect||t('variant_knowledge.recorded_context'))}</summary>
       ${m.gene_assignment_unresolved?p(t('variant_knowledge.unresolved_gene_assignment'),'gene-knowledge-review'):''}
       ${m.related_locus?p(t('variant_knowledge.related_locus',{gene:m.gene||'—',target:m.studied_target_gene||data.gene}),'cr-caption'):''}
@@ -242,7 +242,7 @@
       ${r.freshness==='due'||r.freshness==='date_unknown'?p(t('variant_knowledge.refresh_'+r.freshness),'cr-caption'):''}
       <details><summary>${e(t('variant_knowledge.sources'))}</summary>${link(r.source?.url)} ${list(r.source?.publications).map(link).join(' · ')}</details></details>`).join('');
     return `<section class="gene-card-knowledge" data-gene-knowledge data-gene="${e(data.gene)}" data-variant="${e(data.variant||'')}" data-offset="${e(data.offset||0)}">
-      <h4>${e(t('variant_knowledge.title'))}</h4>${functions}${models}
+      ${functions}${models}
       ${p(t('variant_knowledge.page',{shown:list(data.records).length,total:data.total||0,offset:list(data.records).length?(data.offset||0)+1:0}),'cr-caption')}
       <div class="gene-knowledge-controls"><label><span class="cr-caption">${e(t('variant_knowledge.search'))}</span><input class="cr-input" type="search" data-knowledge-query value="${e(data.query||'')}"></label><select class="cr-input" data-knowledge-kind aria-label="${e(t('variant_knowledge.kind'))}">${['natural','experimental','all'].map(k=>`<option value="${k}"${data.kind===k?' selected':''}>${e(t('variant_knowledge.type.'+k))}</option>`).join('')}</select><button class="cr-btn cr-btn--ghost" type="button" data-knowledge-action="search">${e(t('variant_knowledge.find'))}</button>${data.variant?`<button class="cr-btn cr-btn--ghost" type="button" data-knowledge-action="gene">${e(t('variant_knowledge.whole_gene'))}</button>`:''}</div>
       ${records||(!models?p(t('variant_knowledge.no_matching_knowledge')):'')}${checks?`<details><summary>${e(t('variant_knowledge.checks'))}</summary>${checks}</details>`:''}
@@ -269,6 +269,7 @@
     const para = (value, cls = '') => value ? `<p${cls ? ` class="${cls}"` : ''}>${e(value)}</p>` : '';
     const link = value => /^https?:\/\/[^\s;]+$/i.test(value || '')
       ? `<a class="cr-source" href="${e(value)}" target="_blank" rel="noopener noreferrer">${e(value)}</a>` : e(value || '');
+    const knowledge = renderKnowledge(model.variantKnowledge, options);
     const guide = object(model.genotypeReference);
     const guideHtml = list(guide.frames).length ? `<div class="gene-card-genotypes" data-genotype-reference>
       <div class="gene-card-label">${e(guide.title)} · ${e(guide.rsid)}</div>
@@ -403,7 +404,7 @@
       + `<div class="gene-card-identity"><div class="gene-card-label">${identityLabel}</div>${attribution}${para(interval, 'cr-caption')}${annotation.title ? para(`GRCh38 · ${annotation.chrom}:${annotation.pos} ${annotation.ref}>${annotation.alt}`,'cr-caption') : ''}${/^rs\d+$/.test(model.position) ? `<p class="cr-caption"><a href="#variant/${e(model.position)}" data-rs-open="${e(model.position)}">${e(model.position)}</a></p>` : para(model.position, 'cr-caption')}${para(model.protein, 'cr-caption')}</div>`
       + `<div class="gene-card-reading"><div class="gene-card-label">${label('reading')}</div><span class="${model.genotype && !screen ? 'gene-card-genotype' : 'gene-card-no-reading'}">${e(genotype)}</span>${zygosity ? `<div class="gene-card-zygosity">${e(zygosity)}</div>` : ''}${compoundReadings}${options.readingHtml || ''}${screen ? para(screenReason,'cr-caption') + (screen.scanStatus==='ok' && Number.isInteger(screen.findings) ? para(t('screen.gene_findings',{n:screen.findings}),'cr-caption') : '') : ''}${region?.status==='ok' ? para(regionSummary.coverage_message || t('thematic.region_scope'),'cr-caption') : ''}${para(copies, 'cr-caption')}${para(confidenceText, 'cr-caption')}${warning}${para(depthLine,'cr-caption')}${visibleQuality.filter(q=>q!==model.readingFailure).map(q=>para(q,'cr-caption')).join('')}${repeat}${readingDetails}${guideHtml}</div>`
       + '</div>'
-      + renderKnowledge(model.variantKnowledge, options)
+      + (knowledge ? `<details class="gene-card-fold" data-gene-knowledge-fold><summary>${e(t('variant_knowledge.title'))}</summary><div class="gene-card-fold-body">${knowledge}</div></details>` : '')
       + (annotations ? `<details class="gene-card-fold" data-gene-annotations><summary>${label('annotations')}</summary><div class="gene-card-fold-body">${annotations}</div></details>` : '')
       + `<details class="gene-card-fold" data-gene-inheritance><summary>${label('details')}</summary><div class="gene-card-fold-body">${details}</div></details>`
       + renderRegionDetails(options) + '</article>';

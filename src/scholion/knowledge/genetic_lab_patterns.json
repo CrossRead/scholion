@@ -1765,6 +1765,47 @@
         "en": "Use documented symptoms, history and measurements; missing records are not negative findings. This hypothesis neither establishes a diagnosis nor requests tests or treatment. The population association and its possible relevance to this person have different confidence.",
         "ru": "Сопоставлять с записанными симптомами, анамнезом и измерениями; отсутствие записи не означает отрицательный результат. Гипотеза не устанавливает диагноз и не назначает анализы или лечение. Популяционная связь и её возможная роль у человека имеют разную достоверность."
       }
+    },
+    {
+      "association_id": "pattern:galnt3_phosphate_retention",
+      "kind": "gene_hypothesis",
+      "genes": [
+        "GALNT3"
+      ],
+      "variants": [],
+      "systems": [
+        "renal",
+        "musculoskeletal"
+      ],
+      "markers": [
+        "phosphorus",
+        "calcium_total",
+        "creatinine"
+      ],
+      "association_level": "B",
+      "summary": {
+        "en": "Inherited loss of GALNT3 can increase renal phosphate retention by reducing intact FGF23. A sustained elevation of serum phosphate is the relevant direction.",
+        "ru": "При наследственном дефиците GALNT3 уменьшается количество активного FGF23 и почки задерживают фосфат. С этим механизмом сопоставляют устойчивое повышение фосфата крови."
+      },
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3392654/",
+      "checked_on": "2026-12-01",
+      "review_kind": "source_check_not_clinical_validation",
+      "limitations": {
+        "en": "Interpret with kidney function, age, the exact variants on both alleles and renal phosphate handling. A single carrier finding is insufficient.",
+        "ru": "Для интерпретации важны функция почек, возраст, конкретные варианты на обеих копиях гена и данные о почечном транспорте фосфата. Одна находка у носителя недостаточна."
+      },
+      "hypothesis_reason": "molecular_and_biochemical_context",
+      "inheritance": {
+        "GALNT3": "autosomal recessive"
+      },
+      "missing_inputs": [
+        "urinary_phosphate_not_in_dictionary",
+        "paired_TmP_GFR_inputs_not_complete",
+        "FGF23_not_in_dictionary",
+        "1_25_dihydroxyvitamin_D_not_in_dictionary",
+        "age_specific_reference_and_medications"
+      ],
+      "level_scope": "mechanism_reference_not_personal_variant"
     }
   ]
 }

@@ -106,9 +106,9 @@ def configure(enabled: bool, interval_months: int = 3) -> dict:
 
 
 def _token(value: str) -> str:
-    if not re.fullmatch(r"[a-f0-9]{32}", str(value)):
+    if not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{32}", value):
         raise ValueError("Invalid reference preview identifier")
-    return value
+    return uuid.UUID(hex=value).hex
 
 
 def _claim() -> dict:
@@ -420,6 +420,7 @@ def accept(token: str) -> dict:
         job = _job()
         if job.get("status") != "review_ready" or job.get("token") != token or job.get("cancel_requested"):
             raise ValueError("This source preview is not ready for acceptance")
+        token = _token(job["token"])
         details = _read("diff-" + token + ".json")
         current = core.knowledge_path(variant_data.ANNOTATIONS)
         if _file_digest(current) != details.get("base_sha256"):

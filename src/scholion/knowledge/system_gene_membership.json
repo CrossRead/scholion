@@ -6,9 +6,38 @@
     "scope": "Source-reviewed gene-to-system membership. Each position is scoped separately to the systems where its retained assertion applies."
   },
   "genes": {
+    "ABCG5": {
+      "systems": [
+        "liver"
+      ],
+      "reason": {
+        "en": "Pairs with ABCG8 in hepatocytes to secrete sterols into bile.",
+        "ru": "В паре с ABCG8 участвует в выделении стеролов из клеток печени в желчь."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/64240",
+        "https://www.uniprot.org/uniprotkb/Q9H222/entry",
+        "https://search.thegencc.org/genes/HGNC:13886"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "liver": {
+          "reason": {
+            "en": "Pairs with ABCG8 in hepatocytes to secrete sterols into bile.",
+            "ru": "В паре с ABCG8 участвует в выделении стеролов из клеток печени в желчь."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/64240",
+            "https://www.uniprot.org/uniprotkb/Q9H222/entry",
+            "https://search.thegencc.org/genes/HGNC:13886"
+          ]
+        }
+      }
+    },
     "ACADM": {
       "systems": [
-        "mitochondria"
+        "mitochondria",
+        "glucose"
       ],
       "reason": {
         "en": "Initiates mitochondrial oxidation of medium-chain fatty acids.",
@@ -18,11 +47,39 @@
         "https://www.ncbi.nlm.nih.gov/gene/34",
         "https://www.uniprot.org/uniprotkb/P11310/entry"
       ],
-      "positions": {}
+      "positions": {
+        "rs77931234": [
+          "mitochondria"
+        ]
+      },
+      "system_evidence": {
+        "glucose": {
+          "reason": {
+            "en": "Selected inherited fatty-acid oxidation deficiencies can cause hypoketotic hypoglycaemia during fasting, particularly in severe early-onset forms.",
+            "ru": "При некоторых наследственных нарушениях окисления жирных кислот во время голодания возможна гипогликемия с низким уровнем кетонов, особенно при тяжёлых формах с ранним началом."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/34",
+            "https://www.uniprot.org/uniprotkb/P11310/entry",
+            "https://search.thegencc.org/genes/HGNC:89"
+          ]
+        },
+        "mitochondria": {
+          "reason": {
+            "en": "Initiates mitochondrial oxidation of medium-chain fatty acids.",
+            "ru": "Запускает окисление среднецепочечных жирных кислот в митохондриях."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/34",
+            "https://www.uniprot.org/uniprotkb/P11310/entry"
+          ]
+        }
+      }
     },
     "ACADVL": {
       "systems": [
-        "mitochondria"
+        "mitochondria",
+        "glucose"
       ],
       "reason": {
         "en": "Starts mitochondrial oxidation of very long-chain fatty acids.",
@@ -36,6 +93,29 @@
         "rs113994167": [
           "mitochondria"
         ]
+      },
+      "system_evidence": {
+        "glucose": {
+          "reason": {
+            "en": "Selected inherited fatty-acid oxidation deficiencies can cause hypoketotic hypoglycaemia during fasting, particularly in severe early-onset forms.",
+            "ru": "При некоторых наследственных нарушениях окисления жирных кислот во время голодания возможна гипогликемия с низким уровнем кетонов, особенно при тяжёлых формах с ранним началом."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/37",
+            "https://www.uniprot.org/uniprotkb/P49748/entry",
+            "https://search.thegencc.org/genes/HGNC:92"
+          ]
+        },
+        "mitochondria": {
+          "reason": {
+            "en": "Starts mitochondrial oxidation of very long-chain fatty acids.",
+            "ru": "Запускает окисление очень длинноцепочечных жирных кислот в митохондриях."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/37",
+            "https://www.uniprot.org/uniprotkb/P49748/entry"
+          ]
+        }
       }
     },
     "ACMSD": {
@@ -52,6 +132,34 @@
       ],
       "positions": {}
     },
+    "ACVRL1": {
+      "systems": [
+        "cardio"
+      ],
+      "reason": {
+        "en": "Specific variants underlie hereditary haemorrhagic telangiectasia, a disorder of vascular development with arteriovenous malformations.",
+        "ru": "Отдельные варианты связаны с наследственной геморрагической телеангиэктазией, нарушением развития сосудов с артериовенозными мальформациями."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/94",
+        "https://www.uniprot.org/uniprotkb/P37023/entry",
+        "https://search.thegencc.org/genes/HGNC:175"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "cardio": {
+          "reason": {
+            "en": "Specific variants underlie hereditary haemorrhagic telangiectasia, a disorder of vascular development with arteriovenous malformations.",
+            "ru": "Отдельные варианты связаны с наследственной геморрагической телеангиэктазией, нарушением развития сосудов с артериовенозными мальформациями."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/94",
+            "https://www.uniprot.org/uniprotkb/P37023/entry",
+            "https://search.thegencc.org/genes/HGNC:175"
+          ]
+        }
+      }
+    },
     "ADIPOR1": {
       "systems": [
         "glucose",
@@ -65,7 +173,29 @@
         "https://www.ncbi.nlm.nih.gov/gene/51094",
         "https://www.uniprot.org/uniprotkb/Q96A54/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "glucose": {
+          "reason": {
+            "en": "Adiponectin signalling influences sensitivity to insulin.",
+            "ru": "Передача сигнала адипонектина участвует в регуляции чувствительности к инсулину."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/51094",
+            "https://www.uniprot.org/uniprotkb/Q96A54/entry"
+          ]
+        },
+        "lipids": {
+          "reason": {
+            "en": "Adiponectin receptors participate in fatty-acid metabolism.",
+            "ru": "Рецепторы адипонектина участвуют в регуляции обмена жирных кислот."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/51094",
+            "https://www.uniprot.org/uniprotkb/Q96A54/entry"
+          ]
+        }
+      }
     },
     "ADIPOR2": {
       "systems": [
@@ -80,7 +210,29 @@
         "https://www.ncbi.nlm.nih.gov/gene/79602",
         "https://www.uniprot.org/uniprotkb/Q86V24/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "glucose": {
+          "reason": {
+            "en": "Adiponectin signalling influences sensitivity to insulin.",
+            "ru": "Передача сигнала адипонектина участвует в регуляции чувствительности к инсулину."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/79602",
+            "https://www.uniprot.org/uniprotkb/Q86V24/entry"
+          ]
+        },
+        "lipids": {
+          "reason": {
+            "en": "Adiponectin receptors participate in fatty-acid metabolism.",
+            "ru": "Рецепторы адипонектина участвуют в регуляции обмена жирных кислот."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/79602",
+            "https://www.uniprot.org/uniprotkb/Q86V24/entry"
+          ]
+        }
+      }
     },
     "AKR1C3": {
       "systems": [
@@ -128,6 +280,56 @@
           "amino_acids",
           "micronutrients"
         ]
+      },
+      "system_evidence": {
+        "amino_acids": {
+          "reason": {
+            "en": "Breaks down a lysine-derived aldehyde.",
+            "ru": "Участвует в расщеплении альдегида, образующегося при распаде лизина."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/501",
+            "https://www.uniprot.org/uniprotkb/P49419/entry"
+          ]
+        },
+        "micronutrients": {
+          "reason": {
+            "en": "A metabolite accumulating in ALDH7A1 deficiency binds active vitamin B6.",
+            "ru": "При дефиците ALDH7A1 накапливается метаболит, связывающий активную форму витамина B6."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/501",
+            "https://www.uniprot.org/uniprotkb/P49419/entry"
+          ]
+        }
+      }
+    },
+    "ALPL": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Hydrolyses extracellular pyridoxal phosphate, an active form of vitamin B6.",
+        "ru": "Расщепляет внеклеточный пиридоксальфосфат, активную форму витамина B6."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/249",
+        "https://www.uniprot.org/uniprotkb/P05186/entry",
+        "https://search.thegencc.org/genes/HGNC:438"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "micronutrients": {
+          "reason": {
+            "en": "Hydrolyses extracellular pyridoxal phosphate, an active form of vitamin B6.",
+            "ru": "Расщепляет внеклеточный пиридоксальфосфат, активную форму витамина B6."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/249",
+            "https://www.uniprot.org/uniprotkb/P05186/entry",
+            "https://search.thegencc.org/genes/HGNC:438"
+          ]
+        }
       }
     },
     "ANKH": {
@@ -148,6 +350,49 @@
         ]
       }
     },
+    "ANO5": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/203859",
+        "https://search.thegencc.org/genes/HGNC:27337"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/203859",
+            "https://search.thegencc.org/genes/HGNC:27337"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0012652",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-111865",
+                "SGC-176610"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-104682"
+              ]
+            }
+          ]
+        }
+      }
+    },
     "AOC1": {
       "systems": [
         "amino_acids"
@@ -161,6 +406,70 @@
         "https://www.uniprot.org/uniprotkb/P19801/entry"
       ],
       "positions": {}
+    },
+    "APOB": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Severe inherited failure of apoB lipoprotein production impairs delivery of fat-soluble vitamins, especially vitamin E.",
+        "ru": "При выраженном наследственном нарушении образования липопротеинов с апоB ухудшается доставка жирорастворимых витаминов, особенно витамина E."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/338",
+        "https://www.uniprot.org/uniprotkb/P04114/entry",
+        "https://search.thegencc.org/genes/HGNC:603"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "micronutrients": {
+          "reason": {
+            "en": "Severe inherited failure of apoB lipoprotein production impairs delivery of fat-soluble vitamins, especially vitamin E.",
+            "ru": "При выраженном наследственном нарушении образования липопротеинов с апоB ухудшается доставка жирорастворимых витаминов, особенно витамина E."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/338",
+            "https://www.uniprot.org/uniprotkb/P04114/entry",
+            "https://search.thegencc.org/genes/HGNC:603"
+          ]
+        }
+      }
+    },
+    "APOE": {
+      "systems": [
+        "renal"
+      ],
+      "reason": {
+        "en": "Rare APOE variants have been linked to lipoprotein glomerulopathy, with lipoprotein deposits in kidney glomeruli. This association requires its own variant evidence.",
+        "ru": "Отдельные редкие варианты APOE связаны с отложением липопротеинов в почечных клубочках. Для этого заболевания требуется подтверждение конкретного варианта."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/348",
+        "https://search.thegencc.org/genes/HGNC:613"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "renal": {
+          "reason": {
+            "en": "Rare APOE variants have been linked to lipoprotein glomerulopathy, with lipoprotein deposits in kidney glomeruli. This association requires its own variant evidence.",
+            "ru": "Отдельные редкие варианты APOE связаны с отложением липопротеинов в почечных клубочках. Для этого заболевания требуется подтверждение конкретного варианта."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/348",
+            "https://search.thegencc.org/genes/HGNC:613"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0012725",
+              "inheritance": "AD",
+              "submission_ids": [
+                "SGC-108425",
+                "SGC-111889"
+              ]
+            }
+          ]
+        }
+      }
     },
     "APRT": {
       "systems": [
@@ -181,6 +490,36 @@
         ]
       }
     },
+    "ASS1": {
+      "systems": [
+        "liver"
+      ],
+      "reason": {
+        "en": "Joins citrulline and aspartate in the hepatic pathway that converts waste nitrogen into urea.",
+        "ru": "Соединяет цитруллин и аспартат на пути превращения избытка азота в мочевину в печени."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/445",
+        "https://www.uniprot.org/uniprotkb/P00966/entry",
+        "https://www.ncbi.nlm.nih.gov/books/NBK1217/",
+        "https://search.thegencc.org/genes/HGNC:758"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "liver": {
+          "reason": {
+            "en": "Joins citrulline and aspartate in the hepatic pathway that converts waste nitrogen into urea.",
+            "ru": "Соединяет цитруллин и аспартат на пути превращения избытка азота в мочевину в печени."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/445",
+            "https://www.uniprot.org/uniprotkb/P00966/entry",
+            "https://www.ncbi.nlm.nih.gov/books/NBK1217/",
+            "https://search.thegencc.org/genes/HGNC:758"
+          ]
+        }
+      }
+    },
     "BAAT": {
       "systems": [
         "liver",
@@ -194,7 +533,29 @@
         "https://www.ncbi.nlm.nih.gov/gene/570",
         "https://www.uniprot.org/uniprotkb/Q14032/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "liver": {
+          "reason": {
+            "en": "Conjugation helps prepare bile acids for secretion into bile.",
+            "ru": "Обеспечивает конъюгацию желчных кислот перед их выделением в желчь."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/570",
+            "https://www.uniprot.org/uniprotkb/Q14032/entry"
+          ]
+        },
+        "amino_acids": {
+          "reason": {
+            "en": "Uses glycine or taurine to form conjugated bile acids.",
+            "ru": "Использует глицин или таурин для образования конъюгатов желчных кислот."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/570",
+            "https://www.uniprot.org/uniprotkb/Q14032/entry"
+          ]
+        }
+      }
     },
     "BCAT2": {
       "systems": [
@@ -252,6 +613,34 @@
       ],
       "positions": {}
     },
+    "BTD": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Releases biotin for reuse after biotin-dependent enzymes are broken down.",
+        "ru": "Высвобождает биотин для повторного использования при распаде биотинзависимых ферментов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/686",
+        "https://www.uniprot.org/uniprotkb/P43251/entry",
+        "https://search.thegencc.org/genes/HGNC:1122"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "micronutrients": {
+          "reason": {
+            "en": "Releases biotin for reuse after biotin-dependent enzymes are broken down.",
+            "ru": "Высвобождает биотин для повторного использования при распаде биотинзависимых ферментов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/686",
+            "https://www.uniprot.org/uniprotkb/P43251/entry",
+            "https://search.thegencc.org/genes/HGNC:1122"
+          ]
+        }
+      }
+    },
     "CA5A": {
       "systems": [
         "amino_acids",
@@ -270,6 +659,104 @@
           "amino_acids",
           "mitochondria"
         ]
+      },
+      "system_evidence": {
+        "amino_acids": {
+          "reason": {
+            "en": "Supplies bicarbonate for the first step of nitrogen disposal in the urea cycle.",
+            "ru": "Даёт бикарбонат для первой реакции обезвреживания азота в цикле мочевины."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/763",
+            "https://www.uniprot.org/uniprotkb/P35218/entry"
+          ]
+        },
+        "mitochondria": {
+          "reason": {
+            "en": "Supplies bicarbonate for mitochondrial carboxylation reactions.",
+            "ru": "Обеспечивает митохондриальные реакции карбоксилирования бикарбонатом."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/763",
+            "https://www.uniprot.org/uniprotkb/P35218/entry"
+          ]
+        }
+      }
+    },
+    "CACNA1S": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Participates in excitation–contraction coupling in skeletal muscle. Specific variants are relevant to anaesthesia-associated malignant hyperthermia susceptibility.",
+        "ru": "Участвует в сопряжении возбуждения и сокращения скелетной мышцы. Отдельные варианты имеют значение для предрасположенности к злокачественной гипертермии при анестезии."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/779",
+        "https://www.uniprot.org/uniprotkb/Q13698/entry"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Participates in excitation–contraction coupling in skeletal muscle. Specific variants are relevant to anaesthesia-associated malignant hyperthermia susceptibility.",
+            "ru": "Участвует в сопряжении возбуждения и сокращения скелетной мышцы. Отдельные варианты имеют значение для предрасположенности к злокачественной гипертермии при анестезии."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/779",
+            "https://www.uniprot.org/uniprotkb/Q13698/entry"
+          ]
+        }
+      }
+    },
+    "CAPN3": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/825",
+        "https://search.thegencc.org/genes/HGNC:1480"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/825",
+            "https://search.thegencc.org/genes/HGNC:1480"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0009675",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-115164",
+                "SGC-179883"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0009675",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-111989"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-106588"
+              ]
+            }
+          ]
+        }
       }
     },
     "CARD14": {
@@ -285,7 +772,122 @@
         "https://www.ncbi.nlm.nih.gov/gene/79092",
         "https://www.uniprot.org/uniprotkb/Q9BXL6/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "inflammation": {
+          "reason": {
+            "en": "Changes in CARD14 signalling can promote inflammatory skin disease.",
+            "ru": "Нарушение передачи сигнала CARD14 может поддерживать воспаление кожи."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/79092",
+            "https://www.uniprot.org/uniprotkb/Q9BXL6/entry"
+          ]
+        },
+        "immune": {
+          "reason": {
+            "en": "Connects signals in keratinocytes to the NF-κB pathway of innate immunity.",
+            "ru": "Связывает сигналы в кератиноцитах с путём врождённого иммунитета NF-κB."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/79092",
+            "https://www.uniprot.org/uniprotkb/Q9BXL6/entry"
+          ]
+        }
+      }
+    },
+    "CASR": {
+      "systems": [
+        "renal"
+      ],
+      "reason": {
+        "en": "Calcium sensing in the kidney helps regulate urinary calcium excretion.",
+        "ru": "Рецептор кальция в почках участвует в регуляции выделения кальция с мочой."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/846",
+        "https://www.uniprot.org/uniprotkb/P41180/entry",
+        "https://search.thegencc.org/genes/HGNC:1514"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "renal": {
+          "reason": {
+            "en": "Calcium sensing in the kidney helps regulate urinary calcium excretion.",
+            "ru": "Рецептор кальция в почках участвует в регуляции выделения кальция с мочой."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/846",
+            "https://www.uniprot.org/uniprotkb/P41180/entry",
+            "https://search.thegencc.org/genes/HGNC:1514"
+          ]
+        }
+      }
+    },
+    "CAV3": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/859",
+        "https://search.thegencc.org/genes/HGNC:1529"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/859",
+            "https://search.thegencc.org/genes/HGNC:1529"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0011910",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-110875"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "CD40": {
+      "systems": [
+        "thyroid"
+      ],
+      "reason": {
+        "en": "Studies in humans linked a specific regulatory variant to Graves disease susceptibility.",
+        "ru": "В исследованиях у людей определённый регуляторный вариант связывали с предрасположенностью к болезни Грейвса."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/958",
+        "https://www.uniprot.org/uniprotkb/P25942/entry",
+        "https://pubmed.ncbi.nlm.nih.gov/12593727/",
+        "https://search.thegencc.org/genes/HGNC:11919"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "thyroid": {
+          "reason": {
+            "en": "Studies in humans linked a specific regulatory variant to Graves disease susceptibility.",
+            "ru": "В исследованиях у людей определённый регуляторный вариант связывали с предрасположенностью к болезни Грейвса."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/958",
+            "https://www.uniprot.org/uniprotkb/P25942/entry",
+            "https://pubmed.ncbi.nlm.nih.gov/12593727/",
+            "https://search.thegencc.org/genes/HGNC:11919"
+          ]
+        }
+      }
     },
     "CDKN2B-AS1": {
       "systems": [
@@ -325,7 +927,8 @@
     },
     "CHDH": {
       "systems": [
-        "mitochondria"
+        "mitochondria",
+        "amino_acids"
       ],
       "reason": {
         "en": "Oxidizes choline to betaine aldehyde in mitochondria.",
@@ -335,7 +938,29 @@
         "https://www.ncbi.nlm.nih.gov/gene/55349",
         "https://www.uniprot.org/uniprotkb/Q8NE62/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "amino_acids": {
+          "reason": {
+            "en": "Oxidises choline in the pathway supplying betaine for conversion of homocysteine to methionine.",
+            "ru": "Окисляет холин на пути образования бетаина, участвующего в превращении гомоцистеина в метионин."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/55349",
+            "https://www.uniprot.org/uniprotkb/Q8NE62/entry"
+          ]
+        },
+        "mitochondria": {
+          "reason": {
+            "en": "Oxidizes choline to betaine aldehyde in mitochondria.",
+            "ru": "В митохондриях окисляет холин до бетаинового альдегида."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/55349",
+            "https://www.uniprot.org/uniprotkb/Q8NE62/entry"
+          ]
+        }
+      }
     },
     "CNDP1": {
       "systems": [
@@ -382,7 +1007,8 @@
     },
     "CPT1A": {
       "systems": [
-        "mitochondria"
+        "mitochondria",
+        "glucose"
       ],
       "reason": {
         "en": "Transfers long-chain fatty acyl groups to carnitine for entry into mitochondrial fatty acid oxidation.",
@@ -396,12 +1022,36 @@
         "rs80356774": [
           "mitochondria"
         ]
+      },
+      "system_evidence": {
+        "glucose": {
+          "reason": {
+            "en": "Selected inherited fatty-acid oxidation deficiencies can cause hypoketotic hypoglycaemia during fasting, particularly in severe early-onset forms.",
+            "ru": "При некоторых наследственных нарушениях окисления жирных кислот во время голодания возможна гипогликемия с низким уровнем кетонов, особенно при тяжёлых формах с ранним началом."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/1374",
+            "https://www.uniprot.org/uniprotkb/P50416/entry",
+            "https://search.thegencc.org/genes/HGNC:2328"
+          ]
+        },
+        "mitochondria": {
+          "reason": {
+            "en": "Transfers long-chain fatty acyl groups to carnitine for entry into mitochondrial fatty acid oxidation.",
+            "ru": "Переносит остатки длинноцепочечных жирных кислот на карнитин для последующего окисления в митохондриях."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/1374",
+            "https://www.uniprot.org/uniprotkb/P50416/entry"
+          ]
+        }
       }
     },
     "CPT2": {
       "systems": [
         "mitochondria",
-        "musculoskeletal"
+        "musculoskeletal",
+        "glucose"
       ],
       "reason": {
         "en": "Completes the carnitine shuttle needed to oxidize long-chain fatty acids. One inherited deficiency affects muscle during exertion.",
@@ -416,6 +1066,69 @@
           "mitochondria",
           "musculoskeletal"
         ]
+      },
+      "system_evidence": {
+        "glucose": {
+          "reason": {
+            "en": "Selected inherited fatty-acid oxidation deficiencies can cause hypoketotic hypoglycaemia during fasting, particularly in severe early-onset forms.",
+            "ru": "При некоторых наследственных нарушениях окисления жирных кислот во время голодания возможна гипогликемия с низким уровнем кетонов, особенно при тяжёлых формах с ранним началом."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/1376",
+            "https://www.uniprot.org/uniprotkb/P23786/entry",
+            "https://search.thegencc.org/genes/HGNC:2330"
+          ]
+        },
+        "mitochondria": {
+          "reason": {
+            "en": "Regenerates long-chain acyl-CoA for mitochondrial beta-oxidation.",
+            "ru": "Восстанавливает длинноцепочечные ацил-КоА для митохондриального бета-окисления."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/1376",
+            "https://www.uniprot.org/uniprotkb/P23786/entry"
+          ]
+        },
+        "musculoskeletal": {
+          "reason": {
+            "en": "In the myopathic form of inherited deficiency, skeletal muscle is particularly vulnerable during sustained exertion.",
+            "ru": "При миопатической форме наследственного дефицита длительная нагрузка может приводить к повреждению скелетных мышц."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/1376",
+            "https://www.uniprot.org/uniprotkb/P23786/entry"
+          ]
+        }
+      }
+    },
+    "CTLA4": {
+      "systems": [
+        "thyroid"
+      ],
+      "reason": {
+        "en": "Case-control studies assessed particular immune-regulatory variants in Graves disease. The association depends on the allele and population.",
+        "ru": "В исследованиях болезни Грейвса у пациентов и контрольных групп изучали отдельные варианты иммунной регуляции. Значение зависит от аллеля и популяции."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1493",
+        "https://www.uniprot.org/uniprotkb/P16410/entry",
+        "https://pubmed.ncbi.nlm.nih.gov/22968483/",
+        "https://search.thegencc.org/genes/HGNC:2505"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "thyroid": {
+          "reason": {
+            "en": "Case-control studies assessed particular immune-regulatory variants in Graves disease. The association depends on the allele and population.",
+            "ru": "В исследованиях болезни Грейвса у пациентов и контрольных групп изучали отдельные варианты иммунной регуляции. Значение зависит от аллеля и популяции."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/1493",
+            "https://www.uniprot.org/uniprotkb/P16410/entry",
+            "https://pubmed.ncbi.nlm.nih.gov/22968483/",
+            "https://search.thegencc.org/genes/HGNC:2505"
+          ]
+        }
       }
     },
     "CXCR4": {
@@ -431,6 +1144,62 @@
         "https://www.uniprot.org/uniprotkb/P61073/entry"
       ],
       "positions": {}
+    },
+    "CYP11B1": {
+      "systems": [
+        "cardio"
+      ],
+      "reason": {
+        "en": "In 11-beta-hydroxylase deficiency, steroid precursors with mineralocorticoid activity can increase blood pressure.",
+        "ru": "При дефиците 11-бета-гидроксилазы накопление стероидных предшественников с минералокортикоидной активностью может повышать давление."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1584",
+        "https://www.uniprot.org/uniprotkb/P15538/entry",
+        "https://search.thegencc.org/genes/HGNC:2591"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "cardio": {
+          "reason": {
+            "en": "In 11-beta-hydroxylase deficiency, steroid precursors with mineralocorticoid activity can increase blood pressure.",
+            "ru": "При дефиците 11-бета-гидроксилазы накопление стероидных предшественников с минералокортикоидной активностью может повышать давление."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/1584",
+            "https://www.uniprot.org/uniprotkb/P15538/entry",
+            "https://search.thegencc.org/genes/HGNC:2591"
+          ]
+        }
+      }
+    },
+    "CYP11B2": {
+      "systems": [
+        "cardio"
+      ],
+      "reason": {
+        "en": "Aldosterone synthesis helps regulate sodium balance, circulating volume and blood pressure.",
+        "ru": "Синтез альдостерона участвует в регуляции баланса натрия, объёма крови и артериального давления."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1585",
+        "https://www.uniprot.org/uniprotkb/P19099/entry",
+        "https://search.thegencc.org/genes/HGNC:2592"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "cardio": {
+          "reason": {
+            "en": "Aldosterone synthesis helps regulate sodium balance, circulating volume and blood pressure.",
+            "ru": "Синтез альдостерона участвует в регуляции баланса натрия, объёма крови и артериального давления."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/1585",
+            "https://www.uniprot.org/uniprotkb/P19099/entry",
+            "https://search.thegencc.org/genes/HGNC:2592"
+          ]
+        }
+      }
     },
     "CYP1A1": {
       "systems": [
@@ -474,6 +1243,118 @@
       ],
       "positions": {}
     },
+    "CYP24A1": {
+      "systems": [
+        "renal"
+      ],
+      "reason": {
+        "en": "Breaks down active vitamin D. Inherited loss of function can cause hypercalciuria and nephrocalcinosis.",
+        "ru": "Расщепляет активный витамин D. При наследственной потере функции возможны повышенное выделение кальция с мочой и нефрокальциноз."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1591",
+        "https://www.uniprot.org/uniprotkb/Q07973/entry",
+        "https://search.thegencc.org/genes/HGNC:2602"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "renal": {
+          "reason": {
+            "en": "Breaks down active vitamin D. Inherited loss of function can cause hypercalciuria and nephrocalcinosis.",
+            "ru": "Расщепляет активный витамин D. При наследственной потере функции возможны повышенное выделение кальция с мочой и нефрокальциноз."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/1591",
+            "https://www.uniprot.org/uniprotkb/Q07973/entry",
+            "https://search.thegencc.org/genes/HGNC:2602"
+          ]
+        }
+      }
+    },
+    "CYP27A1": {
+      "systems": [
+        "liver"
+      ],
+      "reason": {
+        "en": "Oxidises sterol side chains during bile acid synthesis.",
+        "ru": "Окисляет боковые цепи стеролов при образовании желчных кислот."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1593",
+        "https://www.uniprot.org/uniprotkb/Q02318/entry",
+        "https://search.thegencc.org/genes/HGNC:2605"
+      ],
+      "positions": {
+        "rs587778777": [
+          "liver"
+        ]
+      },
+      "system_evidence": {
+        "liver": {
+          "reason": {
+            "en": "Oxidises sterol side chains during bile acid synthesis.",
+            "ru": "Окисляет боковые цепи стеролов при образовании желчных кислот."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/1593",
+            "https://www.uniprot.org/uniprotkb/Q02318/entry",
+            "https://search.thegencc.org/genes/HGNC:2605"
+          ]
+        }
+      }
+    },
+    "CYP2C19": {
+      "systems": [
+        "liver"
+      ],
+      "reason": {
+        "en": "Participates in hepatic drug metabolism. Drug-specific interpretation uses the pharmacogenetic model for the particular medication.",
+        "ru": "Участвует в печёночном метаболизме лекарств. Значение для назначения определяется фармакогенетической моделью конкретного препарата."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1557",
+        "https://www.uniprot.org/uniprotkb/P33261/entry"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "liver": {
+          "reason": {
+            "en": "Participates in hepatic drug metabolism. Drug-specific interpretation uses the pharmacogenetic model for the particular medication.",
+            "ru": "Участвует в печёночном метаболизме лекарств. Значение для назначения определяется фармакогенетической моделью конкретного препарата."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/1557",
+            "https://www.uniprot.org/uniprotkb/P33261/entry"
+          ]
+        }
+      }
+    },
+    "CYP2C9": {
+      "systems": [
+        "liver"
+      ],
+      "reason": {
+        "en": "Participates in hepatic drug metabolism. Drug-specific interpretation uses the pharmacogenetic model for the particular medication.",
+        "ru": "Участвует в печёночном метаболизме лекарств. Значение для назначения определяется фармакогенетической моделью конкретного препарата."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1559",
+        "https://www.uniprot.org/uniprotkb/P11712/entry"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "liver": {
+          "reason": {
+            "en": "Participates in hepatic drug metabolism. Drug-specific interpretation uses the pharmacogenetic model for the particular medication.",
+            "ru": "Участвует в печёночном метаболизме лекарств. Значение для назначения определяется фармакогенетической моделью конкретного препарата."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/1559",
+            "https://www.uniprot.org/uniprotkb/P11712/entry"
+          ]
+        }
+      }
+    },
     "CYP2D6": {
       "systems": [
         "liver"
@@ -502,6 +1383,32 @@
       ],
       "positions": {}
     },
+    "CYP3A4": {
+      "systems": [
+        "liver"
+      ],
+      "reason": {
+        "en": "Participates in hepatic drug metabolism. Drug-specific interpretation uses the pharmacogenetic model for the particular medication.",
+        "ru": "Участвует в печёночном метаболизме лекарств. Значение для назначения определяется фармакогенетической моделью конкретного препарата."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1576",
+        "https://www.uniprot.org/uniprotkb/P08684/entry"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "liver": {
+          "reason": {
+            "en": "Participates in hepatic drug metabolism. Drug-specific interpretation uses the pharmacogenetic model for the particular medication.",
+            "ru": "Участвует в печёночном метаболизме лекарств. Значение для назначения определяется фармакогенетической моделью конкретного препарата."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/1576",
+            "https://www.uniprot.org/uniprotkb/P08684/entry"
+          ]
+        }
+      }
+    },
     "CYP3A5": {
       "systems": [
         "liver"
@@ -516,6 +1423,60 @@
       ],
       "positions": {}
     },
+    "CYP4F2": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Oxidises vitamin K and vitamin E derivatives, participating in their breakdown.",
+        "ru": "Участвует в окислении и расщеплении производных витаминов K и E."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/8529",
+        "https://www.uniprot.org/uniprotkb/P78329/entry"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "micronutrients": {
+          "reason": {
+            "en": "Oxidises vitamin K and vitamin E derivatives, participating in their breakdown.",
+            "ru": "Участвует в окислении и расщеплении производных витаминов K и E."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/8529",
+            "https://www.uniprot.org/uniprotkb/P78329/entry"
+          ]
+        }
+      }
+    },
+    "CYP7A1": {
+      "systems": [
+        "liver"
+      ],
+      "reason": {
+        "en": "Catalyses the first step in the classical pathway from cholesterol to bile acids in the liver.",
+        "ru": "Запускает классический путь образования желчных кислот из холестерина в печени."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1581",
+        "https://www.uniprot.org/uniprotkb/P22680/entry",
+        "https://www.jci.org/articles/view/15387"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "liver": {
+          "reason": {
+            "en": "Catalyses the first step in the classical pathway from cholesterol to bile acids in the liver.",
+            "ru": "Запускает классический путь образования желчных кислот из холестерина в печени."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/1581",
+            "https://www.uniprot.org/uniprotkb/P22680/entry",
+            "https://www.jci.org/articles/view/15387"
+          ]
+        }
+      }
+    },
     "CYP8B1": {
       "systems": [
         "liver"
@@ -529,6 +1490,48 @@
         "https://www.uniprot.org/uniprotkb/Q9UNU6/entry"
       ],
       "positions": {}
+    },
+    "DAG1": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1605",
+        "https://search.thegencc.org/genes/HGNC:2666"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/1605",
+            "https://search.thegencc.org/genes/HGNC:2666"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0013440",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-122320"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0013440",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-108602"
+              ]
+            }
+          ]
+        }
+      }
     },
     "DIO3": {
       "systems": [
@@ -576,6 +1579,28 @@
         "rs121964990": [
           "mitochondria"
         ]
+      },
+      "system_evidence": {
+        "amino_acids": {
+          "reason": {
+            "en": "Participates in glycine cleavage and the breakdown of branched-chain amino acid derivatives.",
+            "ru": "Участвует в расщеплении глицина и метаболитов разветвлённых аминокислот."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/1738",
+            "https://www.uniprot.org/uniprotkb/P09622/entry"
+          ]
+        },
+        "mitochondria": {
+          "reason": {
+            "en": "A shared mitochondrial enzyme regenerates oxidised lipoamide for several dehydrogenase complexes.",
+            "ru": "Восстанавливает окисленную форму липоамида для нескольких митохондриальных ферментных комплексов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/1738",
+            "https://www.uniprot.org/uniprotkb/P09622/entry"
+          ]
+        }
       }
     },
     "DMGDH": {
@@ -596,6 +1621,121 @@
         ]
       }
     },
+    "DMP1": {
+      "systems": [
+        "renal"
+      ],
+      "reason": {
+        "en": "In specific inherited hypophosphatemic disorders involving this gene, FGF23 signalling increases renal phosphate loss.",
+        "ru": "При определённых наследственных формах гипофосфатемии, связанных с этим геном, действие FGF23 усиливает потерю фосфата с мочой."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1758",
+        "https://www.uniprot.org/uniprotkb/Q13316/entry",
+        "https://www.ncbi.nlm.nih.gov/books/NBK279172/",
+        "https://search.thegencc.org/genes/HGNC:2932"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "renal": {
+          "reason": {
+            "en": "In specific inherited hypophosphatemic disorders involving this gene, FGF23 signalling increases renal phosphate loss.",
+            "ru": "При определённых наследственных формах гипофосфатемии, связанных с этим геном, действие FGF23 усиливает потерю фосфата с мочой."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/1758",
+            "https://www.uniprot.org/uniprotkb/Q13316/entry",
+            "https://www.ncbi.nlm.nih.gov/books/NBK279172/",
+            "https://search.thegencc.org/genes/HGNC:2932"
+          ]
+        }
+      }
+    },
+    "DNAJB6": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/10049",
+        "https://search.thegencc.org/genes/HGNC:14888"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/10049",
+            "https://search.thegencc.org/genes/HGNC:14888"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0021018",
+              "inheritance": "AD",
+              "submission_ids": [
+                "SGC-111069",
+                "SGC-176276"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "DYSF": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/8291",
+        "https://search.thegencc.org/genes/HGNC:3097"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/8291",
+            "https://search.thegencc.org/genes/HGNC:3097"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0009676",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-112493"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-106125"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-178732"
+              ]
+            }
+          ]
+        }
+      }
+    },
     "ELOVL5": {
       "systems": [
         "lipids",
@@ -609,7 +1749,87 @@
         "https://www.ncbi.nlm.nih.gov/gene/60481",
         "https://www.uniprot.org/uniprotkb/Q9NYP7/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "lipids": {
+          "reason": {
+            "en": "Elongates polyunsaturated fatty acids.",
+            "ru": "Удлиняет полиненасыщенные жирные кислоты."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/60481",
+            "https://www.uniprot.org/uniprotkb/Q9NYP7/entry"
+          ]
+        },
+        "micronutrients": {
+          "reason": {
+            "en": "Participates in processing omega-3 fatty acids, whose status is tracked in this panel.",
+            "ru": "Участвует в обмене жирных кислот омега-3, статус которых отслеживается в этой панели."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/60481",
+            "https://www.uniprot.org/uniprotkb/Q9NYP7/entry"
+          ]
+        }
+      }
+    },
+    "ENG": {
+      "systems": [
+        "cardio"
+      ],
+      "reason": {
+        "en": "Specific variants underlie hereditary haemorrhagic telangiectasia, a disorder of vascular development with arteriovenous malformations.",
+        "ru": "Отдельные варианты связаны с наследственной геморрагической телеангиэктазией, нарушением развития сосудов с артериовенозными мальформациями."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/2022",
+        "https://www.uniprot.org/uniprotkb/P17813/entry",
+        "https://search.thegencc.org/genes/HGNC:3349"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "cardio": {
+          "reason": {
+            "en": "Specific variants underlie hereditary haemorrhagic telangiectasia, a disorder of vascular development with arteriovenous malformations.",
+            "ru": "Отдельные варианты связаны с наследственной геморрагической телеангиэктазией, нарушением развития сосудов с артериовенозными мальформациями."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2022",
+            "https://www.uniprot.org/uniprotkb/P17813/entry",
+            "https://search.thegencc.org/genes/HGNC:3349"
+          ]
+        }
+      }
+    },
+    "ENPP1": {
+      "systems": [
+        "renal"
+      ],
+      "reason": {
+        "en": "In specific inherited hypophosphatemic disorders involving this gene, FGF23 signalling increases renal phosphate loss.",
+        "ru": "При определённых наследственных формах гипофосфатемии, связанных с этим геном, действие FGF23 усиливает потерю фосфата с мочой."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/5167",
+        "https://www.uniprot.org/uniprotkb/P22413/entry",
+        "https://www.ncbi.nlm.nih.gov/books/NBK279172/",
+        "https://search.thegencc.org/genes/HGNC:3356"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "renal": {
+          "reason": {
+            "en": "In specific inherited hypophosphatemic disorders involving this gene, FGF23 signalling increases renal phosphate loss.",
+            "ru": "При определённых наследственных формах гипофосфатемии, связанных с этим геном, действие FGF23 усиливает потерю фосфата с мочой."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/5167",
+            "https://www.uniprot.org/uniprotkb/P22413/entry",
+            "https://www.ncbi.nlm.nih.gov/books/NBK279172/",
+            "https://search.thegencc.org/genes/HGNC:3356"
+          ]
+        }
+      }
     },
     "FDX1": {
       "systems": [
@@ -625,7 +1845,39 @@
         "https://www.ncbi.nlm.nih.gov/gene/2230",
         "https://www.uniprot.org/uniprotkb/P10109/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "adrenals": {
+          "reason": {
+            "en": "Supplies electrons for steroid synthesis in the adrenal cortex.",
+            "ru": "Обеспечивает перенос электронов для синтеза стероидов в коре надпочечников."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2230",
+            "https://www.uniprot.org/uniprotkb/P10109/entry"
+          ]
+        },
+        "gonads": {
+          "reason": {
+            "en": "Supports the mitochondrial conversion of cholesterol to a precursor of sex steroids.",
+            "ru": "Участвует в митохондриальном превращении холестерина в предшественник половых стероидов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2230",
+            "https://www.uniprot.org/uniprotkb/P10109/entry"
+          ]
+        },
+        "mitochondria": {
+          "reason": {
+            "en": "Participates in the mitochondrial ferredoxin electron-transfer system.",
+            "ru": "Участвует в митохондриальной системе переноса электронов с участием ферредоксина."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2230",
+            "https://www.uniprot.org/uniprotkb/P10109/entry"
+          ]
+        }
+      }
     },
     "FDXR": {
       "systems": [
@@ -641,7 +1893,156 @@
         "https://www.ncbi.nlm.nih.gov/gene/2232",
         "https://www.uniprot.org/uniprotkb/P22570/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "adrenals": {
+          "reason": {
+            "en": "Supplies electrons for steroid synthesis in the adrenal cortex.",
+            "ru": "Обеспечивает перенос электронов для синтеза стероидов в коре надпочечников."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2232",
+            "https://www.uniprot.org/uniprotkb/P22570/entry"
+          ]
+        },
+        "gonads": {
+          "reason": {
+            "en": "Supports the mitochondrial conversion of cholesterol to a precursor of sex steroids.",
+            "ru": "Участвует в митохондриальном превращении холестерина в предшественник половых стероидов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2232",
+            "https://www.uniprot.org/uniprotkb/P22570/entry"
+          ]
+        },
+        "mitochondria": {
+          "reason": {
+            "en": "Participates in the mitochondrial ferredoxin electron-transfer system.",
+            "ru": "Участвует в митохондриальной системе переноса электронов с участием ферредоксина."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2232",
+            "https://www.uniprot.org/uniprotkb/P22570/entry"
+          ]
+        }
+      }
+    },
+    "FGF23": {
+      "systems": [
+        "renal"
+      ],
+      "reason": {
+        "en": "In specific inherited hypophosphatemic disorders involving this gene, FGF23 signalling increases renal phosphate loss.",
+        "ru": "При определённых наследственных формах гипофосфатемии, связанных с этим геном, действие FGF23 усиливает потерю фосфата с мочой."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/8074",
+        "https://www.uniprot.org/uniprotkb/Q9GZV9/entry",
+        "https://www.ncbi.nlm.nih.gov/books/NBK279172/"
+      ],
+      "positions": {
+        "rs193922702": [
+          "renal"
+        ]
+      },
+      "system_evidence": {
+        "renal": {
+          "reason": {
+            "en": "In specific inherited hypophosphatemic disorders involving this gene, FGF23 signalling increases renal phosphate loss.",
+            "ru": "При определённых наследственных формах гипофосфатемии, связанных с этим геном, действие FGF23 усиливает потерю фосфата с мочой."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/8074",
+            "https://www.uniprot.org/uniprotkb/Q9GZV9/entry",
+            "https://www.ncbi.nlm.nih.gov/books/NBK279172/"
+          ]
+        }
+      }
+    },
+    "FKRP": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/79147",
+        "https://search.thegencc.org/genes/HGNC:17997"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/79147",
+            "https://search.thegencc.org/genes/HGNC:17997"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0011787",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-114959"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0011787",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-101154",
+                "SGC-112633"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "FKTN": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/2218",
+        "https://search.thegencc.org/genes/HGNC:3622"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2218",
+            "https://search.thegencc.org/genes/HGNC:3622"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0012699",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-122605"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0012699",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-112635"
+              ]
+            }
+          ]
+        }
+      }
     },
     "FLG": {
       "systems": [
@@ -671,6 +2072,124 @@
       ],
       "positions": {}
     },
+    "GAA": {
+      "systems": [
+        "musculoskeletal",
+        "cardio"
+      ],
+      "reason": {
+        "en": "Deficiency of lysosomal acid alpha-glucosidase causes glycogen accumulation in skeletal muscle in Pompe disease.",
+        "ru": "При болезни Помпе дефицит лизосомной кислой альфа-глюкозидазы приводит к накоплению гликогена в скелетных мышцах."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/2548",
+        "https://www.uniprot.org/uniprotkb/P10253/entry",
+        "https://search.thegencc.org/genes/HGNC:4065"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Deficiency of lysosomal acid alpha-glucosidase causes glycogen accumulation in skeletal muscle in Pompe disease.",
+            "ru": "При болезни Помпе дефицит лизосомной кислой альфа-глюкозидазы приводит к накоплению гликогена в скелетных мышцах."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2548",
+            "https://www.uniprot.org/uniprotkb/P10253/entry",
+            "https://search.thegencc.org/genes/HGNC:4065"
+          ]
+        },
+        "cardio": {
+          "reason": {
+            "en": "The infantile form of Pompe disease can affect cardiac muscle and cause hypertrophic cardiomyopathy.",
+            "ru": "При инфантильной форме болезни Помпе накопление гликогена в сердечной мышце может приводить к гипертрофической кардиомиопатии."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2548",
+            "https://www.uniprot.org/uniprotkb/P10253/entry",
+            "https://search.thegencc.org/genes/HGNC:4065"
+          ]
+        }
+      }
+    },
+    "GALNT3": {
+      "systems": [
+        "renal"
+      ],
+      "reason": {
+        "en": "Protects intact FGF23 from cleavage. In inherited GALNT3 deficiency, renal phosphate retention can raise serum phosphate.",
+        "ru": "Защищает FGF23 от расщепления. При наследственном дефиците GALNT3 почки могут задерживать фосфат, повышая его уровень в крови."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/2591",
+        "https://www.uniprot.org/uniprotkb/Q14435/entry",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC3392654/",
+        "https://search.thegencc.org/genes/HGNC:4125"
+      ],
+      "positions": {
+        "rs137853086": [
+          "renal"
+        ]
+      },
+      "system_evidence": {
+        "renal": {
+          "reason": {
+            "en": "Protects intact FGF23 from cleavage. In inherited GALNT3 deficiency, renal phosphate retention can raise serum phosphate.",
+            "ru": "Защищает FGF23 от расщепления. При наследственном дефиците GALNT3 почки могут задерживать фосфат, повышая его уровень в крови."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2591",
+            "https://www.uniprot.org/uniprotkb/Q14435/entry",
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC3392654/",
+            "https://search.thegencc.org/genes/HGNC:4125"
+          ]
+        }
+      }
+    },
+    "GCKR": {
+      "systems": [
+        "lipids",
+        "liver"
+      ],
+      "reason": {
+        "en": "The studied Leu446 allele is associated with higher triglycerides in fasting cohorts.",
+        "ru": "В исследованиях носительство Leu446 связывали с более высокими триглицеридами натощак."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/2646",
+        "https://www.uniprot.org/uniprotkb/Q14397/entry",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC2570409/"
+      ],
+      "positions": {
+        "rs1260326": [
+          "lipids"
+        ]
+      },
+      "system_evidence": {
+        "lipids": {
+          "reason": {
+            "en": "The studied Leu446 allele is associated with higher triglycerides in fasting cohorts.",
+            "ru": "В исследованиях носительство Leu446 связывали с более высокими триглицеридами натощак."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2646",
+            "https://www.uniprot.org/uniprotkb/Q14397/entry",
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC2570409/"
+          ]
+        },
+        "liver": {
+          "reason": {
+            "en": "Regulates the availability of glucokinase in hepatocytes and thus the use of glucose in the liver.",
+            "ru": "Регулирует доступность глюкокиназы в гепатоцитах и тем самым использование глюкозы печенью."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2646",
+            "https://www.uniprot.org/uniprotkb/Q14397/entry",
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC2570409/"
+          ]
+        }
+      }
+    },
     "GCLM": {
       "systems": [
         "amino_acids"
@@ -698,7 +2217,72 @@
         "https://www.ncbi.nlm.nih.gov/gene/2677",
         "https://www.uniprot.org/uniprotkb/P38435/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "micronutrients": {
+          "reason": {
+            "en": "Needs vitamin K for protein carboxylation.",
+            "ru": "Для карбоксилирования белков ферменту требуется витамин K."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2677",
+            "https://www.uniprot.org/uniprotkb/P38435/entry"
+          ]
+        },
+        "cardio": {
+          "reason": {
+            "en": "Carboxylates clotting factors, enabling calcium binding during coagulation.",
+            "ru": "Модифицирует факторы свёртывания, позволяя им связывать кальций."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2677",
+            "https://www.uniprot.org/uniprotkb/P38435/entry"
+          ]
+        }
+      }
+    },
+    "GLA": {
+      "systems": [
+        "renal",
+        "cardio"
+      ],
+      "reason": {
+        "en": "In Fabry disease, lysosomal storage of glycosphingolipids can involve the kidneys, including podocytes.",
+        "ru": "При болезни Фабри накопление гликосфинголипидов может затрагивать клетки почек, включая подоциты."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/2717",
+        "https://www.uniprot.org/uniprotkb/P06280/entry",
+        "https://actionability.clinicalgenome.org/ac/ui/Adult/ui/stg2SummaryRpt/AC047",
+        "https://search.thegencc.org/genes/HGNC:4296"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "renal": {
+          "reason": {
+            "en": "In Fabry disease, lysosomal storage of glycosphingolipids can involve the kidneys, including podocytes.",
+            "ru": "При болезни Фабри накопление гликосфинголипидов может затрагивать клетки почек, включая подоциты."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2717",
+            "https://www.uniprot.org/uniprotkb/P06280/entry",
+            "https://actionability.clinicalgenome.org/ac/ui/Adult/ui/stg2SummaryRpt/AC047",
+            "https://search.thegencc.org/genes/HGNC:4296"
+          ]
+        },
+        "cardio": {
+          "reason": {
+            "en": "In Fabry disease, cardiac involvement can include left ventricular hypertrophy and rhythm disturbances.",
+            "ru": "При болезни Фабри поражение сердца может проявляться гипертрофией левого желудочка и нарушениями ритма."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2717",
+            "https://www.uniprot.org/uniprotkb/P06280/entry",
+            "https://actionability.clinicalgenome.org/ac/ui/Adult/ui/stg2SummaryRpt/AC047",
+            "https://search.thegencc.org/genes/HGNC:4296"
+          ]
+        }
+      }
     },
     "GLS": {
       "systems": [
@@ -713,7 +2297,100 @@
         "https://www.ncbi.nlm.nih.gov/gene/2744",
         "https://www.uniprot.org/uniprotkb/O94925/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "amino_acids": {
+          "reason": {
+            "en": "Converts glutamine to glutamate and ammonia.",
+            "ru": "Превращает глутамин в глутамат и аммиак."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2744",
+            "https://www.uniprot.org/uniprotkb/O94925/entry"
+          ]
+        },
+        "renal": {
+          "reason": {
+            "en": "Renal glutamine breakdown contributes to the excretion of acid as ammonium.",
+            "ru": "Распад глутамина в почках участвует в выведении кислоты в виде аммония."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2744",
+            "https://www.uniprot.org/uniprotkb/O94925/entry"
+          ]
+        }
+      }
+    },
+    "GMPPB": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/29925",
+        "https://search.thegencc.org/genes/HGNC:22932"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/29925",
+            "https://search.thegencc.org/genes/HGNC:22932"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0014142",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-112842"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "GNAS": {
+      "systems": [
+        "thyroid"
+      ],
+      "reason": {
+        "en": "Specific GNAS inactivation disorders can cause resistance to TSH. The clinical context depends on the molecular defect and parent of origin.",
+        "ru": "При некоторых нарушениях GNAS развивается резистентность к ТТГ. Значение зависит от вида нарушения и родительского происхождения аллеля."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/2778",
+        "https://www.uniprot.org/uniprotkb/P63092/entry",
+        "https://www.uniprot.org/uniprotkb/P84996/entry",
+        "https://www.uniprot.org/uniprotkb/Q5JWF2/entry",
+        "https://www.uniprot.org/uniprotkb/O95467/entry",
+        "https://www.ncbi.nlm.nih.gov/books/NBK459117/",
+        "https://search.thegencc.org/genes/HGNC:4392"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "thyroid": {
+          "reason": {
+            "en": "Specific GNAS inactivation disorders can cause resistance to TSH. The clinical context depends on the molecular defect and parent of origin.",
+            "ru": "При некоторых нарушениях GNAS развивается резистентность к ТТГ. Значение зависит от вида нарушения и родительского происхождения аллеля."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2778",
+            "https://www.uniprot.org/uniprotkb/P63092/entry",
+            "https://www.uniprot.org/uniprotkb/P84996/entry",
+            "https://www.uniprot.org/uniprotkb/Q5JWF2/entry",
+            "https://www.uniprot.org/uniprotkb/O95467/entry",
+            "https://www.ncbi.nlm.nih.gov/books/NBK459117/",
+            "https://search.thegencc.org/genes/HGNC:4392"
+          ]
+        }
+      }
     },
     "GOT1": {
       "systems": [
@@ -742,7 +2419,29 @@
         "https://www.ncbi.nlm.nih.gov/gene/2806",
         "https://www.uniprot.org/uniprotkb/P00505/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "amino_acids": {
+          "reason": {
+            "en": "Transfers amino groups between aspartate and glutamate in mitochondria.",
+            "ru": "Переносит аминогруппы при взаимопревращении аспартата и глутамата."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2806",
+            "https://www.uniprot.org/uniprotkb/P00505/entry"
+          ]
+        },
+        "mitochondria": {
+          "reason": {
+            "en": "A component of the malate-aspartate shuttle for reducing equivalents.",
+            "ru": "Участвует в малат-аспартатном челноке, который переносит восстановительные эквиваленты в митохондрии."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2806",
+            "https://www.uniprot.org/uniprotkb/P00505/entry"
+          ]
+        }
+      }
     },
     "GPT": {
       "systems": [
@@ -757,7 +2456,29 @@
         "https://www.ncbi.nlm.nih.gov/gene/2875",
         "https://www.uniprot.org/uniprotkb/P24298/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "amino_acids": {
+          "reason": {
+            "en": "Interconverts alanine and pyruvate by transfer of an amino group.",
+            "ru": "Катализирует взаимопревращение аланина и пирувата посредством переноса аминогруппы."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2875",
+            "https://www.uniprot.org/uniprotkb/P24298/entry"
+          ]
+        },
+        "liver": {
+          "reason": {
+            "en": "Encodes the cytosolic ALT enzyme whose activity is measured in liver tests.",
+            "ru": "Кодирует цитозольную АЛТ, активность которой измеряют в печёночных пробах."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/2875",
+            "https://www.uniprot.org/uniprotkb/P24298/entry"
+          ]
+        }
+      }
     },
     "GPT2": {
       "systems": [
@@ -777,6 +2498,28 @@
           "amino_acids",
           "mitochondria"
         ]
+      },
+      "system_evidence": {
+        "amino_acids": {
+          "reason": {
+            "en": "Interconverts alanine and pyruvate by transfer of an amino group.",
+            "ru": "Катализирует взаимопревращение аланина и пирувата посредством переноса аминогруппы."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/84706",
+            "https://www.uniprot.org/uniprotkb/Q8TD30/entry"
+          ]
+        },
+        "mitochondria": {
+          "reason": {
+            "en": "Connects mitochondrial alanine metabolism to pyruvate and glutamate.",
+            "ru": "Связывает обмен аланина в митохондриях с образованием пирувата и глутамата."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/84706",
+            "https://www.uniprot.org/uniprotkb/Q8TD30/entry"
+          ]
+        }
       }
     },
     "HAAO": {
@@ -795,7 +2538,8 @@
     },
     "HADHA": {
       "systems": [
-        "mitochondria"
+        "mitochondria",
+        "glucose"
       ],
       "reason": {
         "en": "A subunit of the mitochondrial trifunctional protein that completes the oxidation cycle of long-chain fatty acids.",
@@ -809,11 +2553,35 @@
         "rs137852771": [
           "mitochondria"
         ]
+      },
+      "system_evidence": {
+        "glucose": {
+          "reason": {
+            "en": "Selected inherited fatty-acid oxidation deficiencies can cause hypoketotic hypoglycaemia during fasting, particularly in severe early-onset forms.",
+            "ru": "При некоторых наследственных нарушениях окисления жирных кислот во время голодания возможна гипогликемия с низким уровнем кетонов, особенно при тяжёлых формах с ранним началом."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/3030",
+            "https://www.uniprot.org/uniprotkb/P40939/entry",
+            "https://search.thegencc.org/genes/HGNC:4801"
+          ]
+        },
+        "mitochondria": {
+          "reason": {
+            "en": "A subunit of the mitochondrial trifunctional protein that completes the oxidation cycle of long-chain fatty acids.",
+            "ru": "Субъединица митохондриального трёхфункционального белка, который завершает цикл окисления длинноцепочечных жирных кислот."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/3030",
+            "https://www.uniprot.org/uniprotkb/P40939/entry"
+          ]
+        }
       }
     },
     "HADHB": {
       "systems": [
-        "mitochondria"
+        "mitochondria",
+        "glucose"
       ],
       "reason": {
         "en": "A subunit of the mitochondrial trifunctional protein that completes the oxidation cycle of long-chain fatty acids.",
@@ -827,6 +2595,57 @@
         "rs267606859": [
           "mitochondria"
         ]
+      },
+      "system_evidence": {
+        "glucose": {
+          "reason": {
+            "en": "Selected inherited fatty-acid oxidation deficiencies can cause hypoketotic hypoglycaemia during fasting, particularly in severe early-onset forms.",
+            "ru": "При некоторых наследственных нарушениях окисления жирных кислот во время голодания возможна гипогликемия с низким уровнем кетонов, особенно при тяжёлых формах с ранним началом."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/3032",
+            "https://www.uniprot.org/uniprotkb/P55084/entry",
+            "https://search.thegencc.org/genes/HGNC:4803"
+          ]
+        },
+        "mitochondria": {
+          "reason": {
+            "en": "A subunit of the mitochondrial trifunctional protein that completes the oxidation cycle of long-chain fatty acids.",
+            "ru": "Субъединица митохондриального трёхфункционального белка, который завершает цикл окисления длинноцепочечных жирных кислот."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/3032",
+            "https://www.uniprot.org/uniprotkb/P55084/entry"
+          ]
+        }
+      }
+    },
+    "HLA-DQA1": {
+      "systems": [
+        "thyroid"
+      ],
+      "reason": {
+        "en": "Certain HLA-DQA1 alleles were associated with Graves disease in a studied English population. Interpretation requires the specific HLA type.",
+        "ru": "В исследованной английской популяции отдельные аллели HLA-DQA1 были связаны с болезнью Грейвса. Для сопоставления требуется конкретный HLA-тип."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/3117",
+        "https://www.uniprot.org/uniprotkb/P01909/entry",
+        "https://pubmed.ncbi.nlm.nih.gov/8706297/"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "thyroid": {
+          "reason": {
+            "en": "Certain HLA-DQA1 alleles were associated with Graves disease in a studied English population. Interpretation requires the specific HLA type.",
+            "ru": "В исследованной английской популяции отдельные аллели HLA-DQA1 были связаны с болезнью Грейвса. Для сопоставления требуется конкретный HLA-тип."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/3117",
+            "https://www.uniprot.org/uniprotkb/P01909/entry",
+            "https://pubmed.ncbi.nlm.nih.gov/8706297/"
+          ]
+        }
       }
     },
     "HLA-DQB1": {
@@ -845,7 +2664,112 @@
         "https://pubmed.ncbi.nlm.nih.gov/18252895/",
         "https://pubmed.ncbi.nlm.nih.gov/21307958/"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "immune": {
+          "reason": {
+            "en": "Encodes part of the HLA-DQ complex that presents peptides to CD4 T cells.",
+            "ru": "Кодирует часть комплекса HLA-DQ, который представляет пептиды CD4 T-клеткам."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/3119",
+            "https://www.uniprot.org/uniprotkb/P01920/entry"
+          ]
+        },
+        "glucose": {
+          "reason": {
+            "en": "Specific HLA-DR/DQ haplotypes are associated with susceptibility to type 1 diabetes.",
+            "ru": "Определённые гаплотипы HLA-DR/DQ связаны с предрасположенностью к диабету 1-го типа."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/3119",
+            "https://www.uniprot.org/uniprotkb/P01920/entry",
+            "https://pubmed.ncbi.nlm.nih.gov/18252895/"
+          ]
+        },
+        "thyroid": {
+          "reason": {
+            "en": "Certain HLA class II haplotypes have been associated with Graves disease in specific populations.",
+            "ru": "В отдельных популяциях определённые гаплотипы HLA класса II связывали с болезнью Грейвса."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/3119",
+            "https://www.uniprot.org/uniprotkb/P01920/entry",
+            "https://pubmed.ncbi.nlm.nih.gov/21307958/"
+          ]
+        }
+      }
+    },
+    "HMGCR": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/3156",
+        "https://search.thegencc.org/genes/HGNC:5006"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/3156",
+            "https://search.thegencc.org/genes/HGNC:5006"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-179158"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "HNRNPDL": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/9987",
+        "https://search.thegencc.org/genes/HGNC:5037"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/9987",
+            "https://search.thegencc.org/genes/HGNC:5037"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0012193",
+              "inheritance": "AD",
+              "submission_ids": [
+                "SGC-110163",
+                "SGC-179169"
+              ]
+            }
+          ]
+        }
+      }
     },
     "HSD11B1": {
       "systems": [
@@ -860,6 +2784,38 @@
         "https://www.uniprot.org/uniprotkb/P28845/entry"
       ],
       "positions": {}
+    },
+    "HSD11B2": {
+      "systems": [
+        "cardio"
+      ],
+      "reason": {
+        "en": "Inactivates cortisol in mineralocorticoid-sensitive tissues. Deficiency may cause salt retention and hypertension.",
+        "ru": "Инактивирует кортизол в чувствительных к минералокортикоидам тканях. При дефиците возможны задержка соли и гипертензия."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/3291",
+        "https://www.uniprot.org/uniprotkb/P80365/entry",
+        "https://search.thegencc.org/genes/HGNC:5209"
+      ],
+      "positions": {
+        "rs28934592": [
+          "cardio"
+        ]
+      },
+      "system_evidence": {
+        "cardio": {
+          "reason": {
+            "en": "Inactivates cortisol in mineralocorticoid-sensitive tissues. Deficiency may cause salt retention and hypertension.",
+            "ru": "Инактивирует кортизол в чувствительных к минералокортикоидам тканях. При дефиците возможны задержка соли и гипертензия."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/3291",
+            "https://www.uniprot.org/uniprotkb/P80365/entry",
+            "https://search.thegencc.org/genes/HGNC:5209"
+          ]
+        }
+      }
     },
     "HSD17B1": {
       "systems": [
@@ -888,7 +2844,29 @@
         "https://www.ncbi.nlm.nih.gov/gene/345275",
         "https://www.uniprot.org/uniprotkb/Q7Z5P4/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "liver": {
+          "reason": {
+            "en": "A hepatocyte lipid-droplet enzyme studied in liver disease.",
+            "ru": "Фермент липидных капель гепатоцитов изучался в контексте заболеваний печени."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/345275",
+            "https://www.uniprot.org/uniprotkb/Q7Z5P4/entry"
+          ]
+        },
+        "lipids": {
+          "reason": {
+            "en": "Processes lipid substrates at the surface of hepatic lipid droplets.",
+            "ru": "Участвует в переработке липидных субстратов на поверхности липидных капель печени."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/345275",
+            "https://www.uniprot.org/uniprotkb/Q7Z5P4/entry"
+          ]
+        }
+      }
     },
     "HSD17B2": {
       "systems": [
@@ -932,6 +2910,64 @@
       ],
       "positions": {}
     },
+    "KL": {
+      "systems": [
+        "renal"
+      ],
+      "reason": {
+        "en": "The kidney uses alpha-klotho as a co-receptor for FGF23 signalling in phosphate regulation.",
+        "ru": "В почке белок альфа-клото служит корецептором FGF23 при регуляции обмена фосфата."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/9365",
+        "https://www.uniprot.org/uniprotkb/Q9UEF7/entry"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "renal": {
+          "reason": {
+            "en": "The kidney uses alpha-klotho as a co-receptor for FGF23 signalling in phosphate regulation.",
+            "ru": "В почке белок альфа-клото служит корецептором FGF23 при регуляции обмена фосфата."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/9365",
+            "https://www.uniprot.org/uniprotkb/Q9UEF7/entry"
+          ]
+        }
+      }
+    },
+    "KLHL3": {
+      "systems": [
+        "cardio"
+      ],
+      "reason": {
+        "en": "Regulates renal salt transport in an inherited blood-pressure pathway associated with Gordon syndrome.",
+        "ru": "Участвует в регуляции транспорта солей в почке. Нарушения этого пути при синдроме Гордона связаны с повышением давления."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/26249",
+        "https://www.uniprot.org/uniprotkb/Q9UH77/entry",
+        "https://search.thegencc.org/genes/HGNC:6354"
+      ],
+      "positions": {
+        "rs199469632": [
+          "cardio"
+        ]
+      },
+      "system_evidence": {
+        "cardio": {
+          "reason": {
+            "en": "Regulates renal salt transport in an inherited blood-pressure pathway associated with Gordon syndrome.",
+            "ru": "Участвует в регуляции транспорта солей в почке. Нарушения этого пути при синдроме Гордона связаны с повышением давления."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/26249",
+            "https://www.uniprot.org/uniprotkb/Q9UH77/entry",
+            "https://search.thegencc.org/genes/HGNC:6354"
+          ]
+        }
+      }
+    },
     "KMO": {
       "systems": [
         "amino_acids"
@@ -974,6 +3010,38 @@
       ],
       "positions": {}
     },
+    "LMF1": {
+      "systems": [
+        "lipids"
+      ],
+      "reason": {
+        "en": "Supports maturation of lipases that clear triglycerides from circulating lipoproteins.",
+        "ru": "Участвует в созревании липаз, которые расщепляют триглицериды циркулирующих липопротеинов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/64788",
+        "https://www.uniprot.org/uniprotkb/Q96S06/entry",
+        "https://doi.org/10.1038/ng.2007.24"
+      ],
+      "positions": {
+        "rs587777626": [
+          "lipids"
+        ]
+      },
+      "system_evidence": {
+        "lipids": {
+          "reason": {
+            "en": "Supports maturation of lipases that clear triglycerides from circulating lipoproteins.",
+            "ru": "Участвует в созревании липаз, которые расщепляют триглицериды циркулирующих липопротеинов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/64788",
+            "https://www.uniprot.org/uniprotkb/Q96S06/entry",
+            "https://doi.org/10.1038/ng.2007.24"
+          ]
+        }
+      }
+    },
     "LRAT": {
       "systems": [
         "micronutrients"
@@ -1002,6 +3070,36 @@
       ],
       "positions": {}
     },
+    "LRP6": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "A Wnt co-receptor. Particular variants have segregated with low bone density in families.",
+        "ru": "Корецептор Wnt. В исследованиях семей отдельные варианты наследовались вместе со сниженной минеральной плотностью кости."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/4040",
+        "https://www.uniprot.org/uniprotkb/O75581/entry",
+        "https://pubmed.ncbi.nlm.nih.gov/35840698/",
+        "https://search.thegencc.org/genes/HGNC:6698"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "A Wnt co-receptor. Particular variants have segregated with low bone density in families.",
+            "ru": "Корецептор Wnt. В исследованиях семей отдельные варианты наследовались вместе со сниженной минеральной плотностью кости."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/4040",
+            "https://www.uniprot.org/uniprotkb/O75581/entry",
+            "https://pubmed.ncbi.nlm.nih.gov/35840698/",
+            "https://search.thegencc.org/genes/HGNC:6698"
+          ]
+        }
+      }
+    },
     "MAT1A": {
       "systems": [
         "amino_acids"
@@ -1019,6 +3117,32 @@
         "rs72558181": [
           "amino_acids"
         ]
+      }
+    },
+    "MAT2A": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Converts methionine and ATP to S-adenosylmethionine, a cellular methyl donor.",
+        "ru": "Образует из метионина и АТФ S-аденозилметионин, донор метильных групп."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/4144",
+        "https://www.uniprot.org/uniprotkb/P31153/entry"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "amino_acids": {
+          "reason": {
+            "en": "Converts methionine and ATP to S-adenosylmethionine, a cellular methyl donor.",
+            "ru": "Образует из метионина и АТФ S-аденозилметионин, донор метильных групп."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/4144",
+            "https://www.uniprot.org/uniprotkb/P31153/entry"
+          ]
+        }
       }
     },
     "MAT2B": {
@@ -1068,6 +3192,28 @@
           "mitochondria",
           "musculoskeletal"
         ]
+      },
+      "system_evidence": {
+        "mitochondria": {
+          "reason": {
+            "en": "Regulates calcium entry through the mitochondrial calcium uniporter.",
+            "ru": "Регулирует поступление кальция через митохондриальный кальциевый унипортер."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/10367",
+            "https://www.uniprot.org/uniprotkb/Q9BPX6/entry"
+          ]
+        },
+        "musculoskeletal": {
+          "reason": {
+            "en": "Inherited MICU1 deficiency can present with proximal muscle weakness.",
+            "ru": "При наследственном дефиците MICU1 возможна слабость проксимальных мышц."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/10367",
+            "https://www.uniprot.org/uniprotkb/Q9BPX6/entry"
+          ]
+        }
       }
     },
     "MPC1": {
@@ -1083,7 +3229,29 @@
         "https://www.ncbi.nlm.nih.gov/gene/51660",
         "https://www.uniprot.org/uniprotkb/Q9Y5U8/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "glucose": {
+          "reason": {
+            "en": "Connects pyruvate produced by glycolysis to oxidative metabolism.",
+            "ru": "Связывает образование пирувата при гликолизе с его окислительным обменом."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/51660",
+            "https://www.uniprot.org/uniprotkb/Q9Y5U8/entry"
+          ]
+        },
+        "mitochondria": {
+          "reason": {
+            "en": "Forms part of the mitochondrial inner-membrane pyruvate carrier.",
+            "ru": "Входит в состав переносчика пирувата через внутреннюю мембрану митохондрий."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/51660",
+            "https://www.uniprot.org/uniprotkb/Q9Y5U8/entry"
+          ]
+        }
+      }
     },
     "MPC2": {
       "systems": [
@@ -1098,7 +3266,57 @@
         "https://www.ncbi.nlm.nih.gov/gene/25874",
         "https://www.uniprot.org/uniprotkb/O95563/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "glucose": {
+          "reason": {
+            "en": "Connects pyruvate produced by glycolysis to oxidative metabolism.",
+            "ru": "Связывает образование пирувата при гликолизе с его окислительным обменом."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/25874",
+            "https://www.uniprot.org/uniprotkb/O95563/entry"
+          ]
+        },
+        "mitochondria": {
+          "reason": {
+            "en": "Forms part of the mitochondrial inner-membrane pyruvate carrier.",
+            "ru": "Входит в состав переносчика пирувата через внутреннюю мембрану митохондрий."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/25874",
+            "https://www.uniprot.org/uniprotkb/O95563/entry"
+          ]
+        }
+      }
+    },
+    "MTHFD1": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Interconverts folate-bound one-carbon units in the cytosol.",
+        "ru": "Обеспечивает взаимопревращение связанных с фолатом одноуглеродных фрагментов в цитозоле."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/4522",
+        "https://www.uniprot.org/uniprotkb/P11586/entry",
+        "https://search.thegencc.org/genes/HGNC:7432"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "micronutrients": {
+          "reason": {
+            "en": "Interconverts folate-bound one-carbon units in the cytosol.",
+            "ru": "Обеспечивает взаимопревращение связанных с фолатом одноуглеродных фрагментов в цитозоле."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/4522",
+            "https://www.uniprot.org/uniprotkb/P11586/entry",
+            "https://search.thegencc.org/genes/HGNC:7432"
+          ]
+        }
+      }
     },
     "MTHFD1L": {
       "systems": [
@@ -1113,7 +3331,29 @@
         "https://www.ncbi.nlm.nih.gov/gene/25902",
         "https://www.uniprot.org/uniprotkb/Q6UB35/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "mitochondria": {
+          "reason": {
+            "en": "Participates in the mitochondrial branch of one-carbon metabolism.",
+            "ru": "Участвует в митохондриальной части обмена одноуглеродных фрагментов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/25902",
+            "https://www.uniprot.org/uniprotkb/Q6UB35/entry"
+          ]
+        },
+        "micronutrients": {
+          "reason": {
+            "en": "Uses derivatives of folate as carriers of one-carbon groups.",
+            "ru": "Использует производные фолата как переносчики одноуглеродных групп."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/25902",
+            "https://www.uniprot.org/uniprotkb/Q6UB35/entry"
+          ]
+        }
+      }
     },
     "MTHFD2": {
       "systems": [
@@ -1128,7 +3368,57 @@
         "https://www.ncbi.nlm.nih.gov/gene/10797",
         "https://www.uniprot.org/uniprotkb/P13995/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "mitochondria": {
+          "reason": {
+            "en": "Participates in the mitochondrial branch of one-carbon metabolism.",
+            "ru": "Участвует в митохондриальной части обмена одноуглеродных фрагментов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/10797",
+            "https://www.uniprot.org/uniprotkb/P13995/entry"
+          ]
+        },
+        "micronutrients": {
+          "reason": {
+            "en": "Uses derivatives of folate as carriers of one-carbon groups.",
+            "ru": "Использует производные фолата как переносчики одноуглеродных групп."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/10797",
+            "https://www.uniprot.org/uniprotkb/P13995/entry"
+          ]
+        }
+      }
+    },
+    "MTTP": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Severe inherited failure of apoB lipoprotein production impairs delivery of fat-soluble vitamins, especially vitamin E.",
+        "ru": "При выраженном наследственном нарушении образования липопротеинов с апоB ухудшается доставка жирорастворимых витаминов, особенно витамина E."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/4547",
+        "https://www.uniprot.org/uniprotkb/P55157/entry",
+        "https://search.thegencc.org/genes/HGNC:7467"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "micronutrients": {
+          "reason": {
+            "en": "Severe inherited failure of apoB lipoprotein production impairs delivery of fat-soluble vitamins, especially vitamin E.",
+            "ru": "При выраженном наследственном нарушении образования липопротеинов с апоB ухудшается доставка жирорастворимых витаминов, особенно витамина E."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/4547",
+            "https://www.uniprot.org/uniprotkb/P55157/entry",
+            "https://search.thegencc.org/genes/HGNC:7467"
+          ]
+        }
+      }
     },
     "NADSYN1": {
       "systems": [
@@ -1143,6 +3433,36 @@
         "https://www.uniprot.org/uniprotkb/Q6IA69/entry"
       ],
       "positions": {}
+    },
+    "NAGS": {
+      "systems": [
+        "liver"
+      ],
+      "reason": {
+        "en": "Produces the activator that starts the hepatic urea cycle, which disposes of ammonia.",
+        "ru": "Образует активатор первой реакции цикла мочевины, с помощью которого печень обезвреживает аммиак."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/162417",
+        "https://www.uniprot.org/uniprotkb/Q8N159/entry",
+        "https://www.ncbi.nlm.nih.gov/books/NBK1217/",
+        "https://search.thegencc.org/genes/HGNC:17996"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "liver": {
+          "reason": {
+            "en": "Produces the activator that starts the hepatic urea cycle, which disposes of ammonia.",
+            "ru": "Образует активатор первой реакции цикла мочевины, с помощью которого печень обезвреживает аммиак."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/162417",
+            "https://www.uniprot.org/uniprotkb/Q8N159/entry",
+            "https://www.ncbi.nlm.nih.gov/books/NBK1217/",
+            "https://search.thegencc.org/genes/HGNC:17996"
+          ]
+        }
+      }
     },
     "NCSTN": {
       "systems": [
@@ -1171,7 +3491,29 @@
         "https://www.ncbi.nlm.nih.gov/gene/10062",
         "https://www.uniprot.org/uniprotkb/Q13133/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "lipids": {
+          "reason": {
+            "en": "The LXR-alpha receptor responds to sterols and regulates cholesterol transport.",
+            "ru": "Рецептор LXR-альфа реагирует на стеролы и регулирует транспорт холестерина."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/10062",
+            "https://www.uniprot.org/uniprotkb/Q13133/entry"
+          ]
+        },
+        "liver": {
+          "reason": {
+            "en": "Regulates expression of lipid synthesis genes in the liver.",
+            "ru": "Регулирует экспрессию генов синтеза липидов в печени."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/10062",
+            "https://www.uniprot.org/uniprotkb/Q13133/entry"
+          ]
+        }
+      }
     },
     "NRF1": {
       "systems": [
@@ -1187,6 +3529,36 @@
       ],
       "positions": {}
     },
+    "OTC": {
+      "systems": [
+        "liver"
+      ],
+      "reason": {
+        "en": "Combines ornithine with carbamoyl phosphate to form citrulline in the hepatic urea cycle.",
+        "ru": "В цикле мочевины печени соединяет орнитин с карбамоилфосфатом с образованием цитруллина."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/5009",
+        "https://www.uniprot.org/uniprotkb/P00480/entry",
+        "https://www.ncbi.nlm.nih.gov/books/NBK1217/",
+        "https://search.thegencc.org/genes/HGNC:8512"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "liver": {
+          "reason": {
+            "en": "Combines ornithine with carbamoyl phosphate to form citrulline in the hepatic urea cycle.",
+            "ru": "В цикле мочевины печени соединяет орнитин с карбамоилфосфатом с образованием цитруллина."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/5009",
+            "https://www.uniprot.org/uniprotkb/P00480/entry",
+            "https://www.ncbi.nlm.nih.gov/books/NBK1217/",
+            "https://search.thegencc.org/genes/HGNC:8512"
+          ]
+        }
+      }
+    },
     "PCSK1": {
       "systems": [
         "pancreas",
@@ -1200,7 +3572,29 @@
         "https://www.ncbi.nlm.nih.gov/gene/5122",
         "https://www.uniprot.org/uniprotkb/P29120/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "pancreas": {
+          "reason": {
+            "en": "Processes proinsulin in pancreatic endocrine cells.",
+            "ru": "Участвует в расщеплении проинсулина в эндокринных клетках поджелудочной железы."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/5122",
+            "https://www.uniprot.org/uniprotkb/P29120/entry"
+          ]
+        },
+        "glucose": {
+          "reason": {
+            "en": "Conversion of proinsulin to insulin connects PCSK1 with glucose regulation.",
+            "ru": "Участие в образовании инсулина из проинсулина связывает PCSK1 с регуляцией глюкозы."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/5122",
+            "https://www.uniprot.org/uniprotkb/P29120/entry"
+          ]
+        }
+      }
     },
     "PDHA1": {
       "systems": [
@@ -1220,6 +3614,28 @@
           "glucose",
           "mitochondria"
         ]
+      },
+      "system_evidence": {
+        "glucose": {
+          "reason": {
+            "en": "Connects glucose-derived pyruvate with acetyl-CoA production.",
+            "ru": "Связывает пируват, образующийся из глюкозы, с образованием ацетил-КоА."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/5160",
+            "https://www.uniprot.org/uniprotkb/P08559/entry"
+          ]
+        },
+        "mitochondria": {
+          "reason": {
+            "en": "Encodes a component of the mitochondrial pyruvate dehydrogenase E1 enzyme.",
+            "ru": "Кодирует часть митохондриального фермента E1 пируватдегидрогеназного комплекса."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/5160",
+            "https://www.uniprot.org/uniprotkb/P08559/entry"
+          ]
+        }
       }
     },
     "PDHB": {
@@ -1240,6 +3656,28 @@
           "glucose",
           "mitochondria"
         ]
+      },
+      "system_evidence": {
+        "glucose": {
+          "reason": {
+            "en": "Connects glucose-derived pyruvate with acetyl-CoA production.",
+            "ru": "Связывает пируват, образующийся из глюкозы, с образованием ацетил-КоА."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/5162",
+            "https://www.uniprot.org/uniprotkb/P11177/entry"
+          ]
+        },
+        "mitochondria": {
+          "reason": {
+            "en": "Encodes a component of the mitochondrial pyruvate dehydrogenase E1 enzyme.",
+            "ru": "Кодирует часть митохондриального фермента E1 пируватдегидрогеназного комплекса."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/5162",
+            "https://www.uniprot.org/uniprotkb/P11177/entry"
+          ]
+        }
       }
     },
     "PDXK": {
@@ -1256,6 +3694,40 @@
       ],
       "positions": {}
     },
+    "PHEX": {
+      "systems": [
+        "renal"
+      ],
+      "reason": {
+        "en": "In specific inherited hypophosphatemic disorders involving this gene, FGF23 signalling increases renal phosphate loss.",
+        "ru": "При определённых наследственных формах гипофосфатемии, связанных с этим геном, действие FGF23 усиливает потерю фосфата с мочой."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/5251",
+        "https://www.uniprot.org/uniprotkb/P78562/entry",
+        "https://www.ncbi.nlm.nih.gov/books/NBK279172/",
+        "https://search.thegencc.org/genes/HGNC:8918"
+      ],
+      "positions": {
+        "rs137853271": [
+          "renal"
+        ]
+      },
+      "system_evidence": {
+        "renal": {
+          "reason": {
+            "en": "In specific inherited hypophosphatemic disorders involving this gene, FGF23 signalling increases renal phosphate loss.",
+            "ru": "При определённых наследственных формах гипофосфатемии, связанных с этим геном, действие FGF23 усиливает потерю фосфата с мочой."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/5251",
+            "https://www.uniprot.org/uniprotkb/P78562/entry",
+            "https://www.ncbi.nlm.nih.gov/books/NBK279172/",
+            "https://search.thegencc.org/genes/HGNC:8918"
+          ]
+        }
+      }
+    },
     "PHOSPHO1": {
       "systems": [
         "musculoskeletal"
@@ -1271,6 +3743,70 @@
       ],
       "positions": {}
     },
+    "PIK3R1": {
+      "systems": [
+        "glucose"
+      ],
+      "reason": {
+        "en": "Participates in insulin signalling. Specific inherited changes can cause severe insulin resistance.",
+        "ru": "Участвует в передаче сигнала инсулина. Отдельные наследственные изменения могут вызывать выраженную инсулинорезистентность."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/5295",
+        "https://www.uniprot.org/uniprotkb/P27986/entry",
+        "https://search.thegencc.org/genes/HGNC:8979"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "glucose": {
+          "reason": {
+            "en": "Participates in insulin signalling. Specific inherited changes can cause severe insulin resistance.",
+            "ru": "Участвует в передаче сигнала инсулина. Отдельные наследственные изменения могут вызывать выраженную инсулинорезистентность."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/5295",
+            "https://www.uniprot.org/uniprotkb/P27986/entry",
+            "https://search.thegencc.org/genes/HGNC:8979"
+          ]
+        }
+      }
+    },
+    "PLEC": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/5339",
+        "https://search.thegencc.org/genes/HGNC:9069"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/5339",
+            "https://search.thegencc.org/genes/HGNC:9069"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0013390",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-113743",
+                "SGC-121850"
+              ]
+            }
+          ]
+        }
+      }
+    },
     "PNPO": {
       "systems": [
         "micronutrients"
@@ -1283,7 +3819,167 @@
         "https://www.ncbi.nlm.nih.gov/gene/55163",
         "https://www.uniprot.org/uniprotkb/Q9NVS9/entry"
       ],
-      "positions": {}
+      "positions": {
+        "rs550423482": [
+          "micronutrients"
+        ]
+      }
+    },
+    "POGLUT1": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/56983",
+        "https://search.thegencc.org/genes/HGNC:22954"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/56983",
+            "https://search.thegencc.org/genes/HGNC:22954"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0014977",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-113777",
+                "SGC-175642"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-105240"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "POMGNT1": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/55624",
+        "https://search.thegencc.org/genes/HGNC:19139"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/55624",
+            "https://search.thegencc.org/genes/HGNC:19139"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0013161",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-122718"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "POPDC1": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/11149",
+        "https://search.thegencc.org/genes/HGNC:1152"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/11149",
+            "https://search.thegencc.org/genes/HGNC:1152"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0014782",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-112072",
+                "SGC-175100"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-104927"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "POPDC3": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/64208",
+        "https://search.thegencc.org/genes/HGNC:17649"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/64208",
+            "https://search.thegencc.org/genes/HGNC:17649"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-107436"
+              ]
+            }
+          ]
+        }
+      }
     },
     "PPARA": {
       "systems": [
@@ -1315,7 +4011,8 @@
     },
     "PPARGC1A": {
       "systems": [
-        "mitochondria"
+        "mitochondria",
+        "glucose"
       ],
       "reason": {
         "en": "Coordinates expression of genes involved in mitochondrial energy production and biogenesis.",
@@ -1325,7 +4022,58 @@
         "https://www.ncbi.nlm.nih.gov/gene/10891",
         "https://www.uniprot.org/uniprotkb/Q9UBK2/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "glucose": {
+          "reason": {
+            "en": "Experimental studies show that this transcriptional coactivator regulates hepatic glucose production during fasting.",
+            "ru": "В экспериментальных моделях этот коактиватор регулирует образование глюкозы в печени во время голодания."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/10891",
+            "https://www.uniprot.org/uniprotkb/Q9UBK2/entry",
+            "https://pubmed.ncbi.nlm.nih.gov/11557972/"
+          ]
+        },
+        "mitochondria": {
+          "reason": {
+            "en": "Coordinates expression of genes involved in mitochondrial energy production and biogenesis.",
+            "ru": "Координирует экспрессию генов, участвующих в образовании митохондрий и выработке энергии."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/10891",
+            "https://www.uniprot.org/uniprotkb/Q9UBK2/entry"
+          ]
+        }
+      }
+    },
+    "PTPN22": {
+      "systems": [
+        "thyroid"
+      ],
+      "reason": {
+        "en": "Case-control studies assessed particular immune-regulatory variants in Graves disease. The association depends on the allele and population.",
+        "ru": "В исследованиях болезни Грейвса у пациентов и контрольных групп изучали отдельные варианты иммунной регуляции. Значение зависит от аллеля и популяции."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/26191",
+        "https://www.uniprot.org/uniprotkb/Q9Y2R2/entry",
+        "https://pubmed.ncbi.nlm.nih.gov/22968483/"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "thyroid": {
+          "reason": {
+            "en": "Case-control studies assessed particular immune-regulatory variants in Graves disease. The association depends on the allele and population.",
+            "ru": "В исследованиях болезни Грейвса у пациентов и контрольных групп изучали отдельные варианты иммунной регуляции. Значение зависит от аллеля и популяции."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/26191",
+            "https://www.uniprot.org/uniprotkb/Q9Y2R2/entry",
+            "https://pubmed.ncbi.nlm.nih.gov/22968483/"
+          ]
+        }
+      }
     },
     "QPRT": {
       "systems": [
@@ -1354,7 +4102,61 @@
         "https://www.ncbi.nlm.nih.gov/gene/5950",
         "https://www.uniprot.org/uniprotkb/P02753/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "micronutrients": {
+          "reason": {
+            "en": "Carries retinol, a form of vitamin A, in plasma.",
+            "ru": "Переносит ретинол, одну из форм витамина A, в плазме."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/5950",
+            "https://www.uniprot.org/uniprotkb/P02753/entry"
+          ]
+        },
+        "liver": {
+          "reason": {
+            "en": "Delivers retinol from liver stores to peripheral tissues.",
+            "ru": "Доставляет ретинол из запасов печени в другие ткани."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/5950",
+            "https://www.uniprot.org/uniprotkb/P02753/entry"
+          ]
+        }
+      }
+    },
+    "RET": {
+      "systems": [
+        "thyroid"
+      ],
+      "reason": {
+        "en": "Certain activating variants predispose to hereditary medullary thyroid carcinoma involving thyroid C cells.",
+        "ru": "Определённые активирующие варианты связаны с наследственным медуллярным раком щитовидной железы, который развивается из C-клеток."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/5979",
+        "https://www.uniprot.org/uniprotkb/P07949/entry",
+        "https://search.thegencc.org/genes/HGNC:9967"
+      ],
+      "positions": {
+        "rs75234356": [
+          "thyroid"
+        ]
+      },
+      "system_evidence": {
+        "thyroid": {
+          "reason": {
+            "en": "Certain activating variants predispose to hereditary medullary thyroid carcinoma involving thyroid C cells.",
+            "ru": "Определённые активирующие варианты связаны с наследственным медуллярным раком щитовидной железы, который развивается из C-клеток."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/5979",
+            "https://www.uniprot.org/uniprotkb/P07949/entry",
+            "https://search.thegencc.org/genes/HGNC:9967"
+          ]
+        }
+      }
     },
     "RPE65": {
       "systems": [
@@ -1403,6 +4205,34 @@
         ]
       }
     },
+    "RYR1": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Participates in excitation–contraction coupling in skeletal muscle. Specific variants are relevant to anaesthesia-associated malignant hyperthermia susceptibility.",
+        "ru": "Участвует в сопряжении возбуждения и сокращения скелетной мышцы. Отдельные варианты имеют значение для предрасположенности к злокачественной гипертермии при анестезии."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/6261",
+        "https://www.uniprot.org/uniprotkb/P21817/entry",
+        "https://search.thegencc.org/genes/HGNC:10483"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Participates in excitation–contraction coupling in skeletal muscle. Specific variants are relevant to anaesthesia-associated malignant hyperthermia susceptibility.",
+            "ru": "Участвует в сопряжении возбуждения и сокращения скелетной мышцы. Отдельные варианты имеют значение для предрасположенности к злокачественной гипертермии при анестезии."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/6261",
+            "https://www.uniprot.org/uniprotkb/P21817/entry",
+            "https://search.thegencc.org/genes/HGNC:10483"
+          ]
+        }
+      }
+    },
     "SARDH": {
       "systems": [
         "amino_acids"
@@ -1419,7 +4249,8 @@
     },
     "SCARB1": {
       "systems": [
-        "lipids"
+        "lipids",
+        "micronutrients"
       ],
       "reason": {
         "en": "Mediates selective uptake of cholesterol esters from HDL.",
@@ -1429,7 +4260,30 @@
         "https://www.ncbi.nlm.nih.gov/gene/949",
         "https://www.uniprot.org/uniprotkb/Q8WTV0/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "micronutrients": {
+          "reason": {
+            "en": "Experimental studies of intestinal uptake implicate SR-BI in transport of vitamin E across enterocytes.",
+            "ru": "В экспериментальных исследованиях всасывания белок SR-BI участвовал в переносе витамина E через клетки кишечника."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/949",
+            "https://www.uniprot.org/uniprotkb/Q8WTV0/entry",
+            "https://pubmed.ncbi.nlm.nih.gov/16380385/"
+          ]
+        },
+        "lipids": {
+          "reason": {
+            "en": "Mediates selective uptake of cholesterol esters from HDL.",
+            "ru": "Обеспечивает избирательное поступление эфиров холестерина из ЛПВП в клетки."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/949",
+            "https://www.uniprot.org/uniprotkb/Q8WTV0/entry"
+          ]
+        }
+      }
     },
     "SELENOP": {
       "systems": [
@@ -1473,6 +4327,273 @@
       ],
       "positions": {}
     },
+    "SGCA": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/6442",
+        "https://search.thegencc.org/genes/HGNC:10805"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/6442",
+            "https://search.thegencc.org/genes/HGNC:10805"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0011968",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-115089",
+                "SGC-115265",
+                "SGC-180100"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0011968",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-109840"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-105794"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-121011"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "SGCB": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/6443",
+        "https://search.thegencc.org/genes/HGNC:10806"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/6443",
+            "https://search.thegencc.org/genes/HGNC:10806"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0011423",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-100541",
+                "SGC-115266",
+                "SGC-180101"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0011423",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-111559"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-106196"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-121012"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "SGCD": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/6444",
+        "https://search.thegencc.org/genes/HGNC:10807"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/6444",
+            "https://search.thegencc.org/genes/HGNC:10807"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0011028",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-115267"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0011028",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-111560"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-105874"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-121013"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "SGCG": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/6445",
+        "https://search.thegencc.org/genes/HGNC:10809"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/6445",
+            "https://search.thegencc.org/genes/HGNC:10809"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0009677",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-101949",
+                "SGC-115268",
+                "SGC-180102"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0009677",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-109841"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-104876"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-121015"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "SHMT2": {
+      "systems": [
+        "amino_acids",
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Converts serine to glycine in mitochondria, transferring a one-carbon unit to folate.",
+        "ru": "Превращает серин в глицин в митохондриях и переносит одноуглеродный фрагмент на фолат."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/6472",
+        "https://www.uniprot.org/uniprotkb/P34897/entry"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "amino_acids": {
+          "reason": {
+            "en": "Converts serine to glycine in mitochondria, transferring a one-carbon unit to folate.",
+            "ru": "Превращает серин в глицин в митохондриях и переносит одноуглеродный фрагмент на фолат."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/6472",
+            "https://www.uniprot.org/uniprotkb/P34897/entry"
+          ]
+        },
+        "micronutrients": {
+          "reason": {
+            "en": "Uses a folate cofactor to carry one-carbon units during serine metabolism.",
+            "ru": "Использует фолат для переноса одноуглеродных фрагментов при обмене серина."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/6472",
+            "https://www.uniprot.org/uniprotkb/P34897/entry"
+          ]
+        }
+      }
+    },
     "SIRT3": {
       "systems": [
         "mitochondria"
@@ -1514,7 +4635,29 @@
         "https://www.ncbi.nlm.nih.gov/gene/117247",
         "https://www.uniprot.org/uniprotkb/Q8TF71/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "thyroid": {
+          "reason": {
+            "en": "Transports thyroid hormones across cell membranes.",
+            "ru": "Участвует в переносе тиреоидных гормонов через мембраны клеток."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/117247",
+            "https://www.uniprot.org/uniprotkb/Q8TF71/entry"
+          ]
+        },
+        "amino_acids": {
+          "reason": {
+            "en": "Transports aromatic amino acids across cell membranes.",
+            "ru": "Переносит ароматические аминокислоты через клеточные мембраны."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/117247",
+            "https://www.uniprot.org/uniprotkb/Q8TF71/entry"
+          ]
+        }
+      }
     },
     "SLC16A2": {
       "systems": [
@@ -1534,6 +4677,64 @@
         ]
       }
     },
+    "SLC22A5": {
+      "systems": [
+        "glucose"
+      ],
+      "reason": {
+        "en": "In primary carnitine deficiency, inadequate access to fuel from fat can cause fasting hypoketotic hypoglycaemia.",
+        "ru": "При первичном дефиците карнитина нарушение использования жиров может приводить к гипогликемии натощак с низким уровнем кетонов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/6584",
+        "https://www.uniprot.org/uniprotkb/O76082/entry",
+        "https://search.thegencc.org/genes/HGNC:10969"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "glucose": {
+          "reason": {
+            "en": "In primary carnitine deficiency, inadequate access to fuel from fat can cause fasting hypoketotic hypoglycaemia.",
+            "ru": "При первичном дефиците карнитина нарушение использования жиров может приводить к гипогликемии натощак с низким уровнем кетонов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/6584",
+            "https://www.uniprot.org/uniprotkb/O76082/entry",
+            "https://search.thegencc.org/genes/HGNC:10969"
+          ]
+        }
+      }
+    },
+    "SLC25A15": {
+      "systems": [
+        "liver"
+      ],
+      "reason": {
+        "en": "Transports ornithine into mitochondria so that the hepatic urea cycle can continue.",
+        "ru": "Доставляет орнитин в митохондрии для работы цикла мочевины в печени."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/10166",
+        "https://www.uniprot.org/uniprotkb/Q9Y619/entry",
+        "https://www.ncbi.nlm.nih.gov/books/NBK1217/",
+        "https://search.thegencc.org/genes/HGNC:10985"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "liver": {
+          "reason": {
+            "en": "Transports ornithine into mitochondria so that the hepatic urea cycle can continue.",
+            "ru": "Доставляет орнитин в митохондрии для работы цикла мочевины в печени."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/10166",
+            "https://www.uniprot.org/uniprotkb/Q9Y619/entry",
+            "https://www.ncbi.nlm.nih.gov/books/NBK1217/",
+            "https://search.thegencc.org/genes/HGNC:10985"
+          ]
+        }
+      }
+    },
     "SLC27A5": {
       "systems": [
         "liver",
@@ -1547,7 +4748,61 @@
         "https://www.ncbi.nlm.nih.gov/gene/10998",
         "https://www.uniprot.org/uniprotkb/Q9Y2P5/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "liver": {
+          "reason": {
+            "en": "Activates bile acids for further processing in hepatocytes.",
+            "ru": "Активирует желчные кислоты для дальнейших превращений в гепатоцитах."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/10998",
+            "https://www.uniprot.org/uniprotkb/Q9Y2P5/entry"
+          ]
+        },
+        "lipids": {
+          "reason": {
+            "en": "Activates fatty acids by forming acyl-CoA derivatives.",
+            "ru": "Активирует жирные кислоты с образованием ацил-КоА."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/10998",
+            "https://www.uniprot.org/uniprotkb/Q9Y2P5/entry"
+          ]
+        }
+      }
+    },
+    "SLC34A3": {
+      "systems": [
+        "renal"
+      ],
+      "reason": {
+        "en": "Encodes the NaPi-IIc transporter for phosphate reabsorption in the proximal renal tubule.",
+        "ru": "Кодирует переносчик NaPi-IIc, возвращающий фосфат из первичной мочи в кровь в проксимальном канальце почки."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/142680",
+        "https://www.uniprot.org/uniprotkb/Q8N130/entry",
+        "https://search.thegencc.org/genes/HGNC:20305"
+      ],
+      "positions": {
+        "rs199690076": [
+          "renal"
+        ]
+      },
+      "system_evidence": {
+        "renal": {
+          "reason": {
+            "en": "Encodes the NaPi-IIc transporter for phosphate reabsorption in the proximal renal tubule.",
+            "ru": "Кодирует переносчик NaPi-IIc, возвращающий фосфат из первичной мочи в кровь в проксимальном канальце почки."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/142680",
+            "https://www.uniprot.org/uniprotkb/Q8N130/entry",
+            "https://search.thegencc.org/genes/HGNC:20305"
+          ]
+        }
+      }
     },
     "SLC38A2": {
       "systems": [
@@ -1647,6 +4902,50 @@
       ],
       "positions": {}
     },
+    "TCAP": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/8557",
+        "https://search.thegencc.org/genes/HGNC:11610"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/8557",
+            "https://search.thegencc.org/genes/HGNC:11610"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0011170",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-102999",
+                "SGC-114481",
+                "SGC-121513"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-104915"
+              ]
+            }
+          ]
+        }
+      }
+    },
     "TDO2": {
       "systems": [
         "amino_acids"
@@ -1661,6 +4960,38 @@
       ],
       "positions": {}
     },
+    "TM6SF2": {
+      "systems": [
+        "lipids"
+      ],
+      "reason": {
+        "en": "The E167K variant affects hepatic lipid export. Carriers tended to have lower circulating LDL cholesterol.",
+        "ru": "Вариант E167K влияет на выведение липидов из печени. В исследованиях у носителей уровень ЛПНП в крови был в среднем ниже."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/53345",
+        "https://www.uniprot.org/uniprotkb/Q9BZW4/entry",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC3969786/"
+      ],
+      "positions": {
+        "rs58542926": [
+          "lipids"
+        ]
+      },
+      "system_evidence": {
+        "lipids": {
+          "reason": {
+            "en": "The E167K variant affects hepatic lipid export. Carriers tended to have lower circulating LDL cholesterol.",
+            "ru": "Вариант E167K влияет на выведение липидов из печени. В исследованиях у носителей уровень ЛПНП в крови был в среднем ниже."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/53345",
+            "https://www.uniprot.org/uniprotkb/Q9BZW4/entry",
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC3969786/"
+          ]
+        }
+      }
+    },
     "TMC6": {
       "systems": [
         "immune"
@@ -1674,6 +5005,236 @@
         "https://www.uniprot.org/uniprotkb/Q7Z403/entry"
       ],
       "positions": {}
+    },
+    "TNPO3": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific variants cause an inherited limb-girdle muscular dystrophy affecting proximal muscles.",
+        "ru": "Отдельные варианты связаны с наследственной поясно-конечностной мышечной дистрофией, затрагивающей проксимальные мышцы."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/23534",
+        "https://www.uniprot.org/uniprotkb/Q9Y5L0/entry",
+        "https://search.thegencc.org/genes/HGNC:17103"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific variants cause an inherited limb-girdle muscular dystrophy affecting proximal muscles.",
+            "ru": "Отдельные варианты связаны с наследственной поясно-конечностной мышечной дистрофией, затрагивающей проксимальные мышцы."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/23534",
+            "https://www.uniprot.org/uniprotkb/Q9Y5L0/entry",
+            "https://search.thegencc.org/genes/HGNC:17103"
+          ]
+        }
+      }
+    },
+    "TOR1AIP1": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/26092",
+        "https://search.thegencc.org/genes/HGNC:29456"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/26092",
+            "https://search.thegencc.org/genes/HGNC:29456"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0014900",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-111658",
+                "SGC-121704"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "TRAPPC11": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/60684",
+        "https://search.thegencc.org/genes/HGNC:25751"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/60684",
+            "https://search.thegencc.org/genes/HGNC:25751"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0014144",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-115281",
+                "SGC-122489"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0014144",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-110483",
+                "SGC-115117",
+                "SGC-177763"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-106587"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "TRIM32": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/22954",
+        "https://search.thegencc.org/genes/HGNC:16380"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/22954",
+            "https://search.thegencc.org/genes/HGNC:16380"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0009683",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-122305",
+                "SGC-189998"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0009683",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-114618",
+                "SGC-177781"
+              ]
+            },
+            {
+              "disease_id": "MONDO:0015152",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-105621"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "TSC1": {
+      "systems": [
+        "renal"
+      ],
+      "reason": {
+        "en": "In tuberous sclerosis complex, renal involvement includes angiomyolipomas and cysts. The association concerns a clinically established disorder.",
+        "ru": "При туберозном склерозе в почках могут возникать ангиомиолипомы и кисты. Эта связь относится к клинически установленному заболеванию."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/7248",
+        "https://pubmed.ncbi.nlm.nih.gov/33041968/"
+      ],
+      "positions": {}
+    },
+    "TSC2": {
+      "systems": [
+        "renal"
+      ],
+      "reason": {
+        "en": "In tuberous sclerosis complex, renal involvement includes angiomyolipomas and cysts. The association concerns a clinically established disorder.",
+        "ru": "При туберозном склерозе в почках могут возникать ангиомиолипомы и кисты. Эта связь относится к клинически установленному заболеванию."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/7249",
+        "https://pubmed.ncbi.nlm.nih.gov/33041968/"
+      ],
+      "positions": {}
+    },
+    "TTN": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+        "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/7273",
+        "https://search.thegencc.org/genes/HGNC:12403"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "musculoskeletal": {
+          "reason": {
+            "en": "Specific inherited changes in this gene have been linked to limb-girdle muscular dystrophy, which affects the muscles around the shoulders and hips.",
+            "ru": "Определённые наследственные изменения этого гена связаны с поясно-конечностной мышечной дистрофией, затрагивающей мышцы плечевого и тазового поясов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/7273",
+            "https://search.thegencc.org/genes/HGNC:12403"
+          ],
+          "assertions": [
+            {
+              "disease_id": "MONDO:0012127",
+              "inheritance": "AR",
+              "submission_ids": [
+                "SGC-114677"
+              ]
+            }
+          ]
+        }
+      }
     },
     "TTPA": {
       "systems": [
@@ -1693,6 +5254,28 @@
           "micronutrients",
           "liver"
         ]
+      },
+      "system_evidence": {
+        "micronutrients": {
+          "reason": {
+            "en": "Selects and transfers alpha-tocopherol, a form of vitamin E.",
+            "ru": "Избирательно связывает и переносит альфа-токоферол, форму витамина E."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/7274",
+            "https://www.uniprot.org/uniprotkb/P49638/entry"
+          ]
+        },
+        "liver": {
+          "reason": {
+            "en": "Promotes export of alpha-tocopherol from hepatocytes.",
+            "ru": "Участвует в выведении альфа-токоферола из гепатоцитов в кровоток."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/7274",
+            "https://www.uniprot.org/uniprotkb/P49638/entry"
+          ]
+        }
       }
     },
     "TYMS": {
@@ -1722,7 +5305,29 @@
         "https://www.ncbi.nlm.nih.gov/gene/7366",
         "https://www.uniprot.org/uniprotkb/P54855/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "liver": {
+          "reason": {
+            "en": "Glucuronidation helps the liver clear steroid metabolites.",
+            "ru": "Глюкуронирование участвует в печёночном выведении метаболитов стероидов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/7366",
+            "https://www.uniprot.org/uniprotkb/P54855/entry"
+          ]
+        },
+        "gonads": {
+          "reason": {
+            "en": "Conjugates metabolites of androgens, including testosterone derivatives.",
+            "ru": "Участвует в конъюгации метаболитов андрогенов, в том числе производных тестостерона."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/7366",
+            "https://www.uniprot.org/uniprotkb/P54855/entry"
+          ]
+        }
+      }
     },
     "UGT2B17": {
       "systems": [
@@ -1737,7 +5342,111 @@
         "https://www.ncbi.nlm.nih.gov/gene/7367",
         "https://www.uniprot.org/uniprotkb/O75795/entry"
       ],
-      "positions": {}
+      "positions": {},
+      "system_evidence": {
+        "liver": {
+          "reason": {
+            "en": "Glucuronidation helps the liver clear steroid metabolites.",
+            "ru": "Глюкуронирование участвует в печёночном выведении метаболитов стероидов."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/7367",
+            "https://www.uniprot.org/uniprotkb/O75795/entry"
+          ]
+        },
+        "gonads": {
+          "reason": {
+            "en": "Conjugates metabolites of androgens, including testosterone derivatives.",
+            "ru": "Участвует в конъюгации метаболитов андрогенов, в том числе производных тестостерона."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/7367",
+            "https://www.uniprot.org/uniprotkb/O75795/entry"
+          ]
+        }
+      }
+    },
+    "VKORC1": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Recycles vitamin K after its use in protein carboxylation.",
+        "ru": "Восстанавливает витамин K после его использования при карбоксилировании белков."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/79001",
+        "https://www.uniprot.org/uniprotkb/Q9BQB6/entry"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "micronutrients": {
+          "reason": {
+            "en": "Recycles vitamin K after its use in protein carboxylation.",
+            "ru": "Восстанавливает витамин K после его использования при карбоксилировании белков."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/79001",
+            "https://www.uniprot.org/uniprotkb/Q9BQB6/entry"
+          ]
+        }
+      }
+    },
+    "WNK1": {
+      "systems": [
+        "cardio"
+      ],
+      "reason": {
+        "en": "Regulates renal salt transport in an inherited blood-pressure pathway associated with Gordon syndrome.",
+        "ru": "Участвует в регуляции транспорта солей в почке. Нарушения этого пути при синдроме Гордона связаны с повышением давления."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/65125",
+        "https://www.uniprot.org/uniprotkb/Q9H4A3/entry",
+        "https://search.thegencc.org/genes/HGNC:14540"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "cardio": {
+          "reason": {
+            "en": "Regulates renal salt transport in an inherited blood-pressure pathway associated with Gordon syndrome.",
+            "ru": "Участвует в регуляции транспорта солей в почке. Нарушения этого пути при синдроме Гордона связаны с повышением давления."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/65125",
+            "https://www.uniprot.org/uniprotkb/Q9H4A3/entry",
+            "https://search.thegencc.org/genes/HGNC:14540"
+          ]
+        }
+      }
+    },
+    "WNK4": {
+      "systems": [
+        "cardio"
+      ],
+      "reason": {
+        "en": "Regulates renal salt transport in an inherited blood-pressure pathway associated with Gordon syndrome.",
+        "ru": "Участвует в регуляции транспорта солей в почке. Нарушения этого пути при синдроме Гордона связаны с повышением давления."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/65266",
+        "https://www.uniprot.org/uniprotkb/Q96J92/entry",
+        "https://search.thegencc.org/genes/HGNC:14544"
+      ],
+      "positions": {},
+      "system_evidence": {
+        "cardio": {
+          "reason": {
+            "en": "Regulates renal salt transport in an inherited blood-pressure pathway associated with Gordon syndrome.",
+            "ru": "Участвует в регуляции транспорта солей в почке. Нарушения этого пути при синдроме Гордона связаны с повышением давления."
+          },
+          "sources": [
+            "https://www.ncbi.nlm.nih.gov/gene/65266",
+            "https://www.uniprot.org/uniprotkb/Q96J92/entry",
+            "https://search.thegencc.org/genes/HGNC:14544"
+          ]
+        }
+      }
     },
     "WNT16": {
       "systems": [
@@ -1752,7 +5461,11 @@
         "https://www.uniprot.org/uniprotkb/Q9UBV4/entry",
         "https://pubmed.ncbi.nlm.nih.gov/22792071/"
       ],
-      "positions": {}
+      "positions": {
+        "rs2707466": [
+          "musculoskeletal"
+        ]
+      }
     }
   },
   "thematic_only": {

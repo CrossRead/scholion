@@ -249,6 +249,17 @@ class GeneticComparisonTests(TestCase):
                 self.assertFalse(r['eligible']);self.assertIn(reason,r['reasons'])
             self.assertEqual(gc.collection_reasons(spec,{'point':{'specimen':'плазма','unit':'mg/dL','method':'synthetic'}}),[])
 
+    def test_translated_units_share_an_identity_without_assuming_specimen_or_fasting(self):
+        spec = {'units': ['mmol/L'], 'specimens': ['plasma'], 'requires_fasting': True}
+        point = {'unit': 'ммоль/л'}
+        self.assertEqual(['specimen_unknown', 'fasting_unknown'],
+                         gc.collection_reasons(spec, {'point': point}))
+        self.assertIn('unit_scope', gc.collection_reasons(spec, {'point': {'unit': 'mg/dL'}}))
+        day = date.today().isoformat()
+        observation = gc.observation({'key': 'triglycerides', 'unit': 'mmol/L', 'date': day,
+                                      'series': [{'date': day, **point, 'value': 1.2}]})
+        self.assertNotIn('unit_conflict', observation['reasons'])
+
     def test_second_link_creates_its_own_event_without_duplicate_memberships(self):
         first=next(deepcopy(r) for r in gc.catalogue()['links'] if r['rsid']=='rs2231142')
         second={**first,'association_id':'synthetic:second','marker':'valine','systems':['amino_acids']}
@@ -312,7 +323,8 @@ class GeneticComparisonTests(TestCase):
         calls=[]
         def curated(key,spec,markers,scan,by_key,**kw):
             calls.extend(p['rsid'] for p in spec['positions'])
-            return {'rows':[row] if any(p['rsid']==row['rsid'] for p in spec['positions']) else []}
+            return {'rows': [row] if any(p['rsid']==row['rsid'] for p in spec['positions']) else [],
+                    'unreadable': [], 'excluded': []}
         with mock.patch.object(system_panels,'_curated_rows',side_effect=curated), \
              mock.patch.object(panel_form,'scan_for',return_value={'status':'no_genome'}):
             result=gc.system_comparisons([],{},'lipids')

@@ -21,6 +21,13 @@ class TestIntegratedReferenceBoundaries(unittest.TestCase):
         self.assertEqual(rows[1]["citation"], "Synthetic printed reference")
         self.assertTrue(all(r["refresh_status"] == "due" for r in rows))
 
+    def test_each_printed_publication_has_one_link_even_with_a_second_pubmed_url(self):
+        rows = scientific_review._review_sources([
+            "PMID:100, PMID:200, https://pubmed.ncbi.nlm.nih.gov/100/"],
+            "2026-01-01", date(2026, 1, 2))
+        self.assertEqual([row["url"] for row in rows],
+                         ["https://pubmed.ncbi.nlm.nih.gov/100/", "https://pubmed.ncbi.nlm.nih.gov/200/"])
+
     def test_reference_export_keeps_scope_and_source_derived_notice(self):
         row = {"gene": "SYNTHETIC", "reference_context": {
             "gene_function": "Synthetic function", "variant_context": "Reference association",

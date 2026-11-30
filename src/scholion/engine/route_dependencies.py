@@ -32,7 +32,7 @@ def _observe(key, by_key, rows):
         if dom["key"] == key:
             continue
         positions = (curated.get(dom["key"]) or {}).get("positions") or []
-        genes = {r.get("gene") for r in panels._base_rows(dom["key"])["rows"]}
+        genes = {r.get("gene") for r in panels._base_rows(dom["key"], include_reference=False)["rows"]}
         if not (genes & wanted_genes or {p.get("rsid") for p in positions} & wanted_positions):
             continue
         for row in panels._genetics_layer(dom, by_key).get("rows") or []:

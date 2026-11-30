@@ -63,10 +63,10 @@ function insightWindowsHTML(item){
 function insightContextHTML(item){
   const c=item.context||{}, genes=c.genetics||[], life=(c.lifestyle||[]).filter(r=>r.scope!=='patient_report');
   const links=[];
-  if(genes.length||(c.comparisons||[]).length)links.push(item.system
+  if(c.has_genetics||genes.length||(c.comparisons||[]).length)links.push(item.system
     ?`<a class="cr-btn cr-btn--s cr-btn--ghost" href="#system/${encodeURIComponent(item.system)}" data-system="${esc(item.system)}">${esc(t('system.layer.genetics'))}</a>`
     :`<a class="cr-btn cr-btn--s cr-btn--ghost" href="#" data-goto="web.tab.genome">${esc(t('web.tab.genome'))}</a>`);
-  if(life.length||c.cgm)links.push(`<a class="cr-btn cr-btn--s cr-btn--ghost" href="#" data-goto="web.tab.lifestyle">${esc(t(c.cgm?'cgm.title':'web.tab.lifestyle'))}</a>`);
+  if(c.has_lifestyle||life.length||c.cgm)links.push(`<a class="cr-btn cr-btn--s cr-btn--ghost" href="#" data-goto="web.tab.lifestyle">${esc(t(c.cgm?'cgm.title':'web.tab.lifestyle'))}</a>`);
   return links.length?`<nav class="toolbar insight-context-links" data-insight-context-links>${links.join('')}</nav>`:'';
 }
 
@@ -102,7 +102,7 @@ function attentionHTML(feed){
   return `<h2 class="cr-h2">${esc(t('insight.title'))}</h2><p class="meta">${esc(t('web.phenotype.year'))}</p>
     ${items.map(i=>attentionItemHTML(i)).join('')}
     ${followUp.length?`<h3 class="cr-h3">${esc(t('insight.repeated_fold',{n:followUp.length}))}</h3>${followUp.map(i=>attentionItemHTML(i)).join('')}`:''}
-    ${!items.length&&!followUp.length?`<p>${esc(feed?.items?.length?t('insight.highlights_empty'):t('insight.empty'))}</p>`:''}`;
+    ${!items.length&&!followUp.length?`<p>${esc((feed?.count??feed?.items?.length)?t('insight.highlights_empty'):t('insight.empty'))}</p>`:''}`;
 }
 
 function visitInsightHTML(item,index){

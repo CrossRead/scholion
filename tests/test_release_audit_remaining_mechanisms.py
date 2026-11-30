@@ -242,7 +242,7 @@ class CrossPanelRouteInputs(unittest.TestCase):
         with mock.patch.object(routes, "routes_book", return_value={"rules": rules}), \
                 mock.patch.object(system_panels, "domains", return_value=[{"key": "target"}, {"key": "source"}, {"key": "other"}]), \
                 mock.patch.object(system_panels, "_curated", return_value={"systems": {"source": {"positions": [{"rsid": "rs1"}]}}}), \
-                mock.patch.object(system_panels, "_base_rows", side_effect=lambda key: {"rows": [{"gene": "GA"}, {"gene": "GB"}] if key == "source" else []}), \
+                mock.patch.object(system_panels, "_base_rows", side_effect=lambda key, *, include_reference: {"rows": [{"gene": "GA"}, {"gene": "GB"}] if key == "source" and not include_reference else []}), \
                 mock.patch.object(system_panels, "_genetics_layer", return_value={"rows": observed}) as read:
             result = route_dependencies._observe("target", {"m": {"flag": "high"}}, [])
             self.assertEqual(len(result), 3)

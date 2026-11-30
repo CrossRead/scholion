@@ -471,7 +471,10 @@ class Handler(BaseHTTPRequestHandler):
             if p in ("/favicon.png", "/favicon-32.png", "/favicon-16.png", "/apple-touch-icon.png"):
                 return self._file(_WEB / p.lstrip("/"), "image/png")
             if p == "/api/overview":
-                return self._json(engine.overview(int(q.get("period", ["365"])[0])))
+                period = int(q.get("period", ["365"])[0])
+                if q.get("view") == ["dashboard"]:
+                    return self._json(engine.overview(period, dashboard=True))
+                return self._json(engine.overview(period))
             if p == "/api/insight-snapshot":
                 from .insight_history import review_snapshot
                 return self._json(review_snapshot())
@@ -563,6 +566,9 @@ class Handler(BaseHTTPRequestHandler):
             if p == "/api/screen":
                 return self._json(engine.screen((q.get("class") or [""])[0] or None))
             if p == "/api/systems":
+                view = q.get("view", [""])[0]
+                if view in ("navigation", "summary"):
+                    return self._json(engine.systems(view=view))
                 return self._json(engine.systems((q.get("register") or [None])[0]))
             if p == "/api/system":
                 # One system as a card; the register is the density, never

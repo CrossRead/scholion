@@ -262,6 +262,8 @@ class FocusedVisit(TableCase):
             joint['facts']['diplotype'] = _apoe_from_readings(*(r['genotype'] for r in calls))
             result = visit_focus.build(self.data, ['lipids'], [], '')
             self.assertEqual('\u03b52/\u03b53', result['systems'][0]['genetics'][0]['genotype'])
+            self.assertEqual([], result['systems'][0]['genetics'][0]['gencc'])
+            self.assertGreater(result['systems'][0]['genetics'][0]['other_gencc_count'], 0)
 
     def test_cli_invalid_focus_is_an_actionable_refusal_not_a_traceback(self):
         from contextlib import redirect_stderr, redirect_stdout
@@ -571,8 +573,11 @@ for(const unwanted of ['visit.report.plan','visit.report.response','visit.empty'
             'comparison': 'Synthetic hypothesis only', 'limitations': 'Synthetic uncertainty'}
         gene = visit_focus._reading_row({'gene': 'SYNTHETIC', 'rsid': 'rs123', 'level': 'C',
             'comparisons': [{'marker': 'other', 'eligible': True}, hypothesis]})
-        section['genetic_candidates'] = [gene]
+        repeated = {**gene, 'comparisons': [{**hypothesis, 'reference_system': 'other'}]}
+        section['genetic_candidates'] = [gene, repeated]
         rows = visit_focus._discussion_genetics(section, self.data)
+        self.assertEqual(1, len(rows[0]['visit_links']))
+        section['genetic_candidates'] = [gene]
         self.assertEqual('C', rows[0]['level'])
         self.assertEqual('hypothesis', rows[0]['visit_links'][0]['kind'])
         self.assertEqual('Synthetic uncertainty', rows[0]['visit_links'][0]['limitations'])

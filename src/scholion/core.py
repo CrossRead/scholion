@@ -1373,6 +1373,20 @@ def unit_table() -> Dict[str, Any]:
     return _read_knowledge("units.json").get("units", {})
 
 
+@memo_in_reading
+def unit_identity(surface: str) -> str:
+    """Resolve a recorded label to an unambiguous unit without converting values."""
+    if not surface or surface in unit_table():
+        return surface
+    normalized = _norm_unit(surface)
+    raw = _read_json(knowledge_path("units.json")).get("units", {})
+    matches = [key for key, spec in raw.items() if any(
+        _norm_unit(spelling) == normalized for spelling in
+        [key, *(spec.get("label") or {}).values(), *(spec.get("synonyms") or [])]
+        if isinstance(spelling, str))]
+    return matches[0] if len(matches) == 1 else surface
+
+
 def unit_label(code: str, default: str = "") -> str:
     """What to print for a UCUM code, in the current output language.
 
@@ -1382,17 +1396,7 @@ def unit_label(code: str, default: str = "") -> str:
     a number is ugly and obvious, whereas an empty string is a number with no unit
     at all, and that is a number nobody can check.
     """
-    table = unit_table()
-    entry = table.get(code) or {}
-    if not entry and code:
-        normalized = _norm_unit(code)
-        raw = _read_json(knowledge_path("units.json")).get("units", {})
-        for identity, spec in raw.items():
-            labels = spec.get("label") or {}
-            spellings = [identity, *labels.values(), *(spec.get("synonyms") or [])]
-            if any(isinstance(s, str) and _norm_unit(s) == normalized for s in spellings):
-                entry = table.get(identity) or {}
-                break
+    entry = unit_table().get(unit_identity(code)) or {}
     lbl = entry.get("label")
     if isinstance(lbl, str) and lbl:
         return lbl                       # already resolved by _read_knowledge
@@ -2640,6 +2644,7 @@ def genome_gaps() -> List[str]:
     return gaps
 
 
+@memo_in_reading
 def profile_genotypes() -> Dict[str, Dict[str, Any]]:
     """Recorded PGx/longevity observations, including duplicates and conflicts.
 

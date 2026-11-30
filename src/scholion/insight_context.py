@@ -13,22 +13,28 @@ from .i18n import t, lang
 from .trend_qualification import observation_day, _number
 
 
-def _panel_rows(system: str, markers: dict) -> list[dict]:
+def _panel_rows(system: str, markers: dict, *, catalogue_details: bool = True) -> list[dict]:
     from .engine import panel_form, system_panels
     domain = system_panels._domain(system)
     spec = (system_panels._curated().get('systems') or {}).get(system)
-    if not domain or not domain['genetic_half'] or not spec:
+    if not domain or not domain['genetic_half']:
         return []
+    spec = spec or {}
     scan = panel_form.scan_for(p.get('gene', '') for p in spec.get('positions') or [])
     scan['local_only'] = True
-    curated = system_panels._curated_rows(system, spec, domain['markers'], scan, markers, position_only=True)
+    curated = system_panels._curated_rows(system, spec, domain['markers'], scan, markers, position_only=True,
+                                          catalogue_details=catalogue_details)
     excluded = {r['gene'] for r in curated['excluded'] + curated['unreadable']}
-    return [r for r in curated['rows'] if r['gene'] not in excluded]
+    from .genetic_comparison import linked_rows
+    rows = curated['rows']
+    return [r for r in [*rows, *linked_rows(rows, markers, system, catalogue_details=catalogue_details)] if r['gene'] not in excluded]
 
 
 def _genetic_context(row: dict, markers: dict) -> dict | None:
     """A carried, read position is context; an absent allele is not a risk."""
     if row.get('read') is not True or row.get('carrier') is not True or row.get('presumed') or row.get('needs_confirmation'):
+        return None
+    if row.get('reference_system') and (not row.get('rsid') or not row.get('comparisons')):
         return None
     interpretation = row.get('interpretation') or {}
     reference = row.get('reference_context') or {}
@@ -63,6 +69,10 @@ def _genetic_context(row: dict, markers: dict) -> dict | None:
                 marker_basis={'source': joined['source'], 'mechanism': joined['summary'],
                               'knowledge': joined['knowledge'], 'status': 'complete'})
 
+    if row.get('reference_system') and joined:
+        # The source panel's personal summary may describe a different analyte.
+        result.update(personal_meaning=None, interpretation={**interpretation, 'summary': joined['summary'],
+                                                            'source': joined['source']})
     meaning = result.get('personal_meaning') or {}
     if meaning.get('summary'):
         result['summary'] = meaning['summary']
@@ -147,14 +157,15 @@ def _recorded_notes(system: str) -> list[dict]:
     return notes
 
 
-def prepare_context(items: list[dict], labs: dict, wearable: dict, phenotype: list[dict]) -> dict:
+def prepare_context(items: list[dict], labs: dict, wearable: dict, phenotype: list[dict], *,
+                    catalogue_details: bool = True) -> dict:
     """One reading per relevant curated panel; no BAM/PGS recalculation."""
     from .engine.insight_events import _event, _fact
     domains = core._read_knowledge('radar_domains.json').get('domains') or []
     membership: dict[str, str] = {}
     all_membership: dict[str, list[str]] = {}
     for domain in domains:
-        for marker in (domain.get('markers') or []) + (domain.get('panel_markers') or []):
+        for marker in (domain.get('markers') or []) + (domain.get('panel_markers') or []) + (domain.get('context_markers') or []):
             membership.setdefault(marker, domain['key'])
             all_membership.setdefault(marker, []).append(domain['key'])
     by_key = {r['key']: r for r in labs.get('markers') or []}
@@ -167,7 +178,8 @@ def prepare_context(items: list[dict], labs: dict, wearable: dict, phenotype: li
         from .genome import _prefetch_catalogue_rows
         _prefetch_catalogue_rows()
     contexts: dict[str, dict] = {}
-    panels = {system: _panel_rows(system, by_key) for system in sorted(systems)}
+    panels = {system: (_panel_rows(system, by_key) if catalogue_details else
+                       _panel_rows(system, by_key, catalogue_details=False)) for system in sorted(systems)}
     for system in sorted(systems):
         genetics = []
         rows = panels[system]
@@ -176,7 +188,7 @@ def prepare_context(items: list[dict], labs: dict, wearable: dict, phenotype: li
             if context:
                 genetics.append(context)
         from .genetic_comparison import system_comparisons
-        contexts[system] = {'comparisons': system_comparisons(rows, by_key, system), 'genetics': genetics, 'lifestyle': _lifestyle_context(phenotype, wearable, system),
+        contexts[system] = {'comparisons': system_comparisons(rows, by_key, system, complete=True), 'genetics': genetics, 'lifestyle': _lifestyle_context(phenotype, wearable, system),
                             'scope': 'recorded_context', 'causal': False}
         if system=='glucose':
             from .cgm import laboratory_context

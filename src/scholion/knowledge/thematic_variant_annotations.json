@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "updated": "2026-11-04",
+    "updated": "2026-12-01",
     "checked_on": "2026-11-04",
     "source_tier": "curated_reference",
     "clinical_snapshot": "ClinVar variant_summary 2026-11-01 and versioned RCV records",
@@ -196,8 +196,8 @@
       "pos_grch37": 7125591,
       "hgvs": "NM_000018.4(ACADVL):c.848T>C (p.Val283Ala)",
       "personal_call_supported": true,
-      "rcv": "RCV000020081.75",
-      "vcv": "VCV000021025.114",
+      "rcv": "RCV000020081.76",
+      "vcv": "VCV000021025.117",
       "classification": "Pathogenic",
       "conditions": [
         {
@@ -209,10 +209,10 @@
       "review": "reviewed by expert panel",
       "stars": 3,
       "evaluated_on": "2022-08-23",
-      "checked_on": "2026-11-04",
+      "checked_on": "2026-12-01",
       "gencc_condition_match": true,
       "sources": [
-        "https://www.ncbi.nlm.nih.gov/clinvar/RCV000020081.75/",
+        "https://www.ncbi.nlm.nih.gov/clinvar/RCV000020081.76/",
         "https://www.ncbi.nlm.nih.gov/clinvar/variation/21025/",
         "https://www.ncbi.nlm.nih.gov/snp/rs113994167"
       ]
@@ -3416,8 +3416,8 @@
       "pos_grch37": 82034933,
       "hgvs": "NM_000429.3(MAT1A):c.791G>A (p.Arg264His)",
       "personal_call_supported": true,
-      "rcv": "RCV000001267.20",
-      "vcv": "VCV000001208.54",
+      "rcv": "RCV000001267.21",
+      "vcv": "VCV000001208.56",
       "classification": "Pathogenic",
       "conditions": [
         {
@@ -3429,10 +3429,10 @@
       "review": "criteria provided, multiple submitters, no conflicts",
       "stars": 2,
       "evaluated_on": "2025-09-24",
-      "checked_on": "2026-11-04",
+      "checked_on": "2026-12-01",
       "gencc_condition_match": false,
       "sources": [
-        "https://www.ncbi.nlm.nih.gov/clinvar/RCV000001267.20/",
+        "https://www.ncbi.nlm.nih.gov/clinvar/RCV000001267.21/",
         "https://www.ncbi.nlm.nih.gov/clinvar/variation/1208/",
         "https://www.ncbi.nlm.nih.gov/snp/rs72558181"
       ]
@@ -3633,8 +3633,8 @@
       "pos_grch37": 71202902,
       "hgvs": "NM_018161.5(NADSYN1):c.1717G>A (p.Ala573Thr)",
       "personal_call_supported": true,
-      "rcv": "RCV001035449.20",
-      "vcv": "VCV000834710.59",
+      "rcv": "RCV001035449.21",
+      "vcv": "VCV000834710.60",
       "classification": "Pathogenic/Likely pathogenic",
       "conditions": [
         {
@@ -3646,10 +3646,10 @@
       "review": "criteria provided, multiple submitters, no conflicts",
       "stars": 2,
       "evaluated_on": "2023-05-10",
-      "checked_on": "2026-11-04",
+      "checked_on": "2026-12-01",
       "gencc_condition_match": true,
       "sources": [
-        "https://www.ncbi.nlm.nih.gov/clinvar/RCV001035449.20/",
+        "https://www.ncbi.nlm.nih.gov/clinvar/RCV001035449.21/",
         "https://www.ncbi.nlm.nih.gov/clinvar/variation/834710/",
         "https://www.ncbi.nlm.nih.gov/snp/rs144139747"
       ]

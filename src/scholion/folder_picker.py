@@ -5,6 +5,7 @@ import base64
 import json
 import ntpath
 import os
+from pathlib import Path
 import subprocess
 import sys
 
@@ -87,6 +88,14 @@ def choose(prompt: str) -> dict:
     return {'ok': True, 'path': path, 'manual_available': True}
 
 
+def selected_path(text: str) -> Path:
+    """Expand only the current user's home and keep explicit external folders selectable."""
+    path = Path(text.strip())
+    if path.parts and path.parts[0] == '~':
+        path = Path.home().joinpath(*path.parts[1:])
+    return path.absolute()
+
+
 def probe(path: str) -> dict:
     """Bound filesystem probing (including unavailable UNC shares) before writing.
 
@@ -96,7 +105,7 @@ def probe(path: str) -> dict:
     script = """import json,sys
 from pathlib import Path
 try:
-    p=Path(sys.argv[1]).expanduser()
+    p=Path(sys.argv[1])
     ok=p.is_dir()
     if ok: next(p.iterdir(),None)
     print(json.dumps({'ok':ok,'reason':None if ok else 'folder_not_found'}))
@@ -104,7 +113,7 @@ except (OSError,ValueError):
     print(json.dumps({'ok':False,'reason':'folder_unavailable'}))
 """
     try:
-        result = subprocess.run([sys.executable, '-c', script, path], capture_output=True,
+        result = subprocess.run([sys.executable, '-c', script, str(selected_path(path))], capture_output=True,
                                 text=True, encoding='utf-8', errors='replace', timeout=8)
         response = json.loads(result.stdout)
         if result.returncode == 0 and isinstance(response, dict) and response.get('ok') is True:

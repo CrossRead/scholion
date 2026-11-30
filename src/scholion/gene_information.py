@@ -44,7 +44,7 @@ def _texts(comment: dict) -> list[str]:
     return texts
 
 
-def reference(data: dict, identifier: str) -> dict:
+def reference(data: dict, identifier: str, accessions=None) -> dict:
     """A complete gene-level context; filtering variants never removes it."""
     checks = data.get("source_checks") or {}
     gene = (data.get("genes") or {}).get(identifier) or {}
@@ -53,7 +53,10 @@ def reference(data: dict, identifier: str) -> dict:
     ncbi = checks.get("ncbi_gene:" + str(gene.get("ncbi_id") or "")) or {}
     ncbi_data = ncbi.get("data") or {}
     observations = []
-    for accession, protein in (data.get("proteins") or {}).items():
+    proteins = data.get("proteins") or {}
+    today = date.today()
+    for accession in proteins if accessions is None else accessions:
+        protein = proteins[accession]
         if identifier not in (protein.get("gene_ids") or []):
             continue
         compared = protein.get("context_compared_on") or (data.get("_meta") or {}).get("updated")
@@ -63,7 +66,7 @@ def reference(data: dict, identifier: str) -> dict:
                 continue
             observations.append({"kind": comment.get("commentType"), "text": "\n".join(texts),
                 "provider": "UniProt", "record": accession, "release": protein.get("release"),
-                "compared_on": compared, "freshness": source_refresh_status(compared, date.today()),
+                "compared_on": compared, "freshness": source_refresh_status(compared, today),
                 "url": "https://www.uniprot.org/uniprotkb/" + accession + "/entry",
                 "publications": _publications(comment), "source_evidence": comment,
                 "scope": "gene_context_not_individual_variant_classification",
@@ -72,7 +75,7 @@ def reference(data: dict, identifier: str) -> dict:
         observations.append({"kind": "FUNCTION", "text": ncbi_data["summary"],
             "provider": "NCBI Gene", "record": str(gene.get("ncbi_id")),
             "compared_on": ncbi.get("compared_on"), "status": ncbi.get("status"),
-            "freshness": source_refresh_status(ncbi.get("compared_on"), date.today()),
+            "freshness": source_refresh_status(ncbi.get("compared_on"), today),
             "url": "https://www.ncbi.nlm.nih.gov/gene/" + str(gene.get("ncbi_id")),
             "scope": "gene_context_not_individual_variant_classification", "publications": []})
     if not any(row["kind"] == "FUNCTION" for row in observations):
@@ -85,7 +88,7 @@ def reference(data: dict, identifier: str) -> dict:
             observations.append({"kind": "FUNCTION", "text": curated["description"],
                 "provider": "Scholion curated source summary", "record": identifier,
                 "compared_on": curated.get("checked_on"),
-                "freshness": source_refresh_status(curated.get("checked_on"), date.today()),
+                "freshness": source_refresh_status(curated.get("checked_on"), today),
                 "url": curated["source"], "publications": curated.get("additional_sources") or [],
                 "scope": "curated_gene_function_not_individual_variant_classification"})
     gencc = checks.get("gencc:" + identifier) or {}
@@ -110,7 +113,7 @@ def reference(data: dict, identifier: str) -> dict:
         meta = book.get("_meta") or {}
         clinical_source = {"provider": "GenCC", "compared_on": meta.get("downloaded"),
                            "url": meta.get("source_url"), "status": "retained_snapshot"}
-    clinical_source["freshness"] = source_refresh_status(clinical_source.get("compared_on"), date.today())
+    clinical_source["freshness"] = source_refresh_status(clinical_source.get("compared_on"), today)
     return {"schema": 1, "gene_id": identifier, "symbol": gene.get("symbol"),
         "identity": {"name": identity.get("name") or ncbi_data.get("description"),
                      "locus_type": identity.get("locus_type") or ncbi_data.get("gene_type"),

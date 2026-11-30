@@ -1725,8 +1725,8 @@
    "alt": "C",
    "star": "TMC4/MBOAT7 (T = risk, the reference)",
    "note": {
-    "en": "the reference T allele is the one associated with fibrosis; alternate C; GRCh37 position not recorded — the two sources disagree",
-    "ru": "референсный аллель T ассоциирован с фиброзом; альтернативный C; позиция GRCh37 не записана — два источника расходятся"
+    "en": "The studied T allele is REF on GRCh38 and ALT on GRCh37. Interpret the observed base using the recorded assembly.",
+    "ru": "Изученный аллель T является референсным на GRCh38 и альтернативным на GRCh37. Букву в чтении сопоставляют с указанной сборкой."
    },
    "pos_grch37": 54676763,
    "assembly_alleles": {

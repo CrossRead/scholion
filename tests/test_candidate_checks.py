@@ -82,9 +82,15 @@ class CandidateChecks(unittest.TestCase):
         self.assertTrue(report['ok'], report['errors'])
         self.assertFalse(report['release_acceptance'])
         self.assertEqual(set(contract.PARITY), set(report['routes']))
-        self.assertEqual(15, len(report['families']))
-        self.assertIn('gene-review-table', report['families'])
-        self.assertIn('profile-integrity', report['families'])
+        required_families = {
+            'profile-integrity', 'mitochondrial-bam', 'mitochondrial-context',
+            'variant-reading', 'gene-review-table', 'system-gene-membership',
+            'labs-and-thresholds', 'findings', 'prescribing', 'pgs',
+            'review-and-composition', 'import-and-reconcile',
+            'wearables-phenotype-and-goals', 'derived-estimates',
+            'associations-and-insights', 'proposals-visit-and-assistant',
+        }
+        self.assertFalse(required_families.difference(report['families']))
         self.assertEqual(['mitochondria'], report['families']['mitochondrial-bam']['scenarios'])
         extra = check_registry.report(support.ROOT, {**contract.PARITY, 'GET /api/new': 'new'},
                                       contract.PLUGIN)

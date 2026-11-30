@@ -33,7 +33,7 @@ def _check(stop):
 
 def _input():
     """Only explicitly connected paths or paths belonging to the selected profile."""
-    named = os.environ.get("SCHOLION_PRS_VCF")
+    named = core.patient_source_env("SCHOLION_PRS_VCF")
     if named:
         return Path(named).expanduser()
     connected = genome.vcf_path()
@@ -45,14 +45,19 @@ def _input():
                                previous.get("stat") != _stamp(connected))
         if changed:
             return connected
-        candidates = [str(connected.parent / "scoring_sites.recomputed.vcf.gz"),
-                      str(connected.parent / "scoring_sites.vcf.gz")]
+        directory = genome.sites_directory(connected)
+        candidates = [str(directory / "scoring_sites.recomputed.vcf.gz"),
+                      str(directory / "scoring_sites.vcf.gz")]
     candidates += [old.get("last_recalculation_input_vcf"), old.get("input_vcf")]
     if connected:
         candidates.append(str(connected))
     for name in candidates:
-        if name and Path(name).expanduser().is_file():
-            return Path(name).expanduser()
+        if name and Path(name).expanduser().is_file() and core.patient_source_allowed("genome_vcf", Path(name).expanduser()):
+            path = Path(name).expanduser()
+            if connected and path != connected and core.managed_patient_sources():
+                if not core.patient_source_allowed("genome_vcf", path.parent) or not genome.matching_site_sample(connected, path):
+                    continue
+            return path
     return None
 
 
@@ -303,7 +308,8 @@ def _augment(vcf, missing, build, progress, stop, run=None):
     ref_build = sites._CHR1.get((fa.index.get("chr1") or fa.index.get("1") or (0,))[0])
     if alignment["assembly"] != build or ref_build != build:
         raise ValueError(_t("prs.recompute.build_mismatch"))
-    target = vcf.parent / "scoring_sites.recomputed.vcf.gz"
+    target = genome.sites_directory(genome.vcf_path() or vcf) / "scoring_sites.recomputed.vcf.gz"
+    target.parent.mkdir(parents=True, exist_ok=True)
     run = run or (lambda commands: _run_cancellable(commands, stop))
     per_chrom = {}
     for chrom, pos in missing:

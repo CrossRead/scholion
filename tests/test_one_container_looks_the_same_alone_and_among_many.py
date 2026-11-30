@@ -15,11 +15,13 @@ from __future__ import annotations
 import copy
 import io
 import json
+import os
 import shutil
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 import support
 from scholion import cli, contract, core, demo
@@ -61,6 +63,12 @@ class TestOneContainerAloneAndAmongMany(unittest.TestCase):
     def setUpClass(cls):
         cls.base = Path(tempfile.mkdtemp(prefix="alone_many_")).resolve()
         files = demo.build_all()
+        # Compare the same input layout on both sides. An inherited genome folder
+        # is accepted in standalone mode and deliberately ignored on a workstation.
+        isolated_settings = patch.dict(os.environ)
+        isolated_settings.start()
+        cls.addClassCleanup(isolated_settings.stop)
+        os.environ.pop("SCHOLION_GENOME_DIR", None)
         restore = support.workstation(cls.base, {})
         try:
             profile = cls.base / "legacy" / "profile"

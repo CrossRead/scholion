@@ -2588,12 +2588,16 @@ function geneticCatalogueFold(gen,card){
 
 function genTableHtml(gen,card,register){
   gen=shownGenetics(gen,register);
-  const rows=(gen.rows||[]).filter(p=>p.unit==='position'),byId=Object.fromEntries(rows.map(p=>[p.gene+'|'+p.rsid,p]));
-  const positions=items=>genePositionCards(items.map(p=>({...byId[p.gene+'|'+p.rsid],...p})),{register,showGene:true,
+  const id=p=>p.gene+'|'+p.rsid;
+  const rows=(gen.rows||[]).filter(p=>p.unit==='position'),byId=new Map(rows.map(p=>[id(p),p]));
+  const positions=items=>genePositionCards(items.map(p=>({...byId.get(id(p)),...p})),{register,showGene:true,
     rowOptions:row=>({extraHtml:levelNoteHtml(row)+routeHtml(row)+underLoadHtml(row)+ladderHtml(row)
       +(register==='clinician'?geneRowDetail(row):'')+(row.local_note?`<p class="localnote">${esc(row.local_note.text)}</p>`:'')})});
-  const grouped=new Set((gen.groups||[]).flatMap(g=>(g.members||[]).map(p=>p.gene+'|'+p.rsid)));
-  const states=(gen.positions||[]).filter(p=>!grouped.has(p.gene+'|'+p.rsid)),genes=(gen.rows||[]).filter(p=>p.unit!=='position');
+  const grouped=new Set((gen.groups||[]).flatMap(g=>(g.members||[]).map(id)));
+  const catalogue=new Map([...(gen.reference_positions||[]),...(gen.positions||[])].map(p=>[id(p),p]));
+  const states=[...catalogue].filter(([key])=>!grouped.has(key))
+    .sort(([a],[b])=>a.localeCompare(b,'en')).map(([,position])=>position);
+  const genes=(gen.rows||[]).filter(p=>p.unit!=='position');
   const groups=(gen.groups||[]).map(g=>`<details class="fold"><summary>${esc(g.label)} · ${esc(plural(g.count||0,'count.positions'))}</summary><p>${esc(g.text||g.conclusion_basis?.reason||'')}</p>${positions(g.members||[])}</details>`).join('');
   return states.length||genes.length||groups?`<div class="gene-card-list" data-genetic-catalogue-rows>${groups}${positions(states)}${genes.map(g=>geneDisplayCard(g,{register,extraHtml:[g.carrier_class_text,g.two_variants_text,g.file_says_text].filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')+(register==='clinician'?geneRowDetail(g):'')})).join('')}</div>`:'';
 }
@@ -4566,6 +4570,12 @@ async function viewGenome(root){
     ['lip',  t('web.genome.nav_lipids'), '', ()=>renderLipidGenetics(lip)||`<div class="cr-card card muted">${esc(t('web.genome.db_after_script'))}</div>`],
     ['locus',t('web.genome.nav_locus'), '', ()=>`<div class="row"><input class="cr-input" id="g-in" placeholder="${esc(t('web.genome.locus_placeholder'))}" style="flex:1 1 240px"><button class="cr-btn act" id="g-go">${esc(t('web.genome.find'))}</button></div>
       <div class="drugchips" id="g-chips"></div><div id="g-result"></div>`],
+    ['review',t('gene_review.title'),'',()=>`<section class="cr-card card">
+      <p class="cr-caption">${esc(t('gene_review.selection'))}</p>
+      <form data-gene-review class="row"><label>${esc(t('gene_review.filter'))}
+        <input class="cr-input" name="selection" maxlength="1000" autocomplete="off"></label>
+        <button class="cr-btn act" type="submit">${esc(t('gene_review.show'))}</button></form>
+      <div data-gene-review-result aria-live="polite"></div></section>`],
     ['src',  t('web.genome.nav_sources'), '', ()=>`${sb.replace('<details class="srcfoot">','<details class="srcfoot" open>')}
       <div class="so-h">${esc(t('web.genome.updates_h'))}</div>
       ${upd&&upd.can_refresh===false
@@ -4600,6 +4610,29 @@ async function viewGenome(root){
     <div id="g-card"></div>
     ${panes.filter(([id])=>id!=='panels').map(paneHtml).join('')}
     ${sb}`;
+
+  const reviewForm=$('[data-gene-review]',root);
+  const reviewResult=$('[data-gene-review-result]',root);
+  reviewForm.onsubmit=async event=>{
+    event.preventDefault();
+    const button=reviewForm.querySelector('button');
+    const query='gene=REVIEW&query='+encodeURIComponent(reviewForm.elements.selection.value);
+    button.disabled=true;
+    showLoader(reviewResult);
+    try{
+      const data=await api('/api/gene-knowledge?'+query+'&format=grid');
+      if(!viewLifecycle.current(root))return;
+      if(!data.headers)throw new Error();
+      const cells=(row,tag)=>row.map(value=>`<${tag}>${esc(value)}</${tag}>`).join('');
+      reviewResult.innerHTML=`<p class="cr-caption">${esc(data.notice)}</p>
+        ${data.unknown.length?`<p>${esc(t('gene_review.unknown'))} ${esc(data.unknown.join(', '))}</p>`:''}
+        ${data.rows.length?`<p><a class="cr-btn act" download href="/api/gene-knowledge?${esc(query)}&amp;format=xlsx">${esc(t('gene_review.download'))}</a></p>`:''}
+        <div style="overflow-x:auto"><table class="cr-table"><thead><tr>${cells(data.headers,'th')}</tr></thead>
+        <tbody>${data.rows.map(row=>`<tr>${cells(row,'td')}</tr>`).join('')}</tbody></table></div>`;
+    }catch{
+      if(viewLifecycle.current(root))reviewResult.textContent=t('gene_review.failed');
+    }finally{button.disabled=false;}
+  };
 
   const referenceBox=$('[data-reference-updates]',root);
   let referenceTimer=null, referenceRevision=0, referenceRequestRevision=0;

@@ -389,16 +389,42 @@ def statistics(gene: str) -> dict:
 def reference(gene: str, variant: str = "", *, offset: int = 0, limit: int = 10,
               kind: str = "natural", query: str = "") -> dict:
     """Return paged source knowledge; never infer the active person's phenotype."""
+    from . import gene_review_table
+    if gene.upper() == gene_review_table.TITLE:
+        return gene_review_table.report(query or variant)
     if kind not in ("natural", "experimental", "all"):
         raise ValueError("Unknown source annotation kind")
     identifier = gene_id(gene)
     data = catalogue()
     models = model_references(gene, variant)
+    if variant and kind != "experimental":
+        from .scientific_review import source_refresh_status
+        for row in gene_review_table.reference_rows():
+            if row['gene'] != gene.upper() or variant not in [row['rsid'], *row.get('aliases', [])]:
+                continue
+            freshness = source_refresh_status(row['checked_on'], date.today())
+            models.append({'id': 'review-table:' + row['rsid'], 'gene': row['gene'],
+                'variant_ids': [row['rsid']], 'kind': 'reviewed_study_context',
+                'effect': local_text(row['summary']), 'comparator': row['study_allele'],
+                'sources': row['sources'], 'checked_on': row['checked_on'], 'level': [row['level']],
+                'freshness': freshness, 'review_required': freshness != 'current',
+                'genotypes': [], 'clinical_eligibility_upgrade': False})
     needle = query.strip().casefold()
     if needle:
         models = [model for model in models if needle in " ".join(
             [model["effect"], *model["variant_ids"]]).casefold()]
     if not identifier or not data:
+        from .panel_reference import gene_function_entry
+        entry = gene_function_entry(gene)
+        if entry.get('hgnc_id') and entry.get('source') and entry.get('description'):
+            return {"schema": 1, "gene": entry['canonical_symbol'], "gene_id": entry['hgnc_id'],
+                    "variant": variant, "records": [], "models": models,
+                    "functions": [{"provider": "UniProt", "text": local_text(entry['description']),
+                                   "url": entry['source'], "compared_on": entry.get('checked_on'),
+                                   "scope": "gene_function_not_variant_effect"}],
+                    "total": 0, "offset": 0, "kind": kind, "query": query,
+                    "limit": max(1, min(int(limit), 100)), "next_offset": None,
+                    "clinical_eligibility_upgrade": False}
         return {"schema": 1, "gene": gene, "gene_id": None, "variant": variant,
                 "records": [], "models": models, "total": 0, "offset": 0,
                 "kind": kind, "query": query,
@@ -539,4 +565,7 @@ def lines(data: dict) -> list[str]:
 
 
 def report(data: dict) -> str:
+    if data.get('kind') == 'gene_review_table':
+        from .gene_review_table import render
+        return render(data)
     return "\n".join(lines(data))

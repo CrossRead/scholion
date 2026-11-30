@@ -25,6 +25,16 @@ def _names(rows: Any, key: str = "name") -> str:
 def _system_gene_row(r: Dict[str, Any], register: str) -> str:
     """One row of the genetic half — its mode first, because the three modes
     make different claims and are never printed alike."""
+    if r.get("unit") == "position" and r.get("reading") and r.get("study_match"):
+        reading = r["reading"]
+        call = (_t("system.row.genotype", genotype=reading["genotype"],
+                   confidence=reading["confidence"], depth=reading["depth"])
+                if reading["confirmed"] else _t("gene_review.no_reading"))
+        return "\n   ".join([
+            f'· **{r["gene"]} {r["rsid"]}** — {call} · Scholion {r["level"]}',
+            _t("gene_review.system_comparison", allele=r["study_allele"], match=r["study_match"]),
+            *reference_lines(r),
+        ])
     mode = _t("system.mode." + str(r.get("mode") or "unknown"))
     if r.get("unit") == "position":
         st = r.get("state") or (r.get("genotype") or {}).get("state")
@@ -63,6 +73,10 @@ def _system_gene_row(r: Dict[str, Any], register: str) -> str:
     line = "· " + head + ((" — " + "; ".join(marks)) if marks else "")
     for reference_detail in reference_lines(r):
         line += "\n   " + reference_detail
+    if r.get("study_match"):
+        line += "\n   " + _t("gene_review.system_comparison", allele=r["study_allele"], match=r["study_match"])
+        line += "\n   " + _t("reference.level", level=r["study_level"])
+        line += "\n   " + " · ".join(r["study_sources"])
     for interpretation_detail in interpretation_lines(r):
         line += "\n   " + interpretation_detail
     if route_text(r):
@@ -398,6 +412,7 @@ def system_report(r: Dict[str, Any]) -> str:
     for panel in r.get("thematic_panels") or []:
         L.append("   " + _t("thematic.list_row", label=panel["label"], key=panel["key"], n=panel["genes"]) +
                  " · scholion panel " + panel["key"])
+    references = gen.get("reference_positions") or []
     if gen.get("status") == "composed":
         base = gen.get("base") or {}
         L.append("   " + _t("system.genetics.composed",
@@ -446,7 +461,11 @@ def system_report(r: Dict[str, Any]) -> str:
             for m in g.get("members") or []:
                 if not m.get("reference_context") and (m.get("state") in ("het", "hom", "hemi") or m.get("read") is not True):
                     L.append("      " + _system_gene_row({**m, "unit": "position"}, reg).replace("\n", "\n      "))
-        for row in gen.get("rows") or []:
+        rows = gen.get("rows") or []
+        if references:
+            rows = sorted([*rows, *references], key=lambda row: (
+                row["unit"] != "position", row["gene"], row.get("rsid") or ""))
+        for row in rows:
             if row.get("unit") == "position" and row.get("rsid") in grouped:
                 continue
             L.append("   " + _system_gene_row(row, reg).replace("\n", "\n   "))
@@ -467,6 +486,8 @@ def system_report(r: Dict[str, Any]) -> str:
                             why=gen.get("why_empty") or _t("screen.why.no_panel")))
     else:
         L.append("   " + _t("screen.why.no_genetic_half"))
+    if gen.get("status") != "composed":
+        L.extend("   " + _system_gene_row(row, reg).replace("\n", "\n   ") for row in references)
     if not r.get("mitochondrial_context"):
         L += _system_polygenic(gen.get("polygenic"), reg)
     # 4 — the prescriptions acting here

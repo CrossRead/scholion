@@ -135,6 +135,8 @@ def registry() -> Dict[str, Path]:
         base = Path(root).expanduser()
         if base.is_dir():
             for d in sorted(base.iterdir()):
+                if not d.is_dir():
+                    continue
                 cid = (read(d) or {}).get("id")
                 if isinstance(cid, str) and cid not in out:
                     out[cid] = d
@@ -155,23 +157,39 @@ def path_of(cid: str) -> Path:
 
 
 # ── which container this call reads ─────────────────────────────────────────
-#: `--patient` for one command. Process-wide, set by the command line only.
-_ONE_COMMAND: Dict[str, Optional[str]] = {"id": None}
+#: `--patient` for one command. Local to the command thread, including when the CLI is embedded.
+_ONE_COMMAND = threading.local()
 
 
 def for_one_command(cid: Optional[str]) -> None:
     """`--patient <id>`: this command reads that container; the active one stays."""
     if cid is not None:
         path_of(cid)
-    _ONE_COMMAND["id"] = cid
+    _ONE_COMMAND.id = cid
+
+
+def registered_profile_home(profile: Path) -> Optional[Path]:
+    """Recognize a worker pinned by profile directory alone."""
+    folder = profile.expanduser().resolve().parent
+    if not (folder / CONTAINER_FILE).is_file():
+        return None
+    ws = workstation()
+    if any(isinstance(path, str) and Path(path).expanduser().resolve() == folder
+           for path in (ws.get("containers") or {}).values()):
+        return folder
+    root = ws.get("root")
+    if isinstance(root, str) and root and folder.parent == Path(root).expanduser().resolve() and read(folder):
+        return folder
+    return None
 
 
 def active_dir() -> Optional[Path]:
     """The folder of the container this call reads, or None for the 0.5 data directory."""
     if explicit_environment():
         return None
-    if _ONE_COMMAND["id"]:
-        return path_of(_ONE_COMMAND["id"])
+    command_id = getattr(_ONE_COMMAND, "id", None)
+    if command_id:
+        return path_of(command_id)
     cid = workstation().get("active")
     if not cid:
         return None
@@ -211,7 +229,7 @@ def identity() -> Dict[str, Any]:
               Path(repo).expanduser().resolve() if repo else
               (active_dir() or legacy_dir()).resolve())
     root = Path(repo).expanduser().resolve() if repo else (
-        legacy_dir().resolve() if profile else folder)
+        (registered_profile_home(Path(profile)) or legacy_dir().resolve()) if profile else folder)
     record = read(folder) or {}
     if record.get("lifecycle") == "erasing":
         raise ContainerError("container.lifecycle_pending", id=record.get("id"))

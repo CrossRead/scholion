@@ -31,7 +31,7 @@ CALLS = {"rsREAD": {"genotype": "AG", "confidence": "called", "depth": 30},
 TXT = {"en": "what follows", "ru": "what follows (ru)"}
 
 
-def _lookup(rsid=None, gene=None):
+def _lookup(rsid=None, gene=None, *, allow_network=True):
     return {"status": "ok", "rsid": rsid, "result": dict(CALLS.get(rsid) or {})}
 
 

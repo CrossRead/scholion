@@ -1,7 +1,7 @@
 """A local SNP confirmation must retain identity and refuse unsafe evidence."""
 from __future__ import annotations
 
-from contextlib import ExitStack
+from contextlib import ExitStack, nullcontext
 from pathlib import Path
 import subprocess
 import tempfile
@@ -9,7 +9,7 @@ import unittest
 from unittest import mock
 
 import support  # noqa: F401
-from scholion import fastalite, genome, sites
+from scholion import core, fastalite, gene_region, genome, sites
 
 
 class TestBamPositionConfirmation(unittest.TestCase):
@@ -90,3 +90,33 @@ class TestBamPositionConfirmation(unittest.TestCase):
         self.assertEqual(self.read(), {"reason": "unsupported_locus"})
         Path(str(self.bam) + ".bai").unlink()
         self.assertEqual(self.read(), {"reason": "no_index"})
+
+    def test_persisted_reference_is_private_and_bound_to_unchanged_sources(self):
+        loc = {**self.loc, "rsid": "rs100"}
+        value = self.read(gt="0/0", fmt="GT:DP:PL", values="0/0:31:0,40,80")
+        source = value["source_identity"]
+        binding = {"assembly": "GRCh38", "sample": "SYNTHETIC",
+                   "bam": {k: source[k] for k in ("path_key", "size", "mtime_ns", "ctime_ns")},
+                   "vcf": {"path_key": "synthetic"}}
+        with ExitStack() as stack:
+            stack.enter_context(mock.patch.object(core, "profile_dir", return_value=self.root))
+            stack.enter_context(mock.patch.object(core, "profile_write_lock", side_effect=nullcontext))
+            stack.enter_context(mock.patch.object(gene_region, "bam_path", return_value=self.bam))
+            stack.enter_context(mock.patch.object(genome, "available", return_value={"ready": True}))
+            stack.enter_context(mock.patch.object(genome, "resolve_rsid", return_value=loc))
+            stack.enter_context(mock.patch.object(genome, "genotype_from_vcf", return_value=None))
+            stack.enter_context(mock.patch.object(genome, "_sites_vcfs", return_value=[]))
+            bound = stack.enter_context(mock.patch.object(sites, "_reference_binding", return_value=binding))
+            verify = stack.enter_context(mock.patch.object(sites, "verify_position", return_value=value))
+            self.assertTrue(sites.save_verified_references(["rs100"])["ok"])
+            path = self.root / sites.CONFIRMED_REFERENCES
+            before = path.read_bytes()
+            if sites.os.name != "nt":
+                self.assertEqual(path.stat().st_mode & 0o077, 0)
+            row = genome._ref_evidence(loc)
+            self.assertEqual((row["genotype"], row["source"], row["depth"]), ("AA", "bam", 31))
+            verify.return_value = {"reason": "low_quality"}
+            self.assertFalse(sites.save_verified_references(["rs100"])["ok"])
+            self.assertEqual(path.read_bytes(), before)
+            bound.return_value = {**binding, "sample": "DIFFERENT"}
+            self.assertIsNone(genome._ref_evidence(loc))

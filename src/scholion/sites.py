@@ -40,6 +40,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 OUT_NAME = "loci_sites.vcf.gz"
 RECORD_NAME = "loci_sites.json"
+CONFIRMED_REFERENCES = "bam_confirmed_sites.json"
 _CANON = [str(i) for i in range(1, 23)] + ["X", "Y"]
 #: The length of chromosome 1 tells the build of an alignment apart; the header
 #: of a BAM carries it whatever the contigs are called.
@@ -59,6 +60,11 @@ def catalogue() -> Dict[str, Any]:
     thematic = core._read_knowledge_raw("thematic_variant_annotations.json")
     loci = dict(data.get("loci") or {})
     excluded = []
+    for rsid, entry in (data.get("review_loci") or {}).items():
+        if entry.get("repeat_call"):
+            excluded.append({"rsid": rsid, "gene": entry.get("gene"), "reason": "unsupported_variant_type"})
+        else:
+            loci.setdefault(rsid, entry)
     for rsid, entry in (thematic.get("variants") or {}).items():
         if rsid in loci:
             continue
@@ -74,7 +80,7 @@ def catalogue() -> Dict[str, Any]:
               for book in (data, thematic)]
     # Description/source edits do not require reading the alignment again.
     identities = {rsid: {key: row.get(key) for key in
-                        ("chrom", "pos", "pos_grch37", "ref", "alt", "assembly_alleles")}
+                        ("chrom", "pos", "pos_grch37", "ref", "alt", "assembly_alleles", "reading_alternatives")}
                   for rsid, row in loci.items()}
     fingerprint = hashlib.sha256(json.dumps(identities, sort_keys=True).encode()).hexdigest()
     return {"loci": loci, "positions": len(loci), "updated": max(stamps) or None,
@@ -110,12 +116,12 @@ def refusal(req: Optional[Dict[str, Optional[str]]] = None) -> Optional[str]:
 
 
 def out_path(vcf: Optional[str] = None) -> Optional[Path]:
-    """Beside the personal VCF — the one folder the genome reader looks in."""
+    """The same patient-specific directory used by the genome reader."""
+    from . import genome
     if vcf is None:
-        from . import genome
         found = genome.vcf_path()
         vcf = str(found) if found else None
-    return Path(vcf).parent / OUT_NAME if vcf else None
+    return genome.sites_directory(Path(vcf)) / OUT_NAME if vcf else None
 
 
 def _read_record(out: Path) -> Optional[Dict[str, Any]]:
@@ -230,11 +236,13 @@ def verify_position(loc: Dict[str, Any], assembly: str, bam: Path) -> Dict[str, 
     if why:
         return {"reason": why}
     pos = genome.locus_position(loc, assembly)
+    literal = genome._literal_snp_identity(loc, assembly)
     loc = genome.locus_alleles(loc, assembly)
     chrom = str(loc.get("chrom") or "").removeprefix("chr")
     ref, alt = loc.get("ref"), loc.get("alt")
+    multi = bool(literal and len(literal["alternatives"]) > 1)
     if (not pos or chrom not in _CANON[:22] or ref not in {"A", "C", "G", "T"}
-            or alt not in {"A", "C", "G", "T"} or ref == alt):
+            or (not multi and (alt not in {"A", "C", "G", "T"} or ref == alt))):
         return {"reason": "unsupported_locus"}
     vcf = str(inputs["vcf"])
     sample_index = genome.sample_index(vcf)
@@ -269,6 +277,7 @@ def verify_position(loc: Dict[str, Any], assembly: str, bam: Path) -> Dict[str, 
         alleles = [ref, *row["alt"].split(",")]
         gt = raw.replace("|", "/").split("/")
         if (row["ref"] != ref or len(gt) != 2
+                or (multi and gt != ["0", "0"])
                 or any(not a.isdigit() or int(a) >= len(alleles) or alleles[int(a)] not in (ref, alt)
                        for a in gt)):
             return {"reason": "no_call"}
@@ -296,10 +305,113 @@ def verify_position(loc: Dict[str, Any], assembly: str, bam: Path) -> Dict[str, 
             "depth": row["depth"], "genotype_quality": quality,
             "likelihood_gap_phred": likelihood_gap,
             "variant_identity": {"assembly": assembly, "chrom": contig, "pos": pos,
-                                 "ref": ref, "alt": alt},
+                                 "ref": ref, "alt": ",".join(literal["alternatives"]) if literal and multi else alt},
             "source_identity": {"file": bam.name, "path_key": digest(str(bam.resolve())),
                                 "revision_method": "filesystem_stat", "size": stat.st_size,
                                 "mtime_ns": stat.st_mtime_ns, "ctime_ns": stat.st_ctime_ns}}
+
+
+def _reference_binding() -> Dict[str, Any]:
+    from . import gene_region, genome
+    from .variant_readings import digest
+
+    bam, vcf = gene_region.bam_path(), genome.vcf_path()
+    if bam is None or vcf is None:
+        return {}
+    index = genome.sample_index(str(vcf))
+    samples = genome.samples_of(str(vcf))
+    assembly = genome.assembly_of(str(vcf))
+    if index is None or index >= len(samples) or assembly not in ("GRCh37", "GRCh38"):
+        return {}
+    revisions = {}
+    for key, path in (("bam", Path(bam)), ("vcf", Path(vcf))):
+        stat = path.stat()
+        revisions[key] = {"path_key": digest(str(path.resolve())), "size": stat.st_size,
+                          "mtime_ns": stat.st_mtime_ns, "ctime_ns": stat.st_ctime_ns}
+    return {"assembly": assembly, "sample": samples[index], **revisions}
+
+
+def _valid_reference(loc: Dict[str, Any], value: Dict[str, Any], binding: Dict[str, Any]) -> bool:
+    from . import genome
+
+    assembly = binding["assembly"]
+    expected = genome.locus_alleles(loc, assembly)
+    identity = value.get("variant_identity") or {}
+    source = value.get("source_identity") or {}
+    if not isinstance(identity, dict) or not isinstance(source, dict):
+        return False
+    position = genome.locus_position(loc, assembly)
+    alternatives = expected.get("reading_alternatives") or [expected.get("alt")]
+    depth = value.get("depth")
+    quality = value.get("genotype_quality")
+    if quality is None:
+        quality = value.get("likelihood_gap_phred")
+    return (value.get("source") == "bam" and value.get("confidence") == "confirmed_ref"
+            and value.get("raw_genotype") in ("0/0", "0|0") and value.get("assembly") == assembly
+            and isinstance(depth, int) and depth >= 10 and isinstance(quality, int) and quality >= 20
+            and identity.get("assembly") == assembly
+            and str(identity.get("chrom")).removeprefix("chr") == str(expected.get("chrom")).removeprefix("chr")
+            and position is not None and identity.get("pos") == position == value.get("read_pos")
+            and expected.get("ref") in ("A", "C", "G", "T") and identity.get("ref") == expected["ref"]
+            and set(str(identity.get("alt", "")).split(",")) == set(alternatives)
+            and value.get("genotype") == expected["ref"] * 2
+            and all(source.get(k) == v for k, v in binding["bam"].items()))
+
+
+def saved_reference(loc: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Read a saved 0/0 only for the same sample and unchanged source files."""
+    from . import core
+    from .i18n import t
+
+    path = core.profile_dir() / CONFIRMED_REFERENCES
+    if not path.is_file():
+        return None
+    data = core.read_profile_json(path)
+    rows = data.get("positions")
+    value = rows.get(loc.get("rsid")) if isinstance(rows, dict) else None
+    if data.get("schema") != 1 or not isinstance(value, dict):
+        return None
+    try:
+        binding = _reference_binding()
+    except OSError:
+        return None
+    if binding and binding == data.get("binding") and _valid_reference(loc, value, binding):
+        return {**value, "note": t("genome.bam_check.called"), "reference_call": True}
+    return None
+
+
+def save_verified_references(rsids: List[str]) -> Dict[str, Any]:
+    """Save a complete batch of explicitly confirmed BAM reference calls."""
+    from . import container, core, gene_region, genome
+
+    with container.pinned(), core.profile_write_lock():
+        binding = _reference_binding()
+        bam = gene_region.bam_path()
+        if not binding or bam is None or not genome.available().get("ready"):
+            return {"ok": False, "reason": "source_unavailable"}
+        path = core.profile_dir() / CONFIRMED_REFERENCES
+        saved = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        if saved and (saved.get("schema") != 1 or saved.get("binding") != binding):
+            return {"ok": False, "reason": "source_changed"}
+        rows = dict(saved.get("positions") or {})
+        checked = {}
+        for rsid in dict.fromkeys(rs.lower() for rs in rsids):
+            loc = genome.resolve_rsid(rsid, allow_network=False)
+            if loc is None:
+                return {"ok": False, "rsid": rsid, "reason": "unsupported_locus"}
+            value = verify_position(loc, binding["assembly"], Path(bam))
+            if not _valid_reference(loc, value, binding):
+                return {"ok": False, "rsid": rsid, "reason": value.get("reason", "not_confirmed_reference")}
+            current = genome.genotype_from_vcf(rsid) or {}
+            if (current.get("conflict") or (current.get("confidence") in ("called", "confirmed_ref")
+                    and current.get("genotype") != value["genotype"])):
+                return {"ok": False, "rsid": rsid, "reason": "source_disagreement"}
+            checked[rsid] = value
+        if binding != _reference_binding():
+            return {"ok": False, "reason": "source_changed"}
+        rows.update(checked)
+        core.write_json(path, {"schema": 1, "binding": binding, "positions": rows})
+        return {"ok": True, "positions": checked}
 
 
 def genotype(progress: Optional[Progress] = None, out: Optional[str] = None,

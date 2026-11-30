@@ -227,13 +227,13 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
         self._send_body(body)
 
-    def _download(self, text: str, filename: str):
-        """A text file the browser saves rather than shows (a BED for a laboratory)."""
-        raw = text.encode("utf-8")
+    def _download(self, text: str | bytes, filename: str, content_type="text/plain; charset=utf-8"):
+        """A file the browser saves rather than shows."""
+        raw = text.encode("utf-8") if isinstance(text, str) else text
         from . import container
         container.gate()
         self.send_response(200)
-        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
         self.send_header("Content-Length", str(len(raw)))
         self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
@@ -500,11 +500,20 @@ class Handler(BaseHTTPRequestHandler):
                     rsid=(q.get("rsid") or [None])[0], gene=(q.get("gene") or [None])[0]))
             if p == "/api/gene-knowledge":
                 from . import variant_annotations
-                return self._json(variant_annotations.reference(
+                result = variant_annotations.reference(
                     (q.get("gene") or [""])[0], (q.get("variant") or [""])[0],
                     offset=int((q.get("offset") or ["0"])[0]),
                     limit=int((q.get("limit") or ["20"])[0]),
-                    kind=(q.get("kind") or ["natural"])[0], query=(q.get("query") or [""])[0]))
+                    kind=(q.get("kind") or ["natural"])[0], query=(q.get("query") or [""])[0])
+                if result.get("kind") == "gene_review_table":
+                    from . import gene_review_table
+                    if (q.get("format") or [""])[0] == "xlsx":
+                        from . import gene_review_xlsx
+                        return self._download(gene_review_xlsx.workbook(result), "scholion-gene-review.xlsx",
+                                              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                    if (q.get("format") or [""])[0] == "grid":
+                        return self._json(gene_review_table.grid(result))
+                return self._json(result)
             if p == "/api/mitochondria":
                 from . import mitochondria
                 return self._json(mitochondria.report())

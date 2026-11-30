@@ -37,6 +37,8 @@ class Scenario:
 READS = (
     Scenario('gene-knowledge', ('gene-knowledge', 'COMT', '--variant', 'rs4680'), 'GET /api/gene-knowledge', {'gene': 'COMT', 'variant': 'rs4680'}, 'gene=COMT&variant=rs4680'),
     Scenario('gene-knowledge-gap', ('gene-knowledge', 'UNKNOWN'), 'GET /api/gene-knowledge', {'gene': 'UNKNOWN'}, 'gene=UNKNOWN'),
+    Scenario('gene-review-table', ('gene-knowledge', 'REVIEW', '--query', 'rs72552780'),
+             'GET /api/gene-knowledge', {'gene': 'REVIEW', 'query': 'rs72552780'}, 'gene=REVIEW&query=rs72552780'),
     Scenario('metrics', ('metrics',), 'GET /api/metrics', {}),
     Scenario('lifestyle', ('lifestyle',), 'GET /api/lifestyle', {}),
     Scenario('overview', ('overview',), 'GET /api/overview', {}),

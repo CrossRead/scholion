@@ -36,7 +36,7 @@ CALLS = {"rsHET": {"genotype": "AG", "confidence": "called", "depth": 30},
          "rsABSENT": {"genotype": "AA", "confidence": "called", "depth": 30}}
 
 
-def _lookup(rsid=None, gene=None):
+def _lookup(rsid=None, gene=None, *, allow_network=True):
     return {"status": "ok", "rsid": rsid, "result": dict(CALLS.get(rsid) or {})}
 
 

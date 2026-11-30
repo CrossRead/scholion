@@ -272,7 +272,10 @@ def _wanted_positions() -> Dict[str, List[str]]:
     """
     from . import genome
     out: Dict[str, List[str]] = {}
-    for rsid, loc in (genome.loci().get("loci") or {}).items():
+    from .panel_reference import catalogue_records
+    catalogue = genome.loci()
+    positions = {**catalogue_records(), **catalogue.get("review_loci", {}), **catalogue.get("loci", {})}
+    for rsid, loc in positions.items():
         chrom = norm_chrom(loc.get("chrom"))
         for field in ("pos", "pos_grch37"):
             pos = loc.get(field)

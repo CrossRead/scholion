@@ -464,7 +464,7 @@ def _refuse_sample(genome, personal: str) -> Dict[str, Any]:
     is what it was doing before.
     """
     names = genome.samples_of(personal)
-    want = os.environ.get("SCHOLION_GENOME_SAMPLE")
+    want = core.patient_source_env("SCHOLION_GENOME_SAMPLE")
     if not names:
         return {"status": "no_sample_column", "message": _t("acmg_scan.no_sample_column")}
     if want:

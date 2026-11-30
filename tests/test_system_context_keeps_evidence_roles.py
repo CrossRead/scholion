@@ -101,9 +101,9 @@ const r={rsid:'rsSynthetic',gene:'SYNTHETIC',chrom:'1',pos:1,level:'E',
  result:{genotype:'GG',confidence:'confirmed_ref',depth:31}};
 const html=genomeCard(r);
 assert.ok(html.includes('Known gene function')&&html.includes('GG'));
-assert.ok(html.indexOf('gene-card-description')<html.indexOf('gene-card-reading'));
+assert.ok(html.indexOf('Known gene function')<html.indexOf('gene-card-reading'));
 assert.ok(html.indexOf('GG')<html.indexOf('data-gene-annotations'));
-assert.equal((html.match(/data-gene-description/g)||[]).length,1);
+assert.ok(!html.includes('data-gene-description')); // No supported personal claim was supplied.
 """
         script = gene_card_support.javascript() + script
         completed=gene_card_support.run(script,capture_output=True,text=True,

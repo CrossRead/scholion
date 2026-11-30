@@ -116,7 +116,7 @@ class TestTwoVariantsInATwoCopyGene(unittest.TestCase):
         row = {"gene": "PAH", "finding_grade": True, "recessive_only": True, "coverage": {}}
         hits = [{"chrom": "12", "pos": 1, "alt": "A", "zygosity": "het"},
                 {"chrom": "12", "pos": 2, "alt": "T", "zygosity": "het"}]
-        with mock.patch.object(panel_form, "gene_row", lambda g, r, s: r), \
+        with mock.patch.object(panel_form, "gene_row", lambda g, r, s, **kw: r), \
                 mock.patch.object(panel_form, "bases_read", lambda g, c: (True, None)), \
                 mock.patch.object(panel_form, "read_state", lambda a, b: "read"):
             out = SP._finish_base_row(dict(row), {"status": "ok"}, {"status": "ok", "by_gene": {"PAH": hits}})
@@ -126,7 +126,7 @@ class TestTwoVariantsInATwoCopyGene(unittest.TestCase):
 
     def test_one_variant_is_still_carriership(self):
         row = {"gene": "PAH", "finding_grade": True, "recessive_only": True, "coverage": {}}
-        with mock.patch.object(panel_form, "gene_row", lambda g, r, s: r), \
+        with mock.patch.object(panel_form, "gene_row", lambda g, r, s, **kw: r), \
                 mock.patch.object(panel_form, "bases_read", lambda g, c: (True, None)), \
                 mock.patch.object(panel_form, "read_state", lambda a, b: "read"):
             out = SP._finish_base_row(dict(row), {"status": "ok"},

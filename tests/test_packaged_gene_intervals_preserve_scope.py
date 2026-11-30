@@ -13,12 +13,13 @@ class PackagedGeneIntervals(unittest.TestCase):
         from scholion import core
         rows = core._read_knowledge('gene_reference_regions.json')['genes']
         self.assertGreater(len(rows), 6000)
-        with mock.patch.object(genes, '_load_cache', return_value={}), \
+        with mock.patch.object(genes, '_load_cache', side_effect=dict), \
              mock.patch.object(genes, '_save_cache'), \
              mock.patch.object(genes, 'gff3_candidates', return_value=[]), \
              mock.patch.object(genes, 'from_ensembl', side_effect=AssertionError('offline')):
-            for gene in ('CDKN2B-AS1', 'COL6A4P1', 'ALDH4A1', 'AMT', 'A2M'):
-                row = genes.resolve(gene, allow_network=False)
+            for gene in rows:
+                row = genes.resolve(gene.upper(), allow_network=False)
+                self.assertIsNotNone(row, gene)
                 self.assertEqual(row['assembly'], 'GRCh38')
                 self.assertEqual(row['source'], 'ncbi_reference')
                 self.assertEqual(row['cds'], [])

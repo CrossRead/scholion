@@ -74,7 +74,8 @@ for(const c of cases){
   assert.equal(taq.length,1);
   assert.ok(taq[0].includes('data-gene="ANKK1"'));
   for(const card of [taq[0],cards.find(row=>row.includes('data-position="rs11174811"'))]){
-   assert.ok(card.includes(t('meaning.personal')));
+   assert.ok(card.includes(t('meaning.reference')));
+   assert.ok(!card.includes(t('meaning.personal')));
    assert.ok(card.includes('class="gene-card-genotype"'));
   }
  }

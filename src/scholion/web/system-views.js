@@ -197,11 +197,12 @@ function systemCardHtml(r){
     if((gen.excluded||[]).length) b+=`<div class="row-l muted">${esc(t('system.genetics.excluded',{genes:gen.excluded.map(e=>e.gene).join(', ')}))}</div>`;
     if((gen.refused||{}).total) b+=`<div class="row-l muted">${esc(t('system.genetics.refused',{n:gen.refused.total}))}</div>`;
     (gen.unreadable||[]).forEach(u=>{ b+=`<div class="row-l">${esc(t('system.genetics.unreadable',{gene:u.gene,reason:u.reason||'—'}))}</div>`; });
-    b+=genTableHtml(gen,r,r.register);
-    if(gen.rows_withheld_as_detail) b+=`<div class="row-l muted">${esc(t('system.row.patient_withheld',{n:gen.rows_withheld_as_detail}))}</div>`;
   }
+  b+=genTableHtml(gen,r,r.register);
+  if(gen.rows_withheld_as_detail) b+=`<div class="row-l muted">${esc(t('system.row.patient_withheld',{n:gen.rows_withheld_as_detail}))}</div>`;
   if(!r.mitochondrial_context&&!(gen.positions||[]).length) b+=systemPolygenicHtml(gen.polygenic, r.register);
-  b=summary+thematicPanelLinks(r.thematic_panels)+(b?`<details class="fold" data-genetic-catalogue><summary>${esc(t('web.system.genetics_detail'))}</summary>${b}</details>`:'');
+  b=summary+thematicPanelLinks(r.thematic_panels)
+    +(b?`<details class="fold" data-genetic-catalogue><summary>${esc(t('web.system.genetics_detail'))}</summary>${b}</details>`:'');
   layer(3,'system.layer.genetics',b);
   b=correctionRoutesHtml(r.correction_routes,r.register);
   // Not a numbered layer: the seven layers are the brief's own frame, and this

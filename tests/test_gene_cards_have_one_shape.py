@@ -34,7 +34,11 @@ for(const lang of ['en','ru']){
  assert.ok(plain.includes(t('finding.zygosity.heterozygous')));
  assert.ok(plain.indexOf(t('web.gene_card.confidence'))<plain.indexOf(t('web.gene_card.identity')));
  assert.ok(plain.indexOf(t('web.gene_card.identity'))<plain.indexOf(t('web.gene_card.reading')));
- assert.ok(plain.indexOf('Function.')<plain.indexOf(t('meaning.personal')) && plain.indexOf(t('meaning.personal'))<plain.indexOf(t('web.gene_card.reading')));
+ assert.ok(plain.indexOf('Function.')<plain.indexOf(t('meaning.reference')) && plain.indexOf(t('meaning.reference'))<plain.indexOf(t('web.gene_card.reading')));
+ assert.ok(!plain.includes(t('meaning.personal')));
+ const noReading=ScholionGeneCards.render({...base,read:false,genotype:null},options);
+ assert.ok(noReading.includes(t('web.gene_card.no_call')) && noReading.includes(t('meaning.reference')));
+ assert.ok(!noReading.includes(t('meaning.personal')) && !noReading.includes('class="gene-card-genotype"'));
  assert.ok(plain.includes(encodeURIComponent('GENE[PREF] AND 9606[taxid]')+'" target="_blank"'));
  for(const state of ['carrier_context','dominant_review','recessive_review','x_linked_review','phase_unresolved','inheritance_mixed']){
   const p={...base,personal_context:{status:state,label:'STATUS '+state,summary:'Existing personal meaning.',

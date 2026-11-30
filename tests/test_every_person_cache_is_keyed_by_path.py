@@ -41,7 +41,6 @@ KEYED = {
                                 "offline or unknown; a fact about the network, not a person"),
     "recompute._last_write": ("program", "when the progress file was last written"),
     "server._UPD": ("program", "the state of the background update of the program"),
-    "container._ONE_COMMAND": ("program", "the --patient of the running command; reset after it"),
     "container._LAZY_NAMES": ("path", "resolved container directory; only naming events witnessed "
                               "after capture, with the live ID and profile/repo paths rechecked"),
 }

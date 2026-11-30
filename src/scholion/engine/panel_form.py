@@ -141,7 +141,7 @@ def scan_for(genes: Iterable[str]) -> Dict[str, Any]:
 
 def gene_row(gene: str, entry: Optional[Dict[str, Any]] = None,
              scan: Optional[Dict[str, Any]] = None, *,
-             layers: bool = False) -> Dict[str, Any]:
+             layers: bool = False, include_reference: bool = True) -> Dict[str, Any]:
     """One gene on a list, with what this build measured about it.
 
     `variant_state` — read and matching the reference is not the same as not
@@ -161,7 +161,7 @@ def gene_row(gene: str, entry: Optional[Dict[str, Any]] = None,
     g = (gene or "").upper()
     row: Dict[str, Any] = dict(entry or {})
     row["gene"] = g
-    if not row.get("reference_context"):
+    if include_reference and not row.get("reference_context"):
         from ..panel_reference import genome_context
         context = genome_context(g, row.get("rsid") or "")
         reference = context["reference_context"]

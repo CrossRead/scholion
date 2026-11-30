@@ -13,6 +13,7 @@ import glob
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 from functools import lru_cache
@@ -95,6 +96,10 @@ def resolve_rsid(rsid: str, allow_network: bool = True, *,
     if loc:
         state("resolved", source="catalog")
         return {**loc, "rsid": rsid, "source": "catalog"}
+    review = loci().get("review_loci", {}).get(rsid)
+    if review:
+        state("resolved", source="catalog", scope="review_table")
+        return {**review, "rsid": rsid, "source": "catalog"}
     from .panel_reference import catalogue_records
     annotation = catalogue_records().get(rsid)
     if annotation:
@@ -344,15 +349,15 @@ def chosen_vcf_missing() -> Optional[str]:
 
 def _resolved_vcf() -> Optional[Path]:
     """The file the search lands on, before it is asked whose it is."""
-    env = os.environ.get("SCHOLION_GENOME_VCF")
+    env = core.patient_source_env("SCHOLION_GENOME_VCF")
     if env:
         p = Path(env).expanduser()
         return p if p.exists() else None
     picked = chosen_vcf()
-    if picked is not None:
+    if picked is not None or (core.managed_patient_sources() and core._sources_file().get("genome_vcf")):
         return picked
     hits = vcf_candidates()
-    return hits[0] if len(hits) == 1 else None
+    return hits[0] if len(hits) == 1 and core.patient_source_allowed("genome_vcf", hits[0]) else None
 
 
 def not_ours() -> Optional[Dict[str, Any]]:
@@ -419,7 +424,7 @@ def sample_index(vcf: str) -> Optional[int]:
     the person's, made with `SCHOLION_GENOME_SAMPLE`; until then nothing answers.
     """
     names = samples_of(vcf)
-    want = os.environ.get("SCHOLION_GENOME_SAMPLE")
+    want = core.patient_source_env("SCHOLION_GENOME_SAMPLE")
     if want:
         return names.index(want) if want in names else None
     return 0 if len(names) == 1 else None
@@ -629,7 +634,7 @@ def assembly_evidence(vcf: str) -> Dict[str, Any]:
     # Declared by the person beats anything we can infer. Someone who knows which
     # build their file is in should be able to say so in one variable rather than
     # be told to rewrite the header of a fifty-gigabyte file.
-    declared = os.environ.get("SCHOLION_GENOME_ASSEMBLY")
+    declared = core.patient_source_env("SCHOLION_GENOME_ASSEMBLY")
     if declared:
         return {"assembly": declared.strip(), "how": "declared"}
     head = _header_text(vcf)
@@ -957,7 +962,7 @@ def foreign_inputs() -> List[Dict[str, str]]:
     seen = set()
     for base in _search_bases():
         for hit in sorted(glob.glob(str(base / "*"))):
-            if hit in claimed or hit in seen or Path(hit).is_dir():
+            if hit in claimed or hit in seen or Path(hit).is_dir() or not core.patient_source_allowed("genome", Path(hit)):
                 continue
             low = hit.lower()
             if low.endswith(".tbi") or low.endswith(".csi"):
@@ -1210,18 +1215,18 @@ def available() -> Dict[str, Any]:
     # Task 63: several files, or several samples inside one file, is a question
     # for the person and not a coin toss. Both are carried as one shape so that
     # every consumer — CLI, web, plugin, model — meets the same field.
-    _pinned = bool(os.environ.get("SCHOLION_GENOME_VCF")) or chosen_vcf() is not None
+    _pinned = bool(core.patient_source_env("SCHOLION_GENOME_VCF")) or chosen_vcf() is not None
     candidates = vcf_candidates() if not _pinned else []
     samples = samples_of(str(vp)) if vp is not None else []
     chosen_i = sample_index(str(vp)) if vp is not None else None
     ambiguous = None
-    named = os.environ.get("SCHOLION_GENOME_SAMPLE")
+    named = core.patient_source_env("SCHOLION_GENOME_SAMPLE")
     if vp is not None and named and named not in samples:
         # An explicit choice that the file does not contain is not an ambiguity —
         # it is a typo, and answering «no genome» at it would send the person to
         # look for a file they are already holding.
         ambiguous = {"reason": "sample_not_found", "choices": list(samples),
-                     "fix": f"SCHOLION_GENOME_SAMPLE={samples[0]} scholion genome-status"
+                     "fix": f"scholion genome-status --sample {shlex.quote(samples[0])}"
                             if samples else ""}
     elif chosen_vcf_missing():
         # A choice that no longer names a file is not «no choice»: the person
@@ -1234,10 +1239,10 @@ def available() -> Dict[str, Any]:
     elif len(candidates) > 1:
         ambiguous = {"reason": "several_files",
                      "choices": [str(p) for p in candidates],
-                     "fix": f"SCHOLION_GENOME_VCF={candidates[0]} scholion genome-status"}
+                     "fix": f"scholion genome-status --vcf {shlex.quote(str(candidates[0]))}"}
     elif vp is not None and len(samples) > 1 and chosen_i is None:
         ambiguous = {"reason": "several_samples", "choices": list(samples),
-                     "fix": f"SCHOLION_GENOME_SAMPLE={samples[0]} scholion genome-status"}
+                     "fix": f"scholion genome-status --sample {shlex.quote(samples[0])}"}
     foreign = foreign_inputs()
     # The build decides whether the genomic layer may answer at all. Our catalogue
     # is in one assembly; a file called against another puts every locus half a
@@ -1802,15 +1807,38 @@ def _allele_fraction(fmt, sample, idx):
 
 
 @core.memo_in_reading
+def sites_directory(vcf: Path) -> Path:
+    """Keep generated sidecars separate when external patient files share a directory."""
+    if not core.managed_patient_sources():
+        return vcf.parent
+    from .variant_readings import digest
+    private = core.repo_dir() / "genome" / "sites" / digest(str(vcf.resolve()))
+    if private.is_dir() or not core.patient_source_allowed("genome_vcf", vcf.parent):
+        return private
+    return vcf.parent
+
+
+def matching_site_sample(main: Path, sidecar: Path) -> bool:
+    if not core.managed_patient_sources():
+        return True
+    primary, secondary = str(main), str(sidecar)
+    first, second = sample_index(primary), sample_index(secondary)
+    return (first is not None and second is not None
+            and samples_of(primary)[first] == samples_of(secondary)[second]
+            and core.patient_source_allowed("genome_vcf", sidecar))
+
+
 def _sites_vcfs() -> List[str]:
     vp = vcf_path()
     if not vp:
         return []
     out = []
+    directory = sites_directory(vp)
     for name in _SITES_FILES:
-        p = vp.parent / name
+        p = directory / name
         if p.exists() and (_have_bcftools() or Path(str(p) + ".tbi").exists()):
-            out.append(str(p))
+            if matching_site_sample(vp, p):
+                out.append(str(p))
     return out
 
 
@@ -1821,7 +1849,10 @@ def _ref_evidence(loc: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     different things and must not be conflated. Here the position is looked up in files
     called without -v; when 0/0 is there, the reference is confirmed and the depth is known.
     """
-    observations = []
+    from .sites import saved_reference
+
+    retained = saved_reference(loc)
+    observations = [retained] if retained else []
     for vcf in _sites_vcfs():
         # Each sites file answers in its OWN build, exactly as the main VCF does.
         site_loc = locus_alleles(loc, assembly_of(vcf))
@@ -1875,7 +1906,7 @@ def _ref_evidence(loc: Dict[str, Any]) -> Optional[Dict[str, Any]]:
                 "interpretation_applicable": False,
                 "conflict": {"kind": "sites_disagreement", "resolved_to": None},
                 "observations": observations, "note": _t("genome.source_conflict")}
-    selected = max(references, key=lambda r: r["depth"] if r["depth"] is not None else -1)
+    selected = retained or max(references, key=lambda r: r["depth"] if r["depth"] is not None else -1)
     return {**selected, "observations": observations}
 
 
@@ -2185,7 +2216,7 @@ def _gt_at(loc: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         if path:
             source_path = Path(path)
             if result.get("evidence_file"):
-                source_path = source_path.parent / result["evidence_file"]
+                source_path = sites_directory(source_path) / result["evidence_file"]
             try:
                 stat = source_path.stat()
                 from .variant_readings import digest
@@ -2359,6 +2390,8 @@ def _read_gt_at(loc: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         ev = _ref_evidence(catalogue_loc)
         if ev:
             if ev.get("confidence") == "conflicting_calls":
+                return ev
+            if ev.get("source") == "bam":
                 return ev
             dp = ev.get("depth")
             out = {"genotype": ev.get("genotype") or f"{ref}{ref}", "confidence": "confirmed_ref", "source": "vcf",
@@ -2683,6 +2716,7 @@ def lookup(rsid: Optional[str] = None, gene: Optional[str] = None, *, allow_netw
         from .panel_reference import catalogue_positions
         from .scientific_review import physical_position_genes
         items = [rs for rs, l in loci().get("loci", {}).items() if l.get("gene", "").upper() == gene.upper()]
+        items.extend(rs for rs, loc in loci().get("review_loci", {}).items() if loc.get("gene", "").upper() == gene.upper())
         physical = [rs for rs, symbol in physical_position_genes().items() if symbol == gene.upper()]
         items = list(dict.fromkeys(items + physical + catalogue_positions(gene)))
         if items:

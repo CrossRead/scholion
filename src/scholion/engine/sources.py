@@ -91,10 +91,16 @@ def provenance() -> Dict[str, Any]:
     cfg = core.source_config()
 
     def loc(name: str, label: str, domain: str) -> Dict[str, Any]:
-        p = core.source_path(domain)
+        try:
+            p = core.source_path(domain)
+        except core.PatientSourceConflict:
+            return {"kind": "local", "label": label, "origin": _t("store.source_patient_conflict"),
+                    "domain": domain, "folder": None, "custom": False, "updated": None, "present": False}
         folder = cfg.get(domain)
         origin = (_t("sources.chosen_folder", path=folder) if folder
                   else _t("sources.local_folder", path=f"profile/{name}"))
+        if domain == "labs" and core.conflicting_source(domain):
+            origin += " · " + _t("store.source_patient_conflict")
         return {"kind": "local", "label": label, "origin": origin, "domain": domain,
                 "folder": folder, "custom": bool(folder),
                 "updated": core.json_updated(p) or core.file_date(p), "present": p.exists()}
@@ -113,10 +119,9 @@ def provenance() -> Dict[str, Any]:
                              else _t("sources.local_folder",
                                      path=vp.parent if vp else "genome/*.vcf.gz")),
                   "updated": core.file_date(vp) if vp else None, "present": vp is not None}
-    # A genome refused because it belongs to somebody else is NOT «no genome» on
-    # this strip either: the folder is full, the file is readable, and the reason
-    # the layer is silent has to be readable from the same place the reader looks
-    # to find out where a number came from.
+    # Show a refused source next to its origin so the patient can correct it.
+    if core.conflicting_source("genome_vcf") or core.conflicting_source("genome"):
+        genome_vcf["origin"] = _t("store.source_patient_conflict")
     _not_ours = genome.not_ours()
     if _not_ours:
         genome_vcf["not_ours"] = _not_ours

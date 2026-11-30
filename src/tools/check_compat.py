@@ -68,7 +68,7 @@ ENTRYPOINTS = ["python3 -m scholion", "bin/crossread"]
 # Only our own names and the ones we promise to honour are the contract. PATH, HOME
 # and TMPDIR are read too, but they belong to the operating system: we do not get to
 # promise anything about them, so they are not in the contract.
-_ENV_READ = re.compile(r"""(?:environ\.get|getenv)\(\s*["']([A-Z][A-Z0-9_]*)["']"""
+_ENV_READ = re.compile(r"""(?:environ\.get|getenv|patient_source_env)\(\s*["']([A-Z][A-Z0-9_]*)["']"""
                        r"""|environ\[\s*["']([A-Z][A-Z0-9_]*)["']""")
 FOREIGN_ENV = {
     # Not ours by name, but the product reads it and its behaviour depends on it.

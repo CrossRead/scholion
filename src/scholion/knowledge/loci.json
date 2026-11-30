@@ -9,7 +9,7 @@
   "regions_note": "`regions` holds whole-gene windows for the alignment target. A point locus is padded from `loci` and needs nothing here; a gene lands here only when A POINT IS NOT ENOUGH — CYP2D6 is called from structural variation (Cyrius/PyPGx over the BAM), so the gene has to be in the target entire. Two entries would already be one too many: every window is a coordinate, and coordinates written twice drift. `src/ingest/fastq_to_vcf.sh` generates its BED from `loci` plus this section — it carries no table of its own.",
   "pending": "Not entered and requiring a separate tool: UGT1A1*28 (a TA repeat in the promoter — not a SNP, PyPGx or a targeted indel call is needed), CYP2D6 as a whole (structural variants — Cyrius/PyPGx on top of the BAM). CLOSED 17.08.2026 — DPYD *13 (rs55886062). It was held out because the coordinate the old script carried had never been checked against a primary source; chr1:97515787 A>C is now confirmed in dbSNP and the locus is in `loci` and in the interpretation model. The note stays instead of being deleted: what was withheld, and on what the withholding ended, is worth more than a clean list. CYP2D6 likewise now has a declared window in `regions` for the alignment target — the structural call on top of the BAM is still a separate tool. CLOSED 13.09.2026 — FADS1 rs174537 and rs174546: the coordinates were verified against Ensembl REST GRCh38 and NCBI dbSNP esummary while the radar-segment panels were composed, and both loci are in `loci` with the omega-3 conversion note the vitamins panel reads.",
   "celiac_hla_note": "The coeliac tag-SNP panel (Monsuur 2008): DQ2.5=rs2187668, DQ2.2=rs7775228+rs2395182(+rs4713586 to exclude DQ4), DQ8=rs7454108, DQ7.5=rs4639334. rs2187668 alone is NOT ENOUGH: it only sees DQ2.5 in the cis configuration. The combination DQ2.2 + DQ7.5 gives DQ2.5 in trans (the DR5/DR7 genotype) — a coeliac risk factor that a panel without rs4639334 misses (a false-negative result). Added on 14.08.2026.",
-  "updated": "2026-11-04",
+  "updated": "2026-11-30",
   "source_tier": "primary_literature",
   "assembly_secondary": "GRCh37",
   "assembly_secondary_note": {
@@ -20,7 +20,7 @@
    "en": "The position question is closed — every locus answers in both builds. Two things are not. (1) Allele orientation: rs6025, rs1065852 and rs762551 appear in a corpus GRCh37 file with REF/ALT the reverse of this catalogue's (file T>C vs catalogue C>T; G>A vs A>G; C>A vs A>C). Their GRCh37 positions here come from NCBI and Ensembl, not from that file, so the coordinates are unaffected; what is unresolved is which strand that exporter reports on, and it is left open rather than settled from one caller's output. (2) The same run also compared every GRCh38 position in this catalogue against dbSNP. It reported to the console and the console was not kept, so that comparison is not on record here — the script now writes a report file beside its output, and the next run will leave one.",
    "ru": "Вопрос о позициях закрыт — каждый локус отвечает в обеих сборках. Незакрытых два. (1) Ориентация аллелей: rs6025, rs1065852 и rs762551 встречаются в файле GRCh37 из корпуса с REF/ALT, обратными нашим (в файле T>C против C>T в каталоге; G>A против A>G; C>A против A>C). Координаты GRCh37 у них взяты из NCBI и Ensembl, а не из этого файла, так что на позиции это не влияет; неразрешено то, с какой цепи отчитывается этот экспортёр, и вопрос оставлен открытым, а не решён по выводу одного вызывателя. (2) Тот же прогон сверил и все координаты GRCh38 этого каталога с dbSNP. Он отчитался в консоль, консоль не сохранена — значит, этой сверки здесь нет на бумаге. Теперь скрипт пишет отчёт рядом с выходным файлом, и следующий прогон его оставит."
   },
-  "catalog_updated": "2026-10-05",
+  "catalog_updated": "2026-11-30",
   "grch37_unresolved": {},
   "grch37_unresolved_note": "A locus here answers in GRCh38 only, and says so: `pos_grch37` is null and the reason is above. `fill_grch37.py` cannot close it — the sources disagree, and the next attempt needs a third one, not another run. Recorded 13.09.2026 with the radar-segment panels.",
   "grch37_same_as_grch38": {
@@ -7949,6 +7949,887 @@
     "ru": "Только проверенное чтение последовательности. Эта запись координат не задаёт изученный аллель эффекта, его направление или индивидуальный риск. Обозначение гена служит справочной навигации и не доказывает механизм действия варианта."
    },
    "alt": "G"
+  }
+ },
+ "review_loci": {
+  "rs72552780": {
+   "gene": "ABCB4",
+   "chrom": "7",
+   "pos": 87453050,
+   "pos_grch37": 87082366,
+   "coordinate_source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs72552780",
+   "note": {
+    "en": "ClinVar classifies the exact p.Arg144Ter allele as pathogenic for specified ABCB4-related conditions. It introduces a premature stop. Relevance of one or two copies depends on the condition and inheritance model.",
+    "ru": "ClinVar классифицирует точный аллель p.Arg144Ter как патогенный для указанных состояний, связанных с ABCB4. Замена создаёт преждевременный стоп-кодон. Значение одной или двух копий зависит от конкретного состояния и модели наследования."
+   },
+   "ref": "G",
+   "reading_alternatives": [
+    "A",
+    "C"
+   ],
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-11-30",
+    "source_record_sha256": "1f5b3df5fb80efbaad5e51a8a64491b06e52a9beb8fa88f6d599ab06e25171b6",
+    "builds": {
+     "GRCh38": {
+      "chrom": "7",
+      "position": 87453050,
+      "reference": "G",
+      "alternatives": [
+       "A",
+       "C"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs72552780",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/7:87453050..87453050:1?content-type=application/json",
+      "sequence_reference": "G",
+      "checked_on": "2026-11-30"
+     },
+     "GRCh37": {
+      "chrom": "7",
+      "position": 87082366,
+      "reference": "G",
+      "alternatives": [
+       "A",
+       "C"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs72552780",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/7:87082366..87082366:1?content-type=application/json",
+      "sequence_reference": "G",
+      "checked_on": "2026-11-30"
+     }
+    }
+   }
+  },
+  "rs11887534": {
+   "gene": "ABCG8",
+   "chrom": "2",
+   "pos": 43839108,
+   "pos_grch37": 44066247,
+   "coordinate_source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs11887534",
+   "note": {
+    "en": "The 19His carrier group had higher odds of gallstone disease than noncarriers. ABCG8 participates in biliary cholesterol transport. The reported group odds do not give personal probability.",
+    "ru": "У носителей 19His шансы желчнокаменной болезни были выше, чем у неносителей. ABCG8 участвует в переносе холестерина в желчь. Отношение шансов в исследовании не даёт личную вероятность."
+   },
+   "ref": "G",
+   "reading_alternatives": [
+    "A",
+    "C"
+   ],
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-11-30",
+    "source_record_sha256": "5a99c6b9451556dcd8e857254065405e8a84499fcd61c62e4a7a9b2e18e8549c",
+    "builds": {
+     "GRCh38": {
+      "chrom": "2",
+      "position": 43839108,
+      "reference": "G",
+      "alternatives": [
+       "A",
+       "C"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs11887534",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/2:43839108..43839108:1?content-type=application/json",
+      "sequence_reference": "G",
+      "checked_on": "2026-11-30"
+     },
+     "GRCh37": {
+      "chrom": "2",
+      "position": 44066247,
+      "reference": "G",
+      "alternatives": [
+       "A",
+       "C"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs11887534",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/2:44066247..44066247:1?content-type=application/json",
+      "sequence_reference": "G",
+      "checked_on": "2026-11-30"
+     }
+    }
+   }
+  },
+  "rs1047891": {
+   "gene": "CPS1",
+   "chrom": "2",
+   "pos": 210675783,
+   "pos_grch37": 211540507,
+   "coordinate_source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1047891",
+   "note": {
+    "en": "The A allele was associated with higher glycine in metabolite studies, with sex-dependent effects reported at the locus. CPS1 starts the urea cycle. This association differs from CPS1 deficiency.",
+    "ru": "В исследованиях метаболитов аллель A связывался с более высоким глицином. Для локуса описана зависимость эффекта от пола. CPS1 запускает цикл мочевины. Эта ассоциация отличается от дефицита CPS1."
+   },
+   "ref": "C",
+   "reading_alternatives": [
+    "A"
+   ],
+   "alt": "A",
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-11-30",
+    "source_record_sha256": "9f6cd1a1ea049ad347002081f49fb9277f58fbae4d0905371468196fabe090e2",
+    "builds": {
+     "GRCh38": {
+      "chrom": "2",
+      "position": 210675783,
+      "reference": "C",
+      "alternatives": [
+       "A"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1047891",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/2:210675783..210675783:1?content-type=application/json",
+      "sequence_reference": "C",
+      "checked_on": "2026-11-30"
+     },
+     "GRCh37": {
+      "chrom": "2",
+      "position": 211540507,
+      "reference": "C",
+      "alternatives": [
+       "A"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1047891",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/2:211540507..211540507:1?content-type=application/json",
+      "sequence_reference": "C",
+      "checked_on": "2026-11-30"
+     }
+    }
+   }
+  },
+  "rs2781666": {
+   "gene": "ARG1",
+   "chrom": "6",
+   "pos": 131572419,
+   "pos_grch37": 131893559,
+   "coordinate_source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs2781666",
+   "note": {
+    "en": "Small asthma studies measured plasma or serum arginase activity by genotype. Results concern specific groups and do not establish a general genotype-to-activity rule.",
+    "ru": "Небольшие исследования астмы сравнивали активность аргиназы в крови между генотипами. Данные относятся к изученным группам. Универсальное соответствие генотипа и активности не установлено."
+   },
+   "ref": "G",
+   "reading_alternatives": [
+    "C",
+    "T"
+   ],
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-11-30",
+    "source_record_sha256": "5636aadf18dafe194e02ad53a2fb5db21a883d38b3a894003957ce8b5c525c96",
+    "builds": {
+     "GRCh38": {
+      "chrom": "6",
+      "position": 131572419,
+      "reference": "G",
+      "alternatives": [
+       "C",
+       "T"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs2781666",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/6:131572419..131572419:1?content-type=application/json",
+      "sequence_reference": "G",
+      "checked_on": "2026-11-30"
+     },
+     "GRCh37": {
+      "chrom": "6",
+      "position": 131893559,
+      "reference": "G",
+      "alternatives": [
+       "C",
+       "T"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs2781666",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/6:131893559..131893559:1?content-type=application/json",
+      "sequence_reference": "G",
+      "checked_on": "2026-11-30"
+     }
+    }
+   }
+  },
+  "rs33972313": {
+   "gene": "SLC23A1",
+   "chrom": "5",
+   "pos": 139379813,
+   "pos_grch37": 138715502,
+   "coordinate_source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs33972313",
+   "note": {
+    "en": "In five cohorts, the study A allele was associated with lower circulating vitamin C. SLC23A1 encodes the SVCT1 transporter.",
+    "ru": "В пяти когортах аллель A в обозначении исследования связывался с более низким витамином C в крови. SLC23A1 кодирует переносчик SVCT1."
+   },
+   "ref": "C",
+   "reading_alternatives": [
+    "A",
+    "G",
+    "T"
+   ],
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-11-30",
+    "source_record_sha256": "d6afa6c889a0cc8a2b11398f5bd80d4bd65c988b1d83d7dea838aeebff1d4766",
+    "builds": {
+     "GRCh38": {
+      "chrom": "5",
+      "position": 139379813,
+      "reference": "C",
+      "alternatives": [
+       "A",
+       "G",
+       "T"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs33972313",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/5:139379813..139379813:1?content-type=application/json",
+      "sequence_reference": "C",
+      "checked_on": "2026-11-30"
+     },
+     "GRCh37": {
+      "chrom": "5",
+      "position": 138715502,
+      "reference": "C",
+      "alternatives": [
+       "A",
+       "G",
+       "T"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs33972313",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/5:138715502..138715502:1?content-type=application/json",
+      "sequence_reference": "C",
+      "checked_on": "2026-11-30"
+     }
+    }
+   }
+  },
+  "rs1171614": {
+   "gene": "SLC16A9",
+   "chrom": "10",
+   "pos": 59709780,
+   "pos_grch37": 61469538,
+   "coordinate_source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1171614",
+   "note": {
+    "en": "In the reported metabolomics analysis, the coded T allele was associated with lower measured carnitine. This is a locus association with a measured metabolite.",
+    "ru": "В метаболомном исследовании кодируемый аллель T связывался с более низким измеренным карнитином. Это ассоциация локуса с измеренным метаболитом."
+   },
+   "ref": "T",
+   "reading_alternatives": [
+    "A",
+    "C",
+    "G"
+   ],
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-11-30",
+    "source_record_sha256": "e75078f1c8352a4dcab1c8bdc4e9931841cdb8b2d2086770c0e3c157644ffda7",
+    "builds": {
+     "GRCh38": {
+      "chrom": "10",
+      "position": 59709780,
+      "reference": "T",
+      "alternatives": [
+       "A",
+       "C",
+       "G"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1171614",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/10:59709780..59709780:1?content-type=application/json",
+      "sequence_reference": "T",
+      "checked_on": "2026-11-30"
+     },
+     "GRCh37": {
+      "chrom": "10",
+      "position": 61469538,
+      "reference": "T",
+      "alternatives": [
+       "A",
+       "C",
+       "G"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1171614",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/10:61469538..61469538:1?content-type=application/json",
+      "sequence_reference": "T",
+      "checked_on": "2026-11-30"
+     }
+    }
+   }
+  },
+  "rs7385804": {
+   "gene": "TFR2",
+   "chrom": "7",
+   "pos": 100638347,
+   "pos_grch37": 100235970,
+   "coordinate_source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs7385804",
+   "note": {
+    "en": "In the study table, the A allele was associated with higher serum iron relative to C. TFR2 participates in iron sensing in the liver.",
+    "ru": "В таблице исследования аллель A связан с более высоким сывороточным железом относительно C. TFR2 участвует в регуляции обмена железа в печени."
+   },
+   "ref": "C",
+   "reading_alternatives": [
+    "A",
+    "G"
+   ],
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-11-30",
+    "source_record_sha256": "801f38c86611a1bd8d7a092a5a74bb63c75c65cae24ede3a59df3042643a7efa",
+    "builds": {
+     "GRCh38": {
+      "chrom": "7",
+      "position": 100638347,
+      "reference": "C",
+      "alternatives": [
+       "A",
+       "G"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs7385804",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/7:100638347..100638347:1?content-type=application/json",
+      "sequence_reference": "C",
+      "checked_on": "2026-11-30"
+     },
+     "GRCh37": {
+      "chrom": "7",
+      "position": 100235970,
+      "reference": "C",
+      "alternatives": [
+       "A",
+       "G"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs7385804",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/7:100235970..100235970:1?content-type=application/json",
+      "sequence_reference": "C",
+      "checked_on": "2026-11-30"
+     }
+    }
+   }
+  },
+  "rs1535": {
+   "gene": "FADS2",
+   "chrom": "11",
+   "pos": 61830500,
+   "pos_grch37": 61597972,
+   "coordinate_source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1535",
+   "note": {
+    "en": "G was associated with lower concentrations of specific arachidonate-containing phospholipids. ALA, EPA and DHA comparisons depend on the sampled fraction and study design.",
+    "ru": "Аллель G связывался с меньшей концентрацией отдельных фосфолипидов с арахидоновой кислотой. Сравнения ALA, EPA и DHA зависят от фракции и дизайна исследования."
+   },
+   "ref": "A",
+   "reading_alternatives": [
+    "G",
+    "T"
+   ],
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-11-30",
+    "source_record_sha256": "265bcbe6ddb880cef86a30619ef5f6d92e3516e1adfebed879b679d8c19504d4",
+    "builds": {
+     "GRCh38": {
+      "chrom": "11",
+      "position": 61830500,
+      "reference": "A",
+      "alternatives": [
+       "G",
+       "T"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1535",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/11:61830500..61830500:1?content-type=application/json",
+      "sequence_reference": "A",
+      "checked_on": "2026-11-30"
+     },
+     "GRCh37": {
+      "chrom": "11",
+      "position": 61597972,
+      "reference": "A",
+      "alternatives": [
+       "G",
+       "T"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1535",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/11:61597972..61597972:1?content-type=application/json",
+      "sequence_reference": "A",
+      "checked_on": "2026-11-30"
+     }
+    }
+   }
+  },
+  "rs174575": {
+   "gene": "FADS2",
+   "chrom": "11",
+   "pos": 61834531,
+   "pos_grch37": 61602003,
+   "coordinate_source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs174575",
+   "note": {
+    "en": "G was associated with differences in PUFA profiles, including higher DGLA and lower arachidonic acid in studied groups. Results vary by age, tissue and fatty-acid fraction.",
+    "ru": "Аллель G связывался с различиями в составе ПНЖК, включая более высокую DGLA и более низкую арахидоновую кислоту в изученных группах. Результаты зависят от возраста, ткани и фракции жирных кислот."
+   },
+   "ref": "C",
+   "reading_alternatives": [
+    "G"
+   ],
+   "alt": "G",
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-11-30",
+    "source_record_sha256": "33691e1e5e5f2a943076039e937601451b11431958b005b6e6a55ec3f8e04688",
+    "builds": {
+     "GRCh38": {
+      "chrom": "11",
+      "position": 61834531,
+      "reference": "C",
+      "alternatives": [
+       "G"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs174575",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/11:61834531..61834531:1?content-type=application/json",
+      "sequence_reference": "C",
+      "checked_on": "2026-11-30"
+     },
+     "GRCh37": {
+      "chrom": "11",
+      "position": 61602003,
+      "reference": "C",
+      "alternatives": [
+       "G"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs174575",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/11:61602003..61602003:1?content-type=application/json",
+      "sequence_reference": "C",
+      "checked_on": "2026-11-30"
+     }
+    }
+   }
+  },
+  "rs2234694": {
+   "gene": "SOD1",
+   "chrom": "21",
+   "pos": 31666552,
+   "pos_grch37": 33038865,
+   "coordinate_source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs2234694",
+   "note": {
+    "en": "The study compared A/C with A/A. Lower SOD1 concentration was observed in an obesity subgroup. The data do not establish the template's C/C claim or a general SOD activity effect.",
+    "ru": "В исследовании сравнили A/C с A/A. Более низкую концентрацию SOD1 наблюдали в подгруппе с ожирением. Утверждение шаблона о C/C и общем снижении активности SOD не подтверждено."
+   },
+   "ref": "A",
+   "reading_alternatives": [
+    "C"
+   ],
+   "alt": "C",
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-11-30",
+    "source_record_sha256": "dd848bd5170e4000d3649935f3e25dd2d875212600beffa52d6231baf429fdbe",
+    "builds": {
+     "GRCh38": {
+      "chrom": "21",
+      "position": 31666552,
+      "reference": "A",
+      "alternatives": [
+       "C"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs2234694",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/21:31666552..31666552:1?content-type=application/json",
+      "sequence_reference": "A",
+      "checked_on": "2026-11-30"
+     },
+     "GRCh37": {
+      "chrom": "21",
+      "position": 33038865,
+      "reference": "A",
+      "alternatives": [
+       "C"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs2234694",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/21:33038865..33038865:1?content-type=application/json",
+      "sequence_reference": "A",
+      "checked_on": "2026-11-30"
+     }
+    }
+   }
+  },
+  "rs4880": {
+   "gene": "SOD2",
+   "chrom": "6",
+   "pos": 159692840,
+   "pos_grch37": 160113872,
+   "coordinate_source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs4880",
+   "note": {
+    "en": "Val and Ala forms differed in mitochondrial import in an experimental system. The recorded molecular comparison does not establish personal antioxidant activity.",
+    "ru": "Формы Val и Ala различались по импорту в митохондрии в экспериментальной системе. Это сравнение не устанавливает личную антиоксидантную активность."
+   },
+   "ref": "A",
+   "reading_alternatives": [
+    "G"
+   ],
+   "alt": "G",
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-11-30",
+    "source_record_sha256": "c6cf40b4d085bb8261ba1d2f32cb11bf859594a14a8d489a073b549646a476f7",
+    "builds": {
+     "GRCh38": {
+      "chrom": "6",
+      "position": 159692840,
+      "reference": "A",
+      "alternatives": [
+       "G"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs4880",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/6:159692840..159692840:1?content-type=application/json",
+      "sequence_reference": "A",
+      "checked_on": "2026-11-30"
+     },
+     "GRCh37": {
+      "chrom": "6",
+      "position": 160113872,
+      "reference": "A",
+      "alternatives": [
+       "G"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs4880",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/6:160113872..160113872:1?content-type=application/json",
+      "sequence_reference": "A",
+      "checked_on": "2026-11-30"
+     }
+    }
+   }
+  },
+  "rs1799895": {
+   "gene": "SOD3",
+   "chrom": "4",
+   "pos": 24800212,
+   "pos_grch37": 24801834,
+   "coordinate_source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1799895",
+   "note": {
+    "en": "The Gly213 form has reduced extracellular matrix binding relative to Arg213. Redistribution can raise circulating SOD3 while reducing tissue localisation.",
+    "ru": "Форма Gly213 слабее связывается с внеклеточным матриксом, чем Arg213. Перераспределение может повышать концентрацию SOD3 в крови при меньшем удержании в тканях."
+   },
+   "ref": "C",
+   "reading_alternatives": [
+    "G"
+   ],
+   "alt": "G",
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-11-30",
+    "source_record_sha256": "c3e6894e3131eba1190409c664a0c2561df57de4e5eada305fedca4315450dda",
+    "builds": {
+     "GRCh38": {
+      "chrom": "4",
+      "position": 24800212,
+      "reference": "C",
+      "alternatives": [
+       "G"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1799895",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/4:24800212..24800212:1?content-type=application/json",
+      "sequence_reference": "C",
+      "checked_on": "2026-11-30"
+     },
+     "GRCh37": {
+      "chrom": "4",
+      "position": 24801834,
+      "reference": "C",
+      "alternatives": [
+       "G"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1799895",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/4:24801834..24801834:1?content-type=application/json",
+      "sequence_reference": "C",
+      "checked_on": "2026-11-30"
+     }
+    }
+   }
+  },
+  "rs2070600": {
+   "gene": "AGER",
+   "chrom": "6",
+   "pos": 32183666,
+   "pos_grch37": 32151443,
+   "coordinate_source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs2070600",
+   "note": {
+    "en": "Ser82 was studied in relation to lower soluble RAGE in a smoking cohort and in vitro. The population and model restrict applicability.",
+    "ru": "Ser82 изучали в связи с более низким растворимым RAGE у курильщиков и в клеточном эксперименте. Применимость ограничена популяцией и экспериментальной моделью."
+   },
+   "ref": "C",
+   "reading_alternatives": [
+    "T"
+   ],
+   "alt": "T",
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-11-30",
+    "source_record_sha256": "cc01d12d2e2bf1c51f3f27fe1a0ac683c433666004314be1a5aed72ae7b40036",
+    "builds": {
+     "GRCh38": {
+      "chrom": "6",
+      "position": 32183666,
+      "reference": "C",
+      "alternatives": [
+       "T"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs2070600",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/6:32183666..32183666:1?content-type=application/json",
+      "sequence_reference": "C",
+      "checked_on": "2026-11-30"
+     },
+     "GRCh37": {
+      "chrom": "6",
+      "position": 32151443,
+      "reference": "C",
+      "alternatives": [
+       "T"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs2070600",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/6:32151443..32151443:1?content-type=application/json",
+      "sequence_reference": "C",
+      "checked_on": "2026-11-30"
+     }
+    }
+   }
+  },
+  "rs1799750": {
+   "gene": "MMP1",
+   "chrom": "11",
+   "pos": 102799764,
+   "pos_grch37": 102670495,
+   "coordinate_source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1799750",
+   "note": {
+    "en": "The extra G created an ETS binding site and increased promoter transcription in reporter experiments compared with 1G. A clinical disease effect is not established by these experiments.",
+    "ru": "Дополнительный G создавал участок связывания ETS и усиливал транскрипцию в репортёрном эксперименте по сравнению с 1G. Эти эксперименты не устанавливают клинический эффект."
+   },
+   "ref": "TC",
+   "alt": "T",
+   "repeat_call": {
+    "reference": "TCCT",
+    "alleles": {
+     "TCCT": "2G",
+     "TCT": "1G"
+    }
+   }
+  },
+  "rs1979277": {
+   "gene": "SHMT1",
+   "chrom": "17",
+   "pos": 18328782,
+   "pos_grch37": 18232096,
+   "coordinate_source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1979277",
+   "note": {
+    "en": "Leu474Phe is a studied one-carbon metabolism variant. The cited human study examined neural-tube defects. It does not support assigning a personal homocysteine direction from the genotype.",
+    "ru": "Leu474Phe — изучаемый вариант одноуглеродного обмена. Указанное исследование людей касалось дефектов нервной трубки. Направление изменения личного гомоцистеина по генотипу из него не следует."
+   },
+   "ref": "G",
+   "reading_alternatives": [
+    "A",
+    "T"
+   ],
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-11-30",
+    "source_record_sha256": "99617c9ed3de53d69244c914f6ae5a29677e24fbb796f305a7a8f0384896d112",
+    "builds": {
+     "GRCh38": {
+      "chrom": "17",
+      "position": 18328782,
+      "reference": "G",
+      "alternatives": [
+       "A",
+       "T"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1979277",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/17:18328782..18328782:1?content-type=application/json",
+      "sequence_reference": "G",
+      "checked_on": "2026-11-30"
+     },
+     "GRCh37": {
+      "chrom": "17",
+      "position": 18232096,
+      "reference": "G",
+      "alternatives": [
+       "A",
+       "T"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1979277",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/17:18232096..18232096:1?content-type=application/json",
+      "sequence_reference": "G",
+      "checked_on": "2026-11-30"
+     }
+    }
+   }
+  },
+  "rs1137101": {
+   "gene": "LEPR",
+   "chrom": "1",
+   "pos": 65592830,
+   "pos_grch37": 66058513,
+   "coordinate_source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1137101",
+   "note": {
+    "en": "Results for Q223R differ across studies and subgroups. One study found lower odds of obesity for 223Arg genotypes only in women taking atypical antipsychotics.",
+    "ru": "Результаты по Q223R различаются между исследованиями и подгруппами. В одной работе меньшие шансы ожирения у генотипов с 223Arg наблюдали только у женщин, принимавших атипичные антипсихотики."
+   },
+   "ref": "A",
+   "reading_alternatives": [
+    "G",
+    "T"
+   ],
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-11-30",
+    "source_record_sha256": "f59f4e6e53efdfbeb81f87a8762ff7a0985d2b8c2311e247080208e5ff1497ab",
+    "builds": {
+     "GRCh38": {
+      "chrom": "1",
+      "position": 65592830,
+      "reference": "A",
+      "alternatives": [
+       "G",
+       "T"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1137101",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/1:65592830..65592830:1?content-type=application/json",
+      "sequence_reference": "A",
+      "checked_on": "2026-11-30"
+     },
+     "GRCh37": {
+      "chrom": "1",
+      "position": 66058513,
+      "reference": "A",
+      "alternatives": [
+       "G",
+       "T"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs1137101",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/1:66058513..66058513:1?content-type=application/json",
+      "sequence_reference": "A",
+      "checked_on": "2026-11-30"
+     }
+    }
+   }
+  },
+  "rs4746": {
+   "gene": "GLO1",
+   "chrom": "6",
+   "pos": 38682852,
+   "pos_grch37": 38650628,
+   "coordinate_source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs4746",
+   "note": {
+    "en": "In cell models, the Glu111 form showed lower glyoxalase activity than the Ala111 form, with higher methylglyoxal in the model. The study's allele letters refer to the coding strand.",
+    "ru": "В клеточных моделях форма Glu111 показала меньшую активность глиоксалазы по сравнению с Ala111. В модели наблюдалось накопление метилглиоксаля. Буквы аллелей в статье относятся к кодирующей цепи."
+   },
+   "ref": "T",
+   "reading_alternatives": [
+    "A",
+    "G"
+   ],
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-11-30",
+    "source_record_sha256": "c0b962fbe8dbc10688c0eaa5c2df9b23906f1d9ae6ed2eda16ae967bfee1f429",
+    "builds": {
+     "GRCh38": {
+      "chrom": "6",
+      "position": 38682852,
+      "reference": "T",
+      "alternatives": [
+       "A",
+       "G"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs4746",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/6:38682852..38682852:1?content-type=application/json",
+      "sequence_reference": "T",
+      "checked_on": "2026-11-30"
+     },
+     "GRCh37": {
+      "chrom": "6",
+      "position": 38650628,
+      "reference": "T",
+      "alternatives": [
+       "A",
+       "G"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs4746",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/6:38650628..38650628:1?content-type=application/json",
+      "sequence_reference": "T",
+      "checked_on": "2026-11-30"
+     }
+    }
+   }
+  },
+  "rs2736100": {
+   "gene": "TERT",
+   "chrom": "5",
+   "pos": 1286401,
+   "pos_grch37": 1286516,
+   "coordinate_source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs2736100",
+   "note": {
+    "en": "The studied coded allele was associated with longer leukocyte telomeres in Han Chinese. A separate study concerns a defined lung cancer subtype. These are independent endpoints.",
+    "ru": "Кодируемый аллель связывался с более длинными теломерами лейкоцитов в популяции хань. Отдельная работа касается конкретного подтипа рака лёгкого. Это разные исследованные исходы."
+   },
+   "ref": "C",
+   "reading_alternatives": [
+    "A"
+   ],
+   "alt": "A",
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-11-30",
+    "source_record_sha256": "d8d705d1fce5f8abe2a9910feacea9c02bdf3dcb451983a7a6718b0d275911cc",
+    "builds": {
+     "GRCh38": {
+      "chrom": "5",
+      "position": 1286401,
+      "reference": "C",
+      "alternatives": [
+       "A"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs2736100",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/5:1286401..1286401:1?content-type=application/json",
+      "sequence_reference": "C",
+      "checked_on": "2026-11-30"
+     },
+     "GRCh37": {
+      "chrom": "5",
+      "position": 1286516,
+      "reference": "C",
+      "alternatives": [
+       "A"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs2736100",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/5:1286516..1286516:1?content-type=application/json",
+      "sequence_reference": "C",
+      "checked_on": "2026-11-30"
+     }
+    }
+   }
   }
  }
 }

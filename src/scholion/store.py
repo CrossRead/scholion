@@ -64,7 +64,26 @@ _KNOWN_SOURCE_DOMAINS = ("labs", "medications", "metrics", "genome",
                         "labs_docs", "med_docs", "garmin", "apple_health")
 
 
+def _source_conflict() -> Dict[str, Any]:
+    return {"ok": False, "reason": "source_claimed_by_another_patient", "error": _t("store.source_patient_conflict")}
+
+
+def _bind_source(fn):
+    """Two processes cannot claim the same external input in different profiles."""
+    @_functools.wraps(fn)
+    def wrapped(*args, **kwargs):
+        if not core.managed_patient_sources():
+            return fn(*args, **kwargs)
+        from . import container, lifecycle
+        with lifecycle._strict_lock(container.workstation_path().parent / ".source-bindings.lock"):
+            # Re-read the other bindings after acquiring the cross-profile lock.
+            core.reset_cache()
+            return fn(*args, **kwargs)
+    return wrapped
+
+
 @_serialized
+@_bind_source
 def set_source_folder(domain: str, folder: str) -> Dict[str, Any]:
     """Bind a data domain to a chosen folder on disk.
 
@@ -92,6 +111,8 @@ def set_source_folder(domain: str, folder: str) -> Dict[str, Any]:
         next(fp.iterdir(), None)
     except (OSError, ValueError):
         return {"ok": False, "reason": "folder_unavailable", "error": _t("folder.access_failed")}
+    if not core.patient_source_allowed(domain, fp):
+        return _source_conflict()
     cfgp = core.profile_dir() / "sources.json"
     cfg = json.loads(cfgp.read_text(encoding="utf-8")) if cfgp.exists() else {}
     cfg.setdefault("_meta", {"purpose": _t("store.sources_purpose")})
@@ -108,6 +129,8 @@ def set_source_folder(domain: str, folder: str) -> Dict[str, Any]:
         if target is not None and not target.exists():
             src = core.profile_dir() / fname
             if src.exists():
+                if domain == "labs" and not core.patient_source_allowed("labs_docs", src):
+                    return _source_conflict()
                 content = src.read_bytes()
                 try:
                     with target.open("xb") as stream:
@@ -168,6 +191,7 @@ def mark_brief_reviewed(block: str) -> Dict[str, Any]:
 
 
 @_serialized
+@_bind_source
 def set_genome_vcf(path: str, *, prepare_population: bool = True) -> Dict[str, Any]:
     """Record WHICH file in the genome folder is the person's own reads.
 
@@ -200,7 +224,9 @@ def set_genome_vcf(path: str, *, prepare_population: bool = True) -> Dict[str, A
         return {"ok": False, "error": _t("store.genome_file_not_found", path=fp)}
     if not str(fp).endswith(".vcf.gz"):
         return {"ok": False, "error": _t("store.genome_not_a_vcf", path=fp.name)}
-    cfg["genome_vcf"] = str(fp)
+    if not core.patient_source_allowed("genome_vcf", fp):
+        return _source_conflict()
+    cfg["genome_vcf"] = str(fp.absolute())
     _write_json(cfgp, cfg)
     core.reset_cache()
     result = {"ok": True, "genome_vcf": str(fp)}
@@ -227,6 +253,8 @@ def _set_genome_path(key: str, path: str, check) -> Dict[str, Any]:
     fp = Path(raw).expanduser()
     if not fp.exists() or not fp.is_file():
         return {"ok": False, "error": _t("store.genome_file_not_found", path=fp)}
+    if not core.patient_source_allowed(key, fp):
+        return _source_conflict()
     problem = check(fp)
     if problem:
         return {"ok": False, "error": problem}
@@ -237,6 +265,7 @@ def _set_genome_path(key: str, path: str, check) -> Dict[str, Any]:
 
 
 @_serialized
+@_bind_source
 def set_genome_bam(path: str, *, prepare_population: bool = True) -> Dict[str, Any]:
     """Record WHICH alignment the person's reads were called from.
 

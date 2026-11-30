@@ -1984,9 +1984,13 @@ def _inputs(folder: str) -> Dict[str, Any]:
     root = Path(folder).expanduser()
     if not root.exists() or not root.is_dir():
         return {"ok": False, "error": _t("ingest_labs.folder_not_found", path=root)}
+    if not core.patient_source_allowed("labs_docs", root):
+        return {"ok": False, "reason": "source_claimed_by_another_patient", "error": _t("store.source_patient_conflict")}
     files = sorted(f for f in root.rglob("*")
                    if f.is_file()
                    and (f.suffix.lower() in (".pdf", ".json") or f.suffix.lower() in _TEXT_SUFFIXES))
+    if core.managed_patient_sources() and any(not core.patient_source_allowed("labs_docs", f) for f in files if f.is_symlink()):
+        return {"ok": False, "reason": "source_claimed_by_another_patient", "error": _t("store.source_patient_conflict")}
     if not files:
         return {"ok": False, "error": _t("ingest_labs.folder_empty", path=root)}
     ex = _ensure_extractor() if any(f.suffix.lower() == ".pdf" for f in files) else None

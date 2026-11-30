@@ -34,7 +34,6 @@ import csv
 import glob
 import re
 import io
-import os
 from pathlib import Path
 from typing import Any, Dict, Iterable, Optional, Tuple
 
@@ -72,7 +71,7 @@ def array_path() -> Optional[Path]:
     question has to stay visible rather than being decided by whichever search
     ran first.
     """
-    env = os.environ.get("SCHOLION_ARRAY_FILE")
+    env = core.patient_source_env("SCHOLION_ARRAY_FILE")
     if env:
         p = Path(env).expanduser()
         return p if p.exists() else None
@@ -83,7 +82,7 @@ def array_path() -> Optional[Path]:
     for base in bases:
         for pattern in _SEARCH_PATTERNS:
             for hit in sorted(glob.glob(str(base / pattern))):
-                if _sniff_vendor(Path(hit)):
+                if core.patient_source_allowed("genome", Path(hit)) and _sniff_vendor(Path(hit)):
                     return Path(hit)
     return None
 

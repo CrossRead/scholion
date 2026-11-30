@@ -60,6 +60,78 @@
     }
   },
   "genes": {
+    "SLC23A1": {
+      "description": {
+        "en": "SVCT1 cotransports sodium and ascorbate across cell membranes.",
+        "ru": "Переносчик SVCT1 доставляет аскорбат через клеточную мембрану вместе с натрием."
+      },
+      "source": "https://www.uniprot.org/uniprotkb/Q9UHI7/entry",
+      "hgnc_id": "HGNC:10974",
+      "ncbi_id": "9963",
+      "scope": "gene_function",
+      "function_status": "curated",
+      "checked_on": "2026-11-30",
+      "retrieved": "2026-11-30",
+      "source_version": "199",
+      "additional_sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/9963",
+        "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:10974"
+      ]
+    },
+    "AGER": {
+      "description": {
+        "en": "RAGE is a cell-surface receptor that detects advanced glycation end products and other stress signals.",
+        "ru": "Рецептор RAGE на поверхности клеток распознаёт конечные продукты гликирования и другие сигналы клеточного стресса."
+      },
+      "source": "https://www.uniprot.org/uniprotkb/Q15109/entry",
+      "hgnc_id": "HGNC:320",
+      "ncbi_id": "177",
+      "scope": "gene_function",
+      "function_status": "curated",
+      "checked_on": "2026-11-30",
+      "retrieved": "2026-11-30",
+      "source_version": "238",
+      "additional_sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/177",
+        "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:320"
+      ]
+    },
+    "MMP1": {
+      "description": {
+        "en": "Matrix metalloproteinase 1 cleaves fibrillar collagens and participates in extracellular matrix remodelling.",
+        "ru": "Матричная металлопротеиназа 1 расщепляет фибриллярные коллагены и участвует в перестройке внеклеточного матрикса."
+      },
+      "source": "https://www.uniprot.org/uniprotkb/P03956/entry",
+      "hgnc_id": "HGNC:7155",
+      "ncbi_id": "4312",
+      "scope": "gene_function",
+      "function_status": "curated",
+      "checked_on": "2026-11-30",
+      "retrieved": "2026-11-30",
+      "source_version": "253",
+      "additional_sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/4312",
+        "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:7155"
+      ]
+    },
+    "GLO1": {
+      "description": {
+        "en": "Glyoxalase I helps metabolise methylglyoxal by converting its glutathione adduct into S-lactoylglutathione.",
+        "ru": "Глиоксалаза I участвует в обезвреживании метилглиоксаля, превращая его соединение с глутатионом в S-лактоилглутатион."
+      },
+      "source": "https://www.uniprot.org/uniprotkb/Q04760/entry",
+      "hgnc_id": "HGNC:4323",
+      "ncbi_id": "2739",
+      "scope": "gene_function",
+      "function_status": "curated",
+      "checked_on": "2026-11-30",
+      "retrieved": "2026-11-30",
+      "source_version": "236",
+      "additional_sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/2739",
+        "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4323"
+      ]
+    },
     "ABCA7": {
       "scope": "gene_function",
       "canonical_symbol": "ABCA7",

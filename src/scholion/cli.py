@@ -154,6 +154,7 @@ def _add_answers_commands(sub, common) -> None:
     knowledge.add_argument("--kind", choices=["natural", "experimental", "all"], default="natural")
     knowledge.add_argument("--offset", type=int, default=0)
     knowledge.add_argument("--limit", type=int, default=20)
+    knowledge.add_argument("--xlsx", type=Path, help="save the REVIEW table to a new local Excel file")
 
     rx = sub.add_parser("prescription", parents=[common],
                         help="a second opinion on a NEW prescription: PGx + interactions + monitoring")
@@ -1312,9 +1313,20 @@ def _cmd_genome(args) -> Any:
 
 def _cmd_gene_knowledge(args) -> Any:
     from . import variant_annotations
-    return (variant_annotations.reference(args.gene, args.variant, offset=args.offset,
-                                         limit=args.limit, kind=args.kind, query=args.query),
-            variant_annotations.report)
+    from .gene_review_table import TITLE
+    if args.xlsx and args.gene.upper() != TITLE:
+        raise ValueError("--xlsx requires gene-knowledge REVIEW")
+    result = variant_annotations.reference(args.gene, args.variant, offset=args.offset,
+                                           limit=args.limit, kind=args.kind, query=args.query)
+    if args.xlsx:
+        from . import container, gene_review_xlsx
+        content = gene_review_xlsx.workbook(result)
+        container.gate()
+        with os.fdopen(os.open(args.xlsx, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as output:
+            output.write(content)
+        print(args.xlsx)
+        return 0
+    return result, variant_annotations.report
 
 
 def _cmd_prescription(args) -> Any:
@@ -1787,13 +1799,6 @@ def _main(argv=None) -> int:
     # An explicit flag beats the environment, the environment beats the default.
     if getattr(args, "lang", None):
         _i18n.set_lang(args.lang)
-    # The same rule for the genome: the flag names the file for this command only,
-    # and it is written into the environment because that is the one place every
-    # reader of the genomic layer already looks.
-    if getattr(args, "vcf", None):
-        os.environ["SCHOLION_GENOME_VCF"] = str(args.vcf)
-    if getattr(args, "sample", None):
-        os.environ["SCHOLION_GENOME_SAMPLE"] = str(args.sample)
     patient = getattr(args, "patient", None)
     if patient is True and args.cmd != "init":
         print(f"✗ {_t('cli.patient_needs_id')}", file=sys.stderr)
@@ -1806,7 +1811,8 @@ def _main(argv=None) -> int:
             # The two commands whose job IS to change which container is read.
             return _dispatch(p, args)
         # Whatever this command writes goes into the container it read (task 192).
-        with _container.pinned():
+        from . import core
+        with _container.pinned(), core.command_genome_input(getattr(args, "vcf", None), getattr(args, "sample", None)):
             from . import lifecycle, contract
             lifecycle.record_current('write' if args.cmd in contract.WRITES or
                                      (args.cmd == 'prs' and getattr(args, 'recalculate', False) and getattr(args, 'yes', False)) else 'read',

@@ -99,7 +99,7 @@
     const identity = object(observation?.identity);
     const chrom = identity.chrom || p.chrom, pos = identity.pos ?? reading.read_pos ?? p.pos;
     const assembly = identity.assembly || reading.assembly;
-    const unavailable = invalidRecord || confidence === 'assumed_ref'
+    const unavailable = options.referenceOnly === true || invalidRecord || confidence === 'assumed_ref'
       || (observation ? !observation.genotype
         : p.status === 'no_genome' || p.read === false || reading.read === false || p.presumed === true);
     const genotype = unavailable || !isVariant ? '' : resolved && !compound ? text(selected.genotype) : text(p.display_genotype || p.epsilon || p.diplotype
@@ -134,6 +134,10 @@
     const referenceSummary = !reference.variant_status || reference.variant_status === 'described' ? text(reference.variant_context) : '';
     const suppliedSummary = [interpretation.summary,p.summary,p.text,p.note,p.label,options.fallback].map(text).find(Boolean) || '';
     const summary = researchSummary || scientificSummary || (interpretationBlocked || unavailable ? referenceSummary : suppliedSummary || referenceSummary);
+    const personalReading = !!genotype && !unavailable && !interpretationBlocked;
+    const personalSummary = personalReading && (researchSummary ? research.scope !== 'research_context'
+      : !scientificSummary && summary !== referenceSummary && !!summary
+        && (summary === text(interpretation.summary) || (p.read === true && summary === text(p.text))));
     const selectedInterpretation = !interpretationBlocked && !unavailable
       && summary && summary === text(interpretation.summary);
     const comparisons = [text((researchSummary && research.comparator)
@@ -167,7 +171,7 @@
       geneRegion:!isVariant && options.geneRegion ? object(options.geneRegion) : null,
       unavailable, isVariant, referenceOnly:options.referenceOnly === true,
       level, status, statusLabel, functionText:geneFunction(p),
-      summary, comparisons, mechanism, research:researchSummary ? research : {}, scientificLimit, interpretationSummary:text(interpretation.summary), physicalGene:text(science?.physical_gene),
+      summary, personalSummary, personalReading, comparisons, mechanism, research:researchSummary ? research : {}, scientificLimit, interpretationSummary:text(interpretation.summary), physicalGene:text(science?.physical_gene),
       contextTexts:interpretationBlocked || unavailable ? [] : list(options.contextTexts).map(text),
       limitationTexts:list(options.limitationTexts).map(text),
       assessment:text(options.assessment),
@@ -191,6 +195,7 @@
       genotypeReference:isVariant && !compound ? object(reference.genotype_reference) : {},
       variantKnowledge:object(reference.variant_knowledge),
       inheritance:object(context.inheritance), context, reference, annotation:object(reference.catalogue_annotation),
+      study:{allele:text(p.study_allele),match:text(p.study_match),level:text(p.study_level),sources:list(p.study_sources)},
       levelShort:p.level_short, stars:p.stars, snapshot:p.clinvar_version || p.snapshot,
       calledDiplotype:!!p.diplotype};
   }
@@ -283,7 +288,7 @@
     const screenReason = reasonKey && (reasonText === reasonKey || reasonText.startsWith('⟦')) ? t('web.gene_card.screen_reason_code',{reason:screen?.why}) : reasonText;
     const status = model.statusLabel || (model.referenceOnly ? t('web.gene_card.reference_status') : model.unavailable && !screen ? t('web.gene_card.unread_status') : '');
     const regionSummary = object(region?.reading_summary);
-    const genotype = region ? t(region.status === 'ok' ? 'thematic.region_checked' : 'thematic.region_unavailable') : screen ? t('web.gene_card.screen_state.' + screenState) : model.referencePresumed ? t('genome.reference_presumed') : model.genotype || model.assessment || '—';
+    const genotype = region ? t(region.status === 'ok' ? 'thematic.region_checked' : 'thematic.region_unavailable') : screen ? t('web.gene_card.screen_state.' + screenState) : model.referencePresumed ? t('genome.reference_presumed') : model.genotype || model.assessment || (model.isVariant && !model.referenceOnly ? t('web.gene_card.no_call') : '—');
     const zygosity = region ? region.status === 'ok' ? regionSummary.vcf_message || t('thematic.region_counts',{n:region.variants?.total??0,ref:region.variants?.reference_calls?.length??0}) : region.message || region.reason || region.status : screen ? t('web.gene_card.screen_scope') : model.zygosity ? t('finding.zygosity.' + model.zygosity)
       : model.compound && model.compoundLabel ? model.compoundLabel
       : model.compound && model.genotype ? t('web.gene_card.combination')
@@ -309,8 +314,14 @@
       shown.add(value);
       return true;
     }).map(value => para(value, 'gene-card-personal')).join('');
-    const visibleMeaning = paragraphs([model.summary, annotation.claim, model.clinvarPhenotype?.description,
-      ...model.comparisons, model.mechanism, compactMeaning, ...list(model.research?.context).map(c=>text(c.comparison)), ...model.contextTexts]);
+    const visibleMeaning = model.personalReading ? paragraphs([
+      model.personalSummary ? model.summary : '', compactMeaning, ...(model.personalSummary ? [...model.comparisons, model.mechanism] : []), ...model.contextTexts]) : '';
+    const study = model.study || {};
+    const studyComparison = study.allele && study.match
+      ? t('gene_review.system_comparison',{allele:study.allele,match:study.match}) : '';
+    const referenceMeaning = paragraphs([model.personalSummary ? '' : model.summary, annotation.claim,
+      model.clinvarPhenotype?.description, ...(!model.personalSummary ? [...model.comparisons, model.mechanism] : []),
+      ...list(model.research?.context).map(c=>text(c.comparison)), studyComparison]);
     const researchLimit = model.research?.limitations_scope === 'genome' ? '' : model.research?.limitations;
     const limitations = paragraphs([researchLimit, model.scientificLimit, ...model.limitationTexts, model.readingFailure,
       model.noEffectSource && !model.summary && !compactMeaning ? t('web.gene_card.no_effect_source') : '']);
@@ -338,12 +349,14 @@
       return `<div data-gene-source>${name}${para(source.citation,'cr-caption')}${checked}${refresh}</div>`;
     }).join('');
     const researchSources = sourceDetails(model.research || {}) || list(model.research?.sources).map(source=>`<p>${link(source)}</p>`).join('');
+    const studySources = list(study.sources).filter(source=>!list(model.research?.sources).includes(source));
+    const studyReferences = studySources.length ? `<div class="gene-card-db" data-study-sources><b>${e(t('gene_review.study_sources'))}</b><div>${study.level?para(t('reference.level',{level:study.level}),'cr-caption'):''}${studySources.map(source=>`<p>${link(source)}</p>`).join('')}</div></div>` : '';
     const science = researchSources + list(model.reference.scientific_review).map(review=>`<div class="gene-card-db" data-scientific-scope="${e(review.scope)}" data-scientific-status="${e(review.status)}"><b>${e(review.label)}</b><div>${para(review.summary)}${para(review.curation_notice,'cr-caption')}${para(review.database_assertion?.description)}${para(cardCaveat(review.limitations,t))}${sourceDetails(review) || list(review.sources).filter(Boolean).map(source=>`<p>${link(source)}</p>`).join('')}${para(review.version)}</div></div>`).join('');
     const annotationSources = annotation.title ? `<div class="gene-card-db" data-catalogue-sources>
       <b>${e(annotation.title)}</b><div>${annotation.stars ? para(t('web.gene_card.review_stars',{n:annotation.stars})) : ''}
       ${para(t('science.source_checked',{date:annotation.checked_on}),'cr-caption')}
       ${list(annotation.sources).map(source=>`<div>${link(source)}</div>`).join('')}</div></div>` : '';
-    const annotations = baseAnnotations + annotationSources + science + (options.annotationHtml || '') + (options.detailHtml || '');
+    const annotations = baseAnnotations + annotationSources + science + studyReferences + (options.annotationHtml || '') + (options.detailHtml || '');
     const confidenceKeys={called:'genome.called',confirmed_ref:'genome.confirmed_ref_short',assumed_ref:'web.genome.assumed_ref'};
     const confidenceText=model.fromBam && model.genotype ? t('genome.bam_check.called')
       : confidenceKeys[model.confidence] ? t(confidenceKeys[model.confidence]) : '';
@@ -380,7 +393,9 @@
     return `<article class="gene-card" ${model.calledDiplotype?'data-called-diplotype ':''}data-gene-card data-gene="${e(model.gene)}" data-position="${e(model.position)}" data-reading-kind="${readingKind}" data-card-kind="${model.compound ? 'combination' : model.isVariant ? 'variant' : 'gene'}">`
       + (options.positionOnly ? '' : `<div class="gene-card-name">${gene}</div>`)
       + role
-      + (visibleMeaning || limitations || clinvarSummary ? `<div class="gene-card-description" data-gene-description${annotation.claim?' data-catalogue-annotation':''}><div class="gene-card-label">${e(t('meaning.personal'))}</div>${visibleMeaning}${contextual}${limitations}${clinvarSummary}</div>` : contextual)
+      + (visibleMeaning ? `<div class="gene-card-description" data-gene-description><div class="gene-card-label">${e(t('meaning.personal'))}</div>${visibleMeaning}</div>` : '')
+      + (referenceMeaning || clinvarSummary ? `<div class="gene-card-description" data-gene-reference${annotation.claim?' data-catalogue-annotation':''}><div class="gene-card-label">${e(t('meaning.reference'))}</div>${referenceMeaning}${clinvarSummary}</div>` : '')
+      + contextual + limitations
       + (status ? `<div class="gene-card-tags"><span class="cr-badge cr-badge--plain" data-personal-status="${e(model.status || 'unread')}">${e(status)}</span></div>` : '')
       + `<div class="gene-card-grid"><div class="gene-card-confidence"><div class="gene-card-label">${label('confidence')}</div>${level}${model.level ? `<div class="cr-caption">${label('variant_scope')}</div>` : ''}</div>`
       + `<div class="gene-card-identity"><div class="gene-card-label">${identityLabel}</div>${attribution}${para(interval, 'cr-caption')}${annotation.title ? para(`GRCh38 · ${annotation.chrom}:${annotation.pos} ${annotation.ref}>${annotation.alt}`,'cr-caption') : ''}${/^rs\d+$/.test(model.position) ? `<p class="cr-caption"><a href="#variant/${e(model.position)}" data-rs-open="${e(model.position)}">${e(model.position)}</a></p>` : para(model.position, 'cr-caption')}${para(model.protein, 'cr-caption')}</div>`

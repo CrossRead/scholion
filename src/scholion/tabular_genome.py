@@ -50,6 +50,7 @@ import zipfile
 from pathlib import Path
 from typing import Any, Dict, Iterator, Optional, Tuple
 
+from . import core
 from .i18n import t as _t
 
 GENOME_BASES = 3_100_000_000  # for variants per megabase over a whole pass
@@ -85,13 +86,12 @@ def _open_text(path: str) -> Optional[Iterator[str]]:
 
 def _cache_file(path: str, kind: str) -> Optional[Path]:
     try:
-        from . import core
         st = os.stat(path)
     except Exception:  # quiet: no cache path only means the file is scanned afresh
         return None
     key = hashlib.sha1(
         f"{os.path.abspath(path)}|{st.st_size}|{int(st.st_mtime)}|{kind}"
-        f"|{os.environ.get('SCHOLION_GENOME_SAMPLE', '')}".encode()).hexdigest()[:16]
+        f"|{core.patient_source_env('SCHOLION_GENOME_SAMPLE') or ''}".encode()).hexdigest()[:16]
     return Path(core.cache_dir()) / f"tabular-{key}.json"
 
 
@@ -126,8 +126,7 @@ def _scan_container_vcf(path: str) -> Dict[str, Any]:
                 # theirs is chosen the same way as for a VCF, or nothing answers.
                 names = line.rstrip("\r\n").split("\t")[9:]
                 if len(names) > 1:
-                    import os
-                    want = os.environ.get("SCHOLION_GENOME_SAMPLE")
+                    want = core.patient_source_env("SCHOLION_GENOME_SAMPLE")
                     if not want or want not in names:
                         return {"ok": False, "reason": "several_samples"}
                     sample_col = 9 + names.index(want)

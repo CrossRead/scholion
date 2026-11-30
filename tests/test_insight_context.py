@@ -53,7 +53,7 @@ class ContextTests(TestCase):
         from scholion.engine import system_panels
         with mock.patch.object(system_panels,'_genotype',return_value={
             'state':'het','read':True,'genotype':'GT','confidence':'called','depth':30}), \
-             mock.patch.object(system_panels.panel_form,'gene_row',side_effect=lambda gene,row,scan:row):
+             mock.patch.object(system_panels.panel_form,'gene_row',side_effect=lambda gene,row,scan, **kw:row):
             spec=system_panels._curated()['systems']['renal']
             curated=system_panels._curated_rows('renal',spec,system_panels._domain('renal')['markers'],
                 {'status':'not_ready'},self.labs())

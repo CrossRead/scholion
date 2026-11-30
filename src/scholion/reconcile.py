@@ -71,8 +71,7 @@ def _default_lab_dir() -> Optional[Path]:
     guess without leaving an answer in its place is not a fix, it is a smaller
     product.
     """
-    import os
-    env = os.environ.get("SCHOLION_LABS_DIR")
+    env = core.patient_source_env("SCHOLION_LABS_DIR")
     if env and Path(env).expanduser().is_dir():
         return Path(env).expanduser()
 
@@ -133,6 +132,8 @@ def _close(a: float, b: float) -> bool:
 
 def reconcile(lab_dir: Optional[str] = None, ocr: bool = False) -> Dict[str, Any]:
     root = Path(lab_dir).expanduser() if lab_dir else _default_lab_dir()
+    if root and not core.patient_source_allowed("labs_docs", root):
+        return {"ok": False, "reason": "source_claimed_by_another_patient", "error": _t("store.source_patient_conflict")}
     if not root or not root.is_dir():
         # A folder that is visible but was not named is reported, not opened.
         # Naming it costs the reader one command and buys the guarantee that
@@ -155,6 +156,8 @@ def reconcile(lab_dir: Optional[str] = None, ocr: bool = False) -> Dict[str, Any
         prof[k] = [(p["date"], p["value"]) for p in m.get("series", []) if "date" in p]
 
     files = sorted(root.rglob("*.pdf"))
+    if core.managed_patient_sources() and any(not core.patient_source_allowed("labs_docs", f) for f in files if f.is_symlink()):
+        return {"ok": False, "reason": "source_claimed_by_another_patient", "error": _t("store.source_patient_conflict")}
     unreadable: List[Dict[str, Any]] = []
     non_lab = 0
     unparsed_sections: List[Dict[str, Any]] = []

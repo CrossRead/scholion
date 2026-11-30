@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import os
 import unittest
+from unittest.mock import patch
 
 import support  # noqa: F401  — puts src/ on the import path
-from scholion import cli
+from scholion import cli, core
 
 
 class TestTheGenomeCanBeNamedOnTheCommandLine(unittest.TestCase):
@@ -28,9 +29,14 @@ class TestTheGenomeCanBeNamedOnTheCommandLine(unittest.TestCase):
                 os.environ[k] = v
 
     def test_the_flags_reach_the_layer_that_reads_the_environment(self):
-        cli._main(["genome-status", "--vcf", "/tmp/nowhere.vcf.gz", "--sample", "P243"])
-        self.assertEqual(os.environ["SCHOLION_GENOME_VCF"], "/tmp/nowhere.vcf.gz")
-        self.assertEqual(os.environ["SCHOLION_GENOME_SAMPLE"], "P243")
+        def observe(*_args):
+            self.assertEqual(core.patient_source_env("SCHOLION_GENOME_VCF"), "/tmp/nowhere.vcf.gz")
+            self.assertEqual(core.patient_source_env("SCHOLION_GENOME_SAMPLE"), "P243")
+            return 0
+        with patch.object(cli, "_dispatch", side_effect=observe) as dispatch:
+            cli._main(["genome-status", "--vcf", "/tmp/nowhere.vcf.gz", "--sample", "P243"])
+            dispatch.assert_called_once()
+        self.assertEqual(self._env, {k: os.environ.get(k) for k in self._env})
 
     def test_every_command_accepts_them(self):
         """They live on the common parser, so a command that forgot to inherit it

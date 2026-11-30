@@ -46,7 +46,7 @@ CALLS = {"rsPL": {"genotype": "AG", "confidence": "called", "depth": 30},
          "rsPEXP": {"genotype": "AG", "confidence": "called", "depth": 30}}
 
 
-def _lookup(rsid=None, gene=None):
+def _lookup(rsid=None, gene=None, *, allow_network=True):
     res = CALLS.get(rsid)
     return {"status": "ok", "rsid": rsid,
             "result": dict(res) if res else {"confidence": "confirmed_ref", "depth": 20}}

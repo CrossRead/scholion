@@ -54,7 +54,7 @@ def bam_path() -> Optional[Path]:
     writes (`genomic_work/<sample>/<sample>.merged.bam`) is tried, with the sample
     taken from the VCF's own file name rather than guessed.
     """
-    env = os.environ.get("SCHOLION_GENOME_BAM")
+    env = core.patient_source_env("SCHOLION_GENOME_BAM")
     if env:
         p = Path(env).expanduser()
         return p if p.exists() else None
@@ -73,13 +73,16 @@ def bam_path() -> Optional[Path]:
             if name.endswith(suffix):
                 stems.append(name[: -len(suffix)])
                 break
-    for base in list(core.genome_bases()) + [Path.home() / "genomic_work"]:
+    bases = core.genome_bases()
+    if not core.managed_patient_sources():
+        bases = [*bases, Path.home() / "genomic_work"]
+    for base in bases:
         for stem in stems:
             for cand in (base / stem / f"{stem}.merged.bam",
                          base / stem / f"{stem}.markdup.bam",
                          base / f"{stem}.merged.bam"):
                 try:
-                    if cand.exists() and Path(str(cand) + ".bai").exists():
+                    if cand.exists() and Path(str(cand) + ".bai").exists() and core.patient_source_allowed("genome_bam", cand):
                         return cand
                 except OSError:
                     continue
@@ -353,7 +356,7 @@ def report(gene: str, allow_network: bool = True, *, panel_preview: bool = False
     if sample is None:
         out.update(status="unreadable_file", reason="sample_not_selected",
                    message=_t("gene.reader_failed", gene=loc["gene"],
-                              detail="Select the sample with SCHOLION_VCF_SAMPLE."))
+                              detail="Select the sample with --sample NAME."))
         return out
     variants = []
     reference_calls = []
@@ -469,7 +472,7 @@ def preview(gene: str) -> Dict[str, Any]:
     for base in core.genome_bases():
         files.extend(sorted(Path(base).glob('clinvar*')))
     signature = (str(core.profile_dir().resolve()), lang(),
-                 os.environ.get('SCHOLION_VCF_SAMPLE'),
+                 core.patient_source_env('SCHOLION_GENOME_SAMPLE'),
                  tuple(_preview_file(path) for path in files), location_signature, id(report))
     return copy.deepcopy(_cached_preview(signature, gene.upper()))
 

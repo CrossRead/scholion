@@ -220,7 +220,8 @@ class TestOverHttp(unittest.TestCase):
     def test_the_two_rings_are_two_numbers(self):
         """Item 11: the laboratory ring and the genetics ring are separate
         counts, and no field folds them into one figure."""
-        d = self.get("/api/systems")
+        with mock.patch.object(SP, "gene_reference_context", side_effect=AssertionError("Row detail loaded for a listing")):
+            d = self.get("/api/systems")
         self.assertEqual(len(SP.domains()), d["count"])
         for s in d["systems"]:
             with self.subTest(system=s["key"]):

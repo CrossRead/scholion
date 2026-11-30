@@ -224,11 +224,12 @@ def from_ensembl(symbol: str) -> Optional[Dict[str, Any]]:
 
 def _portable_region(symbol: str) -> Optional[Dict[str, Any]]:
     """An exact public gene interval; never infer coding exons from an envelope."""
-    row = (core._read_knowledge('gene_reference_regions.json').get('genes') or {}).get(symbol.upper())
+    from .panel_reference import _gene_entry
+    key, row = _gene_entry(core._read_knowledge('gene_reference_regions.json').get('genes') or {}, symbol)
     if not isinstance(row, dict) or row.get('assembly') != ASSEMBLY:
         return None
     from .knowledge_provenance import record
-    witness = record('gene_reference_regions.json', 'genes', symbol.upper())
+    witness = record('gene_reference_regions.json', 'genes', key)
     return {**row, 'source': 'ncbi_reference', 'reference_record_digest': witness['record_digest']}
 
 
@@ -239,6 +240,9 @@ def resolve(symbol: str, allow_network: bool = True) -> Optional[Dict[str, Any]]
     which of the three sources was silent and what would make it speak.
     """
     symbol = (symbol or "").strip()
+    if re.fullmatch(r"[A-Za-z0-9._-]{1,32}\([A-Za-z0-9._-]{1,32}\)", symbol):
+        entry = _portable_region(symbol)
+        symbol = str((entry or {}).get("canonical_symbol") or "")
     if not symbol or not re.fullmatch(r"[A-Za-z0-9._-]{1,32}", symbol):
         return None
     key = symbol.upper()

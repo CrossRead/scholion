@@ -418,7 +418,7 @@ class InheritanceIsNotAssumed(unittest.TestCase):
                "moi_codes": ["XLR"], "coverage": {}}
         hits = {"status": "ok", "by_gene": {"SYNTH": [{"chrom": "X", "pos": 5000000,
                                                       "alt": "G", "zygosity": zygosity}]}}
-        with mock.patch.object(system_panels.panel_form, "gene_row", side_effect=lambda gene, row, scan: dict(row)), \
+        with mock.patch.object(system_panels.panel_form, "gene_row", side_effect=lambda gene, row, scan, **kw: dict(row)), \
                 mock.patch.object(system_panels.panel_form, "bases_read", return_value=(True, None)), \
                 mock.patch.object(core, "profile_sex", return_value=sex):
             return system_panels._finish_base_row(row, {"status": "ok"}, hits)

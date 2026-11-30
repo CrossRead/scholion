@@ -1,6 +1,7 @@
 """Loading of the profile and the reference data. No business logic — data access only."""
 from __future__ import annotations
 import datetime
+from contextvars import ContextVar
 import json
 import os
 import re
@@ -144,6 +145,9 @@ def repo_dir() -> Path:
     # 0.6.0: on a workstation with several people, the active container (or the
     # one `--patient` named). Without a workstation this is None and the data
     # directory is the one it always was (task 192, P1).
+    profile = os.environ.get("SCHOLION_PROFILE_DIR")
+    if profile:
+        return _container.registered_profile_home(Path(profile)) or _container.legacy_dir()
     active = _container.active_dir()
     if active is not None:
         return active.resolve()
@@ -201,7 +205,7 @@ def slot_dir(name: str) -> Path:
     `.zshrc` do not reach there. A setting that works only from the terminal is
     worse than no setting — it fires every other time, and it is unclear why.
     """
-    env = os.environ.get(f"SCHOLION_{name.upper()}_DIR")
+    env = patient_source_env(f"SCHOLION_{name.upper()}_DIR")
     if env:
         return Path(env).expanduser().resolve()
     if name in EXTERNAL_SLOTS:
@@ -242,7 +246,7 @@ def cache_dir() -> Path:
     another disk: a disconnected disk must not break an ordinary lookup in a reference
     database. That is why the path is computed from the data directory directly.
     """
-    env = os.environ.get("SCHOLION_CACHE_DIR")
+    env = patient_source_env("SCHOLION_CACHE_DIR")
     if env:
         return Path(env).expanduser()
     new_path = repo_dir() / "work" / "cache"
@@ -423,7 +427,7 @@ def source_status() -> List[Dict[str, Any]]:
             "slot": name,
             "path": str(path),
             "connected": path.is_dir(),
-            "external": bool(cfg.get(name)) or bool(os.environ.get(f"SCHOLION_{name.upper()}_DIR")),
+            "external": bool(cfg.get(name)) or bool(patient_source_env(f"SCHOLION_{name.upper()}_DIR")),
         })
     return out
 
@@ -868,7 +872,7 @@ LOCALIZABLE_FIELDS = {
     "would_close", "why_named_not_taken",
     "assembly_secondary_note", "assembly_secondary_open", "applies_to_sex_note",
     "zygosity_note", "loinc_note", "common_pitfalls", "hypothesis", "evidence",
-    "text", "rule", "summary", "description",
+    "text", "rule", "summary", "description", "condition_label",
     # Separate reference catalogue fields, never personal readings or findings.
     "reading", "possible_influence", "gene_function",
     # A phrase keyed by GENOTYPE STATE (system_gene_panels.json): `text` there is
@@ -1812,7 +1816,7 @@ def genome_dir() -> Path:
     REAL genome database of the owner that lies next to the repository, and the result would
     depend on whose machine it was run on.
     """
-    env = os.environ.get("SCHOLION_GENOME_DIR")
+    env = patient_source_env("SCHOLION_GENOME_DIR")
     if env:
         return Path(env).expanduser()
     for base in (slot_dir("genome"), repo_dir() / "genome"):
@@ -1829,7 +1833,7 @@ def genome_bases() -> List[Path]:
     silently substituted by the owner's real database that lies next to the repository — and
     a run on synthetic data stops being synthetic.
     """
-    env = os.environ.get("SCHOLION_GENOME_DIR")
+    env = patient_source_env("SCHOLION_GENOME_DIR")
     if env:
         return [Path(env).expanduser()]
     # `slot_dir` first: it is the declared location and honours external storage.
@@ -1931,13 +1935,17 @@ class SourcesUnreadable(ValueError):
     """
 
 
-def _sources_file() -> Dict[str, Any]:
+class PatientSourceConflict(SourcesUnreadable):
+    """A personal data path resolves to a different patient's source."""
+
+
+def _sources_file(directory: Optional[Path] = None) -> Dict[str, Any]:
     """The one reader of `profile/sources.json`.
 
     `{}` ONLY when the file does not exist. A file that does not parse, is not
     a JSON object, or has a section of the wrong shape raises `SourcesUnreadable`.
     """
-    p = profile_dir() / "sources.json"
+    p = (directory or profile_dir()) / "sources.json"
     if not p.exists():
         return {}
     from .i18n import t as _t
@@ -1954,7 +1962,110 @@ def _sources_file() -> Dict[str, Any]:
         if cfg.get(section) is not None and not isinstance(cfg.get(section), dict):
             raise SourcesUnreadable(_t("core.sources_unreadable",
                                        error=f"{section}: {type(cfg[section]).__name__}"))
+    settings = {**(cfg.get("external_sources") or {}), **(cfg.get("folders") or {})}
+    for key in _PRIVATE_INPUTS:
+        value = cfg.get(key) if key in ("genome_bam", "genome_vcf") else settings.get(key)
+        if value is not None and not isinstance(value, str):
+            raise SourcesUnreadable(_t("core.sources_unreadable", error=key))
     return cfg
+
+
+@memo_in_reading
+def managed_patient_sources() -> bool:
+    """A workstation selection (also when a worker pins its registered profile)."""
+    from . import container
+    if not container.explicit_environment():
+        return container.in_use()
+    # A standalone profile or isolated test retains its explicitly named inputs.
+    return container.registered_profile_home(profile_dir()) is not None
+
+
+_command_genome: ContextVar[Optional[Dict[str, str]]] = ContextVar("command_genome", default=None)
+
+
+@_contextlib.contextmanager
+def command_genome_input(vcf: Optional[str], sample: Optional[str]):
+    """Bind explicit CLI inputs for this request only, including nested calls."""
+    values = {}
+    if vcf:
+        if not patient_source_allowed("genome_vcf", Path(vcf).expanduser()):
+            from .i18n import t
+            raise SourcesUnreadable(t("store.source_patient_conflict"))
+        values["SCHOLION_GENOME_VCF"] = vcf
+    if sample:
+        values["SCHOLION_GENOME_SAMPLE"] = sample
+    if values and not managed_patient_sources():
+        previous = {key: os.environ.get(key) for key in values}
+        os.environ.update(values)
+        try:
+            yield
+        finally:
+            for key, old in previous.items():
+                if old is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = old
+        return
+    if values:
+        values["profile"] = str(profile_dir().resolve())
+    token = _command_genome.set(values)
+    try:
+        yield
+    finally:
+        _command_genome.reset(token)
+
+
+def patient_source_env(key: str) -> Optional[str]:
+    """Settings inherited by the process cannot select a managed patient's inputs."""
+    command = _command_genome.get()
+    if command and key in command and command["profile"] == str(profile_dir().resolve()):
+        return command[key]
+    value = os.environ.get(key)
+    return value if value and not managed_patient_sources() else None
+
+
+_PRIVATE_INPUTS = {"genome", "genome_vcf", "genome_bam", "labs", "labs_docs", "raw", "work"}
+
+
+@memo_in_reading
+def _other_patient_homes(home: Path):
+    from . import container
+    return frozenset(p.resolve() for p in container.registry().values() if p.resolve() != home)
+
+
+@memo_in_reading
+def _other_patient_sources(homes):
+    paths = set()
+    for other in homes:
+        cfg = _sources_file(other / "profile")
+        folders = {**(cfg.get("external_sources") or {}), **(cfg.get("folders") or {})}
+        for key in _PRIVATE_INPUTS:
+            value = folders.get(key) if key not in ("genome_vcf", "genome_bam") else cfg.get(key)
+            if value:
+                path = Path(value).expanduser()
+                paths.add((path / "labs.json" if key == "labs" else path).resolve())
+    return paths
+
+
+def patient_source_allowed(key: str, path: Path) -> bool:
+    """Refuse inputs owned by a different registered patient, including old bindings."""
+    if key not in _PRIVATE_INPUTS or not managed_patient_sources():
+        return True
+    home = profile_dir().parent.resolve()
+    path = (path / "labs.json" if key == "labs" else path).resolve()
+    homes = _other_patient_homes(home)
+    # A workstation can place its patients directory inside its original container.
+    owners = [root for root in homes | {home} if path.is_relative_to(root)]
+    if any(other.is_relative_to(path) for other in homes):
+        return False
+    if owners:
+        return max(owners, key=lambda root: len(root.parts)) == home
+    for other in _other_patient_sources(homes):
+        if path.is_relative_to(other) or other.is_relative_to(path):
+            return False
+        if path.is_file() and other.is_file() and path.samefile(other):
+            return False
+    return True
 
 
 def source_config() -> Dict[str, str]:
@@ -1967,7 +2078,15 @@ def source_config() -> Dict[str, str]:
     that is present and unreadable raises `SourcesUnreadable`. Personal (in
     profile/sources.json)."""
     cfg = _sources_file()
-    return {**(cfg.get("external_sources") or {}), **(cfg.get("folders") or {})}
+    folders = {**(cfg.get("external_sources") or {}), **(cfg.get("folders") or {})}
+    return {key: value for key, value in folders.items()
+            if key not in _PRIVATE_INPUTS or patient_source_allowed(key, Path(value).expanduser())}
+
+
+def conflicting_source(key: str) -> bool:
+    cfg = _sources_file()
+    value = cfg.get(key) if key in ("genome_vcf", "genome_bam") else (cfg.get("folders") or {}).get(key)
+    return bool(value and not patient_source_allowed(key, Path(value).expanduser()))
 
 
 def _chosen_genome_path(key: str) -> Optional[str]:
@@ -1980,7 +2099,8 @@ def _chosen_genome_path(key: str) -> Optional[str]:
     wrong. An unreadable file raises `SourcesUnreadable`: «no choice recorded»
     would let another file in the genome folder stand in for the person's own.
     """
-    return _sources_file().get(key) or None
+    value = _sources_file().get(key)
+    return value if value and patient_source_allowed(key, Path(value).expanduser()) else None
 
 
 def chosen_genome_bam() -> Optional[str]:
@@ -2021,7 +2141,11 @@ def source_path(domain: str) -> Path:
     folder = source_config().get(domain)
     if folder:
         return Path(folder).expanduser() / fname
-    return profile_dir() / fname
+    path = profile_dir() / fname
+    if domain == "labs" and path.is_symlink() and not patient_source_allowed("labs_docs", path):
+        from .i18n import t
+        raise PatientSourceConflict(t("store.source_patient_conflict"))
+    return path
 
 
 #: A status that means the person is taking it. A WHITE list, and that is the
@@ -2193,7 +2317,10 @@ def pharmacogenomics() -> Dict[str, Any]:
 
 
 def labs() -> Dict[str, Any]:
-    p = source_path("labs")
+    try:
+        p = source_path("labs")
+    except PatientSourceConflict:
+        return {"markers": {}, "reason": "source_claimed_by_another_patient"}
     return read_profile_json(p) if p.exists() else {"markers": {}}
 
 
@@ -2582,5 +2709,8 @@ def genotype_at(rsid: str) -> Optional[str]:
 def reset_cache() -> None:
     """Reset the file-reading cache (after a write from the UI/the ingest).
     Readers are now invalidated by mtime automatically — this is a forced reset just in case."""
+    memo = getattr(_READING, "memo", None)
+    if memo is not None:
+        memo.clear()
     _JSON_CACHE.clear()
     _KB_CACHE.clear()

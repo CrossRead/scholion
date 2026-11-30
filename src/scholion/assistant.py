@@ -65,6 +65,9 @@ def _scan_python(path: Path):
         s = line.strip()
         if s.startswith("#") or "http" not in s:
             continue
+        # Office XML namespace declarations identify document formats; they are never fetched.
+        if re.fullmatch(r"""XML_NAMESPACE_\w+\s*=\s*['"]https?://schemas\.openxmlformats\.org/[\w/]+['"]""", s):
+            continue
         head = s.split("http", 1)[0]
         if "=" not in head and "urlopen(" not in head and "Request(" not in head:
             continue                       # a mention in prose, not a request

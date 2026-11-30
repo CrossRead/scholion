@@ -1,0 +1,708 @@
+{
+ "_meta": {
+  "checked_on": "2026-11-30",
+  "schema": 1,
+  "source_tier": "curated_reference",
+  "updated": "2026-11-30"
+ },
+ "rows": [
+  {
+   "gene": "ABCB4",
+   "rsid": "rs72552780",
+   "systems": [
+    "liver"
+   ],
+   "level": "C",
+   "kind": "clinical",
+   "study_allele": "p.Arg144Ter · A / c.430C>T",
+   "forward_allele": "A",
+   "summary": {
+    "en": "ClinVar classifies the exact p.Arg144Ter allele as pathogenic for specified ABCB4-related conditions. It introduces a premature stop. Relevance of one or two copies depends on the condition and inheritance model.",
+    "ru": "ClinVar классифицирует точный аллель p.Arg144Ter как патогенный для указанных состояний, связанных с ABCB4. Замена создаёт преждевременный стоп-кодон. Значение одной или двух копий зависит от конкретного состояния и модели наследования."
+   },
+   "markers": [],
+   "sources": [
+    "https://www.ncbi.nlm.nih.gov/clinvar/variation/13696/"
+   ],
+   "checked_on": "2026-11-30",
+   "clinical_context": {
+    "gencc_disease_id": "MONDO:0011214",
+    "accession": "RCV003485521.1",
+    "condition_label": {
+     "en": "progressive familial intrahepatic cholestasis type 3",
+     "ru": "прогрессирующий семейный внутрипечёночный холестаз 3-го типа"
+    }
+   }
+  },
+  {
+   "gene": "ABCG8",
+   "rsid": "rs11887534",
+   "systems": [
+    "liver",
+    "lipids"
+   ],
+   "level": "B",
+   "kind": "association",
+   "study_allele": "19His / C",
+   "forward_allele": "C",
+   "summary": {
+    "en": "The 19His carrier group had higher odds of gallstone disease than noncarriers (OR 2.2, 95% CI 1.8–2.6 in combined German samples). ABCG8 participates in biliary cholesterol transport. The reported group odds do not give personal probability.",
+    "ru": "У носителей 19His шансы желчнокаменной болезни были выше, чем у неносителей (отношение шансов 2,2, 95% ДИ 1,8–2,6 в объединённых немецких выборках). ABCG8 участвует в переносе холестерина в желчь. Отношение шансов в исследовании не даёт личную вероятность."
+   },
+   "markers": [],
+   "sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/17632509/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC4959966/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "PPM1K",
+   "rsid": "rs1440581",
+   "systems": [
+    "amino_acids"
+   ],
+   "level": "C",
+   "kind": "association",
+   "study_allele": "C",
+   "forward_allele": "C",
+   "summary": {
+    "en": "In the Chinese cohort, the C allele was associated with higher valine and total BCAA in some analysis groups. PPM1K regulates the enzyme complex that breaks down BCAAs.",
+    "ru": "В китайской когорте аллель C связывался с более высоким валином и суммой BCAA в отдельных группах анализа. PPM1K регулирует ферментный комплекс распада BCAA."
+   },
+   "markers": [
+    "valine"
+   ],
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8366658/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "CPS1",
+   "rsid": "rs1047891",
+   "systems": [
+    "amino_acids",
+    "liver"
+   ],
+   "level": "C",
+   "kind": "association",
+   "study_allele": "A / Asn",
+   "forward_allele": "A",
+   "summary": {
+    "en": "The A allele was associated with higher glycine in metabolite studies, with sex-dependent effects reported at the locus. CPS1 starts the urea cycle. This association differs from CPS1 deficiency.",
+    "ru": "В исследованиях метаболитов аллель A связывался с более высоким глицином. Для локуса описана зависимость эффекта от пола. CPS1 запускает цикл мочевины. Эта ассоциация отличается от дефицита CPS1."
+   },
+   "markers": [
+    "aa_glycine"
+   ],
+   "sources": [
+    "https://www.nature.com/articles/ncomms10558",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8940669/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "ARG1",
+   "rsid": "rs2781666",
+   "systems": [
+    "amino_acids",
+    "liver"
+   ],
+   "level": "D",
+   "kind": "association",
+   "study_allele": "T",
+   "forward_allele": "T",
+   "summary": {
+    "en": "Small asthma studies measured plasma or serum arginase activity by genotype. Results concern specific groups and do not establish a general genotype-to-activity rule.",
+    "ru": "Небольшие исследования астмы сравнивали активность аргиназы в крови между генотипами. Данные относятся к изученным группам. Универсальное соответствие генотипа и активности не установлено."
+   },
+   "markers": [],
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC12182068/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC6206777/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "SLC23A1",
+   "rsid": "rs33972313",
+   "systems": [
+    "micronutrients"
+   ],
+   "level": "B",
+   "kind": "association",
+   "study_allele": "A (NM_005847.5:c.790G>A, Val264Met) → T (GRCh37/38)",
+   "forward_allele": "T",
+   "summary": {
+    "en": "In five cohorts, the study A allele was associated with lower circulating vitamin C. SLC23A1 encodes the SVCT1 transporter.",
+    "ru": "В пяти когортах аллель A в обозначении исследования связывался с более низким витамином C в крови. SLC23A1 кодирует переносчик SVCT1."
+   },
+   "markers": [],
+   "sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/20519558/",
+    "https://www.ncbi.nlm.nih.gov/snp/rs33972313"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "SLC16A9",
+   "rsid": "rs1171614",
+   "systems": [
+    "amino_acids",
+    "mitochondria"
+   ],
+   "level": "C",
+   "kind": "association",
+   "study_allele": "T",
+   "forward_allele": "T",
+   "summary": {
+    "en": "In the reported metabolomics analysis, the coded T allele was associated with lower measured carnitine. This is a locus association with a measured metabolite.",
+    "ru": "В метаболомном исследовании кодируемый аллель T связывался с более низким измеренным карнитином. Это ассоциация локуса с измеренным метаболитом."
+   },
+   "markers": [],
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC11988406/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "BCO1",
+   "rsid": "rs12934922",
+   "systems": [
+    "micronutrients"
+   ],
+   "level": "C",
+   "kind": "association",
+   "study_allele": "267Ser / T",
+   "forward_allele": "T",
+   "summary": {
+    "en": "Studies of beta-carotene conversion examined R267S alone or with A379V. Combination results do not establish a linear effect per copy or the phase of a personal reading.",
+    "ru": "Исследования превращения бета-каротина рассматривали R267S отдельно или вместе с A379V. Результаты комбинации не устанавливают линейного эффекта на копию и фазу личного генотипа."
+   },
+   "markers": [],
+   "sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/22113863/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3497927/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "BCO1",
+   "rsid": "rs7501331",
+   "systems": [
+    "micronutrients"
+   ],
+   "level": "C",
+   "kind": "association",
+   "study_allele": "379Val / T",
+   "forward_allele": "T",
+   "summary": {
+    "en": "A379V was studied in relation to beta-carotene conversion. Results on the R267S/A379V combination are kept separate from a single-locus reading.",
+    "ru": "A379V изучали в связи с превращением бета-каротина. Данные о комбинации R267S/A379V следует читать отдельно от результата по одному локусу."
+   },
+   "markers": [],
+   "sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/22113863/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3497927/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "TMPRSS6",
+   "rsid": "rs855791",
+   "systems": [
+    "micronutrients"
+   ],
+   "level": "B",
+   "kind": "association",
+   "study_allele": "736Val / transcript T",
+   "forward_allele": "A",
+   "summary": {
+    "en": "The 736Val allele was associated with lower serum iron and transferrin saturation in iron-trait studies. Hemoglobin and ferritin results depend on the study and population.",
+    "ru": "В исследованиях обмена железа аллель 736Val связывался с более низким сывороточным железом и насыщением трансферрина. Результаты по гемоглобину и ферритину зависят от исследования и популяции."
+   },
+   "markers": [
+    "iron",
+    "ferritin",
+    "hemoglobin",
+    "transferrin_sat"
+   ],
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3135421/",
+    "https://pubmed.ncbi.nlm.nih.gov/22301935/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "TFR2",
+   "rsid": "rs7385804",
+   "systems": [
+    "micronutrients",
+    "liver"
+   ],
+   "level": "B",
+   "kind": "association",
+   "study_allele": "A ↔ C",
+   "forward_allele": "A",
+   "summary": {
+    "en": "In the study table, the A allele was associated with higher serum iron relative to C (+3.23 μg/dL per A allele in the combined analysis). TFR2 participates in iron sensing in the liver.",
+    "ru": "В таблице исследования аллель A связан с более высоким сывороточным железом относительно C (+3,23 мкг/дл на аллель A в объединённом анализе). TFR2 участвует в регуляции обмена железа в печени."
+   },
+   "markers": [
+    "iron"
+   ],
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3043660/",
+    "https://www.ncbi.nlm.nih.gov/snp/rs7385804"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "FADS1",
+   "rsid": "rs174547",
+   "systems": [
+    "lipids",
+    "micronutrients"
+   ],
+   "level": "C",
+   "kind": "association",
+   "study_allele": "C",
+   "forward_allele": "C",
+   "summary": {
+    "en": "C was associated with differences in fatty-acid composition, including lower arachidonic acid in studied groups. Estimated desaturase indices depend on the fatty-acid fractions and method.",
+    "ru": "Аллель C связывался с изменением состава жирных кислот, в том числе с меньшей долей арахидоновой кислоты в изученных группах. Расчётные индексы десатурации зависят от фракции и метода."
+   },
+   "markers": [],
+   "sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/39021601/",
+    "https://pubmed.ncbi.nlm.nih.gov/26869086/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "FADS2",
+   "rsid": "rs1535",
+   "systems": [
+    "lipids",
+    "micronutrients"
+   ],
+   "level": "C",
+   "kind": "association",
+   "study_allele": "G",
+   "forward_allele": "G",
+   "summary": {
+    "en": "G was associated with lower concentrations of specific arachidonate-containing phospholipids. ALA, EPA and DHA comparisons depend on the sampled fraction and study design.",
+    "ru": "Аллель G связывался с меньшей концентрацией отдельных фосфолипидов с арахидоновой кислотой. Сравнения ALA, EPA и DHA зависят от фракции и дизайна исследования."
+   },
+   "markers": [],
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC11988406/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC5466308/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "FADS2",
+   "rsid": "rs174575",
+   "systems": [
+    "lipids",
+    "micronutrients"
+   ],
+   "level": "C",
+   "kind": "association",
+   "study_allele": "G",
+   "forward_allele": "G",
+   "summary": {
+    "en": "G was associated with differences in PUFA profiles, including higher DGLA and lower arachidonic acid in studied groups. Results vary by age, tissue and fatty-acid fraction.",
+    "ru": "Аллель G связывался с различиями в составе ПНЖК, включая более высокую DGLA и более низкую арахидоновую кислоту в изученных группах. Результаты зависят от возраста, ткани и фракции жирных кислот."
+   },
+   "markers": [],
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3465695/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "ELOVL2",
+   "rsid": "rs953413",
+   "systems": [
+    "lipids",
+    "micronutrients"
+   ],
+   "level": "C",
+   "kind": "molecular",
+   "study_allele": "G ↔ A",
+   "forward_allele": "G",
+   "summary": {
+    "en": "In cell experiments, the G allele showed stronger enhancer activity than A and affected ELOVL2 expression. Fatty-acid effects in humans depend on the measured endpoint and cohort.",
+    "ru": "В клеточных экспериментах аллель G показывал большую активность энхансера, чем A, и влиял на экспрессию ELOVL2. Связь с жирными кислотами у людей зависит от показателя и выборки."
+   },
+   "markers": [],
+   "sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/31928966/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "SOD1",
+   "rsid": "rs2234694",
+   "systems": [
+    "inflammation"
+   ],
+   "level": "D",
+   "kind": "association",
+   "study_allele": "A/C ↔ A/A",
+   "forward_allele": null,
+   "summary": {
+    "en": "The study compared A/C with A/A. Lower SOD1 concentration was observed in an obesity subgroup. The data do not establish the template's C/C claim or a general SOD activity effect.",
+    "ru": "В исследовании сравнили A/C с A/A. Более низкую концентрацию SOD1 наблюдали в подгруппе с ожирением. Утверждение шаблона о C/C и общем снижении активности SOD не подтверждено."
+   },
+   "markers": [],
+   "sources": [
+    "https://www.mdpi.com/1422-0067/21/14/5069"
+   ],
+   "checked_on": "2026-11-30",
+   "study_genotypes": [
+    "A/A",
+    "A/C"
+   ]
+  },
+  {
+   "gene": "SOD2",
+   "rsid": "rs4880",
+   "systems": [
+    "mitochondria",
+    "inflammation"
+   ],
+   "level": "C",
+   "kind": "molecular",
+   "study_allele": "Val16 / transcript T",
+   "forward_allele": "A",
+   "summary": {
+    "en": "Val and Ala forms differed in mitochondrial import in an experimental system. The recorded molecular comparison does not establish personal antioxidant activity.",
+    "ru": "Формы Val и Ala различались по импорту в митохондрии в экспериментальной системе. Это сравнение не устанавливает личную антиоксидантную активность."
+   },
+   "markers": [],
+   "sources": [
+    "https://www.ncbi.nlm.nih.gov/clinvar/RCV000015872/",
+    "https://pubmed.ncbi.nlm.nih.gov/12618592/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "SOD3",
+   "rsid": "rs1799895",
+   "systems": [
+    "inflammation",
+    "cardio"
+   ],
+   "level": "C",
+   "kind": "molecular",
+   "study_allele": "Gly213 / G",
+   "forward_allele": "G",
+   "summary": {
+    "en": "The Gly213 form has reduced extracellular matrix binding relative to Arg213. Redistribution can raise circulating SOD3 while reducing tissue localisation.",
+    "ru": "Форма Gly213 слабее связывается с внеклеточным матриксом, чем Arg213. Перераспределение может повышать концентрацию SOD3 в крови при меньшем удержании в тканях."
+   },
+   "markers": [],
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC5359538/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "AGER",
+   "rsid": "rs2070600",
+   "systems": [
+    "inflammation",
+    "glucose"
+   ],
+   "level": "C",
+   "kind": "association",
+   "study_allele": "Ser82 / T",
+   "forward_allele": "T",
+   "summary": {
+    "en": "Ser82 was studied in relation to lower soluble RAGE in a smoking cohort and in vitro. The population and model restrict applicability.",
+    "ru": "Ser82 изучали в связи с более низким растворимым RAGE у курильщиков и в клеточном эксперименте. Применимость ограничена популяцией и экспериментальной моделью."
+   },
+   "markers": [],
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC5068780/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "MMP1",
+   "rsid": "rs1799750",
+   "systems": [
+    "musculoskeletal",
+    "inflammation"
+   ],
+   "level": "C",
+   "kind": "molecular",
+   "study_allele": "2G",
+   "forward_allele": "2G",
+   "summary": {
+    "en": "The extra G created an ETS binding site and increased promoter transcription in reporter experiments compared with 1G. A clinical disease effect is not established by these experiments.",
+    "ru": "Дополнительный G создавал участок связывания ETS и усиливал транскрипцию в репортёрном эксперименте по сравнению с 1G. Эти эксперименты не устанавливают клинический эффект."
+   },
+   "markers": [],
+   "sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/9850057/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "PEMT",
+   "rsid": "rs12325817",
+   "systems": [
+    "liver",
+    "micronutrients"
+   ],
+   "level": "C",
+   "kind": "association",
+   "study_allele": "C in study notation → G (GRCh37/38)",
+   "forward_allele": "G",
+   "summary": {
+    "en": "Genotype differences were studied under controlled choline depletion in women, with estrogen-related regulation. The diet challenge does not supply a routine dose requirement.",
+    "ru": "Различия по генотипу изучались у женщин на контролируемой диете с ограничением холина. Исследовалась регуляция с участием эстрогена. Этот эксперимент не определяет обычную потребность в холине."
+   },
+   "markers": [],
+   "sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/21059658/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC4062831/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "SHMT1",
+   "rsid": "rs1979277",
+   "systems": [
+    "amino_acids",
+    "micronutrients"
+   ],
+   "level": "C",
+   "kind": "molecular",
+   "study_allele": "Phe474",
+   "forward_allele": "A",
+   "summary": {
+    "en": "Leu474Phe impaired nuclear translocation of SHMT1 in experiments. A reliable direction for blood homocysteine is not established by this result.",
+    "ru": "В экспериментах Leu474Phe нарушал перенос SHMT1 в ядро клетки. Этот результат не устанавливает направление изменения гомоцистеина в крови."
+   },
+   "markers": [
+    "homocysteine"
+   ],
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC2688753/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3296836/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "GSTP1",
+   "rsid": "rs1695",
+   "systems": [
+    "liver",
+    "inflammation"
+   ],
+   "level": "C",
+   "kind": "molecular",
+   "study_allele": "Val105 / G",
+   "forward_allele": "G",
+   "summary": {
+    "en": "Ile105 and Val105 enzyme forms can differ in substrate-specific activity. A result for one substrate does not define the direction for all substances or a drug phenotype.",
+    "ru": "Формы Ile105 и Val105 могут различаться по активности в зависимости от субстрата. Результат для одного субстрата не задаёт направление эффекта для других веществ или лекарственный фенотип."
+   },
+   "markers": [],
+   "sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/9600848/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "GPX1",
+   "rsid": "rs1050450",
+   "systems": [
+    "inflammation",
+    "micronutrients"
+   ],
+   "level": "C",
+   "kind": "molecular",
+   "study_allele": "Leu / transcript T",
+   "forward_allele": "A",
+   "summary": {
+    "en": "Human studies compared GPX1 activity by Pro/Leu genotype and selenium concentration. The readout depends on the study and selenium context.",
+    "ru": "В исследованиях людей сопоставляли активность GPX1 с генотипом Pro/Leu и концентрацией селена. Результат зависит от условий исследования и обеспеченности селеном."
+   },
+   "markers": [],
+   "sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/19415410/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "CBS",
+   "rsid": "rs5742905",
+   "systems": [
+    "amino_acids",
+    "micronutrients"
+   ],
+   "level": "C",
+   "kind": "clinical",
+   "study_allele": "p.Ile278Thr · G / c.833T>C",
+   "forward_allele": "G",
+   "summary": {
+    "en": "p.Ile278Thr is a pathogenic allele in the recessive CBS-deficiency context. A single confirmed copy supports carrier context. Two copies have been observed in affected people and require clinical interpretation.",
+    "ru": "p.Ile278Thr — патогенный аллель в контексте рецессивного дефицита CBS. Одна подтверждённая копия соответствует контексту носительства. Две копии описаны у пациентов и требуют клинической оценки."
+   },
+   "markers": [
+    "homocysteine"
+   ],
+   "sources": [
+    "https://www.ncbi.nlm.nih.gov/clinvar/RCV000078111.73/",
+    "https://pubmed.ncbi.nlm.nih.gov/21520339/"
+   ],
+   "checked_on": "2026-11-30",
+   "clinical_context": {
+    "gencc_disease_id": "MONDO:0009352",
+    "accession": "VCV000000120",
+    "condition_label": {
+     "en": "classic homocystinuria",
+     "ru": "классическая гомоцистинурия"
+    }
+   }
+  },
+  {
+   "gene": "BHMT",
+   "rsid": "rs3733890",
+   "systems": [
+    "amino_acids",
+    "liver"
+   ],
+   "level": "D",
+   "kind": "molecular",
+   "study_allele": "Gln239 / A",
+   "forward_allele": "A",
+   "summary": {
+    "en": "Human liver experiments examined Arg239Gln among BHMT variants. The available results do not establish a reliable personal direction for homocysteine across genotypes.",
+    "ru": "В исследовании человеческой печени Arg239Gln изучали вместе с другими вариантами BHMT. Устойчивое направление изменения гомоцистеина для отдельных генотипов не установлено."
+   },
+   "markers": [
+    "homocysteine"
+   ],
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3053054/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "NOS3",
+   "rsid": "rs1799983",
+   "systems": [
+    "cardio"
+   ],
+   "level": "C",
+   "kind": "molecular",
+   "study_allele": "Asp298 / T",
+   "forward_allele": "T",
+   "summary": {
+    "en": "Glu298 and Asp298 endothelial cell forms were compared for localisation and response to shear. The experimental difference does not give a personal cardiovascular probability.",
+    "ru": "Формы Glu298 и Asp298 сравнивали по локализации в эндотелиальных клетках и ответу на напряжение сдвига. Экспериментальное различие не даёт оценку индивидуального сердечно-сосудистого риска."
+   },
+   "markers": [],
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC7460804/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "NOS3",
+   "rsid": "rs2070744",
+   "systems": [
+    "cardio"
+   ],
+   "level": "C",
+   "kind": "molecular",
+   "study_allele": "−786C",
+   "forward_allele": "C",
+   "summary": {
+    "en": "The −786C promoter showed lower transcription than −786T in a reporter experiment. Personal blood pressure and NO production were not established by that comparison.",
+    "ru": "В репортёрном эксперименте промотор −786C показал меньшую транскрипционную активность, чем −786T. Это сравнение не устанавливает личное давление или продукцию NO."
+   },
+   "markers": [],
+   "sources": [
+    "https://doi.org/10.1161/01.CIR.99.22.2864"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "LEPR",
+   "rsid": "rs1137101",
+   "systems": [
+    "glucose"
+   ],
+   "level": "D",
+   "kind": "association",
+   "study_allele": "223Arg / G",
+   "forward_allele": "G",
+   "summary": {
+    "en": "Results for Q223R differ across studies and subgroups. One study found lower odds of obesity for 223Arg genotypes only in women taking atypical antipsychotics.",
+    "ru": "Результаты по Q223R различаются между исследованиями и подгруппами. В одной работе меньшие шансы ожирения у генотипов с 223Arg наблюдали только у женщин, принимавших атипичные антипсихотики."
+   },
+   "markers": [],
+   "sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/19142102/",
+    "https://pubmed.ncbi.nlm.nih.gov/22028824/"
+   ],
+   "checked_on": "2026-11-30"
+  },
+  {
+   "gene": "GLO1",
+   "rsid": "rs4746",
+   "systems": [
+    "glucose",
+    "inflammation"
+   ],
+   "level": "D",
+   "kind": "molecular",
+   "study_allele": "Glu111 / study A",
+   "forward_allele": "T",
+   "summary": {
+    "en": "In cell models, the Glu111 form showed lower glyoxalase activity than the Ala111 form, with higher methylglyoxal in the model. The study's allele letters refer to the coding strand.",
+    "ru": "В клеточных моделях форма Glu111 показала меньшую активность глиоксалазы по сравнению с Ala111. В модели наблюдалось накопление метилглиоксаля. Буквы аллелей в статье относятся к кодирующей цепи."
+   },
+   "markers": [],
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3138858/"
+   ],
+   "checked_on": "2026-11-30",
+   "aliases": [
+    "rs2736654"
+   ]
+  },
+  {
+   "gene": "TERT",
+   "rsid": "rs2736100",
+   "systems": [
+    "immune"
+   ],
+   "level": "D",
+   "kind": "association",
+   "study_allele": "C (GRCh37/38)",
+   "forward_allele": "C",
+   "summary": {
+    "en": "The studied coded allele was associated with longer leukocyte telomeres in Han Chinese. A separate study concerns a defined lung cancer subtype. These are independent endpoints.",
+    "ru": "Кодируемый аллель связывался с более длинными теломерами лейкоцитов в популяции хань. Отдельная работа касается конкретного подтипа рака лёгкого. Это разные исследованные исходы."
+   },
+   "markers": [],
+   "sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/24465473/",
+    "https://pubmed.ncbi.nlm.nih.gov/23535734/",
+    "https://www.ncbi.nlm.nih.gov/snp/rs2736100",
+    "https://pubmed.ncbi.nlm.nih.gov/26149460/"
+   ],
+   "checked_on": "2026-11-30"
+  }
+ ]
+}

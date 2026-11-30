@@ -40,6 +40,19 @@ lab values, no dates of anyone's tests. This journal records what changed in the
 
 <!-- NEW ENTRIES GO HERE -->
 
+## v0.7.10 — 30.11.2026
+
+When switching patients, genetic panels and laboratory views now use the selected patient's sources. An empty profile shows missing readings. A genome selected for the whole workstation could previously appear under several patients, including a patient with no genome. Connecting a laboratory folder already used by another patient could also show the same results in both profiles.
+
+Gene cards label background information separately from the interpretation supported by the patient's reading. If results previously looked identical across patients, use `scholion genome-status` and `scholion sources` to check the active profile's genome and laboratory folder, then revisit those panels. Previously imported records and saved reports are retained and may need review against the original files. If several patients keep genome files in one external folder, regenerate the catalogue and scoring-site files for each patient so their confirmed readings are stored separately.
+
+A gene review table brings together 31 selected positions, their sources and the current patient's available readings and laboratory measurements. It can be filtered and exported as a spreadsheet. Relevant system panels also show the selected variants. Saved reference readings confirmed from an alignment appear only for the matching sample and unchanged genome files. Research associations are labelled separately from clinical classifications. Offline gene-region lookup now recognises mixed-case symbols and the combined gene names and aliases supplied in the catalogue.
+
+### What needs recomputing
+
+**By hand — if two patients were shown the same source.**
+Check each patient's source files, reopen the affected panels and regenerate any reports that used the wrong source. Previously imported values require a comparison with the original records.
+
 ## v0.7.9 — 15.11.2026
 
 Longevity references correct unrelated or wrong-variant citations for twelve positions. Study-specific metabolic, molecular and survival findings replace unsupported favourable-allele rankings, copy-count benefits and genotype-based advice.

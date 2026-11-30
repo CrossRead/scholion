@@ -88,6 +88,8 @@
     "src/scholion/garmin.py": 100.0,
     "src/scholion/gene_information.py": 98.4,
     "src/scholion/gene_region.py": 75.6,
+    "src/scholion/gene_review_table.py": 90.9,
+    "src/scholion/gene_review_xlsx.py": 98.4,
     "src/scholion/genes.py": 84.7,
     "src/scholion/genetic_comparison.py": 99.0,
     "src/scholion/genetic_patterns.py": 98.9,

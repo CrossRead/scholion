@@ -7,6 +7,11 @@ details, pharmacogenetics and visit reports. A page chooses which results to
 show; the component decides how a card presents them. No page builds its own
 card anatomy or overrides its typography.
 
+The reading belongs to the patient selected for the request. A reference-only card
+and a variant without a usable call can show study or catalogue information under
+the reference heading. A personal interpretation requires a reading to which the
+interpretation applies. The reading field explicitly identifies a missing call.
+
 ## Boundaries
 
 ```
@@ -264,6 +269,13 @@ opened for visual review. It is not a product route and never reads a profile.
 
 ## Curated positions before region summaries
 
+The system genetics layer reads the system memberships of the clinician's
+variant review list from `gene_review_table.json`. All positions use the shared
+card in the system's gene list and contribute to the gene-to-system navigation.
+An exact gene–rsID already present in the system panel keeps that card and
+shows the study comparison there. The reference rows do not feed clinical
+findings, scores, coverage summaries or correction routes.
+
 When a thematic gene has curated positions, pass those positions to the shared
 position-card component first, including their exact reading or explicit refusal.
 Do not prepend a gene-region reference card that appears to have no personal
@@ -321,6 +333,22 @@ maximal deviation or clinical eligibility is inferred from allele counts.
 
 
 ### Portable variant knowledge and source refresh (0.7.9)
+
+The local Genome view also offers a **Gene review table** over a bounded
+curated list. Filter by gene symbols or rsIDs, or leave the search empty to
+review all rows. The same view is available through
+`scholion gene-knowledge REVIEW --query "CBS, rs4880" --json` and the
+`sch_gene_knowledge` tool with `gene: "REVIEW"`. A person can download Excel
+locally from the web view or with `scholion gene-knowledge REVIEW --xlsx review.xlsx`.
+
+Each row distinguishes the study's allele notation from the selected local
+genotype and its reading quality. A checked study allele can be counted in a
+matching technical reading. Copy count does not establish a personal effect.
+The table uses reference context when a call or comparison is unavailable,
+and keeps measured laboratory values dated and separate from the association.
+The 31 reviewed rows provide clinical classification, molecular observations
+and cohort associations at their individual scope. The table does not feed
+system scoring, findings, screening priorities or treatment decisions.
 
 The shared card exposes the retained genotype models and original reviewed
 UniProt Natural variant annotations, including exact protein changes and source

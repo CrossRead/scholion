@@ -312,7 +312,7 @@ def prescriptions() -> List[Dict[str, Any]]:
 
 
 # ---- the base-generated monogenic half -------------------------------------
-def _base_rows(key: str, genes: Optional[set] = None) -> Dict[str, Any]:
+def _base_rows(key: str, genes: Optional[set] = None, *, include_reference: bool = True) -> Dict[str, Any]:
     """One row per gene the base composed for this system, every submitter kept.
 
     GenCC does not re-check its submitters, so two of them disagreeing on one
@@ -347,12 +347,12 @@ def _base_rows(key: str, genes: Optional[set] = None) -> Dict[str, Any]:
         grade = [a for a in assertions if a["classification"] in FINDING_GRADE]
         weaker = sum(1 for a in assertions if a["classification"] in NOT_A_FINDING)
         codes = sorted({a["moi_code"] for a in (grade or assertions)})
-        context = gene_reference_context(gene, assertions)
+        context = gene_reference_context(gene, assertions) if include_reference else {}
         rows.append({"unit": "gene", "origin": "base", "gene": gene.upper(),
                      "mode": "monogenic", "kind": None,
                      "source": f"GenCC {version['version'] or ''}".strip(),
                      "text": None, "pending": False,
-                     "assertions": context["gencc_assertions"],
+                     "assertions": context.get("gencc_assertions", assertions),
                      "reference_context": context if context.get("gene_source") else None,
                      "classifications": sorted({a["classification"] for a in assertions
                                                 if a["classification"]}),
@@ -413,7 +413,7 @@ def _clinical_findings_by_gene() -> Dict[str, Any]:
 
 
 def _finish_base_row(row: Dict[str, Any], scan: Dict[str, Any],
-                     clinvar: Dict[str, Any]) -> Dict[str, Any]:
+                     clinvar: Dict[str, Any], *, include_reference: bool = True) -> Dict[str, Any]:
     """The person's file against one base gene: read, findings, carriership.
 
     «Read» for a base gene means two things at once — its bases were covered
@@ -422,7 +422,7 @@ def _finish_base_row(row: Dict[str, Any], scan: Dict[str, Any],
     purpose, and `read_why` says which. A pathogenic heterozygote in a gene
     whose strong assertions are all recessive is a CARRIER, not a finding.
     """
-    row = panel_form.gene_row(row["gene"], row, scan)
+    row = panel_form.gene_row(row["gene"], row, scan, include_reference=include_reference)
     if scan.get("status") != "ok":
         row["clinvar"] = {"status": clinvar.get("status"), "hits": 0, "withheld": 0}
         return row
@@ -1072,7 +1072,7 @@ def _position_state(r: Dict[str, Any]) -> Dict[str, Any]:
             "expect": {k: ec.get(k) for k in ("marker", "name", "direction", "gap", "position")} if ec else None}
 
 
-def _genetics_layer(dom: Dict[str, Any], by_key: Dict[str, Any]) -> Dict[str, Any]:
+def _genetics_layer(dom: Dict[str, Any], by_key: Dict[str, Any], *, include_reference: bool = True) -> Dict[str, Any]:
     """Layer 3: the base composition and the curated positions, merged and gated."""
     key = dom["key"]
     if not dom["genetic_half"]:
@@ -1082,7 +1082,7 @@ def _genetics_layer(dom: Dict[str, Any], by_key: Dict[str, Any]) -> Dict[str, An
                 "polygenic": {"status": "no_genetic_half", "rows": [], "high": [],
                               "mapped": 0, "scored": 0, "unscored": []},
                 "verdict": v, "verdict_line": panel_form.verdict_line(v)}
-    base = _base_rows(key)
+    base = _base_rows(key, include_reference=include_reference)
     # Beside the list, never merged with it: the rows below are genes and
     # positions; this block is scores, and the two print under separate heads.
     poly = _polygenic_block(key)
@@ -1109,7 +1109,7 @@ def _genetics_layer(dom: Dict[str, Any], by_key: Dict[str, Any]) -> Dict[str, An
     cur = _curated_rows(key, cur_spec or {}, dom["markers"], scan, by_key) \
         if cur_spec else {"rows": [], "refused": {}, "excluded": [], "unreadable": [], "source": None}
     excluded_genes = {e["gene"] for e in cur["excluded"]}
-    rows = [_finish_base_row(r, scan, clinvar) for r in base["rows"]
+    rows = [_finish_base_row(r, scan, clinvar, include_reference=include_reference) for r in base["rows"]
             if r["gene"] not in excluded_genes]
     # A gene short reads cannot read is never «read» and never «clear»: the
     # method, not the person, is what the answer is about (owner, 13.09.2026).
@@ -1448,6 +1448,7 @@ _PATIENT_ROW = ("unit", "origin", "gene", "rsid", "mode", "moi", "classification
                 "text", "pending", "pending_why", "findings", "not_a_finding_why",
                 "needs_confirmation", "level", "level_short", "ladder", "carrier", "clinical_carrier", "caveat", "read", "read_state", "presumed", "closes_text", "depth_note", "read_why", "read_why_text", "expect_check", "local_note", "group",
                 "link", "link_text", "route", "under_load", "file_says", "file_says_text",
+                "study_allele", "study_match", "study_level", "study_sources",
                 "signature", "signed_on", "mechanism", "source", "conclusion_basis", "subclaim_basis", "decision_route",
                 "reference_context", "interpretation", "personal_meaning", "genotype", "passport", "value_only", "author_note", "genetic_lab_comparison", "comparisons")
 #: A score in the patient's register: the trait, where it sits, whether it can
@@ -1531,7 +1532,7 @@ def systems(register: Optional[str] = None) -> Dict[str, Any]:
             read = sum(v.get("status") == "supported" for v in (saved.get("result") or {}).get("variants", []))
         if gstat == "composed":
             if register is None:
-                g = _genetics_layer(d, by_key)
+                g = _genetics_layer(d, by_key, include_reference=False)
             read, unread = g.get("read_count", 0), g.get("unread_count", 0)
             scan = (g.get("scan") or {}).get("status")
         # The scores, counted and never folded into either ring: mapped by the
@@ -1610,6 +1611,8 @@ def system(key: str, register: str = "patient") -> Dict[str, Any]:
     rd = _radar_domain(dom["key"])
     labs = _labs_layer(dom, rd, by_key)
     gen = _genetics_layer(dom, by_key)
+    from ..gene_review_table import attach_system_positions
+    attach_system_positions(dom["key"], gen)
     from ..genetic_comparison import system_comparisons
     comparisons = system_comparisons(gen.get("rows") or [], by_key, dom["key"])
     target = _target_layer(dom, by_key)
@@ -1676,8 +1679,9 @@ def composition(key: str) -> Dict[str, Any]:
 
 
 def genes_index() -> Dict[str, List[str]]:
-    """gene → the systems it is named in, from the base and the curated file —
-    computed from the same files, never kept as a second source."""
+    """Gene-to-system navigation from the base, curated and reference panels."""
+    from ..gene_review_table import reference_rows
+
     out: Dict[str, set] = {}
     for key, spec in (_base().get("systems") or {}).items():
         for g in ((spec or {}).get("genes") or {}):
@@ -1686,4 +1690,6 @@ def genes_index() -> Dict[str, List[str]]:
         for p in ((spec or {}).get("positions") or []):
             if isinstance(p, dict) and p.get("gene"):
                 out.setdefault(str(p["gene"]).upper(), set()).add(key)
+    for row in reference_rows():
+        out.setdefault(row["gene"], set()).update(row["systems"])
     return {g: sorted(s) for g, s in sorted(out.items())}

@@ -32,6 +32,7 @@ them would break the grouping rather than the wording.
 from __future__ import annotations
 
 MESSAGES = {
+    "system.membership.reason": "Why this gene is in this system",
     'gene_review.title': "Gene review table",
     'gene_review.sheet': "Gene review",
     'gene_review.systems': "Systems",

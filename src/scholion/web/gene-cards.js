@@ -166,7 +166,7 @@
       unverified_locus:'genlab.quality.locus', needs_confirmation:'genlab.quality.confirmation',
       strand_ambiguous:'genlab.quality.confirmation', depth_unverified:'genome.depth_unverified'})
       .filter(([key]) => (resolved || key === 'low_depth') && flags[key] === true).map(([,key]) => key));
-    return {gene:geneName(p), position, compound, genotype, zygosity, copies,
+    return {gene:geneName(p), membership:object(p.system_membership), position, compound, genotype, zygosity, copies,
       geneScreen:!isVariant && options.geneScreen ? object(options.geneScreen) : null,
       geneRegion:!isVariant && options.geneRegion ? object(options.geneRegion) : null,
       unavailable, isVariant, referenceOnly:options.referenceOnly === true,
@@ -356,7 +356,8 @@
       <b>${e(annotation.title)}</b><div>${annotation.stars ? para(t('web.gene_card.review_stars',{n:annotation.stars})) : ''}
       ${para(t('science.source_checked',{date:annotation.checked_on}),'cr-caption')}
       ${list(annotation.sources).map(source=>`<div>${link(source)}</div>`).join('')}</div></div>` : '';
-    const annotations = baseAnnotations + annotationSources + science + studyReferences + (options.annotationHtml || '') + (options.detailHtml || '');
+    const membershipSources = model.membership.reason ? `<div data-membership-sources><b>${e(t('system.membership.reason'))}</b>${list(model.membership.sources).map(url=>link(url)).join('')}${para(t('science.source_checked',{date:model.membership.checked_on}),'cr-caption')}</div>` : '';
+    const annotations = membershipSources + baseAnnotations + annotationSources + science + studyReferences + (options.annotationHtml || '') + (options.detailHtml || '');
     const confidenceKeys={called:'genome.called',confirmed_ref:'genome.confirmed_ref_short',assumed_ref:'web.genome.assumed_ref'};
     const confidenceText=model.fromBam && model.genotype ? t('genome.bam_check.called')
       : confidenceKeys[model.confidence] ? t(confidenceKeys[model.confidence]) : '';
@@ -393,6 +394,7 @@
     return `<article class="gene-card" ${model.calledDiplotype?'data-called-diplotype ':''}data-gene-card data-gene="${e(model.gene)}" data-position="${e(model.position)}" data-reading-kind="${readingKind}" data-card-kind="${model.compound ? 'combination' : model.isVariant ? 'variant' : 'gene'}">`
       + (options.positionOnly ? '' : `<div class="gene-card-name">${gene}</div>`)
       + role
+      + (model.membership.reason ? `<div class="gene-card-description" data-system-membership><div class="gene-card-label">${e(t('system.membership.reason'))}</div>${para(model.membership.reason)}</div>` : '')
       + (visibleMeaning ? `<div class="gene-card-description" data-gene-description><div class="gene-card-label">${e(t('meaning.personal'))}</div>${visibleMeaning}</div>` : '')
       + (referenceMeaning || clinvarSummary ? `<div class="gene-card-description" data-gene-reference${annotation.claim?' data-catalogue-annotation':''}><div class="gene-card-label">${e(t('meaning.reference'))}</div>${referenceMeaning}${clinvarSummary}</div>` : '')
       + contextual + limitations

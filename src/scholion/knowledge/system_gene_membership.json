@@ -1,0 +1,1842 @@
+{
+  "_meta": {
+    "updated": "2026-12-01",
+    "checked_on": "2026-12-01",
+    "source_tier": "curated_reference",
+    "scope": "Source-reviewed gene-to-system membership. Each position is scoped separately to the systems where its retained assertion applies."
+  },
+  "genes": {
+    "ACADM": {
+      "systems": [
+        "mitochondria"
+      ],
+      "reason": {
+        "en": "Initiates mitochondrial oxidation of medium-chain fatty acids.",
+        "ru": "Запускает окисление среднецепочечных жирных кислот в митохондриях."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/34",
+        "https://www.uniprot.org/uniprotkb/P11310/entry"
+      ],
+      "positions": {}
+    },
+    "ACADVL": {
+      "systems": [
+        "mitochondria"
+      ],
+      "reason": {
+        "en": "Starts mitochondrial oxidation of very long-chain fatty acids.",
+        "ru": "Запускает окисление очень длинноцепочечных жирных кислот в митохондриях."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/37",
+        "https://www.uniprot.org/uniprotkb/P49748/entry"
+      ],
+      "positions": {
+        "rs113994167": [
+          "mitochondria"
+        ]
+      }
+    },
+    "ACMSD": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Diverts a tryptophan breakdown intermediate from the route to quinolinate.",
+        "ru": "Перенаправляет промежуточный продукт распада триптофана с пути образования хинолиновой кислоты."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/130013",
+        "https://www.uniprot.org/uniprotkb/Q8TDX5/entry"
+      ],
+      "positions": {}
+    },
+    "ADIPOR1": {
+      "systems": [
+        "glucose",
+        "lipids"
+      ],
+      "reason": {
+        "en": "Transmits the adiponectin signal that helps regulate glucose use and fatty acid metabolism.",
+        "ru": "Передаёт сигнал адипонектина, участвующий в регуляции использования глюкозы и обмена жирных кислот."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/51094",
+        "https://www.uniprot.org/uniprotkb/Q96A54/entry"
+      ],
+      "positions": {}
+    },
+    "ADIPOR2": {
+      "systems": [
+        "glucose",
+        "lipids"
+      ],
+      "reason": {
+        "en": "Transmits the adiponectin signal that helps regulate glucose use and fatty acid metabolism.",
+        "ru": "Передаёт сигнал адипонектина, участвующий в регуляции использования глюкозы и обмена жирных кислот."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/79602",
+        "https://www.uniprot.org/uniprotkb/Q86V24/entry"
+      ],
+      "positions": {}
+    },
+    "AKR1C3": {
+      "systems": [
+        "gonads"
+      ],
+      "reason": {
+        "en": "Converts steroid precursors into active sex steroids, including testosterone.",
+        "ru": "Участвует в образовании активных половых стероидов, в том числе тестостерона, из их предшественников."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/8644",
+        "https://www.uniprot.org/uniprotkb/P42330/entry"
+      ],
+      "positions": {}
+    },
+    "ALDH1A2": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Oxidizes retinal, a vitamin A derivative, into retinoic acid.",
+        "ru": "Окисляет ретиналь, производное витамина A, до ретиноевой кислоты."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/8854",
+        "https://www.uniprot.org/uniprotkb/O94788/entry"
+      ],
+      "positions": {}
+    },
+    "ALDH7A1": {
+      "systems": [
+        "amino_acids",
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "An enzyme of lysine breakdown. Its deficiency can deplete active vitamin B6.",
+        "ru": "Фермент распада лизина. При его дефиците накапливается метаболит, связывающий активный витамин B6."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/501",
+        "https://www.uniprot.org/uniprotkb/P49419/entry"
+      ],
+      "positions": {
+        "rs121912708": [
+          "amino_acids",
+          "micronutrients"
+        ]
+      }
+    },
+    "ANKH": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Controls extracellular ATP supply and the availability of pyrophosphate for joint mineralization.",
+        "ru": "Регулирует выход АТФ из клеток и доступность пирофосфата, от которого зависит минерализация суставных тканей."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/56172",
+        "https://www.uniprot.org/uniprotkb/Q9HCJ1/entry"
+      ],
+      "positions": {
+        "rs121908405": [
+          "musculoskeletal"
+        ]
+      }
+    },
+    "AOC1": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Breaks down histamine, an amine derived from the amino acid histidine.",
+        "ru": "Расщепляет гистамин, образующийся из аминокислоты гистидина."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/26",
+        "https://www.uniprot.org/uniprotkb/P19801/entry"
+      ],
+      "positions": {}
+    },
+    "APRT": {
+      "systems": [
+        "renal"
+      ],
+      "reason": {
+        "en": "APRT deficiency allows 2,8-dihydroxyadenine crystals to accumulate in the kidney and form stones.",
+        "ru": "При дефиците APRT в почках могут образовываться кристаллы и камни из 2,8-дигидроксиаденина."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/353",
+        "https://www.uniprot.org/uniprotkb/P07741/entry",
+        "https://www.ncbi.nlm.nih.gov/books/NBK100238/"
+      ],
+      "positions": {
+        "rs104894507": [
+          "renal"
+        ]
+      }
+    },
+    "BAAT": {
+      "systems": [
+        "liver",
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Joins bile acids to glycine or taurine in the liver before their secretion into bile.",
+        "ru": "Соединяет желчные кислоты с глицином или таурином в печени перед их выделением в желчь."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/570",
+        "https://www.uniprot.org/uniprotkb/Q14032/entry"
+      ],
+      "positions": {}
+    },
+    "BCAT2": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Catalyzes the first step in the breakdown of leucine, isoleucine and valine.",
+        "ru": "Катализирует первый этап распада лейцина, изолейцина и валина."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/587",
+        "https://www.uniprot.org/uniprotkb/O15382/entry"
+      ],
+      "positions": {}
+    },
+    "BCKDK": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Regulates the enzyme complex that breaks down products of branched-chain amino acids.",
+        "ru": "Регулирует активность комплекса, расщепляющего производные разветвлённых аминокислот."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/10295",
+        "https://www.uniprot.org/uniprotkb/O14874/entry"
+      ],
+      "positions": {}
+    },
+    "BHMT2": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Uses S-methylmethionine to convert homocysteine back to methionine.",
+        "ru": "Использует S-метилметионин для превращения гомоцистеина обратно в метионин."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/23743",
+        "https://www.uniprot.org/uniprotkb/Q9H2M3/entry"
+      ],
+      "positions": {}
+    },
+    "BMP2": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Signals developing cells to form cartilage and bone.",
+        "ru": "Передаёт клеткам сигнал к формированию хрящевой и костной ткани."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/650",
+        "https://www.uniprot.org/uniprotkb/P12643/entry"
+      ],
+      "positions": {}
+    },
+    "CA5A": {
+      "systems": [
+        "amino_acids",
+        "mitochondria"
+      ],
+      "reason": {
+        "en": "Supplies mitochondrial bicarbonate for reactions including the first step of nitrogen disposal in the urea cycle.",
+        "ru": "Обеспечивает митохондрии бикарбонатом, в том числе для первого этапа обезвреживания азота в цикле мочевины."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/763",
+        "https://www.uniprot.org/uniprotkb/P35218/entry"
+      ],
+      "positions": {
+        "rs767402215": [
+          "amino_acids",
+          "mitochondria"
+        ]
+      }
+    },
+    "CARD14": {
+      "systems": [
+        "inflammation",
+        "immune"
+      ],
+      "reason": {
+        "en": "Activates inflammatory signaling through NF-kappaB in skin, a pathway implicated in inherited forms of psoriasis.",
+        "ru": "В клетках кожи активирует воспалительный путь NF-κB, связанный с наследственными формами псориаза."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/79092",
+        "https://www.uniprot.org/uniprotkb/Q9BXL6/entry"
+      ],
+      "positions": {}
+    },
+    "CDKN2B-AS1": {
+      "systems": [
+        "cardio"
+      ],
+      "reason": {
+        "en": "Human vascular tissue studies link a circular form of the RNA at this locus to cellular processes in atherosclerosis.",
+        "ru": "В исследованиях сосудистых тканей человека кольцевую форму РНК этого локуса связали с клеточными процессами при атеросклерозе."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/100048912",
+        "https://pubmed.ncbi.nlm.nih.gov/27539542/"
+      ],
+      "positions": {}
+    },
+    "CETP": {
+      "systems": [
+        "lipids"
+      ],
+      "reason": {
+        "en": "Transfers cholesterol esters and triglycerides between HDL and other lipoproteins.",
+        "ru": "Переносит эфиры холестерина и триглицериды между ЛПВП и другими липопротеинами."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1071",
+        "https://www.uniprot.org/uniprotkb/P11597/entry",
+        "https://pubmed.ncbi.nlm.nih.gov/29141072/"
+      ],
+      "positions": {
+        "rs5742907": [
+          "lipids"
+        ],
+        "rs2303790": [
+          "lipids"
+        ]
+      }
+    },
+    "CHDH": {
+      "systems": [
+        "mitochondria"
+      ],
+      "reason": {
+        "en": "Oxidizes choline to betaine aldehyde in mitochondria.",
+        "ru": "В митохондриях окисляет холин до бетаинового альдегида."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/55349",
+        "https://www.uniprot.org/uniprotkb/Q8NE62/entry"
+      ],
+      "positions": {}
+    },
+    "CNDP1": {
+      "systems": [
+        "renal"
+      ],
+      "reason": {
+        "en": "A human study examined a carnosinase repeat in relation to diabetic kidney disease. The link is specific to that study context.",
+        "ru": "В исследовании у людей изучали связь повтора в гене карнозиназы с диабетическим поражением почек. Связь относится к этому клиническому контексту."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/84735",
+        "https://www.uniprot.org/uniprotkb/Q96KN2/entry",
+        "https://pubmed.ncbi.nlm.nih.gov/16046297/"
+      ],
+      "positions": {}
+    },
+    "COL11A1": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Encodes a component of fibrillar collagen involved in the organization of connective tissue.",
+        "ru": "Кодирует компонент фибриллярного коллагена, участвующий в формировании соединительной ткани опорно-двигательного аппарата."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1301",
+        "https://www.uniprot.org/uniprotkb/P12107/entry"
+      ],
+      "positions": {}
+    },
+    "COL5A1": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Encodes a component of fibrillar collagen involved in the organization of connective tissue.",
+        "ru": "Кодирует компонент фибриллярного коллагена, участвующий в формировании соединительной ткани опорно-двигательного аппарата."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1289",
+        "https://www.uniprot.org/uniprotkb/P20908/entry"
+      ],
+      "positions": {}
+    },
+    "CPT1A": {
+      "systems": [
+        "mitochondria"
+      ],
+      "reason": {
+        "en": "Transfers long-chain fatty acyl groups to carnitine for entry into mitochondrial fatty acid oxidation.",
+        "ru": "Переносит остатки длинноцепочечных жирных кислот на карнитин для последующего окисления в митохондриях."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1374",
+        "https://www.uniprot.org/uniprotkb/P50416/entry"
+      ],
+      "positions": {
+        "rs80356774": [
+          "mitochondria"
+        ]
+      }
+    },
+    "CPT2": {
+      "systems": [
+        "mitochondria",
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Completes the carnitine shuttle needed to oxidize long-chain fatty acids. One inherited deficiency affects muscle during exertion.",
+        "ru": "Завершает карнитиновый перенос, необходимый для окисления длинноцепочечных жирных кислот. Одна из форм наследственного дефицита проявляется в мышцах при нагрузке."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1376",
+        "https://www.uniprot.org/uniprotkb/P23786/entry"
+      ],
+      "positions": {
+        "rs74315293": [
+          "mitochondria",
+          "musculoskeletal"
+        ]
+      }
+    },
+    "CXCR4": {
+      "systems": [
+        "immune"
+      ],
+      "reason": {
+        "en": "Mediates the chemokine signal that directs trafficking of immune cells.",
+        "ru": "Передаёт сигнал хемокина, направляющий перемещение иммунных клеток."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/7852",
+        "https://www.uniprot.org/uniprotkb/P61073/entry"
+      ],
+      "positions": {}
+    },
+    "CYP1A1": {
+      "systems": [
+        "gonads"
+      ],
+      "reason": {
+        "en": "Hydroxylates estrogens during sex steroid metabolism.",
+        "ru": "Гидроксилирует эстрогены при обмене половых стероидов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1543",
+        "https://www.uniprot.org/uniprotkb/P04798/entry"
+      ],
+      "positions": {}
+    },
+    "CYP1A2": {
+      "systems": [
+        "liver"
+      ],
+      "reason": {
+        "en": "Contributes to hepatic metabolism of foreign compounds, including drugs. This is a drug metabolism role.",
+        "ru": "Участвует в печёночном метаболизме чужеродных соединений, в том числе лекарств. Основание включения — переработка веществ в печени."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1544",
+        "https://www.uniprot.org/uniprotkb/P05177/entry"
+      ],
+      "positions": {}
+    },
+    "CYP1B1": {
+      "systems": [
+        "gonads"
+      ],
+      "reason": {
+        "en": "Hydroxylates estrogens, including estradiol, during steroid metabolism.",
+        "ru": "Участвует в превращении эстрогенов, в частности в гидроксилировании эстрадиола."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1545",
+        "https://www.uniprot.org/uniprotkb/Q16678/entry"
+      ],
+      "positions": {}
+    },
+    "CYP2D6": {
+      "systems": [
+        "liver"
+      ],
+      "reason": {
+        "en": "Contributes to hepatic metabolism of foreign compounds, including drugs. This is a drug metabolism role.",
+        "ru": "Участвует в печёночном метаболизме чужеродных соединений, в том числе лекарств. Основание включения — переработка веществ в печени."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1565",
+        "https://www.uniprot.org/uniprotkb/P10635/entry"
+      ],
+      "positions": {}
+    },
+    "CYP2E1": {
+      "systems": [
+        "liver"
+      ],
+      "reason": {
+        "en": "Contributes to hepatic metabolism of foreign compounds, including drugs. This is a drug metabolism role.",
+        "ru": "Участвует в печёночном метаболизме чужеродных соединений, в том числе лекарств. Основание включения — переработка веществ в печени."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1571",
+        "https://www.uniprot.org/uniprotkb/P05181/entry"
+      ],
+      "positions": {}
+    },
+    "CYP3A5": {
+      "systems": [
+        "liver"
+      ],
+      "reason": {
+        "en": "Contributes to hepatic metabolism of foreign compounds, including drugs. This is a drug metabolism role.",
+        "ru": "Участвует в печёночном метаболизме чужеродных соединений, в том числе лекарств. Основание включения — переработка веществ в печени."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1577",
+        "https://www.uniprot.org/uniprotkb/P20815/entry"
+      ],
+      "positions": {}
+    },
+    "CYP8B1": {
+      "systems": [
+        "liver"
+      ],
+      "reason": {
+        "en": "Catalyzes a hydroxylation step in the synthesis of primary bile acids.",
+        "ru": "Катализирует один из этапов синтеза первичных желчных кислот."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1582",
+        "https://www.uniprot.org/uniprotkb/Q9UNU6/entry"
+      ],
+      "positions": {}
+    },
+    "DIO3": {
+      "systems": [
+        "thyroid"
+      ],
+      "reason": {
+        "en": "Inactivates thyroid hormones through deiodination, including conversion of T4 to reverse T3.",
+        "ru": "Инактивирует тиреоидные гормоны при дейодировании, в том числе превращает Т4 в реверсивный Т3."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1735",
+        "https://www.uniprot.org/uniprotkb/P55073/entry"
+      ],
+      "positions": {}
+    },
+    "DKK1": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Inhibits Wnt signaling in osteoblasts. Human myeloma studies examined this pathway in bone lesions.",
+        "ru": "Подавляет передачу сигнала Wnt в остеобластах. Этот механизм изучался при поражении костей у пациентов с миеломой."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/22943",
+        "https://www.uniprot.org/uniprotkb/O94907/entry",
+        "https://pubmed.ncbi.nlm.nih.gov/18305214/"
+      ],
+      "positions": {}
+    },
+    "DLD": {
+      "systems": [
+        "mitochondria",
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "A shared mitochondrial enzyme in glycine cleavage and the oxidation of branched-chain amino acid derivatives.",
+        "ru": "Общий фермент митохондриальных комплексов расщепления глицина и окисления производных разветвлённых аминокислот."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1738",
+        "https://www.uniprot.org/uniprotkb/P09622/entry"
+      ],
+      "positions": {
+        "rs121964990": [
+          "mitochondria"
+        ]
+      }
+    },
+    "DMGDH": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Converts dimethylglycine to sarcosine in choline and glycine metabolism.",
+        "ru": "Превращает диметилглицин в саркозин на пути обмена холина и глицина."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/29958",
+        "https://www.uniprot.org/uniprotkb/Q9UI17/entry"
+      ],
+      "positions": {
+        "rs121908331": [
+          "amino_acids"
+        ]
+      }
+    },
+    "ELOVL5": {
+      "systems": [
+        "lipids",
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Elongates omega-3 and omega-6 polyunsaturated fatty acids. The micronutrient panel tracks omega-3 status.",
+        "ru": "Удлиняет полиненасыщенные жирные кислоты семейств омега-3 и омега-6. В Системе «Витамины» к этому процессу относится показатель омега-3."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/60481",
+        "https://www.uniprot.org/uniprotkb/Q9NYP7/entry"
+      ],
+      "positions": {}
+    },
+    "FDX1": {
+      "systems": [
+        "adrenals",
+        "gonads",
+        "mitochondria"
+      ],
+      "reason": {
+        "en": "Delivers electrons to mitochondrial enzymes that convert cholesterol into steroid hormone precursors.",
+        "ru": "Передаёт электроны митохондриальным ферментам, превращающим холестерин в предшественники стероидных гормонов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/2230",
+        "https://www.uniprot.org/uniprotkb/P10109/entry"
+      ],
+      "positions": {}
+    },
+    "FDXR": {
+      "systems": [
+        "adrenals",
+        "gonads",
+        "mitochondria"
+      ],
+      "reason": {
+        "en": "Supplies electrons to mitochondrial enzymes for steroid synthesis, including cortisol synthesis in the adrenal cortex.",
+        "ru": "Передаёт электроны митохондриальным ферментам синтеза стероидных гормонов, в том числе кортизола в коре надпочечников."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/2232",
+        "https://www.uniprot.org/uniprotkb/P22570/entry"
+      ],
+      "positions": {}
+    },
+    "FLG": {
+      "systems": [
+        "immune"
+      ],
+      "reason": {
+        "en": "Forms part of the epidermal barrier. Disruption of this barrier is linked to atopic dermatitis.",
+        "ru": "Участвует в формировании кожного барьера. Нарушение этого барьера связано с атопическим дерматитом."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/2312",
+        "https://www.uniprot.org/uniprotkb/P20930/entry"
+      ],
+      "positions": {}
+    },
+    "FOLR2": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Binds folates and mediates cellular uptake of folate derivatives.",
+        "ru": "Связывает фолаты и участвует в их поступлении в клетки."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/2350",
+        "https://www.uniprot.org/uniprotkb/P14207/entry"
+      ],
+      "positions": {}
+    },
+    "GCLM": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Regulates the enzyme that joins glutamate and cysteine in the first step of glutathione synthesis.",
+        "ru": "Регулирует фермент, соединяющий глутамат и цистеин на первом этапе синтеза глутатиона."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/2730",
+        "https://www.uniprot.org/uniprotkb/P48507/entry"
+      ],
+      "positions": {}
+    },
+    "GGCX": {
+      "systems": [
+        "micronutrients",
+        "cardio"
+      ],
+      "reason": {
+        "en": "Uses vitamin K to modify proteins, including clotting factors, so they can bind calcium.",
+        "ru": "С участием витамина K модифицирует белки, в том числе факторы свёртывания, обеспечивая связывание кальция."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/2677",
+        "https://www.uniprot.org/uniprotkb/P38435/entry"
+      ],
+      "positions": {}
+    },
+    "GLS": {
+      "systems": [
+        "amino_acids",
+        "renal"
+      ],
+      "reason": {
+        "en": "Converts glutamine to glutamate and ammonia. In the kidney this contributes to acid–base regulation.",
+        "ru": "Расщепляет глутамин до глутамата и аммиака. В почках эта реакция участвует в регуляции кислотно-щелочного равновесия."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/2744",
+        "https://www.uniprot.org/uniprotkb/O94925/entry"
+      ],
+      "positions": {}
+    },
+    "GOT1": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Transfers amino groups between aspartate and glutamate in the cytosol.",
+        "ru": "Переносит аминогруппы с участием аспартата и глутамата в цитозоле."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/2805",
+        "https://www.uniprot.org/uniprotkb/P17174/entry"
+      ],
+      "positions": {}
+    },
+    "GOT2": {
+      "systems": [
+        "amino_acids",
+        "mitochondria"
+      ],
+      "reason": {
+        "en": "Links aspartate and glutamate metabolism to the mitochondrial malate–aspartate shuttle.",
+        "ru": "Связывает обмен аспартата и глутамата с малат-аспартатным переносом восстановительных эквивалентов в митохондриях."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/2806",
+        "https://www.uniprot.org/uniprotkb/P00505/entry"
+      ],
+      "positions": {}
+    },
+    "GPT": {
+      "systems": [
+        "amino_acids",
+        "liver"
+      ],
+      "reason": {
+        "en": "Encodes cytosolic alanine aminotransferase, the ALT enzyme measured in the liver panel.",
+        "ru": "Кодирует цитозольную аланинаминотрансферазу — фермент АЛТ, активность которого измеряют в печёночной панели."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/2875",
+        "https://www.uniprot.org/uniprotkb/P24298/entry"
+      ],
+      "positions": {}
+    },
+    "GPT2": {
+      "systems": [
+        "amino_acids",
+        "mitochondria"
+      ],
+      "reason": {
+        "en": "Mitochondrial alanine aminotransferase interconverts alanine and pyruvate through transfer of an amino group.",
+        "ru": "Митохондриальная аланинаминотрансфераза связывает аланин с пируватом через перенос аминогруппы."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/84706",
+        "https://www.uniprot.org/uniprotkb/Q8TD30/entry"
+      ],
+      "positions": {
+        "rs190315044": [
+          "amino_acids",
+          "mitochondria"
+        ]
+      }
+    },
+    "HAAO": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Catalyzes a reaction in the kynurenine pathway of tryptophan breakdown.",
+        "ru": "Катализирует одну из реакций кинуренинового пути распада триптофана."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/23498",
+        "https://www.uniprot.org/uniprotkb/P46952/entry"
+      ],
+      "positions": {}
+    },
+    "HADHA": {
+      "systems": [
+        "mitochondria"
+      ],
+      "reason": {
+        "en": "A subunit of the mitochondrial trifunctional protein that completes the oxidation cycle of long-chain fatty acids.",
+        "ru": "Субъединица митохондриального трёхфункционального белка, который завершает цикл окисления длинноцепочечных жирных кислот."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/3030",
+        "https://www.uniprot.org/uniprotkb/P40939/entry"
+      ],
+      "positions": {
+        "rs137852771": [
+          "mitochondria"
+        ]
+      }
+    },
+    "HADHB": {
+      "systems": [
+        "mitochondria"
+      ],
+      "reason": {
+        "en": "A subunit of the mitochondrial trifunctional protein that completes the oxidation cycle of long-chain fatty acids.",
+        "ru": "Субъединица митохондриального трёхфункционального белка, который завершает цикл окисления длинноцепочечных жирных кислот."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/3032",
+        "https://www.uniprot.org/uniprotkb/P55084/entry"
+      ],
+      "positions": {
+        "rs267606859": [
+          "mitochondria"
+        ]
+      }
+    },
+    "HLA-DQB1": {
+      "systems": [
+        "immune",
+        "glucose",
+        "thyroid"
+      ],
+      "reason": {
+        "en": "Encodes part of an HLA class II molecule that presents peptides to CD4 T cells. Specific DR-DQ haplotypes have been associated with type 1 diabetes in family studies. Specific DQB1 alleles have also been associated with Graves disease in Taiwanese Han cohorts.",
+        "ru": "Кодирует часть молекулы HLA класса II, представляющей пептиды CD4 T-клеткам. В семейных исследованиях определённые гаплотипы DR-DQ связаны с диабетом 1-го типа. В исследовании среди ханьцев Тайваня обнаружена также связь определённых аллелей DQB1 с болезнью Грейвса."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/3119",
+        "https://www.uniprot.org/uniprotkb/P01920/entry",
+        "https://pubmed.ncbi.nlm.nih.gov/18252895/",
+        "https://pubmed.ncbi.nlm.nih.gov/21307958/"
+      ],
+      "positions": {}
+    },
+    "HSD11B1": {
+      "systems": [
+        "adrenals"
+      ],
+      "reason": {
+        "en": "Interconverts cortisone and cortisol in target tissues, regulating local glucocorticoid exposure.",
+        "ru": "Участвует во взаимопревращении кортизона и кортизола в тканях и регулирует местную доступность глюкокортикоидов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/3290",
+        "https://www.uniprot.org/uniprotkb/P28845/entry"
+      ],
+      "positions": {}
+    },
+    "HSD17B1": {
+      "systems": [
+        "gonads"
+      ],
+      "reason": {
+        "en": "Reduces estrone to the more active estrogen estradiol.",
+        "ru": "Превращает эстрон в более активный эстроген эстрадиол."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/3292",
+        "https://www.uniprot.org/uniprotkb/P14061/entry"
+      ],
+      "positions": {}
+    },
+    "HSD17B13": {
+      "systems": [
+        "liver",
+        "lipids"
+      ],
+      "reason": {
+        "en": "A liver lipid-droplet enzyme involved in processing lipid substrates in hepatocytes.",
+        "ru": "Фермент липидных капель печени, участвующий в переработке липидных субстратов в гепатоцитах."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/345275",
+        "https://www.uniprot.org/uniprotkb/Q7Z5P4/entry"
+      ],
+      "positions": {}
+    },
+    "HSD17B2": {
+      "systems": [
+        "gonads"
+      ],
+      "reason": {
+        "en": "Oxidizes estradiol and testosterone into less active sex steroids.",
+        "ru": "Окисляет эстрадиол и тестостерон с образованием менее активных половых стероидов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/3294",
+        "https://www.uniprot.org/uniprotkb/P37059/entry"
+      ],
+      "positions": {}
+    },
+    "IRS1": {
+      "systems": [
+        "glucose"
+      ],
+      "reason": {
+        "en": "Transmits the insulin receptor signal that regulates cellular responses to glucose availability.",
+        "ru": "Передаёт сигнал от рецептора инсулина, регулирующий реакцию клеток на доступность глюкозы."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/3667",
+        "https://www.uniprot.org/uniprotkb/P35568/entry"
+      ],
+      "positions": {}
+    },
+    "IRS2": {
+      "systems": [
+        "glucose"
+      ],
+      "reason": {
+        "en": "Transmits the insulin receptor signal that regulates cellular responses to glucose availability.",
+        "ru": "Передаёт сигнал от рецептора инсулина, регулирующий реакцию клеток на доступность глюкозы."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/8660",
+        "https://www.uniprot.org/uniprotkb/Q9Y4H2/entry"
+      ],
+      "positions": {}
+    },
+    "KMO": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Catalyzes a reaction in the kynurenine pathway of tryptophan breakdown.",
+        "ru": "Катализирует одну из реакций кинуренинового пути распада триптофана."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/8564",
+        "https://www.uniprot.org/uniprotkb/O15229/entry"
+      ],
+      "positions": {}
+    },
+    "KYNU": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Cleaves kynurenine derivatives in the breakdown of tryptophan.",
+        "ru": "Расщепляет производные кинуренина на пути распада триптофана."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/8942",
+        "https://www.uniprot.org/uniprotkb/Q16719/entry"
+      ],
+      "positions": {}
+    },
+    "LEP": {
+      "systems": [
+        "glucose"
+      ],
+      "reason": {
+        "en": "The adipose hormone leptin signals energy stores and participates in control of glucose homeostasis.",
+        "ru": "Лептин передаёт информацию об энергетических запасах жировой ткани и участвует в регуляции обмена глюкозы."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/3952",
+        "https://www.uniprot.org/uniprotkb/P41159/entry"
+      ],
+      "positions": {}
+    },
+    "LRAT": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Converts retinol into retinyl esters, a storage form of vitamin A.",
+        "ru": "Превращает ретинол в ретиниловые эфиры — форму запасания витамина A."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/9227",
+        "https://www.uniprot.org/uniprotkb/O95237/entry"
+      ],
+      "positions": {}
+    },
+    "LRP1": {
+      "systems": [
+        "lipids"
+      ],
+      "reason": {
+        "en": "Helps clear remnants of triglyceride-rich lipoproteins from circulation.",
+        "ru": "Участвует в удалении из кровотока остатков липопротеинов, богатых триглицеридами."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/4035",
+        "https://www.uniprot.org/uniprotkb/Q07954/entry"
+      ],
+      "positions": {}
+    },
+    "MAT1A": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Uses methionine to produce S-adenosylmethionine, a methyl donor. Inherited deficiency is a cause of elevated methionine.",
+        "ru": "Превращает метионин в донор метильных групп S-аденозилметионин. Наследственный дефицит этого фермента может повышать уровень метионина."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/4143",
+        "https://www.uniprot.org/uniprotkb/Q00266/entry",
+        "https://pubmed.ncbi.nlm.nih.gov/23993429/"
+      ],
+      "positions": {
+        "rs72558181": [
+          "amino_acids"
+        ]
+      }
+    },
+    "MAT2B": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Regulates the enzyme that uses methionine to produce S-adenosylmethionine.",
+        "ru": "Регулирует активность фермента, синтезирующего S-аденозилметионин из метионина."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/27430",
+        "https://www.uniprot.org/uniprotkb/Q9NZL9/entry"
+      ],
+      "positions": {}
+    },
+    "MBOAT7": {
+      "systems": [
+        "liver"
+      ],
+      "reason": {
+        "en": "Remodels phospholipids. Studies of hepatic MBOAT7 link this process to liver fat and fibrosis.",
+        "ru": "Участвует в перестройке фосфолипидов. В исследованиях печёночного MBOAT7 этот процесс связывали с накоплением жира и фиброзом печени."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/79143",
+        "https://www.uniprot.org/uniprotkb/Q96N66/entry",
+        "https://pubmed.ncbi.nlm.nih.gov/32591434/"
+      ],
+      "positions": {}
+    },
+    "MICU1": {
+      "systems": [
+        "mitochondria",
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Senses calcium at the mitochondrial calcium channel. Inherited deficiency can affect skeletal muscle.",
+        "ru": "Регулирует вход кальция в митохондрии. Наследственный дефицит может нарушать работу скелетных мышц."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/10367",
+        "https://www.uniprot.org/uniprotkb/Q9BPX6/entry"
+      ],
+      "positions": {
+        "rs538329212": [
+          "mitochondria",
+          "musculoskeletal"
+        ]
+      }
+    },
+    "MPC1": {
+      "systems": [
+        "mitochondria",
+        "glucose"
+      ],
+      "reason": {
+        "en": "A component of the carrier that moves pyruvate from glycolysis into mitochondria for oxidation.",
+        "ru": "Компонент переносчика, доставляющего пируват из гликолиза в митохондрии для окисления."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/51660",
+        "https://www.uniprot.org/uniprotkb/Q9Y5U8/entry"
+      ],
+      "positions": {}
+    },
+    "MPC2": {
+      "systems": [
+        "mitochondria",
+        "glucose"
+      ],
+      "reason": {
+        "en": "A component of the carrier that moves pyruvate from glycolysis into mitochondria for oxidation.",
+        "ru": "Компонент переносчика, доставляющего пируват из гликолиза в митохондрии для окисления."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/25874",
+        "https://www.uniprot.org/uniprotkb/O95563/entry"
+      ],
+      "positions": {}
+    },
+    "MTHFD1L": {
+      "systems": [
+        "micronutrients",
+        "mitochondria"
+      ],
+      "reason": {
+        "en": "Participates in mitochondrial one-carbon metabolism using folate derivatives.",
+        "ru": "Участвует в митохондриальном переносе одноуглеродных групп с участием производных фолата."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/25902",
+        "https://www.uniprot.org/uniprotkb/Q6UB35/entry"
+      ],
+      "positions": {}
+    },
+    "MTHFD2": {
+      "systems": [
+        "micronutrients",
+        "mitochondria"
+      ],
+      "reason": {
+        "en": "Participates in mitochondrial one-carbon metabolism using folate derivatives.",
+        "ru": "Участвует в митохондриальном переносе одноуглеродных групп с участием производных фолата."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/10797",
+        "https://www.uniprot.org/uniprotkb/P13995/entry"
+      ],
+      "positions": {}
+    },
+    "NADSYN1": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Catalyzes the final step of de novo NAD synthesis, a pathway shared with vitamin B3 metabolism at the level of its coenzyme product.",
+        "ru": "Завершает синтез НАД de novo. НАД также образуется из предшественников витамина B3, поэтому ген важен для понимания обмена этого кофермента."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/55191",
+        "https://www.uniprot.org/uniprotkb/Q6IA69/entry"
+      ],
+      "positions": {}
+    },
+    "NCSTN": {
+      "systems": [
+        "inflammation"
+      ],
+      "reason": {
+        "en": "A component of gamma-secretase. Loss-of-function variants have been described in familial hidradenitis suppurativa, an inflammatory skin disorder.",
+        "ru": "Компонент гамма-секретазы. Варианты с утратой функции описаны при семейном гнойном гидрадените — воспалительном заболевании кожи."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/23385",
+        "https://www.uniprot.org/uniprotkb/Q92542/entry"
+      ],
+      "positions": {}
+    },
+    "NR1H3": {
+      "systems": [
+        "lipids",
+        "liver"
+      ],
+      "reason": {
+        "en": "Encodes LXR-alpha, which responds to sterols and regulates genes involved in cholesterol handling and lipid synthesis.",
+        "ru": "Кодирует рецептор LXR-альфа, реагирующий на стеролы и регулирующий гены обмена холестерина и синтеза липидов, в том числе в печени."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/10062",
+        "https://www.uniprot.org/uniprotkb/Q13133/entry"
+      ],
+      "positions": {}
+    },
+    "NRF1": {
+      "systems": [
+        "mitochondria"
+      ],
+      "reason": {
+        "en": "Regulates nuclear genes involved in respiration and mitochondrial genome maintenance.",
+        "ru": "Регулирует ядерные гены, участвующие в дыхании и поддержании митохондриального генома."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/4899",
+        "https://www.uniprot.org/uniprotkb/Q16656/entry"
+      ],
+      "positions": {}
+    },
+    "PCSK1": {
+      "systems": [
+        "pancreas",
+        "glucose"
+      ],
+      "reason": {
+        "en": "Processes hormone precursors including proinsulin, an essential step in insulin production.",
+        "ru": "Участвует в расщеплении предшественников гормонов, в том числе проинсулина при образовании инсулина."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/5122",
+        "https://www.uniprot.org/uniprotkb/P29120/entry"
+      ],
+      "positions": {}
+    },
+    "PDHA1": {
+      "systems": [
+        "glucose",
+        "mitochondria"
+      ],
+      "reason": {
+        "en": "A subunit of pyruvate dehydrogenase that channels the product of glycolysis into mitochondrial acetyl-CoA production.",
+        "ru": "Субъединица пируватдегидрогеназы, которая превращает конечный продукт гликолиза в ацетил-КоА в митохондриях."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/5160",
+        "https://www.uniprot.org/uniprotkb/P08559/entry"
+      ],
+      "positions": {
+        "rs863224147": [
+          "glucose",
+          "mitochondria"
+        ]
+      }
+    },
+    "PDHB": {
+      "systems": [
+        "glucose",
+        "mitochondria"
+      ],
+      "reason": {
+        "en": "A subunit of pyruvate dehydrogenase that channels the product of glycolysis into mitochondrial acetyl-CoA production.",
+        "ru": "Субъединица пируватдегидрогеназы, которая превращает конечный продукт гликолиза в ацетил-КоА в митохондриях."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/5162",
+        "https://www.uniprot.org/uniprotkb/P11177/entry"
+      ],
+      "positions": {
+        "rs747573712": [
+          "glucose",
+          "mitochondria"
+        ]
+      }
+    },
+    "PDXK": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Phosphorylates vitamin B6 vitamers as part of their conversion to active coenzyme forms.",
+        "ru": "Фосфорилирует формы витамина B6 на пути их превращения в активный кофермент."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/8566",
+        "https://www.uniprot.org/uniprotkb/O00764/entry"
+      ],
+      "positions": {}
+    },
+    "PHOSPHO1": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Releases phosphate from phosphocholine and phosphoethanolamine in matrix vesicles during bone mineralization.",
+        "ru": "Высвобождает фосфат из фосфохолина и фосфоэтаноламина в матриксных пузырьках при минерализации кости."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/162466",
+        "https://www.uniprot.org/uniprotkb/Q8TCT1/entry",
+        "https://pubmed.ncbi.nlm.nih.gov/17227223/"
+      ],
+      "positions": {}
+    },
+    "PNPO": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Produces pyridoxal phosphate, the active coenzyme form of vitamin B6.",
+        "ru": "Образует пиридоксальфосфат — активную коферментную форму витамина B6."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/55163",
+        "https://www.uniprot.org/uniprotkb/Q9NVS9/entry"
+      ],
+      "positions": {}
+    },
+    "PPARA": {
+      "systems": [
+        "lipids"
+      ],
+      "reason": {
+        "en": "A fatty-acid-responsive nuclear receptor that regulates genes involved in lipid use.",
+        "ru": "Ядерный рецептор, реагирующий на жирные кислоты и регулирующий гены, участвующие в использовании липидов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/5465",
+        "https://www.uniprot.org/uniprotkb/Q07869/entry"
+      ],
+      "positions": {}
+    },
+    "PPARD": {
+      "systems": [
+        "lipids"
+      ],
+      "reason": {
+        "en": "A fatty-acid-responsive nuclear receptor that regulates genes involved in lipid use.",
+        "ru": "Ядерный рецептор, реагирующий на жирные кислоты и регулирующий гены, участвующие в использовании липидов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/5467",
+        "https://www.uniprot.org/uniprotkb/Q03181/entry"
+      ],
+      "positions": {}
+    },
+    "PPARGC1A": {
+      "systems": [
+        "mitochondria"
+      ],
+      "reason": {
+        "en": "Coordinates expression of genes involved in mitochondrial energy production and biogenesis.",
+        "ru": "Координирует экспрессию генов, участвующих в образовании митохондрий и выработке энергии."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/10891",
+        "https://www.uniprot.org/uniprotkb/Q9UBK2/entry"
+      ],
+      "positions": {}
+    },
+    "QPRT": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Uses quinolinate derived from the tryptophan pathway for de novo NAD synthesis.",
+        "ru": "Использует хинолинат, образующийся при обмене триптофана, в синтезе НАД."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/23475",
+        "https://www.uniprot.org/uniprotkb/Q15274/entry"
+      ],
+      "positions": {}
+    },
+    "RBP4": {
+      "systems": [
+        "micronutrients",
+        "liver"
+      ],
+      "reason": {
+        "en": "Carries retinol in plasma from liver stores to peripheral tissues.",
+        "ru": "Переносит ретинол в плазме от запасов в печени к периферическим тканям."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/5950",
+        "https://www.uniprot.org/uniprotkb/P02753/entry"
+      ],
+      "positions": {}
+    },
+    "RPE65": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Converts a vitamin A derivative into the form needed to regenerate the visual pigment in the retina.",
+        "ru": "Преобразует производное витамина A на пути восстановления зрительного пигмента сетчатки."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/6121",
+        "https://www.uniprot.org/uniprotkb/Q16518/entry"
+      ],
+      "positions": {}
+    },
+    "RTEL1": {
+      "systems": [
+        "immune"
+      ],
+      "reason": {
+        "en": "Rare inherited RTEL1 defects disrupt telomere maintenance. Severe immunodeficiency has been documented in this setting.",
+        "ru": "Редкие наследственные дефекты RTEL1 нарушают поддержание теломер. В таком контексте описан тяжёлый иммунодефицит."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/51750",
+        "https://www.uniprot.org/uniprotkb/Q9NZ71/entry",
+        "https://pubmed.ncbi.nlm.nih.gov/32710398/"
+      ],
+      "positions": {}
+    },
+    "RUNX2": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Directs maturation of bone-forming osteoblasts during skeletal development.",
+        "ru": "Управляет созреванием остеобластов, формирующих костную ткань."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/860",
+        "https://www.uniprot.org/uniprotkb/Q13950/entry"
+      ],
+      "positions": {
+        "rs104893991": [
+          "musculoskeletal"
+        ]
+      }
+    },
+    "SARDH": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Converts sarcosine into glycine during choline breakdown.",
+        "ru": "Превращает саркозин в глицин на пути распада холина."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1757",
+        "https://www.uniprot.org/uniprotkb/Q9UL12/entry"
+      ],
+      "positions": {}
+    },
+    "SCARB1": {
+      "systems": [
+        "lipids"
+      ],
+      "reason": {
+        "en": "Mediates selective uptake of cholesterol esters from HDL.",
+        "ru": "Обеспечивает избирательное поступление эфиров холестерина из ЛПВП в клетки."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/949",
+        "https://www.uniprot.org/uniprotkb/Q8WTV0/entry"
+      ],
+      "positions": {}
+    },
+    "SELENOP": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Carries selenium in blood and supplies it to tissues.",
+        "ru": "Переносит селен в крови и обеспечивает его доставку тканям."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/6414",
+        "https://www.uniprot.org/uniprotkb/P49908/entry"
+      ],
+      "positions": {}
+    },
+    "SEPSECS": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Produces the selenocysteine-bearing transfer RNA required to build selenium-containing proteins.",
+        "ru": "Образует транспортную РНК с селеноцистеином, необходимую для синтеза селенсодержащих белков."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/51091",
+        "https://www.uniprot.org/uniprotkb/Q9HD40/entry"
+      ],
+      "positions": {}
+    },
+    "SERPINE1": {
+      "systems": [
+        "cardio"
+      ],
+      "reason": {
+        "en": "Encodes PAI-1, an inhibitor that regulates the breakdown of fibrin clots.",
+        "ru": "Кодирует PAI-1 — ингибитор, регулирующий расщепление фибриновых сгустков."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/5054",
+        "https://www.uniprot.org/uniprotkb/P05121/entry"
+      ],
+      "positions": {}
+    },
+    "SIRT3": {
+      "systems": [
+        "mitochondria"
+      ],
+      "reason": {
+        "en": "Changes the activity of mitochondrial enzymes by removing acetyl groups.",
+        "ru": "Регулирует активность митохондриальных ферментов, удаляя ацетильные группы."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/23410",
+        "https://www.uniprot.org/uniprotkb/Q9NTG7/entry"
+      ],
+      "positions": {}
+    },
+    "SLC10A1": {
+      "systems": [
+        "liver"
+      ],
+      "reason": {
+        "en": "Transports conjugated bile salts from blood into liver cells during enterohepatic circulation.",
+        "ru": "Переносит конъюгированные желчные соли из крови в клетки печени при кишечно-печёночной циркуляции."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/6554",
+        "https://www.uniprot.org/uniprotkb/Q14973/entry"
+      ],
+      "positions": {}
+    },
+    "SLC16A10": {
+      "systems": [
+        "thyroid",
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Transports thyroid hormones and aromatic amino acids across cell membranes.",
+        "ru": "Переносит тиреоидные гормоны и ароматические аминокислоты через клеточные мембраны."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/117247",
+        "https://www.uniprot.org/uniprotkb/Q8TF71/entry"
+      ],
+      "positions": {}
+    },
+    "SLC16A2": {
+      "systems": [
+        "thyroid"
+      ],
+      "reason": {
+        "en": "Transports thyroid hormones, including T3 and T4, across cell membranes.",
+        "ru": "Переносит гормоны щитовидной железы Т3 и Т4 через клеточную мембрану."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/6567",
+        "https://www.uniprot.org/uniprotkb/P36021/entry"
+      ],
+      "positions": {
+        "rs766773277": [
+          "thyroid"
+        ]
+      }
+    },
+    "SLC27A5": {
+      "systems": [
+        "liver",
+        "lipids"
+      ],
+      "reason": {
+        "en": "Activates fatty acids and participates in bile acid metabolism in liver cells.",
+        "ru": "Активирует жирные кислоты и участвует в обмене желчных кислот в клетках печени."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/10998",
+        "https://www.uniprot.org/uniprotkb/Q9Y2P5/entry"
+      ],
+      "positions": {}
+    },
+    "SLC38A2": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Moves neutral amino acids into cells together with sodium.",
+        "ru": "Доставляет нейтральные аминокислоты внутрь клеток совместно с натрием."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/54407",
+        "https://www.uniprot.org/uniprotkb/Q96QD8/entry"
+      ],
+      "positions": {}
+    },
+    "SLC44A1": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Transports choline, a dietary nutrient used for membrane lipids and one-carbon metabolism.",
+        "ru": "Переносит холин — пищевой нутриент, используемый для синтеза мембранных липидов и одноуглеродного обмена."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/23446",
+        "https://www.uniprot.org/uniprotkb/Q8WWI5/entry"
+      ],
+      "positions": {}
+    },
+    "SLC7A5": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "A component of a membrane transporter that exchanges neutral amino acids between the cell and its surroundings.",
+        "ru": "Компонент мембранного переносчика, обеспечивающего обмен нейтральными аминокислотами между клеткой и окружающей средой."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/8140",
+        "https://www.uniprot.org/uniprotkb/Q01650/entry"
+      ],
+      "positions": {}
+    },
+    "SLC7A8": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "A component of a membrane transporter that exchanges neutral amino acids between the cell and its surroundings.",
+        "ru": "Компонент мембранного переносчика, обеспечивающего обмен нейтральными аминокислотами между клеткой и окружающей средой."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/23428",
+        "https://www.uniprot.org/uniprotkb/Q9UHI5/entry"
+      ],
+      "positions": {}
+    },
+    "SLCO1C1": {
+      "systems": [
+        "thyroid"
+      ],
+      "reason": {
+        "en": "Transports thyroxine across cell membranes with high affinity.",
+        "ru": "Переносит тироксин через клеточные мембраны с высоким сродством."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/53919",
+        "https://www.uniprot.org/uniprotkb/Q9NYB5/entry"
+      ],
+      "positions": {}
+    },
+    "STRA6": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Moves vitamin A from its circulating carrier RBP4 into cells.",
+        "ru": "Переносит витамин A от циркулирующего белка RBP4 внутрь клеток."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/64220",
+        "https://www.uniprot.org/uniprotkb/Q9BX79/entry"
+      ],
+      "positions": {}
+    },
+    "SULT1E1": {
+      "systems": [
+        "gonads"
+      ],
+      "reason": {
+        "en": "Adds sulfate to estrogens, changing the availability of active estradiol and estrone.",
+        "ru": "Присоединяет сульфат к эстрогенам, изменяя доступность активного эстрадиола и эстрона."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/6783",
+        "https://www.uniprot.org/uniprotkb/P49888/entry"
+      ],
+      "positions": {}
+    },
+    "TDO2": {
+      "systems": [
+        "amino_acids"
+      ],
+      "reason": {
+        "en": "Initiates the conversion of tryptophan into kynurenine pathway metabolites.",
+        "ru": "Катализирует первый этап превращения триптофана в метаболиты кинуренинового пути."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/6999",
+        "https://www.uniprot.org/uniprotkb/P48775/entry"
+      ],
+      "positions": {}
+    },
+    "TMC6": {
+      "systems": [
+        "immune"
+      ],
+      "reason": {
+        "en": "Part of a barrier to cutaneous papillomaviruses. Inherited defects cause selective susceptibility to these infections.",
+        "ru": "Участвует в защите кожи от папилломавирусов. Наследственные дефекты связаны с избирательной восприимчивостью к этим инфекциям."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/11322",
+        "https://www.uniprot.org/uniprotkb/Q7Z403/entry"
+      ],
+      "positions": {}
+    },
+    "TTPA": {
+      "systems": [
+        "micronutrients",
+        "liver"
+      ],
+      "reason": {
+        "en": "Transfers alpha-tocopherol between membranes and promotes export of this form of vitamin E from liver cells.",
+        "ru": "Переносит альфа-токоферол между мембранами и способствует выходу этой формы витамина E из клеток печени."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/7274",
+        "https://www.uniprot.org/uniprotkb/P49638/entry"
+      ],
+      "positions": {
+        "rs121917851": [
+          "micronutrients",
+          "liver"
+        ]
+      }
+    },
+    "TYMS": {
+      "systems": [
+        "micronutrients"
+      ],
+      "reason": {
+        "en": "Uses a folate derivative to synthesize thymidylate for DNA synthesis.",
+        "ru": "Использует производное фолата для образования тимидилата, необходимого для синтеза ДНК."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/7298",
+        "https://www.uniprot.org/uniprotkb/P04818/entry"
+      ],
+      "positions": {}
+    },
+    "UGT2B15": {
+      "systems": [
+        "gonads",
+        "liver"
+      ],
+      "reason": {
+        "en": "Conjugates androgen metabolites with glucuronic acid, facilitating their elimination.",
+        "ru": "Присоединяет глюкуроновую кислоту к метаболитам андрогенов, облегчая их выведение. Это связывает переработку половых стероидов с их печёночным обменом."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/7366",
+        "https://www.uniprot.org/uniprotkb/P54855/entry"
+      ],
+      "positions": {}
+    },
+    "UGT2B17": {
+      "systems": [
+        "gonads",
+        "liver"
+      ],
+      "reason": {
+        "en": "Conjugates androgen metabolites with glucuronic acid, facilitating their elimination.",
+        "ru": "Присоединяет глюкуроновую кислоту к метаболитам андрогенов, облегчая их выведение. Это связывает переработку половых стероидов с их печёночным обменом."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/7367",
+        "https://www.uniprot.org/uniprotkb/O75795/entry"
+      ],
+      "positions": {}
+    },
+    "WNT16": {
+      "systems": [
+        "musculoskeletal"
+      ],
+      "reason": {
+        "en": "Human genetic studies and experimental work link WNT16 to cortical bone thickness and strength.",
+        "ru": "Генетические исследования у людей и экспериментальные работы связывают WNT16 с толщиной и прочностью кортикального слоя кости."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/51384",
+        "https://www.uniprot.org/uniprotkb/Q9UBV4/entry",
+        "https://pubmed.ncbi.nlm.nih.gov/22792071/"
+      ],
+      "positions": {}
+    }
+  },
+  "thematic_only": {
+    "DNMT1": {
+      "reason": {
+        "en": "Maintains DNA methylation after replication. The reviewed records do not establish a specific link to the panel's amino acid or vitamin measurements.",
+        "ru": "Поддерживает метилирование ДНК после репликации. Проверенные записи не связывают этот процесс с конкретным показателем панелей аминокислот или витаминов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1786",
+        "https://www.uniprot.org/uniprotkb/P26358/entry"
+      ]
+    },
+    "DNMT3A": {
+      "reason": {
+        "en": "Establishes DNA methylation patterns. The source describes epigenetic regulation without a specific amino acid or vitamin outcome.",
+        "ru": "Формирует рисунок метилирования ДНК. Источник описывает эпигенетический механизм без конкретного результата для обмена аминокислот или витаминов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1788",
+        "https://www.uniprot.org/uniprotkb/Q9Y6K1/entry"
+      ]
+    },
+    "TET3": {
+      "reason": {
+        "en": "Oxidizes methylated DNA bases during epigenetic regulation. The reviewed sources do not establish a specific amino acid or vitamin outcome.",
+        "ru": "Окисляет метилированные основания ДНК. Проверенные источники описывают эпигенетическую регуляцию без конкретного результата для обмена аминокислот или витаминов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/200424",
+        "https://www.uniprot.org/uniprotkb/O43151/entry"
+      ]
+    },
+    "BDNF": {
+      "reason": {
+        "en": "Human evidence concerns appetite and body weight. This alone does not establish a direct glucose or pancreatic panel interpretation.",
+        "ru": "Данные у людей касаются аппетита и массы тела. Этого недостаточно для прямой интерпретации показателей углеводного обмена или поджелудочной железы."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/627",
+        "https://www.uniprot.org/uniprotkb/P23560/entry",
+        "https://pubmed.ncbi.nlm.nih.gov/18753648/"
+      ]
+    },
+    "CAT": {
+      "reason": {
+        "en": "Breaks down peroxide in many tissues. This general antioxidant function alone does not justify a liver-specific card.",
+        "ru": "Расщепляет перекись водорода во многих тканях. Эта общая защитная функция сама по себе не обосновывает включение именно в «Печень»."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/847",
+        "https://www.uniprot.org/uniprotkb/P04040/entry"
+      ]
+    },
+    "NQO1": {
+      "reason": {
+        "en": "Reduces quinones in multiple tissues. The reviewed function does not establish a specific liver panel interpretation.",
+        "ru": "Восстанавливает хиноны в разных тканях. Из проверенного описания функции не следует специфическая связь с печёночной панелью."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/1728",
+        "https://www.uniprot.org/uniprotkb/P15559/entry"
+      ]
+    },
+    "SIM1": {
+      "reason": {
+        "en": "Human evidence concerns appetite and body weight. This alone does not establish a direct glucose or pancreatic panel interpretation.",
+        "ru": "Данные у людей касаются аппетита и массы тела. Этого недостаточно для прямой интерпретации показателей углеводного обмена или поджелудочной железы."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/6492",
+        "https://www.uniprot.org/uniprotkb/P81133/entry",
+        "https://pubmed.ncbi.nlm.nih.gov/23778136/"
+      ]
+    },
+    "TET1": {
+      "reason": {
+        "en": "Oxidizes methylated DNA bases during epigenetic regulation. The reviewed sources do not establish a specific amino acid or vitamin outcome.",
+        "ru": "Окисляет метилированные основания ДНК. Проверенные источники описывают эпигенетическую регуляцию без конкретного результата для обмена аминокислот или витаминов."
+      },
+      "sources": [
+        "https://www.ncbi.nlm.nih.gov/gene/80312",
+        "https://www.uniprot.org/uniprotkb/Q8NFU7/entry"
+      ]
+    }
+  }
+}

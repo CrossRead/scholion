@@ -157,6 +157,7 @@
     "src/scholion/sources.py": 90.4,
     "src/scholion/store.py": 93.4,
     "src/scholion/subject.py": 92.0,
+    "src/scholion/system_gene_membership.py": 100.0,
     "src/scholion/tabixlite.py": 100.0,
     "src/scholion/tabular_genome.py": 84.8,
     "src/scholion/test_proposals.py": 100.0,

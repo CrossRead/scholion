@@ -11,6 +11,7 @@ health a hole reads as a number that was never measured.
 from __future__ import annotations
 
 MESSAGES = {
+    "system.membership.reason": "Почему ген входит в эту Систему",
     'gene_review.title': "Таблица генов для врача",
     'gene_review.sheet': "Таблица генов",
     'gene_review.systems': "Системы",

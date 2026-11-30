@@ -40,13 +40,15 @@ lab values, no dates of anyone's tests. This journal records what changed in the
 
 <!-- NEW ENTRIES GO HERE -->
 
-## v0.7.10 — 30.11.2026
+## v0.7.10 — 01.12.2026
 
 When switching patients, genetic panels and laboratory views now use the selected patient's sources. An empty profile shows missing readings. A genome selected for the whole workstation could previously appear under several patients, including a patient with no genome. Connecting a laboratory folder already used by another patient could also show the same results in both profiles.
 
 Gene cards label background information separately from the interpretation supported by the patient's reading. If results previously looked identical across patients, use `scholion genome-status` and `scholion sources` to check the active profile's genome and laboratory folder, then revisit those panels. Previously imported records and saved reports are retained and may need review against the original files. If several patients keep genome files in one external folder, regenerate the catalogue and scoring-site files for each patient so their confirmed readings are stored separately.
 
 A gene review table brings together 31 selected positions, their sources and the current patient's available readings and laboratory measurements. It can be filtered and exported as a spreadsheet. Relevant system panels also show the selected variants. Saved reference readings confirmed from an alignment appear only for the matching sample and unchanged genome files. Research associations are labelled separately from clinical classifications. Offline gene-region lookup now recognises mixed-case symbols and the combined gene names and aliases supplied in the catalogue.
+
+Body system gene lists now explain why a gene belongs in the system and link to the evidence. The review adds 115 genes across 15 body systems. For example, open Lipids or run `scholion system lipids` to see why CETP appears and which positions relate to cholesterol transport. Where a catalogued variant addresses a different condition, its interpretation stays in the original thematic panel.
 
 ### What needs recomputing
 

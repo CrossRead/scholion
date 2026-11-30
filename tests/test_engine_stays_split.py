@@ -267,7 +267,7 @@ LINE_BUDGETS = {
     # Batched cards reuse one reading while retaining the existing index contract.
     # 18.10.2026: shared many-to-many prescription context adds recorded
     # ingredients and distinguishes monitored systems from possible effects.
-    "system_panels": 1695,  # Five lines attach reviewed positions and index their system memberships.
+    "system_panels": 1700,  # Attach reviewed positions and gene memberships; index both for system navigation.
     "screening": 270,
     # 300 → 340 on 12.09.2026, task 168 step 7: a prescription's genes are no
     # longer a hand-written list but are inherited through the system its

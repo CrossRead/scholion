@@ -25,6 +25,18 @@ def _names(rows: Any, key: str = "name") -> str:
 def _system_gene_row(r: Dict[str, Any], register: str) -> str:
     """One row of the genetic half — its mode first, because the three modes
     make different claims and are never printed alike."""
+    if r.get("system_membership"):
+        membership = r["system_membership"]
+        # Existing clinical rows retain their full representation.
+        if r.get("mode") or r.get("study_match"):
+            original = dict(r)
+            del original["system_membership"]
+            headline = _system_gene_row(original, register)
+        else:
+            headline = " · ".join(filter(None, (r["gene"], r.get("rsid"),
+                                                (r.get("reading") or {}).get("message"))))
+        return "\n   ".join([headline, _t("system.membership.reason") + " — " + membership["reason"],
+                              *membership["sources"]])
     if r.get("unit") == "position" and r.get("reading") and r.get("study_match"):
         reading = r["reading"]
         call = (_t("system.row.genotype", genotype=reading["genotype"],
@@ -412,7 +424,7 @@ def system_report(r: Dict[str, Any]) -> str:
     for panel in r.get("thematic_panels") or []:
         L.append("   " + _t("thematic.list_row", label=panel["label"], key=panel["key"], n=panel["genes"]) +
                  " · scholion panel " + panel["key"])
-    references = gen.get("reference_positions") or []
+    references = [*(gen.get("reference_positions") or []), *(gen.get("membership_rows") or [])]
     if gen.get("status") == "composed":
         base = gen.get("base") or {}
         L.append("   " + _t("system.genetics.composed",

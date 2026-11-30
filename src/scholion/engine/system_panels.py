@@ -1647,6 +1647,8 @@ def system(key: str, register: str = "patient") -> Dict[str, Any]:
     if key == "mitochondria":
         from ..mitochondrial_system import attach
         attach(result, by_key)
+    from .. import system_gene_membership
+    system_gene_membership.attach(dom["key"], result["genetics"])
     return result
 
 
@@ -1690,6 +1692,9 @@ def genes_index() -> Dict[str, List[str]]:
         for p in ((spec or {}).get("positions") or []):
             if isinstance(p, dict) and p.get("gene"):
                 out.setdefault(str(p["gene"]).upper(), set()).add(key)
+    from .. import system_gene_membership
+    for gene, spec in system_gene_membership.catalogue()["genes"].items():
+        out.setdefault(gene, set()).update(spec["systems"])
     for row in reference_rows():
         out.setdefault(row["gene"], set()).update(row["systems"])
     return {g: sorted(s) for g, s in sorted(out.items())}

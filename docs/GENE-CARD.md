@@ -276,6 +276,13 @@ An exact gene–rsID already present in the system panel keeps that card and
 shows the study comparison there. The reference rows do not feed clinical
 findings, scores, coverage summaries or correction routes.
 
+The same list includes gene-to-system links reviewed in
+`system_gene_membership.json`. Each card explains the biological relationship
+and links to its evidence. The core attaches a personal reading only for
+positions reviewed for that system and still assigned to the gene. A position
+reviewed for a different condition stays in its original thematic catalogue.
+The review also retains the reasons for keeping a gene thematic only.
+
 When a thematic gene has curated positions, pass those positions to the shared
 position-card component first, including their exact reading or explicit refusal.
 Do not prepend a gene-region reference card that appears to have no personal

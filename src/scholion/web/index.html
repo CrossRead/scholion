@@ -2594,10 +2594,11 @@ function genTableHtml(gen,card,register){
     rowOptions:row=>({extraHtml:levelNoteHtml(row)+routeHtml(row)+underLoadHtml(row)+ladderHtml(row)
       +(register==='clinician'?geneRowDetail(row):'')+(row.local_note?`<p class="localnote">${esc(row.local_note.text)}</p>`:'')})});
   const grouped=new Set((gen.groups||[]).flatMap(g=>(g.members||[]).map(id)));
-  const catalogue=new Map([...(gen.reference_positions||[]),...(gen.positions||[])].map(p=>[id(p),p]));
+  const membership=gen.membership_rows||[];
+  const catalogue=new Map([...membership.filter(p=>p.unit==='position'),...(gen.reference_positions||[]),...(gen.positions||[])].map(p=>[id(p),p]));
   const states=[...catalogue].filter(([key])=>!grouped.has(key))
     .sort(([a],[b])=>a.localeCompare(b,'en')).map(([,position])=>position);
-  const genes=(gen.rows||[]).filter(p=>p.unit!=='position');
+  const genes=[...(gen.rows||[]),...membership].filter(p=>p.unit!=='position').sort((a,b)=>a.gene.localeCompare(b.gene,'en'));
   const groups=(gen.groups||[]).map(g=>`<details class="fold"><summary>${esc(g.label)} · ${esc(plural(g.count||0,'count.positions'))}</summary><p>${esc(g.text||g.conclusion_basis?.reason||'')}</p>${positions(g.members||[])}</details>`).join('');
   return states.length||genes.length||groups?`<div class="gene-card-list" data-genetic-catalogue-rows>${groups}${positions(states)}${genes.map(g=>geneDisplayCard(g,{register,extraHtml:[g.carrier_class_text,g.two_variants_text,g.file_says_text].filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')+(register==='clinician'?geneRowDetail(g):'')})).join('')}</div>`:'';
 }

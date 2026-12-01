@@ -99,6 +99,8 @@ rows that say something — finding, carrier, pending — and the counts):
 """
 from __future__ import annotations
 
+from .panel_reading import _position_state
+
 from typing import Any, Dict, List, Optional
 from .panel_reading import _read_why_text
 
@@ -109,8 +111,8 @@ from ..panel_reference import gene_reference_context, interpretation_context, re
 from ..conclusion_basis import guard_position
 from ..genome_routes import decision_route
 from ..i18n import CATALOGUES, plural as _plural, t as _t
+from .panel_book import systems as systems
 from ._helpers import DISCLAIMER, _recent
-from .panel_reading import _position_state
 from . import hypothesis, panel_form, panel_gate, panel_labs
 from . import panel_genotype as _pg
 from .panel_genotype import _genotype, _has_alignment  # noqa: F401
@@ -1462,109 +1464,6 @@ def _project(gen: Dict[str, Any], register: str) -> Dict[str, Any]:
 
 
 # ---- the API ----------------------------------------------------------------
-@core.in_reading
-def systems(register: Optional[str] = None, *, view: Optional[str] = None) -> Dict[str, Any]:
-    """The systems: key, label in both languages, source, whether a laboratory
-    half and a genetic half exist, and where the genetic list comes from.
-
-    A reader who does not know which systems have an answer at all cannot tell
-    a system with no list from a system where somebody looked and found nothing.
-    """
-    if register is not None and register not in REGISTERS:
-        return {"status": "unknown_register", "register": register, "registers": list(REGISTERS)}
-    base = (_base().get("systems") or {})
-    cur = (_curated().get("systems") or {})
-    from .labs import analyze_labs
-    from .lifestyle import health_radar
-    radar = {} if view == "navigation" else {
-        d.get("key"): d for d in (health_radar().get("domains") or [])}
-    by_key = {} if view == "navigation" else {
-        m["key"]: m for m in (analyze_labs().get("markers") or [])}
-    findings: Optional[Dict[str, Any]] = None
-    cards: Dict[str, Any] = {}
-    rows = []
-    for d in domains():
-        rd = radar.get(d["key"]) or {}
-        g: Dict[str, Any] = {}
-        if register is not None and view is None:
-            card = system(d["key"], register)
-            cards[d["key"]] = card
-            g = card.get("genetics") or {}
-        b = base.get(d["key"]) if isinstance(base.get(d["key"]), dict) else None
-        c = cur.get(d["key"]) if isinstance(cur.get(d["key"]), dict) else None
-        if d["key"] == "mitochondria":
-            gstat = "mitochondrial"
-        elif not d["genetic_half"]:
-            gstat = "no_genetic_half"
-        elif (b and b.get("genes")) or (c and c.get("positions")):
-            gstat = "composed"
-        else:
-            gstat = "not_composed"
-        if view == "navigation":
-            rows.append({"key": d["key"], "label": _t("radar.domain." + d["key"]),
-                         "genetics": {"status": gstat},
-                         "discussion": {"test_ids": [item["id"] for item in _tests_layer(d["markers"])["rows"]]}})
-            continue
-        # The second ring. Two numbers and never a share of the score: how
-        # much of the genetic half was read is a fact about the file, the
-        # score a fact about the last draw, and one figure made of both could
-        # not be refuted by any measurement (brief §4.2).
-        read = unread = 0
-        scan = None
-        if gstat == "mitochondrial":
-            from ..mitochondria import report
-            saved = report()
-            scan = "current" if saved["current"] else "saved" if saved["result"] else "not_analyzed"
-            read = sum(v.get("status") == "supported" for v in (saved.get("result") or {}).get("variants", []))
-        if gstat == "composed":
-            if register is None or view is not None:
-                g = _genetics_layer(d, by_key, include_reference=False)
-            read, unread = g.get("read_count", 0), g.get("unread_count", 0)
-            scan = (g.get("scan") or {}).get("status")
-        # The scores, counted and never folded into either ring: mapped by the
-        # file, scored on this profile, above the line. Read once per listing.
-        poly = {"status": "no_genetic_half", "mapped": 0, "scored": 0, "high": 0}
-        if d["genetic_half"]:
-            if findings is None:
-                findings = _prs_findings_safe()
-            pb = _polygenic_block(d["key"], findings)
-            poly = {"status": pb["status"], "mapped": pb["mapped"], "scored": pb["scored"],
-                    "high": len(pb["high"])}
-        rows.append({"key": d["key"], "label": _t("radar.domain." + d["key"]),
-                     "labels": _labels(d["key"]), "source": d["source"],
-                     "lab_half": d["source"] == "labs", "genetic_half": d["genetic_half"],
-                     "markers": d["markers"],
-                     "labs": {"measured": rd.get("measured"), "total": rd.get("total"),
-                              "score": rd.get("score"), "status": rd.get("status")},
-                     "genetics": {"status": gstat,
-                                  "base_genes": len((b or {}).get("genes") or {}),
-                                  "curated_positions": len((c or {}).get("positions") or []),
-                                  "base_version": (_base().get("_meta") or {}).get("export_last_modified")
-                                  if b else None,
-                                  "read_count": read, "unread_count": unread,
-                                  "depthless_genes": g.get("depthless_genes", 0),
-                                  "scan": scan, "polygenic": poly}})
-        if view == "summary":
-            tests = _tests_layer(d["markers"])
-            questions = [] if gstat == "mitochondrial" else _questions(
-                g, _labs_layer(d, rd, by_key), tests, by_key, _target_layer(d, by_key))["rows"]
-            rows[-1]["discussion"] = {
-                "questions": len(questions), "test_ids": [item["id"] for item in tests["rows"]],
-                "has_panel": bool(g.get("positions"))}
-    if view == "navigation":
-        return {"status": "ok", "systems": rows, "on_demand": on_demand_panels(),
-                "prescriptions": prescriptions()}
-    return {"status": "ok", "systems": rows, "count": len(rows), "on_demand": on_demand_panels(),
-            **({"cards": cards, "register": register} if register is not None and view is None else {}),
-            "why_empty": panel_form.one_language((_curated().get("_meta") or {}).get("why_empty")),
-            # The joins the other faces read from here rather than recomputing:
-            # a prescription's systems, a gene's systems, a class's systems.
-            "prescriptions": prescriptions(),
-            "genes_index": genes_index(),
-            "class_systems": class_systems()["classes"],
-            "disclaimer": DISCLAIMER()}
-
-
 @core.in_reading
 def system(key: str, register: str = "patient") -> Dict[str, Any]:
     """One system whole: the seven layers, the verdict, the three baskets."""

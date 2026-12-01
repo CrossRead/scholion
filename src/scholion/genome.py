@@ -1237,7 +1237,7 @@ def available() -> Dict[str, Any]:
                      "choices": [str(p) for p in vcf_candidates()],
                      "chosen": chosen_vcf_missing(), "fix": ""}
     elif len(candidates) > 1:
-        ambiguous = {"reason": "several_files",
+        ambiguous = {"reason": "several_files", "managed_patient": core.managed_patient_sources(),
                      "choices": [str(p) for p in candidates],
                      "fix": f"scholion genome-status --vcf {shlex.quote(str(candidates[0]))}"}
     elif vp is not None and len(samples) > 1 and chosen_i is None:

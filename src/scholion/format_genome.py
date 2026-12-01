@@ -934,7 +934,8 @@ def _genome_status_body(r: Dict[str, Any]) -> str:
     if amb.get("reason") == "several_files":
         out = [_t("genome_status.several_files", count=len(amb["choices"]))]
         out += ["  · " + str(c) for c in amb["choices"][:12]]
-        out.append(_t("genome_status.several_files_fix", cmd=amb.get("fix", "")))
+        key = "genome_status.several_files_patient_fix" if amb.get("managed_patient") else "genome_status.several_files_fix"
+        out.append(_t(key, cmd=amb.get("fix", "")))
         for it in (r.get("foreign") or [])[:8]:
             out.append(_t("genome_status.foreign_" + it["kind"], path=it["path"]))
         return "\n".join(out)

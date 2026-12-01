@@ -473,7 +473,8 @@ Reference lookups and downloads have narrower, explicit network behaviour:
   Downloads are staged; accepting reference changes is a separate human action.
 - The version check can contact `pypi.org` with the package name, at most once a
   day unless explicitly requested again. Installing an update requires permission.
-- Explicit method links include `doi.org` and `www8.garmin.com`.
+- Explicit method links include `doi.org` and `www8.garmin.com`. Publication
+  citations link to `pubmed.ncbi.nlm.nih.gov` when you choose to open them.
   Laboratory reference entries also link to LOINC. Opening a source link is
   separate from local calculation.
 - Source preparation tools can download public inputs from NCBI, Ensembl, UCSC,

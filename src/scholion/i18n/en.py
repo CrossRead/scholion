@@ -1410,7 +1410,8 @@ MESSAGES = {
     # ── genome status ────────────────────────────────────────────────────
     "genome_status.connected": "**Genome connected.**",
     "genome_status.several_files": "**{count} genome files are lying in that folder, and none of them is «the» one until you say so.** Reading whichever sorts first is how a per-chromosome set answers APOE from chromosome 1, and how a folder holding two people answers about whichever name comes earlier in the alphabet. Both of those look like answers.",
-    "genome_status.several_files_fix": "Name the one that is yours: {cmd}",
+    "genome_status.several_files_fix": "Choose your genome file with {cmd} or set SCHOLION_GENOME_VCF to its full path.",
+    "genome_status.several_files_patient_fix": "Choose the file for this patient with {cmd}.",
     "genome_status.several_samples": "**This file holds {count} samples — {names} — and the tenth column is not a person's name.** A trio or a joint call puts several people side by side; reading the first one silently reports somebody, possibly a relative, as you.",
     "genome_status.several_samples_fix": "Say which sample is yours: {cmd}",
     "genome_status.sample": "Sample: {name}",

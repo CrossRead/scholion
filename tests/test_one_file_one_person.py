@@ -121,6 +121,13 @@ class TestSeveralFilesAreNotOneGenome(_Folder):
         self.assertIn("bob.vcf.gz", out)
         self.assertIn("SCHOLION_GENOME_VCF", out)
 
+    def test_managed_profile_choice_offers_only_the_patient_scoped_command(self):
+        report = {"ambiguous": {"reason": "several_files", "managed_patient": True,
+                                "choices": ["one.vcf", "two.vcf"], "fix": "scholion genome-status --vcf one.vcf"}}
+        text = fmt.genome_status_report(report)
+        self.assertIn("scholion genome-status --vcf one.vcf", text)
+        self.assertNotIn("SCHOLION_GENOME_VCF", text)
+
     def test_naming_the_file_settles_it(self):
         a = self.write("alice.vcf.gz")
         self.write("bob.vcf.gz")

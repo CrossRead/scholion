@@ -83,6 +83,12 @@ class SystemGeneMembership(unittest.TestCase):
                 self.assertEqual(set(entry['systems']), set(evidence), g)
                 self.assertEqual(len(evidence), len({e['reason'] for e in evidence.values()}), g)
 
+    def test_conflicting_coordinates_cannot_supply_an_exact_position(self):
+        locus = {"gene": "SYN", "chrom": "1", "pos": 10, "ref": "A", "alt": "C"}
+        with patch.object(core, 'loci', return_value={"loci": {"rs1": locus}}):
+            self.assertFalse(memberships.position_matches("SYN", "rs1", {"rs1": {**locus, "pos": 11}}))
+            self.assertTrue(memberships.position_matches("SYN", "rs1", {"rs1": locus}))
+
     def test_reassigned_position_falls_back_to_its_gene_reference(self):
         with patch.object(memberships, 'catalogue_records', return_value={'rs104894507': {'gene': 'OTHER'}}):
             genetics = {}

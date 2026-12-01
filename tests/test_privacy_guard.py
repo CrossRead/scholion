@@ -91,6 +91,7 @@ class TestHostList(unittest.TestCase):
         "storage.googleapis.com",     # Fixed complete HGNC public snapshot.
         "thegencc.org",               # Public gene–disease assertions.
         "www.ebi.ac.uk",              # Referenced publication and correction metadata.
+        "pubmed.ncbi.nlm.nih.gov",     # Links to individual cited publications.
         "doi.org",                     # supported estimate reference links; no profile requests
         "www8.garmin.com",             # explicit manufacturer reference link, no profile upload
         "api.cpicpgx.org",              # gene↔drug pairs from CPIC

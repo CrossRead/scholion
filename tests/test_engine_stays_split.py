@@ -267,7 +267,7 @@ LINE_BUDGETS = {
     # Batched cards reuse one reading while retaining the existing index contract.
     # 18.10.2026: shared many-to-many prescription context adds recorded
     # ingredients and distinguishes monitored systems from possible effects.
-    "system_panels": 1700,  # Attach reviewed positions and gene memberships; index both for system navigation.
+    "system_panels": 1630,  # The system index now lives with the panel book.
     "screening": 270,
     # 300 → 340 on 12.09.2026, task 168 step 7: a prescription's genes are no
     # longer a hand-written list but are inherited through the system its
@@ -378,7 +378,7 @@ LINE_BUDGETS = {
     "hypothesis": 80,
     # task 199: what the book holds beyond its rows — groups, panels on demand,
     # the local note, the marker index; lifted out of system_panels on 18.09.2026
-    "panel_book": 260,
+    "panel_book": 345,  # The listing owns navigation, summaries and explicitly requested full cards.
     # 220 → 240 on 12.09.2026: the overview's age line names why it could not
     # be computed rather than answering «unknown» with nothing beside it.
     "profile_view": 270,  # shared attention feed joins the existing overview

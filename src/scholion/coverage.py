@@ -139,7 +139,8 @@ def requirements() -> Dict[str, Optional[str]]:
     from . import gene_region
     bam = gene_region.bam_path()
     cv = clinvar_path()
-    return {"bam": str(bam) if bam else None, "clinvar": str(cv) if cv else None,
+    reference = gene_region.reference_path() if bam and Path(bam).suffix.lower() == ".cram" else None
+    return {"reference": str(reference) if reference else None, "bam": str(bam) if bam else None, "clinvar": str(cv) if cv else None,
             "samtools": shutil.which("samtools")}
 
 
@@ -149,9 +150,11 @@ def refusal(req: Optional[Dict[str, Optional[str]]] = None) -> Optional[str]:
     if not req.get("bam"):
         return "no_bam"
     bam = Path(str(req["bam"]))
-    if not any(p.exists() for p in (Path(str(bam) + ".bai"), bam.with_suffix(".bai"),
-                                    Path(str(bam) + ".csi"))):
+    from . import cram
+    if not any(p.is_file() for p in cram.indexes(bam)):
         return "no_index"
+    if bam.suffix.lower() == ".cram" and not req.get("reference"):
+        return "no_reference"
     if not req.get("clinvar"):
         return "no_clinvar"
     if not req.get("samtools"):
@@ -242,7 +245,7 @@ def spans(wanted: Dict[str, str], clinvar: str,
 
 
 def _depth(bam: str, region: str, length: int,
-           run: Optional[Callable[[List[str]], Any]] = None) -> Dict[str, float]:
+           run: Optional[Callable[[List[str]], Any]] = None, reference: Optional[str] = None) -> Dict[str, float]:
     """One interval: the mean depth and the fraction of bases at each threshold.
 
     Positions samtools does not print are positions no read covered; the
@@ -250,6 +253,8 @@ def _depth(bam: str, region: str, length: int,
     fractions instead of vanishing from them.
     """
     argv = ["samtools", "depth", "-Q", str(MIN_MAPQ), "-r", region, bam]
+    if reference:
+        argv[2:2] = ["--reference", reference]
     if run is not None:
         lines = run(argv)
         it = (l.encode() if isinstance(l, str) else l for l in lines)
@@ -370,6 +375,8 @@ def measure(progress: Optional[Progress] = None, stop: Optional[Callable[[], boo
     except OSError as exc:
         return {"ok": False, "status": "refused", "reason": "alignment_unreadable",
                 "error": type(exc).__name__}
+    if req.get("reference"):
+        inputs["reference"] = _input_identity(str(req["reference"]))
     done = _resume(part, inputs)
     order = [g for g in sorted(where) if where[g][0] in lengths]
     outside = sorted(g for g in where if where[g][0] not in lengths)
@@ -385,7 +392,7 @@ def measure(progress: Optional[Progress] = None, stop: Optional[Callable[[], boo
                     progress(i, total, g)
                 chrom, lo, hi = where[g]
                 hi = min(hi, lengths[chrom])
-                d = _depth(bam, f"{chrom}:{lo + 1}-{hi}", hi - lo, run)
+                d = _depth(bam, f"{chrom}:{lo + 1}-{hi}", hi - lo, run, req.get("reference"))
                 fh.write("\t".join((
                     g, wanted[g], chrom, str(hi - lo), f"{d['mean']:.1f}", "",
                     f"{d['p1']:.1f}", f"{d['p10']:.1f}", f"{d['p20']:.1f}", f"{d['p30']:.1f}",
@@ -397,7 +404,8 @@ def measure(progress: Optional[Progress] = None, stop: Optional[Callable[[], boo
         if not rows:
             return {"ok": False, "status": "failed", "step": "depth", "rc": 0,
                     "error": "no interval produced a row"}
-        if _input_identity(bam) != inputs["bam"] or _input_identity(clinvar) != inputs["clinvar"]:
+        if (_input_identity(bam) != inputs["bam"] or _input_identity(clinvar) != inputs["clinvar"]
+                or (req.get("reference") and _input_identity(str(req["reference"])) != inputs["reference"])):
             return {"ok": False, "status": "failed", "step": "depth", "rc": 0,
                     "error": "an input changed during measurement; no completed table was written"}
         from . import container

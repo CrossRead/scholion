@@ -40,6 +40,19 @@ lab values, no dates of anyone's tests. This journal records what changed in the
 
 <!-- NEW ENTRIES GO HERE -->
 
+## v0.7.11 — 01.12.2026
+
+### What you can do now
+
+**Save other polygenic scores when one model has an ambiguous allele.** A homozygous A/T or C/G site with uncertain allele orientation does not block the other traits in the report. The affected trait keeps its partial score and the reason a verified percentile is unavailable. Rows on alternative contigs are counted as missing contributions. A malformed coordinate on a primary chromosome identifies the affected model. If a model fails validation, the previous report is preserved.
+
+**Connect an indexed CRAM alignment with its matching indexed reference FASTA.** Scholion can read gene coverage and check catalogue positions from the alignment. The relevant operation identifies missing tools, indexes or reference files. When several genome files are selected together, an invalid selection preserves the previously connected files.
+
+### What needs recomputing
+
+**Run `scholion prs --recalculate` — if a previous calculation stopped on an alternative contig or an ambiguous allele.**
+Updating keeps existing reports and does not start a genome calculation. A trait marked for source review needs evidence about the model's allele orientation. Repeating the same calculation cannot supply that evidence. Existing BAM users can keep their connected files.
+
 ## v0.7.10 — 01.12.2026
 
 Today opens its body map before the detailed observations arrive. Systems shows navigation and laboratory summaries first, then loads the genetic details of the system you open. Gene cards keep “Variants and effects” collapsed until you choose to read the evidence.

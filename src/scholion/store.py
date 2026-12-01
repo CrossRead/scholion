@@ -190,7 +190,6 @@ def mark_brief_reviewed(block: str) -> Dict[str, Any]:
 
 
 @_serialized
-@_bind_source
 def set_genome_vcf(path: str, *, prepare_population: bool = True) -> Dict[str, Any]:
     """Record WHICH file in the genome folder is the person's own reads.
 
@@ -204,67 +203,71 @@ def set_genome_vcf(path: str, *, prepare_population: bool = True) -> Dict[str, A
     else: a stricter check here would be this module deciding the very question
     it is recording somebody else's answer to.
     """
-    cfgp = core.profile_dir() / "sources.json"
-    cfg = json.loads(cfgp.read_text(encoding="utf-8")) if cfgp.exists() else {}
-    cfg.setdefault("_meta", {"purpose": _t("store.sources_purpose")})
-    raw = (path or "").strip()
-    if not raw:
-        # Clearing a choice nobody made writes nothing. A settings file that
-        # appears the first time somebody asks a question is a file the next
-        # reader has to explain, and the demo profile grew one from a test.
-        if not cfgp.exists() and "genome_vcf" not in cfg:
-            return {"ok": True, "genome_vcf": None}
-        cfg.pop("genome_vcf", None)
-        _write_json(cfgp, cfg)
-        core.reset_cache()
-        return {"ok": True, "genome_vcf": None}
-    fp = Path(raw).expanduser()
-    if not fp.exists() or not fp.is_file():
-        return {"ok": False, "error": _t("store.genome_file_not_found", path=fp)}
-    if not str(fp).endswith(".vcf.gz"):
-        return {"ok": False, "error": _t("store.genome_not_a_vcf", path=fp.name)}
-    if not core.patient_source_allowed("genome_vcf", fp):
-        return _source_conflict()
-    cfg["genome_vcf"] = str(fp.absolute())
-    _write_json(cfgp, cfg)
-    core.reset_cache()
-    result = {"ok": True, "genome_vcf": str(fp)}
-    if prepare_population:
+    result = _save_genome_files({"genome_vcf": path or ""})
+    if result.get("ok") and result.get("genome_vcf") and prepare_population:
         from . import population_preparation
-        result["population_assignment"] = population_preparation.prepare(fp.resolve())
+        result["population_assignment"] = population_preparation.prepare(Path(result["genome_vcf"]).resolve())
     return result
 
 
-def _set_genome_path(key: str, path: str, check) -> Dict[str, Any]:
-    """Record — or clear — one of the genome files at the top of sources.json."""
+def _genome_file_error(key, fp, reference):
+    if key == "genome_vcf" and not str(fp).endswith(".vcf.gz"):
+        return _t("store.genome_not_a_vcf", path=fp.name)
+    if key == "genome_reference" and not Path(str(fp) + ".fai").is_file():
+        return _t("store.reference_not_indexed", path=fp.name)
+    if key == "genome_bam":
+        if fp.suffix.lower() not in (".bam", ".cram"):
+            return _t("store.genome_not_a_bam", path=fp.name)
+        if fp.suffix.lower() == ".cram":
+            from . import cram, gene_region
+            if not cram.available():
+                return _t("alignment.cram_tools")
+            if reference is None:
+                reference = gene_region.reference_path()
+            if not reference:
+                return _t("recompute.why.no_reference")
+            try:
+                cram.reference_lengths(fp)
+            except (OSError, ValueError, KeyError):
+                return _t("alignment.cram_unreadable")
+    return None
+
+
+@_bind_source
+def _save_genome_files(inputs):
+    """Validate a single choice or a complete connection before replacing sources.json."""
     cfgp = core.profile_dir() / "sources.json"
     cfg = json.loads(cfgp.read_text(encoding="utf-8")) if cfgp.exists() else {}
-    cfg.setdefault("_meta", {"purpose": _t("store.sources_purpose")})
-    raw = (path or "").strip()
-    if not raw:
-        # Clearing a choice nobody made writes nothing — see set_genome_vcf.
-        if not cfgp.exists() and key not in cfg:
-            return {"ok": True, key: None}
-        cfg.pop(key, None)
+    result = {"ok": True}
+    reference = inputs.get("genome_reference")
+    if reference is not None:
+        reference = reference.strip()
+    for key, value in inputs.items():
+        if value is None:
+            continue
+        raw = value.strip()
+        if not raw:
+            cfg.pop(key, None)
+            result[key] = None
+            continue
+        fp = Path(raw).expanduser()
+        if not fp.is_file():
+            return {"ok": False, "error": _t("store.genome_file_not_found", path=fp)}
+        if not core.patient_source_allowed(key, fp):
+            return _source_conflict()
+        error = _genome_file_error(key, fp, reference)
+        if error:
+            return {"ok": False, "error": error}
+        cfg[key] = str(fp.absolute() if key == "genome_vcf" else fp)
+        result[key] = str(fp)
+    if len(result) > 1 and (cfg or cfgp.exists()):
+        cfg.setdefault("_meta", {"purpose": _t("store.sources_purpose")})
         _write_json(cfgp, cfg)
         core.reset_cache()
-        return {"ok": True, key: None}
-    fp = Path(raw).expanduser()
-    if not fp.exists() or not fp.is_file():
-        return {"ok": False, "error": _t("store.genome_file_not_found", path=fp)}
-    if not core.patient_source_allowed(key, fp):
-        return _source_conflict()
-    problem = check(fp)
-    if problem:
-        return {"ok": False, "error": problem}
-    cfg[key] = str(fp)
-    _write_json(cfgp, cfg)
-    core.reset_cache()
-    return {"ok": True, key: str(fp)}
+    return result
 
 
 @_serialized
-@_bind_source
 def set_genome_bam(path: str, *, prepare_population: bool = True) -> Dict[str, Any]:
     """Record WHICH alignment the person's reads were called from.
 
@@ -273,11 +276,7 @@ def set_genome_bam(path: str, *, prepare_population: bool = True) -> Dict[str, A
     make the path unrecordable for the minute between copying the file and
     indexing it.
     """
-    def _check(fp: Path):
-        if fp.suffix.lower() not in (".bam", ".cram"):
-            return _t("store.genome_not_a_bam", path=fp.name)
-        return None
-    result = _set_genome_path("genome_bam", path, _check)
+    result = _save_genome_files({"genome_bam": path or ""})
     if result.get("ok") and path and prepare_population:
         from . import population_preparation
         result["population_assignment"] = population_preparation.prepare()
@@ -293,11 +292,7 @@ def set_genome_reference(path: str, *, prepare_population: bool = True) -> Dict[
     setting the product then ignores in silence — the shape this project keeps
     removing from its own files.
     """
-    def _check(fp: Path):
-        if not Path(str(fp) + ".fai").exists():
-            return _t("store.reference_not_indexed", path=fp.name)
-        return None
-    result = _set_genome_path("genome_reference", path, _check)
+    result = _save_genome_files({"genome_reference": path or ""})
     if result.get("ok") and path and prepare_population:
         from . import population_preparation
         result["population_assignment"] = population_preparation.prepare()
@@ -1549,12 +1544,9 @@ def write_goal_targets(proposals: List[Dict[str, Any]]) -> Dict[str, Any]:
 def connect_genome(path: Optional[str] = None, *, bam: Optional[str] = None,
                    reference: Optional[str] = None) -> Dict[str, Any]:
     """Connect all named inputs before preparing their shared population."""
-    result: Dict[str, Any] = {"ok": True}
-    for setter, value in ((set_genome_bam, bam), (set_genome_reference, reference), (set_genome_vcf, path)):
-        if value is not None:
-            result.update(setter(value, prepare_population=False))
-            if not result.get("ok"):
-                return result
+    result = _save_genome_files({"genome_reference": reference, "genome_bam": bam, "genome_vcf": path})
+    if not result.get("ok"):
+        return result
     from . import population_preparation
     result["population_assignment"] = population_preparation.prepare()
     return result

@@ -172,7 +172,10 @@ def _coverage(chrom: str, start: int, end: int, cds: List[List[Any]],
             from . import sites
             if sites.alignment_build(str(bam)).get("assembly") != assembly:
                 return {"source": None, "why": _t("gene.coverage_build_unknown"), "fix": ""}
-        whole = bamlite.depth(bam, chrom, start, end)
+        if bam.suffix.lower() == ".cram":
+            whole = bamlite.depth(bam, chrom, start, end, reference=reference_path())
+        else:
+            whole = bamlite.depth(bam, chrom, start, end)
     except KeyError:
         return {"source": None, "why": _t("gene.coverage_contig", chrom=chrom), "fix": ""}
     except Exception as exc:                                       # noqa: BLE001
@@ -486,8 +489,11 @@ def verify_empty_preview(report: Dict[str, Any]) -> Dict[str, Any]:
     bam = bam_path()
     if bam is None:
         return report
-    indexes = (str(bam) + ".bai", str(bam.with_suffix(".bai")), str(bam) + ".csi")
-    signature = tuple(_preview_file(path) for path in (bam, *indexes))
+    from . import cram
+    signature = tuple(_preview_file(path) for path in (bam, *cram.indexes(bam)))
+    if bam.suffix.lower() == ".cram":
+        reference = reference_path()
+        signature += (_preview_file(reference), _preview_file(str(reference) + ".fai") if reference else ())
     cds = tuple(tuple(exon) for exon in loc.get("cds") or ())
     coverage = copy.deepcopy(_cached_empty_coverage(signature, loc["chrom"], loc["start"],
                                                     loc["end"], cds, loc.get("assembly"), id(_coverage)))

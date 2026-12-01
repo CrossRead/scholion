@@ -29,6 +29,15 @@ symbolic alleles and unresolved representations reduce coverage. Missing sites
 are never imputed as zero dose. Strand matching requires a resolved,
 non-palindromic SNP pair. A/T and C/G homozygous contributions require a reviewed forward-orientation witness tied to the exact model digest and coordinate build. Coordinate harmonisation alone is not that witness. Heterozygous dosage is invariant under either strand. Unresolved contributions are named and prevent a verified percentile; indels require an exact allele representation.
 
+When a homozygous A/T or C/G contribution has unresolved orientation, its trait
+keeps the partial score and the count of excluded rows for review. Other traits
+can still be saved. A checked percentile requires its own orientation and
+reference evidence. Repeating genotyping cannot settle the model's strand.
+Positions on alternate contigs stay in each model's coverage denominator and
+appear as `non_primary_contig` in its scoring counts. BAM preparation requests
+only sites on primary chromosomes.
+
+
 ## Model and population selection
 
 The precomputed trait list is a manually assembled starting panel, not a complete

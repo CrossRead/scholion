@@ -105,11 +105,13 @@ def refusal(req: Optional[Dict[str, Optional[str]]] = None) -> Optional[str]:
     if not req.get("bam"):
         return "no_bam"
     bam = Path(req["bam"])
-    if not any(p.exists() for p in (Path(str(bam) + ".bai"), bam.with_suffix(".bai"),
-                                     Path(str(bam) + ".csi"))):
+    from . import cram
+    if not any(p.is_file() for p in cram.indexes(bam)):
         return "no_index"
     if not req.get("reference"):
         return "no_reference"
+    if bam.suffix.lower() == ".cram" and not cram.available():
+        return "no_cram_decoder"
     if not req.get("bcftools"):
         return "no_bcftools"
     return None

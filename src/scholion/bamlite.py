@@ -117,7 +117,9 @@ def _merge(chunks: List[Tuple[int, int]]) -> List[Tuple[int, int]]:
 
 
 def references(bam: str | Path) -> Dict[str, int]:
-    """Reference name → id, from the BAM header."""
+    """Reference name → id in alignment header order."""
+    if Path(bam).suffix.lower() == ".cram":
+        return {name: i for i, name in enumerate(reference_lengths(bam))}
     with open(str(bam), "rb") as fh:
         gz = gzip.GzipFile(fileobj=fh)
         head = gz.read(8)
@@ -143,6 +145,9 @@ def contig_name(chrom: str, names) -> Optional[str]:
 def reference_lengths(bam: str | Path) -> Dict[str, int]:
     """Reference name → length, from the BAM header. The length of chromosome 1
     is what tells GRCh38 from GRCh37 whatever the contigs are called."""
+    if Path(bam).suffix.lower() == ".cram":
+        from . import cram
+        return cram.reference_lengths(bam)
     with open(str(bam), "rb") as fh:
         gz = gzip.GzipFile(fileobj=fh)
         head = gz.read(8)
@@ -205,7 +210,8 @@ def _read_chunk(fh, cb: int, ce: int) -> bytes:
 
 
 def depth(bam: str | Path, chrom: str, beg: int, end: int, *,
-          min_mapq: int = DEFAULT_MIN_MAPQ, bai: Optional[str] = None) -> List[int]:
+          min_mapq: int = DEFAULT_MIN_MAPQ, bai: Optional[str] = None,
+          reference: Optional[Path] = None) -> List[int]:
     """Per-base read depth over the 1-based inclusive interval [beg, end].
 
     Returns a list of length end-beg+1. Positions never covered are 0 — the number
@@ -222,6 +228,9 @@ def depth(bam: str | Path, chrom: str, beg: int, end: int, *,
     name = contig_name(chrom, refs)
     if name is None:
         raise KeyError(f"contig {chrom} is not in the BAM header under either spelling")
+    if Path(bam).suffix.lower() == ".cram":
+        from . import cram
+        return cram.depth(bam, name, beg, end, min_mapq, reference)
     ref = refs[name]
     idx = BamIndex(bai)
     b0, e0 = beg - 1, end                      # 0-based, half-open

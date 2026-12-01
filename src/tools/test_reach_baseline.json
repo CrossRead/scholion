@@ -28,6 +28,7 @@
     "src/scholion/contract.py": 92.7,
     "src/scholion/core.py": 87.0,
     "src/scholion/coverage.py": 86.5,
+    "src/scholion/cram.py": 94.8,
     "src/scholion/curation_coverage.py": 100.0,
     "src/scholion/demo.py": 98.4,
     "src/scholion/docpage.py": 100.0,

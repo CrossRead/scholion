@@ -6,7 +6,7 @@ import shutil
 from datetime import datetime, date
 
 from . import core, store, __version__
-from .pgs_validation import validate
+from .pgs_validation import orientation_unresolved, validate
 
 KEEP: tuple[str, ...] = ("percentile", "quality_label", "match_rate", "weight_mass_coverage",
         "percentile_reliable", "effect_size",
@@ -74,6 +74,19 @@ def build_row(t, today):
 
 
 
+def _orientation_only(row):
+    """A partial result remains diagnostic if orientation is its sole scoring error."""
+    if not orientation_unresolved(row):
+        return False
+    witness = row["scoring_validation"]
+    counts = witness.get("counts")
+    return (witness.get("checked") is False and isinstance(counts, dict)
+            and counts.get("strand_ambiguous") == witness["allele_orientation"]["unresolved_rows"]
+            and counts.get("unsupported_weight", 0) == 0
+            and all(isinstance(witness.get(k), str) and len(witness[k]) == 64
+                    for k in ("input_sha256", "model_sha256")))
+
+
 def merge(raw, old, pins):
     """Keep unrequested traits, pin identity and independently checked witnesses."""
     if not isinstance(raw, dict) or raw.get("ok") is not True:
@@ -90,6 +103,7 @@ def merge(raw, old, pins):
         previous[row["term"]] = row
     merged = dict(previous)
     seen = set()
+    failures = []
     today = date.today().isoformat()
     for t in rows:
         term = t.get("term") if isinstance(t, dict) else None
@@ -98,13 +112,20 @@ def merge(raw, old, pins):
         seen.add(term)
         row, _ = build_row(t, today)
         pin = pins.get(term) or {}
-        if (t.get("status") not in ("ok", "ok_fallback") or not row.get("pgs_id")
-                or pin.get("pgs_id") != row["pgs_id"]
-                or row.get("scoring_validation", {}).get("checked") is not True):
-            raise ValueError("Incomplete or unpinned PGS calculation: " + term)
+        witness = row.get("scoring_validation") or {}
+        if t.get("status") not in ("ok", "ok_fallback"):
+            failures.append(f"{term}: calculation status {t.get('status')}")
+        elif not row.get("pgs_id"):
+            failures.append(f"{term}: missing score ID")
+        elif pin.get("pgs_id") != row["pgs_id"]:
+            failures.append(f"{term}: score ID differs from the pin")
+        elif not isinstance(witness, dict) or (witness.get("checked") is not True and not _orientation_only(row)):
+            failures.append(f"{term}: unverified scoring calculation")
         if term in previous:
             row["previous_result"] = {k: v for k, v in previous[term].items() if k != "previous_result"}
         merged[term] = row
+    if failures:
+        raise ValueError("Incomplete or unpinned PGS calculation: " + "; ".join(failures))
     meta = dict(old.get("_meta") or {})
     meta.update(engine=__version__, updated=today, built_by="scholion.prs-recalculation",
                 superpopulation=raw.get("superpopulation"),

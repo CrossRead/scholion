@@ -146,6 +146,20 @@ position.
 
 ---
 
+### Using an indexed CRAM alignment
+
+For panel and gene coverage, catalogue sites and population preparation, you can
+connect a CRAM file with its CRAI index and matching local FASTA with a FAI
+index. Pass both files in one command or connect the reference first.
+
+```sh
+scholion choose-genome --reference /path/to/reference.fa --bam /path/to/sample.cram
+```
+
+Gene-region depth can use samtools or the optional pysam library. Panel-wide
+coverage uses samtools. Site genotyping also needs bcftools and the patient's
+VCF. The reference and index can be reused locally across reads.
+
 ## 0. Where we are heading: what the finished result looks like
 
 The application and the skill read the genome from the `genome/` folder in the project root. The minimum sufficient set is two files:

@@ -17,7 +17,7 @@ import urllib.request
 
 from . import core, genome, population, prs, sites
 from .i18n import t as _t
-from .pgs_scoring import ScoringVCF, _forward_model_verified, _open, dosage
+from .pgs_scoring import ScoringVCF, _forward_model_verified, _open, dosage, model_coordinate
 
 
 class Stopped(Exception):
@@ -182,15 +182,9 @@ def _model_rows(path, build):
                     raise ValueError("Model coordinates are not verified for " + build)
                 continue
             row = dict(zip(header, line.rstrip("\n").split("\t")))
-            chrom, pos = row.get("hm_chr", "").removeprefix("chr"), row.get("hm_pos", "")
-            if chrom == "MT":
-                chrom = "M"
-            if not chrom or not pos:
-                # Unmapped rows remain unmatched in scoring; never invent a coordinate.
-                continue
-            if chrom not in {str(i) for i in range(1, 23)} | {"X", "Y", "M"} or not pos.isdigit() or int(pos) < 1:
-                raise ValueError("Unsupported model coordinate")
-            yield chrom, int(pos), row
+            coordinate, _ = model_coordinate(row, meta.get("pgs_id") or Path(path).name)
+            if coordinate is not None:
+                yield coordinate[0], coordinate[1], row
     if header is None:
         raise ValueError("Empty model file")
 
@@ -236,12 +230,14 @@ def _models(traits, build, progress, stop):
     return paths
 
 
-def _missing(vcf, models, build, stop):
+def _missing(vcf, models, build, stop, progress=None):
     missing = set()
     source = ScoringVCF(vcf)
     try:
-        for path in models:
+        for i, path in enumerate(models):
             _check(stop)
+            if progress:
+                progress(i, len(models), _t("prs.recompute.scan", id=Path(path).name.split("_")[0]))
             for chrom, pos, row in _model_rows(path, build):
                 other = row.get("other_allele") or row.get("hm_inferOtherAllele") or ""
                 if not set(other.upper()) <= set("ACGT"):
@@ -367,7 +363,7 @@ def calculate(confirm=False, only=None, progress=None, stop=None):
             traits = [t for t in _traits(only) if (prs._pinned_models().get(t["term"]) or {}).get("pgs_id")]
             vcf, build = Path(plan["vcf"]), plan["assembly"]
             models = _models(traits, build, progress, stop)
-            missing = _missing(vcf, models, build, stop)
+            missing = _missing(vcf, models, build, stop, progress)
             preparation = "reused_scoring_vcf"
             if missing:
                 vcf, preparation = _augment(vcf, missing, build, progress, stop)

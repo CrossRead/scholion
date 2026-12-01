@@ -21,6 +21,27 @@ _BASES = set("ACGT")
 _COMPLEMENT = str.maketrans("ACGT", "TGCA")
 
 
+PRIMARY_CONTIGS = frozenset(str(i) for i in range(1, 23)) | {"X", "Y", "M"}
+
+
+def _contig(raw):
+    chrom = raw.removeprefix("chr")
+    return "M" if chrom == "MT" else chrom
+
+
+def model_coordinate(row, model):
+    """Use the same coordinate and exclusions for BAM preparation and scoring."""
+    chrom = _contig(row.get("hm_chr") or "")
+    pos = row.get("hm_pos") or ""
+    if not chrom or not pos:
+        return None, "missing_coordinate"
+    if chrom not in PRIMARY_CONTIGS:
+        return None, "non_primary_contig"
+    if not pos.isascii() or not pos.isdigit() or int(pos) < 1:
+        raise ValueError(f"{model}: invalid model coordinate {chrom}:{pos}")
+    return (chrom, int(pos)), None
+
+
 def _open(path):
     with open(path, "rb") as stream:
         compressed = stream.read(2) == b"\x1f\x8b"
@@ -124,7 +145,7 @@ class ScoringVCF:
                         if fields[6] not in ("PASS", ".") or fmt.get("FT", "PASS") not in ("PASS", "."):
                             indices = []
                         record = json.dumps((fields[3], fields[4].split(","), indices))
-                        batch.append((fields[0].removeprefix("chr"), fields[1], record))
+                        batch.append((_contig(fields[0]), fields[1], record))
                         if len(batch) >= 10000:
                             self.db.executemany("INSERT INTO calls VALUES (?,?,?)", batch)
                             batch = []
@@ -186,11 +207,12 @@ class ScoringVCF:
                     reasons["unsupported_weight"] += 1
                     continue
                 total_mass += mass
-                chrom, pos = row.get("hm_chr", "").removeprefix("chr"), row.get("hm_pos", "")
-                if not chrom or not pos.isdigit():
-                    reasons["missing_coordinate"] += 1
+                coordinate, exclusion = model_coordinate(row, metadata.get("pgs_id") or path.name)
+                if coordinate is None:
+                    reasons[exclusion] += 1
                     continue
-                records = self.get(chrom, pos)
+                chrom, pos = coordinate
+                records = self.get(chrom, str(pos))
                 if not records:
                     reasons["missing_position"] += 1
                     continue

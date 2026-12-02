@@ -44,6 +44,7 @@ def calibration_for(row: dict, population: str) -> dict | None:
                 or variants is None or variants <= 0
                 or ref.get("minimum_called_positions") != variants
                 or witness.get("variants_total") != variants
+                or witness.get("variants_matched") != variants
                 or ref.get("estimation") != "normal_mean_sd"
                 or not ref.get("source") or not ref.get("validation")
                 or any(not isinstance(ref.get(key), str) or len(ref[key]) != 64 for key in

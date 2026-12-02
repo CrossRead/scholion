@@ -28,7 +28,7 @@ class IndependentReference(unittest.TestCase):
                     "model_sha256_by_build": {"GRCh37": "1" * 64, "GRCh38": "1" * 64}}
         self.row = calibrated({"pgs_id": "PGS999999", "percentile": 50.0})
         self.row["score"] = 7.0
-        self.row["scoring_validation"].update(genome_build="GRCh38", variants_total=32)
+        self.row["scoring_validation"].update(genome_build="GRCh38", variants_total=32, variants_matched=32)
         self.patch = mock.patch.object(core, "_read_knowledge", return_value={"references": [self.ref]})
         self.patch.start()
         self.addCleanup(self.patch.stop)
@@ -56,7 +56,7 @@ class IndependentReference(unittest.TestCase):
             self.assertIsNone(calibration_for(dict(self.row, **{key: value}), "EUR"), key)
         self.assertIsNone(calibration_for(self.row, "AFR"))
         for key, value in (("checked", False), ("algorithm", "old-scorer"),
-                           ("model_sha256", "4" * 64), ("variants_total", 31),
+                           ("model_sha256", "4" * 64), ("variants_total", 31), ("variants_matched", 31),
                            ("genome_build", None)):
             row = copy.deepcopy(self.row)
             row["scoring_validation"][key] = value
@@ -96,6 +96,20 @@ class IndependentReference(unittest.TestCase):
 
 
 class BundledReferenceProvenance(unittest.TestCase):
+    def test_reviewed_artifacts_are_build_specific(self):
+        from scholion.pgs_scoring import _forward_model_verified
+        registry = core._read_knowledge("prs_references.json")
+        reviewed = {r["pgs_id"]: r for r in [*registry["references"], *registry["orientation_reviews"]]}
+        for pid, builds in (("PGS000646", {"GRCh37", "GRCh38"}),
+                            ("PGS000445", {"GRCh37", "GRCh38"}), ("PGS000376", {"GRCh37"})):
+            hashes = reviewed[pid]["model_sha256_by_build"]
+            self.assertEqual(set(hashes), builds)
+            for build, digest in hashes.items():
+                self.assertTrue(_forward_model_verified(digest, build))
+                self.assertFalse(_forward_model_verified(digest, "GRCh37" if build == "GRCh38" else "GRCh38"))
+        self.assertFalse(_forward_model_verified("0" * 64, "GRCh38"))
+
+
     def test_only_aggregate_statistics_ship_with_sources_and_model_hashes(self):
         data = json.loads((Path(core.__file__).parent / "knowledge/prs_references.json")
                           .read_text(encoding="utf-8"))

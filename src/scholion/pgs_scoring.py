@@ -59,7 +59,8 @@ def _sha(path):
 def _forward_model_verified(model_hash: str, build: str) -> bool:
     """An exact reviewed model can resolve palindromes; coordinates alone cannot."""
     from . import core
-    for reference in core._read_knowledge("prs_references.json").get("references", []):
+    registry = core._read_knowledge("prs_references.json")
+    for reference in (*registry.get("references", ()), *registry.get("orientation_reviews", ())):
         orientation = reference.get("allele_orientation") or {}
         if ((reference.get("model_sha256_by_build") or {}).get(build) == model_hash
                 and orientation.get("status") == "verified_forward"

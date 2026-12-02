@@ -102,6 +102,14 @@ fixed IGSR 1000 Genomes Phase 3 EUR cohort (503 samples). All 32 original GRCh37
 scoring positions were directly called for every reference sample with exact
 forward alleles, without absence imputation. The original sites, alleles and
 weights agree between the supported GRCh37 and GRCh38 harmonized model files.
+The Cancer PRSweb authors specify forward alleles for their GRCh37 score files
+and identify the files for PGS000646, PGS000445 and PGS000376 in their
+[release catalog](https://csg.sph.umich.edu/larsf/cancerprsweb/downloads/).
+All 32 sites in PGS000646 and all 19 in PGS000445 also mapped uniquely on
+the forward strand to the recorded GRCh38 coordinates. The PGS000376
+review covers GRCh37 only. Model orientation and population calibration
+have separate records.
+
 Only aggregate statistics, hashes and provenance ship; weights and individual
 reference genotypes or scores do not.
 

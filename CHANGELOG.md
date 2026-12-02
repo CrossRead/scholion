@@ -40,6 +40,17 @@ lab values, no dates of anyone's tests. This journal records what changed in the
 
 <!-- NEW ENTRIES GO HERE -->
 
+## v0.7.12 — 02.12.2026
+
+### What you can do now
+
+Polygenic scores for chronic lymphocytic leukemia and basal cell carcinoma can now use homozygous A/T and C/G readings from reviewed model files on GRCh37 and GRCh38. The colon cancer model PGS000376 has a review for GRCh37. For the leukemia score PGS000646, people with sufficient readings and a matching European reference population can again see a checked percentile.
+
+### What needs recomputing
+
+**Run `scholion prs --recalculate` — when the PGS report offers a new calculation.**
+The update keeps saved results until recalculation. Other models with unresolved allele orientation continue to show which result needs source review.
+
 ## v0.7.11 — 01.12.2026
 
 ### What you can do now

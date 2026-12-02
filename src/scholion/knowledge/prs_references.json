@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "purpose": "Independently checked aggregate reference statistics; no model weights or individual genomes.",
+    "purpose": "Independently checked aggregate calibrations and separate build-specific score orientation reviews; no model weights or individual genomes.",
     "source_tier": "curated_reference",
-    "updated": "2026-11-15"
+    "updated": "2026-12-02"
   },
   "references": [
     {
@@ -28,10 +28,61 @@
       "validation": "All 32 scoring sites directly called in each of 503 EUR samples; no absent-site imputation. Original GRCh37 and harmonized GRCh38 files have identical original sites, alleles and weights. Allele labels matched the reference VCF; this does not independently establish palindromic strand orientation.",
       "updated": "2026-10-11",
       "allele_orientation": {
-        "status": "not_independently_verified",
+        "status": "verified_forward",
         "scope": "all_scoring_alleles",
-        "checked_on": "2026-11-15",
-        "source": "The reference calculation matched allele labels to the VCF; it did not independently resolve palindromic source orientation."
+        "checked_on": "2026-12-02",
+        "source": "https://doi.org/10.1016/j.ajhg.2020.08.025",
+        "author_release": "https://csg.sph.umich.edu/larsf/prsweb-data/cancerprsweb/releases/cancerprsweb_20200608/prs_models.tsv",
+        "author_model": "PRSWEB_PHECODE204.12_GWAS-Catalog-r2019-05-03-X204.12_P_5e-08_MGI_20200608",
+        "original_file_sha256": "caa3a04ddcfbaf3998bb6201caaa21c0493368d69a7eda6b8cbb3cbb94b8b1f7",
+        "reviewed_rows": 32,
+        "palindromic_pairs": 4,
+        "verification": "The authors specify forward alleles on GRCh37 and designate the exact PGS file in their release. Every original coordinate, allele pair and weight matched the harmonized copy.",
+        "assembly_mapping": "Every site mapped uniquely on the forward strand to its reported GRCh38 position.",
+        "chain_source": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz",
+        "chain_sha256": "5c0598e500ceb5a78c73086929e8ef993aec309bcafb595139b53d440b125a1d"
+      }
+    }
+  ],
+  "orientation_reviews": [
+    {
+      "pgs_id": "PGS000445",
+      "model_sha256_by_build": {
+        "GRCh37": "011463b6060621e73a4dfd7632bab1a110dc82d719f029daa4c33ecb3c73137c",
+        "GRCh38": "0a2674e694039a502704bfe23e00c5121a5c48e860a6fdd58466046860144aff"
+      },
+      "allele_orientation": {
+        "status": "verified_forward",
+        "scope": "all_scoring_alleles",
+        "checked_on": "2026-12-02",
+        "source": "https://doi.org/10.1016/j.ajhg.2020.08.025",
+        "author_release": "https://csg.sph.umich.edu/larsf/prsweb-data/cancerprsweb/releases/cancerprsweb_20200608/prs_models.tsv",
+        "author_model": "PRSWEB_PHECODE172.21_20001-1061_P_5e-08_MGI_20200608",
+        "original_file_sha256": "739995ff97ca503e3b55f80d2966e1c7c60beae1dd01a090ef43b1c922f0592b",
+        "reviewed_rows": 19,
+        "palindromic_pairs": 2,
+        "verification": "The authors specify forward alleles on GRCh37 and designate the exact PGS file in their release. Every original coordinate, allele pair and weight matched the harmonized copy.",
+        "assembly_mapping": "Every site mapped uniquely on the forward strand to its reported GRCh38 position.",
+        "chain_source": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz",
+        "chain_sha256": "5c0598e500ceb5a78c73086929e8ef993aec309bcafb595139b53d440b125a1d"
+      }
+    },
+    {
+      "pgs_id": "PGS000376",
+      "model_sha256_by_build": {
+        "GRCh37": "98eb034bb50ee97a1d8b12f94cd213e07debbd8f7a57e1034430cfc53838c350"
+      },
+      "allele_orientation": {
+        "status": "verified_forward",
+        "scope": "all_scoring_alleles",
+        "checked_on": "2026-12-02",
+        "source": "https://doi.org/10.1016/j.ajhg.2020.08.025",
+        "author_release": "https://csg.sph.umich.edu/larsf/prsweb-data/cancerprsweb/releases/cancerprsweb_20200608/prs_models.tsv",
+        "author_model": "PRSWEB_PHECODE153.2_C18_PRS-CS_MGI_20200608",
+        "original_file_sha256": "648ab5f89ed67f63c688bb8f07b337ef17d1e9ab8e9b2c41efbbb3e8f3718b87",
+        "reviewed_rows": 1111490,
+        "palindromic_pairs": 0,
+        "verification": "The authors specify forward alleles on GRCh37 and designate the exact PGS file in their release. Every original coordinate, allele pair and weight matched the harmonized copy."
       }
     }
   ]

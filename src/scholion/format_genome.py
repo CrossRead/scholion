@@ -773,6 +773,8 @@ def prs_report(r: Dict[str, Any]) -> str:
     lines = [_t("prs.title") + " · "
              + _t("prs.reliable", reliable=s.get("reliable"), total=s.get("total")) + " · "
              + _t("prs.reference", population=s.get("superpopulation", "EUR")), ""]
+    if s.get("using_alternative"):
+        lines.extend((_t("prs.alternative.total", count=s["using_alternative"]), ""))
     recalculate = r.get("recalculation") or {}
     if recalculate.get("required"):
         lines += [recalculate["title"], recalculate["note"], recalculate["instructions"], ""]
@@ -812,12 +814,17 @@ def prs_report(r: Dict[str, Any]) -> str:
         for t in c.get("traits", []):
             p = t.get("percentile")
             saved = t.get("saved_result") or {}
-            ps = saved.get("label") or (percentile_label(p) if isinstance(p, (int, float)) else _t("prs.no_model"))
+            missing_label = _t("web.prs.unverified") if t.get("pgs_id") else _t("prs.no_model")
+            ps = saved.get("label") or (percentile_label(p) if isinstance(p, (int, float)) else missing_label)
             warn = "" if t.get("reliable") else " ⚠"
             ev = {"clinical": " ✚", "supportive": " ·"}.get(t.get("evidence"), "")
             lines.append(f"  {t['label']}: {ps}{warn}{ev}")
             if saved.get("note"):
                 lines.append("    " + saved["note"])
+            lines.extend("    " + t[key] for key in ("model_selection_note", "history_note", "model_comparison_note")
+                         if t.get(key))
+            if t.get("orientation_note"):
+                lines.append("    " + t["orientation_note"])
             if t.get("reference_note"):
                 lines.append("    " + t["reference_note"])
             if t.get("calibration_note"):
@@ -913,6 +920,11 @@ def _catalogue_size() -> int:
 
 def genome_status_report(r: Dict[str, Any]) -> str:
     text = _genome_status_body(r)
+    alignment = r.get("alignment") or {}
+    if alignment.get("kind"):
+        state = (_t("genome_status.alignment_ready") if alignment["genotyping_ready"] else
+                 _t("recompute.why." + alignment["genotyping_refusal"]))
+        text += "\n\n" + _t("genome_status.alignment", kind=alignment["kind"].upper(), state=state)
     pop = r.get("population") or {}
     return text + ("\n\n" + pop["note"] + "\n" + pop.get("scope", "") if pop.get("note") else "")
 
@@ -1231,7 +1243,8 @@ def lipid_genetics_report(r: Dict[str, Any]) -> str:
                  f"{e.get('quality') or '—'})")
         if saved.get("note"):
             L.append("  " + saved["note"])
-        L.extend("  " + e[key] for key in ("calibration_note", "reliability_note", "reading_note", "reference_note")
+        L.extend("  " + e[key] for key in ("model_selection_note", "history_note", "model_comparison_note",
+                 "orientation_note", "calibration_note", "reliability_note", "reading_note", "reference_note")
                  if e.get(key))
         L.append(f"  ⚠ {lpa.get('estimate_is_not_a_measurement','')}")
     L += ["", f"_{r.get('disclaimer','')}_"]

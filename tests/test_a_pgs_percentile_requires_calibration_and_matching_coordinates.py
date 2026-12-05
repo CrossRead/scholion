@@ -156,7 +156,7 @@ class StoredResults(unittest.TestCase):
         rows = [{"term": term, "label": term, "pgs_id": "PGS000001", "percentile": 100,
                  "match_rate": 1.0, "weight_mass_coverage": 1.0, "reliable": True}
                 for term in ("chronic lymphocytic leukemia", "systemic lupus erythematosus", "hypothyroidism")]
-        rows.append(calibrated({"term": "coronary artery disease", "label": "CAD", "pgs_id": "PGS000002", "percentile": 97.0}))
+        rows.append(calibrated({"term": "coronary artery disease", "label": "CAD", "pgs_id": prs._pinned_models()["coronary artery disease"]["pgs_id"], "percentile": 97.0}))
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp); (path / "prs_results.json").write_text(json.dumps({"traits": rows}), encoding="utf-8")
             restore = support.pin_profile(path)

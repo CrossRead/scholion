@@ -838,12 +838,16 @@ def _polygenic_block(key: str, findings: Optional[Dict[str, Any]] = None) -> Dic
                "evidence": t_.get("evidence"), "evidence_label": t_.get("evidence_label"),
                "reliable": bool(t_.get("reliable"))}
         for k in ("validity_note", "integrity_note", "weight_mass_note", "evidence_note",
-                  "model_changed_from", "saved_result", "calibration_note", "calibration", "reading",
-                  "build_validation", "percentile_method", "reference_validation", "model_applicability"):
+                  "model_changed_from", "saved_result", "orientation_note", "model_comparison_note",
+                  "model_selection_note", "history_note", "calibration_note", "calibration", "reading",
+                  "build_validation", "percentile_method", "reference_validation", "model_applicability",
+                  "model_outcome"):
             if t_.get(k):
                 row[k] = t_[k]
+        if t_.get("outcome_matches_trait") is False:
+            row["outcome_matches_trait"] = False
         rows.append(row)
-        if row["reliable"] and p is not None and p >= POLYGENIC_HIGH_PERCENTILE:
+        if row["reliable"] and row.get("outcome_matches_trait") is not False and p is not None and p >= POLYGENIC_HIGH_PERCENTILE:
             high.append(name)
     rows.sort(key=lambda r: -(r["percentile"] if r["percentile"] is not None else -1))
     scored = {r["trait"] for r in rows}
@@ -1435,7 +1439,8 @@ _PATIENT_ROW = ("unit", "origin", "gene", "rsid", "mode", "moi", "classification
 #: A score in the patient's register: the trait, where it sits, whether it can
 #: be trusted. The model id, the evidence tier and the notes are the
 #: clinician's density.
-_PATIENT_POLY_ROW = ("trait", "label", "percentile", "reliable", "calibration_note")
+_PATIENT_POLY_ROW = ("trait", "label", "percentile", "reliable", "calibration_note", "orientation_note",
+                     "model_comparison_note", "model_selection_note", "history_note", "saved_result")
 
 
 def _project(gen: Dict[str, Any], register: str) -> Dict[str, Any]:
@@ -1458,7 +1463,7 @@ def _project(gen: Dict[str, Any], register: str) -> Dict[str, Any]:
         out["refused"] = {"total": gen["refused"].get("total", 0)}
     if isinstance(gen.get("polygenic"), dict):
         out["polygenic"] = {**gen["polygenic"],
-                            "rows": [{k: r.get(k) for k in _PATIENT_POLY_ROW}
+                            "rows": [{k: r.get(k) for k in _PATIENT_POLY_ROW if k in r or k == "calibration_note"}
                                      for r in gen["polygenic"].get("rows") or []]}
     return out
 

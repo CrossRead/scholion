@@ -269,6 +269,15 @@ def _judge(step: Dict[str, Any]) -> None:
         step["why"] = None
         step["detail"] = st
         return
+    if step["key"] == "scholion ingest-garmin":
+        from . import wearables
+        if not wearables.find_export("garmin"):
+            expected = ("garmin" in core.wearable_trends().get("sources", {})
+                        or bool(core.source_config().get("garmin")))
+            step["state"], step["why"] = (("needs_input", "no_folder") if expected
+                                         else ("not_applicable", "no_file"))
+            step["detail"]["source"] = "garmin"
+            return
     if step["key"] == "scholion coverage":
         from . import coverage as _cov
         st = step.get("data") or _cov.state()

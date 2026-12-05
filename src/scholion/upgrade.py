@@ -83,11 +83,12 @@ def route(prefix: Optional[str] = None, package_dir: Optional[Path] = None,
         # one, which keeps running the old code while the answer says «installed».
         # Only a newer archive, or a clone, updates it.
         return {"kind": "tree", "command": [], "installable": False, "root": str(root)}
+    manual = {"needs_exit": True} if sys.platform == "win32" else {}
     if "/pipx/venvs/" in prefix:
-        return {"kind": "pipx", "command": ["pipx", "upgrade", PACKAGE], "installable": True}
+        return {"kind": "pipx", "command": ["pipx", "upgrade", PACKAGE], "installable": True, **manual}
     if "/uv/tools/" in prefix:
-        return {"kind": "uv", "command": ["uv", "tool", "upgrade", PACKAGE], "installable": True}
-    return {"kind": "pip", "installable": True,
+        return {"kind": "uv", "command": ["uv", "tool", "upgrade", PACKAGE], "installable": True, **manual}
+    return {"kind": "pip", "installable": True, **manual,
             "command": [executable or sys.executable, "-m", "pip", "install", "--upgrade", PACKAGE]}
 
 
@@ -164,6 +165,10 @@ def install(confirm: bool = False, run: Optional[Callable] = None,
         return {**base, "ok": False, "reason": reason}
     if net.offline():
         return {**base, "ok": False, "reason": "offline"}
+    if r.get("needs_exit"):
+        # The invoking launcher may still be open until this process returns.
+        # Give the command for the selected environment without replacing it in place.
+        return {**base, "ok": False, "reason": "exit_before_upgrade"}
     try:
         p = (run or subprocess.run)(r["command"], capture_output=True, text=True, timeout=600,
                                     stdin=subprocess.DEVNULL)

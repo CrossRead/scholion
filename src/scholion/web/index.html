@@ -287,6 +287,8 @@
   .prs-cat{margin-bottom:16px}
   .prs-cat-h{font-weight:650;font-size:var(--t-s);color:var(--ink-2);margin:12px 0 6px;border-bottom:1px solid var(--border);padding-bottom:4px}
   .prs-row{display:flex;align-items:center;gap:10px;padding:4px 0}
+  .prs-row.has-orientation{flex-wrap:wrap}
+  .prs-orientation{flex:0 0 100%;margin:0 0 0.6rem}
   .prs-lbl{flex:0 0 44%;font-size:13.5px;min-width:0}
   .prs-bar{flex:1 1 auto}
   .prs-num{flex:0 0 44px;text-align:right;font-weight:700;font-size:13px;color:var(--ink-2)}
@@ -2489,6 +2491,8 @@ function systemPolygenicHtml(poly, register){
   (poly.rows||[]).forEach(r=>{
     b+=`<div class="list-item" style="padding:10px 14px;margin-bottom:6px"><div>${esc(t('system.polygenic.row',{label:r.label,percentile:r.saved_result?.label||prsPercentile(r.percentile),reliable:t(r.reliable?'system.polygenic.reliable':'system.polygenic.unreliable')}))}</div>`;
     if(r.saved_result?.note) b+=`<div class="cr-caption">${esc(r.saved_result.note)}</div>`;
+    for(const note of [r.model_selection_note,r.history_note,r.model_comparison_note].filter(Boolean)) b+=`<div class="why">${esc(note)}</div>`;
+    if(r.orientation_note) b+=`<div class="why">${esc(r.orientation_note)}</div>`;
     if(r.calibration_note) b+=`<div class="why muted">${esc(r.calibration_note)}</div>`;
     b+=prsApplicability(r);
     if(register==='clinician'){
@@ -4090,9 +4094,9 @@ function prsApplicability(tr, details=false){
 }
 function prsModelDetails(tr){
   const st=tr.stability||{}, info=tr.informativeness||{};
-  const coverage=t('web.prs.coverage',{positions:st.coverage_pct==null?'—':st.coverage_pct,weights:st.weight_pct==null?'—':st.weight_pct});
+  const coverage=(tr.orientation_note&&tr.reading_note)||t('web.prs.coverage',{positions:st.coverage_pct==null?'—':st.coverage_pct,weights:st.weight_pct==null?'—':st.weight_pct});
   const accuracy=info.auroc==null?t('web.prs.accuracy_missing'):t('prs.info_auroc',{auroc:info.auroc})+'. '+t('web.prs.accuracy_note');
-  return `<details class="fold"><summary>${esc(t('web.prs.details'))}</summary><p class="cr-caption">${esc(coverage)}</p><p class="cr-caption">${esc(accuracy)}</p>${prsApplicability(tr,true)}${tr.reading_note?`<p class="cr-caption">${esc(tr.reading_note)}</p>`:''}${tr.reference_note?`<p class="cr-caption">${esc(tr.reference_note)}</p>`:''}${tr.reference_validation&&/^https:\/\//.test(tr.reference_validation.source||'')?`<a class="small" href="${esc(/^https:\/\//.test(tr.reference_validation.source)?tr.reference_validation.source:"#")}" target="_blank" rel="noopener">${esc(t('web.genome.nav_sources'))}</a>`:''}</details>`;
+  return `<details class="fold"><summary>${esc(t('web.prs.details'))}</summary><p class="cr-caption">${esc(coverage)}</p><p class="cr-caption">${esc(accuracy)}</p>${prsApplicability(tr,true)}${tr.reading_note&&!tr.orientation_note?`<p class="cr-caption">${esc(tr.reading_note)}</p>`:''}${tr.reference_note?`<p class="cr-caption">${esc(tr.reference_note)}</p>`:''}${tr.reference_validation&&/^https:\/\//.test(tr.reference_validation.source||'')?`<a class="small" href="${esc(/^https:\/\//.test(tr.reference_validation.source)?tr.reference_validation.source:"#")}" target="_blank" rel="noopener">${esc(t('web.genome.nav_sources'))}</a>`:''}</details>`;
 }
 // ---- render helpers (they return HTML) for the combined "Genome" tab ----
 function renderPRS(d){
@@ -4123,7 +4127,8 @@ function renderPRS(d){
     const rows=c.traits.map(tr=>{
       const rel=tr.reliable;const pv=tr.saved_result?String(tr.saved_result.value):prsPercentile(tr.percentile);
       const warn=(!rel&&tr.percentile!=null)?` <span class="muted" title="${esc(t('web.prs.low_coverage'))}">⚠</span>`:'';
-      return `<div class="prs-row"><div class="prs-lbl">${esc(tr.label)}${warn}${tr.saved_result?.note?`<div class="cr-caption">${esc(tr.saved_result.note)}</div>`:''}${tr.reliability_note?`<div class="cr-caption">${esc(tr.reliability_note)}</div>`:''}${prsApplicability(tr)}${prsModelDetails(tr)}${tr.calibration_note?`<details class="fold"><summary>${esc(t('web.prs.unverified'))}</summary><div class="why muted">${esc(tr.calibration_note)}</div></details>`:''}</div><div class="prs-bar">${tr.pgs_id?`<a href="https://www.pgscatalog.org/score/${esc(tr.pgs_id)}/" target="_blank" rel="noopener">${esc(tr.pgs_id)}</a>`:''}${pctBar(tr.percentile,rel,!!tr.pgs_id)}</div><div class="prs-num" title="${esc(t('web.guide.term_prs_body'))}">${esc(pv)}${tr.saved_result?`<div class="cr-caption">${esc(t('prs.saved.short'))}</div>`:''}${!rel&&tr.percentile!=null?`<div class="cr-caption">${esc(t('web.prs.incomplete'))}</div>`:''}</div></div>`;
+      const decisionNotes=[tr.model_selection_note,tr.history_note,tr.orientation_note,tr.model_comparison_note].filter(Boolean);
+      return `<div class="prs-row${decisionNotes.length?' has-orientation':''}"><div class="prs-lbl">${esc(tr.label)}${warn}${tr.saved_result?.note?`<div class="cr-caption">${esc(tr.saved_result.note)}</div>`:''}${tr.reliability_note?`<div class="cr-caption">${esc(tr.reliability_note)}</div>`:''}${prsApplicability(tr)}${prsModelDetails(tr)}${tr.calibration_note?`<details class="fold"><summary>${esc(t('web.prs.unverified'))}</summary><div class="why muted">${esc(tr.calibration_note)}</div></details>`:''}</div><div class="prs-bar">${tr.pgs_id?`<a href="https://www.pgscatalog.org/score/${esc(tr.pgs_id)}/" target="_blank" rel="noopener">${esc(tr.pgs_id)}</a>`:''}${pctBar(tr.percentile,rel,!!tr.pgs_id)}</div><div class="prs-num" title="${esc(t('web.guide.term_prs_body'))}">${esc(pv)}${tr.saved_result?`<div class="cr-caption">${esc(t('prs.saved.short'))}</div>`:''}${!rel&&tr.percentile!=null?`<div class="cr-caption">${esc(t('web.prs.incomplete'))}</div>`:''}</div>${decisionNotes.map(note=>`<p class="prs-orientation">${esc(note)}</p>`).join('')}</div>`;
     }).join('');
     cats+=`<div class="prs-cat"><div class="prs-cat-h">${esc(c.category)}</div>${rows}</div>`;
   });
@@ -4134,6 +4139,7 @@ function renderPRS(d){
       <div class="s"><b>${s.reliable}</b><span>${esc(t('web.prs.stat_reliable'))}</span></div>
       <div class="s"><b>${s.high}</b><span>${esc(t('web.prs.stat_high'))}</span></div>
     </div>
+    ${s.using_alternative?`<p class="cr-caption">${esc(t('prs.alternative.total',{count:s.using_alternative}))}</p>`:''}
     <div class="meta mb-2">${esc(d.disclaimer)} ${esc(t('prs.verified_definition'))}</div>
     ${high?`<div class="so-h">${esc(t('web.prs.high_h'))}</div><p class="cr-caption">${esc(d.high_note||'')}</p>${high}`:''}
     <div class="so-h">${esc(t('web.prs.all_h'))}</div>
@@ -4212,7 +4218,7 @@ function renderLipidGenetics(d){
     ? `<div class="list-item"><div class="row"><b>${esc(l.estimate.label||'')}</b>
          <span class="muted">${esc(l.estimate.saved_result?.label||(l.estimate.reliable?prsPercentile(l.estimate.percentile):t('web.prs.unverified')))} · ${esc(l.estimate.pgs_id||'')} · ${esc(l.estimate.quality||'')}</span></div>
        ${l.estimate.saved_result?.note?`<div class="cr-caption">${esc(l.estimate.saved_result.note)}</div>`:''}
-       ${[l.estimate.calibration_note,l.estimate.reliability_note,l.estimate.reading_note,l.estimate.reference_note].filter(Boolean).length?`<details class="fold"><summary>${esc(t('web.gen.context_details'))}</summary>${[l.estimate.calibration_note,l.estimate.reliability_note,l.estimate.reading_note,l.estimate.reference_note].filter(Boolean).map(n=>`<p>${esc(n)}</p>`).join('')}</details>`:''}
+       ${[l.estimate.model_selection_note,l.estimate.history_note,l.estimate.model_comparison_note,l.estimate.orientation_note,l.estimate.calibration_note,l.estimate.reliability_note,l.estimate.reading_note,l.estimate.reference_note].filter(Boolean).length?`<details class="fold"><summary>${esc(t('web.gen.context_details'))}</summary>${[l.estimate.model_selection_note,l.estimate.history_note,l.estimate.model_comparison_note,l.estimate.orientation_note,l.estimate.calibration_note,l.estimate.reliability_note,l.estimate.reading_note,l.estimate.reference_note].filter(Boolean).map(n=>`<p>${esc(n)}</p>`).join('')}</details>`:''}
        <div class="why c-warning">⚠ ${esc(l.estimate_is_not_a_measurement||'')}</div></div>`
     : '';
   return `<div class="cr-card card mb-2"><b>${esc(d.headline||'')}</b>
@@ -4338,6 +4344,7 @@ function genomeState(st){
       <span class="muted">${st.ready?esc((st.vcf||'').split('/').pop()):esc(t('web.genome.db_after_script'))}</span></div>
     ${facts.length?`<div class="meta mt-1">${facts.join(' · ')}</div>`:''}
     <div class="meta mt-1">${esc(t('web.genome.intro'))}</div>${frame}${aside}
+    ${st.alignment?.kind?`<div class="meta mt-1">${esc(t('genome_status.alignment',{kind:st.alignment.kind.toUpperCase(),state:st.alignment.genotyping_ready?t('genome_status.alignment_ready'):t('recompute.why.'+st.alignment.genotyping_refusal)}))}</div>`:''}
     ${st.population?`<div class="meta mt-1">${esc(st.population.note||'')} ${esc(st.population.scope||'')}</div>`:''}
     ${st.ready&&st.vcf&&st.population&&!['determined','ambiguous','running'].includes(st.population.status)?`<div class="row mt-2"><button class="cr-btn cr-btn--ghost" data-choose-genome="${esc(st.vcf)}">${esc(t('folder.prepare_genome'))}</button><span class="cr-caption">${esc(t('folder.genome_hint'))}</span></div>`:''}</div>`;
 }

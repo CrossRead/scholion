@@ -200,6 +200,7 @@ def migrate(data: Dict[str, Any]) -> Dict[str, Any]:
                    if isinstance(v, dict) and k not in ("_meta", "workouts", "Workouts")}
     said = json.dumps(data.get("_meta") or {}, ensure_ascii=False).lower()
     name = ("garmin" if "garmin" in said else
+            "whoop" if "whoop" in said else
             "apple_health" if "apple" in said else "unspecified")
     meta = dict(data.get("_meta") or {})
     cmp_from = meta.pop("comparable_from", None)

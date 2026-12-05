@@ -125,11 +125,14 @@ class PalindromicOrientation(unittest.TestCase):
              patch.object(prs_recompute.genome,'vcf_path',return_value=None), \
              patch.object(prs_recompute.prs,'resolve_superpopulation',return_value={'source':'profile','value':'EUR'}):
             for verified in (False,True):
-                with patch.object(prs_recompute,'_forward_model_verified',return_value=verified):
+                proof = {'pgs_id':'PGS999999', 'model_sha256_by_build':{'GRCh38':'1'*64},
+                         'allele_orientation':{'status':'verified_forward','scope':'all_scoring_alleles',
+                                               'source':'Synthetic source review','checked_on':'2026-12-04'}}
+                with patch('scholion.core._read_knowledge',return_value={'references':[proof] if verified else []}):
                     status=prs_recompute.recalculation_status({'traits':[row]})
                 self.assertEqual(status['required'],verified)
                 if verified:
-                    self.assertEqual(status['reason'],'allele_orientation_reviewed')
+                    self.assertEqual(status['affected_terms'],['synthetic'])
 
 
 if __name__ == '__main__':

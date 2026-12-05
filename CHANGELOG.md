@@ -40,6 +40,93 @@ lab values, no dates of anyone's tests. This journal records what changed in the
 
 <!-- NEW ENTRIES GO HERE -->
 
+## v0.7.13 — 04.12.2026
+
+### What you can do now
+
+Every polygenic model checks whether an uncertain allele orientation changes
+the contribution of your measured genotype. The score can use a contribution
+that is identical in both orientations or a strand documented for the exact
+model row. When uncertainty affects the score, the report gives the number of
+unresolved contributions, an example of the two possible allele counts and,
+where computable, the bounds of the measured score. When checked models of the
+same trait place a score on opposite sides of the population median, the report
+names both models and their percentiles. A percentile requires sufficient coverage
+and a checked reference for the comparison population.
+
+Recalculation can restore a checked percentile using a reviewed alternative for
+the same outcome and reference population. The panel shows which model supplied
+the result, why the primary model was withheld and what percentile was previously
+displayed. Earlier ranks remain visible when a current one cannot be confirmed.
+Repeating a calculation with the same alternative keeps the note about the earlier model.
+
+The reviewed GRCh38 models for ischemic stroke, LDL cholesterol, Crohn's
+disease, myopia, alcohol consumption, exceptional longevity, type 1 diabetes
+and hearing aid use can use newly verified scoring rows. Recalculation can
+restore their percentiles when the profile supplies enough verified readings
+and a matching population reference. A second reviewed model for drinks per
+week is available for comparison.
+
+The BMI-adjusted fasting glucose score has a checked European population
+reference for GRCh38 results with all 19 positions read. Recalculation can use
+a reviewed alternative for measured HbA1c with a European population reference.
+Additional alternatives with a European reference cover abdominal aortic
+aneurysm, atrial fibrillation, coronary artery disease, gout, measured
+lipoprotein(a), celiac disease, waist circumference, heel bone mineral density,
+triglycerides, hypercholesterolaemia and venous thromboembolism.
+
+The panel includes obstructive sleep apnea using a model trained without BMI
+adjustment. Recalculation can recover a migraine percentile using newly
+reviewed scoring evidence. A reviewed myocardial infarction alternative uses
+the genetic part of a model evaluated in European cohorts. The report prompts
+for calculation when the panel adds traits to an existing profile.
+
+### Corrected answers and imports
+
+Lab imports preserve manual corrections and recognize an unchanged form after
+it moves to another folder. Glucose and insulin after a glucose load have their
+own series. Wrapped thyroid antibody names, reverse T3, 17-hydroxyprogesterone
+and printed cortisol intervals have more specific recognition.
+
+The glucose panel counts the studied KCNJ11 rs5219 allele on the genomic strand.
+The prostate screening study is linked to its own polygenic model. The model
+trained on family history identifies that outcome in the report.
+
+Polygenic scores now show the outcome actually studied by their authors.
+The lipid panel distinguishes non-HDL cholesterol, apolipoprotein A1 and
+lipoprotein(a). The lipoprotein(a) view uses a model evaluated against measured
+lipoprotein(a). The reports also identify scores for hypercholesterolaemia,
+family history of lung cancer, acute lymphoblastic leukaemia, the FEV1/FVC
+ratio and hearing aid use. Existing results retain their model identifiers
+and values under the corrected names.
+
+A scoring insertion or deletion uses its exact alleles or an explicit
+reference genotype. A different variant sharing its coordinate does not supply
+its genotype or make the indel strand ambiguous.
+
+The genome status reports whether local alignment inputs support genotyping.
+Mitochondrial analysis can use an indexed CRAM with its matching reference.
+Recalculation checks for a Garmin export only when the profile or a connected
+export warrants it. Windows shows the update command to run after closing the
+current launcher.
+
+### What needs recomputing
+
+**Run `scholion prs --recalculate` — when Genome → PGS marks a score for recalculation.**
+Older results remain available as history when their scoring evidence needs a
+new calculation. The existing scoring-site VCF can be reused. The update does
+not initiate a genome calculation. Recalculate to include the new
+lipoprotein(a) and sleep apnea models and recheck the migraine and myocardial
+infarction scores. If an indexed BAM or CRAM is connected, recalculation can
+read missing scoring positions from it.
+
+**Run `scholion genotype-sites` — if the genome report offers to refresh its catalogue positions.**
+This refreshes the corrected KCNJ11 locus.
+
+Correcting a laboratory parser leaves previously saved points available.
+Compare an affected form with the saved record before replacing a result that
+was previously filed under another test or phase.
+
 ## v0.7.12 — 02.12.2026
 
 ### What you can do now

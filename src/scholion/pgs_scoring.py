@@ -16,7 +16,8 @@ import re
 import sqlite3
 import tempfile
 
-ALGORITHM = "scholion-called-alleles-v2"
+from .pgs_orientation import ALGORITHM, ModelOrientation
+
 _BASES = set("ACGT")
 _COMPLEMENT = str.maketrans("ACGT", "TGCA")
 
@@ -58,20 +59,10 @@ def _sha(path):
 
 def _forward_model_verified(model_hash: str, build: str) -> bool:
     """An exact reviewed model can resolve palindromes; coordinates alone cannot."""
-    from . import core
-    registry = core._read_knowledge("prs_references.json")
-    for reference in (*registry.get("references", ()), *registry.get("orientation_reviews", ())):
-        orientation = reference.get("allele_orientation") or {}
-        if ((reference.get("model_sha256_by_build") or {}).get(build) == model_hash
-                and orientation.get("status") == "verified_forward"
-                and orientation.get("scope") == "all_scoring_alleles"
-                and orientation.get("checked_on") and orientation.get("source")
-                and not reference.get("review_required")):
-            return True
-    return False
+    return ModelOrientation(model_hash, build).whole
 
 
-def dosage(effect: str, other: str, records):
+def dosage(effect: str, other: str, records, *, allow_flip=True):
     """Resolve diploid dosage once per model row; never guess an unknown strand.
 
     Opposite-strand matching requires both non-palindromic SNP alleles. An
@@ -83,6 +74,7 @@ def dosage(effect: str, other: str, records):
     other = (other or "").upper()
     if not effect or not set(effect) <= _BASES:
         return None, "unsupported_allele"
+    complex_pair = bool(other) and (len(effect) > 1 or len(other) > 1)
     candidates = []
     for ref, alts, indices in records or []:
         site = [ref.upper()] + [a.upper() for a in alts]
@@ -92,6 +84,11 @@ def dosage(effect: str, other: str, records):
         if any(not c or not set(c) <= _BASES for c in calls):
             continue
         present = set(site) - {".", "<*>", "<NON_REF>"}
+        if complex_pair and not {effect, other} <= present:
+            # A different called variant at the same anchor does not establish
+            # an indel dosage. An explicit reference genotype still can.
+            if site[0] not in (effect, other) or any(indices):
+                continue
         if effect in present:
             rank = 3 if other in present else 2
             candidates.append((rank, calls.count(effect), "carried" if effect in calls else "zero"))
@@ -99,7 +96,7 @@ def dosage(effect: str, other: str, records):
             candidates.append((2, 0, "zero"))
         elif not other and len(effect) == 1 and all(len(c) == 1 for c in calls):
             candidates.append((1, 0, "zero"))
-        if (len(effect) == len(other) == 1 and set(other) <= _BASES
+        if (allow_flip and len(effect) == len(other) == 1 and set(other) <= _BASES
                 and effect != other and effect.translate(_COMPLEMENT) != other):
             flipped = {effect.translate(_COMPLEMENT), other.translate(_COMPLEMENT)}
             if flipped <= present:
@@ -111,6 +108,71 @@ def dosage(effect: str, other: str, records):
     if len({c[1] for c in best}) != 1:
         return None, "conflicting_calls"
     return best[0][1], best[0][2]
+
+
+def _ambiguous(effect, other, records):
+    if len(effect) != 1 or len(other) > 1 or effect not in _BASES:
+        return False
+    complement = effect.translate(_COMPLEMENT)
+    if other == complement:
+        return True
+    for ref, alts, _ in records:
+        observed = {ref.upper(), *(a.upper() for a in alts)} - {".", "<*>", "<NON_REF>"}
+        if observed in ({"A", "T"}, {"C", "G"}) or {effect, complement} <= observed:
+            return True
+    return False
+
+
+def _strand_doses(effect, records):
+    """Count both possible effect alleles in the same fully called diploid SNP."""
+    calls = set()
+    for ref, alts, indices in records:
+        if not indices:
+            continue
+        site = [ref.upper(), *(a.upper() for a in alts)]
+        if len(indices) != 2 or any(i >= len(site) or site[i] not in _BASES for i in indices):
+            return None
+        calls.add(tuple(sorted(site[i] for i in indices)))
+    if len(calls) != 1:
+        return None
+    genotype = calls.pop()
+    return genotype.count(effect), genotype.count(effect.translate(_COMPLEMENT))
+
+
+def model_alleles(row):
+    other = (row.get("other_allele") or row.get("hm_inferOtherAllele") or "").upper()
+    # A list of alternative alleles does not establish a single strand.
+    return row["effect_allele"].upper(), other if set(other) <= _BASES else ""
+
+
+def _row_value(effect, other, records, contributions, review, index):
+    """Return a contribution, the match, strand decision and unresolved dose alternatives."""
+    direction = review.direction(index) if review.whole or review.ranges else None
+    if direction == "conflict":
+        return None, "strand_ambiguous", "conflicting_reviews", None
+    if direction == "reverse":
+        if len(effect) != 1 or len(other) > 1:
+            return None, "unsupported_allele", None, None
+        effect, other = effect.translate(_COMPLEMENT), other.translate(_COMPLEMENT)
+    dose, status = dosage(effect, other, records, allow_flip=direction is None)
+    ambiguous = _ambiguous(effect, other, records)
+    if status == "allele_mismatch" and ambiguous and direction is None and len(other) <= 1:
+        # A third allele can make only the reverse model pair directly match.
+        # That alone is insufficient to certify its contribution.
+        dose, status = dosage(effect.translate(_COMPLEMENT), other.translate(_COMPLEMENT),
+                              records, allow_flip=False)
+    if dose is None:
+        return None, status, None, None
+    if not ambiguous:
+        return contributions[dose], status, None, None
+    if direction:
+        method = "whole_model_forward" if review.whole else "reviewed_rows_" + direction
+        return contributions[dose], status, method, None
+    doses = _strand_doses(effect, records) if len(other) <= 1 else None
+    if doses is not None and dose in doses and contributions[doses[0]] == contributions[doses[1]]:
+        return contributions[dose], status, "invariant_contribution", None
+    reason = "model_pair_unresolved" if other == effect.translate(_COMPLEMENT) else "observed_site_unresolved"
+    return None, "strand_ambiguous", reason, doses if doses and dose in doses else None
 
 
 class ScoringVCF:
@@ -171,12 +233,15 @@ class ScoringVCF:
         return [json.loads(r[0]) for r in self.db.execute(
             "SELECT record FROM calls WHERE chrom=? AND pos=?", (chrom, pos))]
 
-    def score(self, model, build):
+    def score(self, model, build, *, expected_id=None):
         """Return a score, both coverage measures and a reproducible input witness."""
         path = Path(model)
         model_stat = path.stat()
         model_hash = _sha(path)
-        orientation_verified = _forward_model_verified(model_hash, build)
+        orientation_counts = Counter()
+        unresolved_examples = []
+        lower_terms, upper_terms = [], []
+        review = None
         variants = matched = 0
         parts, total_mass, matched_mass = [], 0.0, 0.0
         reasons = Counter()
@@ -190,6 +255,9 @@ class ScoringVCF:
                     continue
                 fields = line.rstrip("\n").split("\t")
                 if header is None:
+                    if expected_id and metadata.get("pgs_id") not in (None, expected_id):
+                        raise ValueError("Scoring file ID differs from the requested model")
+                    review = ModelOrientation(model_hash, build, metadata.get("pgs_id") or expected_id)
                     header = fields
                     if metadata.get("HmPOS_build") != build:
                         raise ValueError("Harmonized model coordinates do not match the genome build")
@@ -217,32 +285,35 @@ class ScoringVCF:
                 if not records:
                     reasons["missing_position"] += 1
                     continue
-                other = row.get("other_allele") or row.get("hm_inferOtherAllele") or ""
-                # Ambiguous inferred alternatives (e.g. A/G) cannot orient a SNP.
-                if not set(other.upper()) <= _BASES:
-                    other = ""
-                dose, status = dosage(row.get("effect_allele", ""), other, records)
-                if dose is None:
-                    reasons[status] += 1
-                    continue
-                pair = {row.get("effect_allele", "").upper(), other.upper()}
-                # Missing other_allele does not resolve an ambiguous VCF SNP.
-                observed_pairs = [{str(r[0]).upper(), *[str(a).upper() for a in r[1]]}
-                                  - {".", "<*>", "<NON_REF>"} for r in records]
-                palindromic = pair in ({"A", "T"}, {"C", "G"}) or any(
-                    observed in ({"A", "T"}, {"C", "G"}) for observed in observed_pairs)
-                if palindromic and dose != 1 and not orientation_verified:
-                    reasons["strand_ambiguous"] += 1
-                    continue
+                effect, other = model_alleles(row)
                 dominant = row.get("is_dominant", "False").lower() in ("true", "1")
                 recessive = row.get("is_recessive", "False").lower() in ("true", "1")
                 if dominant and recessive:
                     reasons["unsupported_weight"] += 1
                     continue
                 if per_dose:
-                    value = weights[dose]
+                    contributions = weights
+                elif dominant:
+                    contributions = (0.0, weights[0], weights[0])
+                elif recessive:
+                    contributions = (0.0, 0.0, weights[0])
                 else:
-                    value = weights[0] * (int(dose > 0) if dominant else int(dose == 2) if recessive else dose)
+                    contributions = (0.0, weights[0], 2 * weights[0])
+                value, status, method, doses = _row_value(effect, other, records, contributions, review, variants)
+                if method:
+                    orientation_counts[method] += 1
+                if value is None:
+                    if doses is not None:
+                        low, high = sorted((contributions[doses[0]], contributions[doses[1]]))
+                        lower_terms.append(low)
+                        upper_terms.append(high)
+                    if status == "strand_ambiguous" and len(unresolved_examples) < 25:
+                        unresolved_examples.append({"model_row": variants, "chromosome": chrom, "position": pos,
+                                                    "effect_allele": row["effect_allele"], "other_allele": other,
+                                                    "reason": method,
+                                                    "effect_copies_by_strand": list(doses) if doses else None})
+                    reasons[status] += 1
+                    continue
                 parts.append(value)
                 matched_mass += mass
                 matched += 1
@@ -252,17 +323,29 @@ class ScoringVCF:
         after = self.path.stat()
         if self.stat != (after.st_size, after.st_mtime_ns):
             raise ValueError("VCF changed while scoring")
+        if review is None or not variants:
+            raise ValueError("Empty scoring model")
+        score = math.fsum(parts)
+        bounds = None
+        if lower_terms and len(lower_terms) == reasons["strand_ambiguous"] and not reasons["unsupported_weight"]:
+            bounds = {"lower": math.fsum([score, *lower_terms]), "upper": math.fsum([score, *upper_terms]),
+                      "measured_rows": matched + len(lower_terms), "model_rows": variants}
         witness = {"checked": not (reasons["unsupported_weight"] or reasons["strand_ambiguous"]), "algorithm": ALGORITHM,
                    "input_sha256": self.sha256, "input_vcf": str(self.path.resolve()),
                    "model_sha256": model_hash,
-                   "allele_orientation": {"model_forward_verified": orientation_verified,
+                   "allele_orientation": {"model_forward_verified": review.whole,
+                                          "pgs_id": metadata.get("pgs_id") or expected_id,
+                                          "review_signature": review.signature,
+                                          "decisions": dict(orientation_counts),
+                                          "measured_score_bounds": bounds,
+                                          "unresolved_examples": unresolved_examples,
                                           "unresolved_rows": reasons["strand_ambiguous"]},
                    "sample": self.sample, "genome_build": build,
                    "input_stat": {"size": self.stat[0], "mtime_ns": self.stat[1]},
                    "model_stat": {"size": model_stat.st_size, "mtime_ns": model_stat.st_mtime_ns},
                    "counts": dict(reasons), "variants_total": variants,
                    "variants_matched": matched, "absent_positions_imputed": 0}
-        return {"score": math.fsum(parts), "variants_total": variants, "variants_matched": matched,
+        return {"score": score, "variants_total": variants, "variants_matched": matched,
                 "match_rate": matched / variants if variants else 0.0,
                 "weight_mass_total": total_mass, "weight_mass_matched": matched_mass,
                 "weight_mass_coverage": matched_mass / total_mass if total_mass else 0.0,

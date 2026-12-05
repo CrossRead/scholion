@@ -18,6 +18,7 @@
       "Alzheimer disease": "no radar domain for the nervous system",
       "major depressive disorder": "no radar domain for the nervous system or for mood",
       "insomnia": "no radar domain for the nervous system; the sleep the wearable records belongs to fitness, which has no genetic half by design",
+      "obstructive sleep apnea": "the radar has no domain for sleep-disordered breathing; reported under Sleep in the polygenic score panel",
       "alcohol consumption": "a behaviour, not a system: no radar domain holds it",
       "FEV1": "no radar domain for the lungs",
       "chronic obstructive pulmonary disease": "no radar domain for the lungs",
@@ -42,7 +43,8 @@
         "LDL cholesterol",
         "total cholesterol",
         "triglyceride measurement",
-        "lipoprotein A"
+        "lipoprotein A",
+        "lipoprotein(a) measurement"
       ]
     },
     "cardio": {

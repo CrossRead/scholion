@@ -1782,8 +1782,8 @@
         {
           "rsid": "rs5219",
           "gene": "KCNJ11",
-          "hgvs": "NC_000011.10:g.17388025T>A",
-          "risk_allele": "A",
+          "hgvs": "NC_000011.10:g.17388025T>C",
+          "risk_allele": "T",
           "strand": "+",
           "mode": "common_variant",
           "kind": "asked_about",
@@ -1817,7 +1817,7 @@
             "assigned": "2026-09-18",
             "judged": "two meta-analyses (49 case-control studies; 21,464 people)"
           },
-          "protein": "p.Glu23Lys"
+          "protein": "p.Lys23Glu"
         },
         {
           "rsid": "rs17782313",

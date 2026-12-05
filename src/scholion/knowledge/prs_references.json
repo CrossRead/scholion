@@ -2,9 +2,31 @@
   "_meta": {
     "purpose": "Independently checked aggregate calibrations and separate build-specific score orientation reviews; no model weights or individual genomes.",
     "source_tier": "curated_reference",
-    "updated": "2026-12-02"
+    "updated": "2026-12-04"
   },
   "references": [
+    {
+      "pgs_id": "PGS000306",
+      "population": "EUR",
+      "panel": "IGSR-1000G-Phase3-EUR-503",
+      "samples": 503,
+      "model_variants": 19,
+      "minimum_called_positions": 19,
+      "reference_coordinate_build": "GRCh37",
+      "mean": 0.4408202902584493,
+      "std": 0.048812241366590854,
+      "estimation": "normal_mean_sd",
+      "model_sha256_by_build": {
+        "GRCh38": "3d66d9e729f41388200889e742d55788968753dfc933c6419459bbef6ef37363"
+      },
+      "source": "https://www.internationalgenome.org/data-portal/data-collection/phase3",
+      "source_publication": "PMID:26432245; DOI:10.1038/nature15393",
+      "model_publication": "PMID:32527150; DOI:10.1161/CIRCGEN.119.002775",
+      "reference_sample_list_sha256": "e9773545636380bb9962eeffab8dfbafd05e132a547a61dfde2b90a44a2e67d3",
+      "reference_called_sites_sha256": "ea58c3ea686e033fd34099e870eddaf873b5fd04dcec955f5a49ae5cd240e8f8",
+      "validation": "All 19 non-palindromic model rows match diploid calls in all 503 Phase 3 EUR samples. The original GRCh37 positions project uniquely to the GRCh38 scoring sites on the forward strand. All genotypes are directly recorded in the reference VCF.",
+      "updated": "2026-12-04"
+    },
     {
       "pgs_id": "PGS000646",
       "population": "EUR",
@@ -84,6 +106,308 @@
         "palindromic_pairs": 0,
         "verification": "The authors specify forward alleles on GRCh37 and designate the exact PGS file in their release. Every original coordinate, allele pair and weight matched the harmonized copy."
       }
+    }
+  ],
+  "row_orientation_reviews": [
+    {
+      "pgs_id": "PGS018412",
+      "genome_build": "GRCh38",
+      "model_sha256": "6e746b415362efe2130bb30b725874c5c37c4eac98efdeba10969bcb5b919e46",
+      "direction": "forward",
+      "checked_on": "2026-12-04",
+      "rows": [
+        [
+          344321,
+          344321
+        ],
+        [
+          974771,
+          974771
+        ]
+      ],
+      "source": "https://doi.org/10.1038/s41467-026-74575-y",
+      "author_method": "https://github.com/GlastonburyGroup/CardiacDiffAE_GWAS/tree/master/PRS/PGSCat",
+      "genotype_reference": "https://biobank.ndph.ox.ac.uk/ukb/label.cgi?id=100319",
+      "variant_sources": [
+        "https://rest.ensembl.org/variation/human/rs4729627",
+        "https://rest.ensembl.org/variation/human/rs11553833"
+      ],
+      "chain_source": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz",
+      "chain_sha256": "5c0598e500ceb5a78c73086929e8ef993aec309bcafb595139b53d440b125a1d",
+      "verification": "The author scoring export takes the two alleles from the UK Biobank imputed BGEN variant map, which uses the forward GRCh37 strand. Both original other alleles match the GRCh37 Ensembl reference C and the original effect alleles are supported alternates. Ensembl and the UCSC chain give the exact harmonized primary GRCh38 placements with the same strand for both coordinates. The GRCh38 reference allele changed to A in both records, and both original model pairs remain present in the forward placements. The counted alleles stay bound to the exact model file."
+    },
+    {
+      "pgs_id": "PGS005220",
+      "genome_build": "GRCh38",
+      "model_sha256": "f924123ac6aa0461f1e6a99400beb18e9d63dbec9a4f5c472836bbb62199e4bd",
+      "direction": "forward",
+      "checked_on": "2026-12-04",
+      "rows": [
+        [
+          1,
+          770448
+        ],
+        [
+          770450,
+          984184
+        ]
+      ],
+      "source": "https://doi.org/10.5281/zenodo.15547287",
+      "author_release": "https://doi.org/10.1016/j.ebiom.2025.105790",
+      "author_source_sha256": "41c55905779f68507ea9685e0da979ced388d3044e39133885e98f35b5fba7ea",
+      "author_method": "https://github.com/nkurniansyah/OSA_PRS#prs-construction",
+      "verification": "The authors document GRCh38 coordinates and A1 dosage coding. A streamed, ordered comparison of the original release and the harmonized catalogue score confirmed the rsID, original position, both alleles and coefficient of all 984,184 rows. At 984,183 rows the GRCh38 coordinates also agree. Row 770449 is outside this review because its author coordinate and catalogue rsID coordinate differ.",
+      "coordinate_discordance_source": "https://rest.ensembl.org/variation/human/rs9709158"
+    },
+    {
+      "pgs_id": "PGS004797",
+      "genome_build": "GRCh38",
+      "model_sha256": "1f10f38c693cc56839333b7509fc36e7492b3f5dcf5a730dbab94e966ae5cf77",
+      "direction": "forward",
+      "checked_on": "2026-12-04",
+      "rows": [
+        [
+          6,
+          6
+        ]
+      ],
+      "source": "https://doi.org/10.1016/j.xgen.2024.100523",
+      "author_source": "https://ftp.ebi.ac.uk/pub/databases/spot/pgs/scores/PGS004797/ScoringFiles/PGS004797.txt.gz",
+      "author_source_sha256": "19820c1679f35947c0a94c3e7aca22d96b79dc6478535ae2f3f624b967f2f7ca",
+      "author_method": "https://github.com/buutrg/PRSmix#1-harmonize-per-allele-effect-sizes-to-the-same-risk-allele",
+      "corroborating_model": "https://www.pgscatalog.org/score/PGS004799/",
+      "corroborating_model_sha256": "6f586e5975c33831b0d6e8f3c9b3c0df5ec9616121720c9ce17c8068ef985a6b",
+      "reference_source": "https://www.ncbi.nlm.nih.gov/snp/rs1815739",
+      "verification": "The authors define scoring alleles as target-cohort ALT and document that their released weights use A1 as ALT. The original GRCh38 file explicitly supplies both G/C and T/C at this position, retained unchanged by harmonization. Their separate expanded weight file also includes both same-direction rows at the same position with different coefficients. Public dbSNP confirms that C is the genomic reference and T is an alternate, and lists A rather than G as its second alternate. This review establishes which letter the author files count; it does not claim a public dbSNP observation of G."
+    },
+    {
+      "pgs_id": "PGS000023",
+      "genome_build": "GRCh38",
+      "model_sha256": "d8bd315deec8f5e00fa1f5e0b4ae856314726008f1d83d30228307db1729119c",
+      "direction": "forward",
+      "checked_on": "2026-12-04",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6385701/",
+      "verification": "The authors aligned ImmunoChip SNPs to 1000 Genomes Phase 3 v5 before imputing and fitting the seven-SNP GRS. The submitted GRCh37 rs689 coefficient counts T, and Table 1 of the same study also names T for the previously reported positive association. The exact Phase 3 v5 site is A REF, T ALT, and the submitted effect frequency is consistent with T and incompatible with A in the African reference group. A unique forward projection maps the position to chr11:2160994, where dbSNP also records A reference and T alternate.",
+      "rows": [
+        [
+          6,
+          6
+        ]
+      ],
+      "author_release": "https://doi.org/10.2337/dc18-1727",
+      "reference_variant": "https://www.ncbi.nlm.nih.gov/snp/rs689",
+      "genome_reference": "https://www.internationalgenome.org/data-portal/data-collection/phase3"
+    },
+    {
+      "pgs_id": "PGS000763",
+      "genome_build": "GRCh38",
+      "model_sha256": "3746bac0fad3a948b5ee70ced8a785d130754e2a6f55971868b84df4e45bb261",
+      "direction": "forward",
+      "checked_on": "2026-12-04",
+      "source": "https://doi.org/10.5281/zenodo.3490750",
+      "verification": "The authors of PGS000763 used the Wells hearing-aid-use GWAS. The released GRCh37 hearing-aid GWAS and the original PGS score contain the same rs9806410 A/G pair, coefficient and frequency for A. The distinct A/T record has a different coefficient and frequency. The GRCh37 1000 Genomes VCF gives A as REF, G and T as ALT, with A the common European allele and the opposite-strand T uncommon. The unique forward UCSC chain places it at the harmonized position. The model row matches its original coefficient and both allele columns.",
+      "rows": [
+        [
+          3380,
+          3380
+        ]
+      ],
+      "author_release": "https://doi.org/10.1038/s41431-020-0603-2",
+      "original_file_sha256": "49a6d1288fa5ac0a8723df4c5c2ca1c024842c0b3062a1b89f88bd3be9b67913",
+      "genome_reference": "https://hgdownload.soe.ucsc.edu/gbdb/hg19/1000Genomes/phase3/",
+      "source_gwas_sha256": "a2e1331abf5638e93c084775fa79b2663a13d72625bdb0ad0aaade307731ae92"
+    },
+    {
+      "pgs_id": "PGS000203",
+      "genome_build": "GRCh38",
+      "model_sha256": "670ae9b916766073e3805b6db134a7512e39040c92778198845f9c5b91e40fe6",
+      "direction": "forward",
+      "checked_on": "2026-12-04",
+      "source": "https://www.pgscatalog.org/score/PGS000203/",
+      "verification": "The submitted original rows for rs3887345 and rs2325001 match the harmonized file, including both alleles and weights. Each submitted GRCh37 coordinate has one forward UCSC projection to the stated GRCh38 coordinate. Ensembl gives forward T/A/C at both exact positions. T/C is present; its A/G complement is absent. The third allele does not change the definition of the counted T allele.",
+      "rows": [
+        [
+          680757,
+          680757
+        ],
+        [
+          683710,
+          683710
+        ]
+      ],
+      "author_release": "https://doi.org/10.1038/s41398-020-00865-8",
+      "original_file_sha256": "ceb0dda02ced44246b9084b2af67d7151fd60834611aa5ffa5bcc839e2f2d289",
+      "chain_source": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz",
+      "chain_sha256": "5c0598e500ceb5a78c73086929e8ef993aec309bcafb595139b53d440b125a1d"
+    },
+    {
+      "pgs_id": "PGS003376",
+      "genome_build": "GRCh38",
+      "model_sha256": "53f2c21083d297000aec77b5c34661636934004c3f672e3c1f53cbeabc42e0eb",
+      "direction": "forward",
+      "checked_on": "2026-12-04",
+      "source": "https://doi.org/10.13020/przg-dp88",
+      "verification": "The authors explicitly document b38 in the GSCAN data dictionary. Their EUR drinks-per-week weight file matches the rsID, position, A/C allele pair and coefficient of this row. Ensembl places A/C/T on the forward strand at that GRCh38 site. The A/C pair is present and the alternative T/G pair is absent.",
+      "rows": [
+        [
+          356327,
+          356327
+        ]
+      ],
+      "author_release": "https://doi.org/10.1038/s41586-022-05477-4",
+      "original_file_sha256": "b831c6dcf8443c4bde377b96ea9627798022382c610a74b5eda6c6cfb72e3aae"
+    },
+    {
+      "pgs_id": "PGS000906",
+      "genome_build": "GRCh38",
+      "model_sha256": "15c98148e318c1ad5b670994c0ece401ed02d48be29242e6c94623fd997c0e6a",
+      "direction": "forward",
+      "checked_on": "2026-12-04",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8087277/",
+      "verification": "Tesi et al. Table S7 identifies the PRS-5 variants. The sign of every submitted weight identifies the same lifespan-increasing allele reported in Table S8, following the positive-effect dosage conversion in the authors\u2019 build_PRS.R. Table S15 anchors the allele pair to REF/ALT on GRCh37. These rows also have a unique forward UCSC projection to the coordinates in the harmonized file.",
+      "rows": [
+        [
+          1,
+          219
+        ],
+        [
+          221,
+          330
+        ]
+      ],
+      "author_release": "https://doi.org/10.1093/gerona/glaa289",
+      "source_data_sha256": "88e3f6b802fb31f384dd2ad50690b8e5c7ab9aab09da9f0a6199369251bdb0d1",
+      "analysis_source": "https://github.com/TesiNicco/CentenAssoc/blob/master/BIN/build_PRS.R",
+      "chain_source": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz",
+      "chain_sha256": "5c0598e500ceb5a78c73086929e8ef993aec309bcafb595139b53d440b125a1d"
+    },
+    {
+      "pgs_id": "PGS003564",
+      "genome_build": "GRCh38",
+      "model_sha256": "2a677b4a94da4410455f5a9ced697ed56f6be53bf50915787e89933788726f56",
+      "direction": "forward",
+      "checked_on": "2026-12-04",
+      "source": "https://www.pgscatalog.org/score/PGS003564/",
+      "verification": "The original submitted GRCh37 score supplies T/C and the exact coefficient at chr3:86177581. The harmonized score preserves both alleles and the coefficient. The unique forward UCSC chain projection yields chr3:86128431. Ensembl records the forward T/A/C alleles at rs2325001, which include T/C and exclude its A/G complement.",
+      "rows": [
+        [
+          196563,
+          196563
+        ]
+      ],
+      "author_release": "https://doi.org/10.1038/s41586-023-06079-4",
+      "original_file_sha256": "39c7aeaa67d7d1b410d02413de87a32848dad80959d5930edff742531ac2dfcc",
+      "chain_source": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz",
+      "chain_sha256": "5c0598e500ceb5a78c73086929e8ef993aec309bcafb595139b53d440b125a1d"
+    },
+    {
+      "pgs_id": "PGS004254",
+      "genome_build": "GRCh38",
+      "model_sha256": "1238e97b82f672f4e9e0821a7cd235140d3bc028fee1b7e89d8431853392f521",
+      "direction": "forward",
+      "checked_on": "2026-12-04",
+      "source": "https://www.pgscatalog.org/score/PGS004254/",
+      "author_release": "https://doi.org/10.1038/s41467-023-44512-4",
+      "chain_source": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz",
+      "chain_sha256": "5c0598e500ceb5a78c73086929e8ef993aec309bcafb595139b53d440b125a1d",
+      "verification": "The original hg19 fields for rs2325001 specify T/C at 3:86177581. The unique forward projection is GRCh38 3:86128431. Ensembl records T/A/C on the forward strand (https://www.ensembl.org/Homo_sapiens/Variation/Explore?v=rs2325001). The submitted T/C pair agrees with that placement; its A/G complement does not. An additional A does not change which base is counted as T.",
+      "rows": [[148455, 148455]]
+    },
+    {
+      "pgs_id": "PGS000665",
+      "genome_build": "GRCh38",
+      "model_sha256": "1d642498726d4c7b1ab24c0797854a868ebf4aa70bbf6e83d41e52f0cdcd2333",
+      "direction": "forward",
+      "checked_on": "2026-12-04",
+      "source": "https://doi.org/10.1161/CIRCULATIONAHA.120.051927",
+      "verification": "The model uses MEGASTROKE estimates. The original MEGASTROKE report labels T as the effect allele for rs16896398. Mitchell et al., eTable 7 (https://cdn-links.lww.com/permalink/wnl/c/wnl_2022_08_08_mitchell_1_sdc1.pdf), independently anchors the same estimate to GRCh38 6:43294966, REF A and ALT T.",
+      "rows": [[15, 15]]
+    },
+    {
+      "pgs_id": "PGS000061",
+      "genome_build": "GRCh38",
+      "model_sha256": "1875c434dec10baa40393eca0f2beccb84dbd2a582559f99efeab31a118472ee",
+      "direction": "forward",
+      "checked_on": "2026-12-04",
+      "source": "https://doi.org/10.1371/journal.pone.0126361.s006",
+      "verification": "Johnson et al. S4 Table specifies G as the LDL weight allele for rs2072183 and T for rs2954029. The allele frequencies reported in S1 Table (https://doi.org/10.1371/journal.pone.0126361.s003), accounting for the allele labels in that table, agree with Ensembl GRCh38 placements and their forward 1000 Genomes European frequencies. The original lipid GWAS (https://pmc.ncbi.nlm.nih.gov/articles/PMC3039276/) provides an independent check on the allele assignments.",
+      "rows": [[17, 17], [20, 20]]
+    },
+    {
+      "pgs_id": "PGS000376",
+      "genome_build": "GRCh38",
+      "model_sha256": "dc979045de20b9663bd21f0122be908f46c730c33cc72a577a9ce73bff13195a",
+      "direction": "forward",
+      "checked_on": "2026-12-04",
+      "source": "https://doi.org/10.1016/j.ajhg.2020.08.025",
+      "author_release": "https://csg.sph.umich.edu/larsf/prsweb-data/cancerprsweb/releases/cancerprsweb_20200608/prs_models.tsv",
+      "original_file_sha256": "648ab5f89ed67f63c688bb8f07b337ef17d1e9ab8e9b2c41efbbb3e8f3718b87",
+      "chain_source": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz",
+      "chain_sha256": "5c0598e500ceb5a78c73086929e8ef993aec309bcafb595139b53d440b125a1d",
+      "verification": "One-based inclusive scoring rows with a unique forward projection of the author-designated GRCh37 site to the reported harmonized coordinate. Original scoring columns were verified against the author-designated file. Rows outside these ranges carry no strand assurance.",
+      "rows": [
+        [1, 4912], [4914, 4951], [4953, 4958], [4960, 5021], [5024, 5028], [5030, 5034],
+        [5036, 5042], [5044, 5050], [5052, 5071], [5073, 11117], [11119, 11132], [11134, 25638],
+        [25640, 25642], [25644, 48281], [48389, 48395], [48397, 48501], [48504, 48515], [48517, 48557],
+        [48559, 48561], [48563, 48570], [48573, 48597], [48600, 48610], [48612, 48613], [48615, 48618],
+        [48620, 48621], [48624, 48627], [48630, 48638], [48640, 48640], [48642, 48647], [48649, 48651],
+        [48653, 48708], [48710, 48713], [48715, 48756], [48759, 48767], [48769, 48825], [48828, 48852],
+        [48854, 48854], [48856, 48857], [48859, 72236], [72265, 72293], [72295, 74338], [74340, 85507],
+        [85509, 85512], [85514, 85515], [85517, 92287], [92289, 92295], [92297, 92302], [92304, 92312],
+        [92314, 92314], [92316, 92322], [92324, 92324], [92327, 92327], [92329, 101000], [101002, 108168],
+        [108170, 108187], [108189, 108199], [108201, 131030], [131038, 157914], [157916, 194556], [194558, 194561],
+        [194563, 194563], [194565, 194567], [194569, 194573], [194575, 194584], [194587, 207141], [207143, 207143],
+        [207146, 212310], [212314, 212328], [212330, 215952], [215954, 242345], [242348, 261522], [261524, 261528],
+        [261531, 289929], [289931, 401966], [401968, 401977], [401979, 401994], [401996, 415671], [415673, 428745],
+        [428747, 428895], [428898, 428898], [428900, 428903], [428905, 428911], [428913, 428916], [428919, 428924],
+        [428926, 429488], [429490, 432255], [432257, 432428], [432464, 436455], [436458, 436914], [436916, 436929],
+        [436931, 436935], [436938, 449058], [449060, 473062], [473064, 475235], [475237, 475237], [475239, 475243],
+        [475245, 475247], [475249, 475258], [475261, 503044], [503046, 503105], [503107, 503541], [503543, 503550],
+        [503552, 506020], [506022, 506023], [506025, 506029], [506031, 506031], [506033, 506037], [506039, 506454],
+        [506456, 506457], [506460, 515748], [515750, 515751], [515754, 516219], [516221, 525909], [525911, 530614],
+        [530616, 530643], [530645, 530673], [530772, 530794], [530796, 530801], [530804, 530811], [530814, 530817],
+        [530819, 530886], [530889, 538732], [538734, 538735], [538737, 538774], [538776, 538788], [538791, 538792],
+        [538794, 538797], [538799, 538806], [538808, 538808], [538811, 538845], [538847, 538859], [538861, 538879],
+        [538881, 538888], [538893, 538894], [538896, 538897], [538899, 538906], [538908, 538933], [538935, 538942],
+        [538944, 538968], [538970, 538970], [538972, 538974], [538976, 538997], [538999, 539043], [539045, 539045],
+        [539047, 539051], [539054, 539060], [539062, 539076], [539078, 539092], [539094, 559515], [559517, 559942],
+        [559944, 584490], [584492, 596059], [596061, 596061], [596063, 596067], [596069, 596071], [596073, 596076],
+        [596078, 596085], [596087, 597174], [597176, 597176], [597178, 597180], [597183, 597186], [597188, 597188],
+        [597190, 646959], [646961, 646961], [646963, 646963], [646965, 646966], [646968, 646977], [646979, 646996],
+        [646998, 647003], [647006, 668382], [668395, 669812], [669984, 670875], [670907, 709044], [709046, 730630],
+        [730632, 730748], [730804, 759424], [759428, 759434], [759438, 769597], [769600, 769603], [769605, 796839],
+        [796849, 848674], [848681, 848684], [848686, 862929], [862931, 862947], [862950, 862961], [862963, 863008],
+        [863010, 863014], [863016, 863024], [863026, 863037], [863039, 863042], [863044, 863055], [863057, 863060],
+        [863062, 863063], [863065, 863094], [863098, 863143], [863145, 863152], [863154, 863160], [863162, 863167],
+        [863169, 863169], [863171, 863175], [863177, 863177], [863179, 863214], [863216, 863276], [863280, 863282],
+        [863284, 863291], [863294, 863295], [863297, 863312], [863314, 863344], [863346, 863384], [863386, 863386],
+        [863389, 863405], [863407, 863411], [863414, 863414], [863416, 863418], [863420, 863429], [863431, 863461],
+        [863463, 863535], [863537, 863542], [863544, 863571], [863573, 863573], [863575, 863575], [863577, 863583],
+        [863585, 863597], [863600, 880240], [880242, 880244], [880246, 883939], [883941, 898863], [899026, 916112],
+        [916114, 966746], [966748, 975424], [975426, 978955], [978958, 978963], [978965, 978976], [978978, 978978],
+        [978980, 978992], [978995, 979090], [979092, 979092], [979094, 979096], [979098, 979105], [979108, 979141],
+        [979143, 979146], [979148, 979149], [979151, 979158], [979160, 979163], [979165, 979166], [979169, 979179],
+        [979181, 979186], [979188, 979197], [979199, 979207], [979210, 979221], [979224, 979265], [979267, 979355],
+        [979357, 979386], [979388, 979407], [979409, 979506], [979508, 979526], [979528, 979566], [979568, 979574],
+        [979576, 979576], [979579, 979584], [979586, 979590], [979592, 979596], [979598, 979598], [979600, 979603],
+        [979605, 979622], [979624, 979633], [979635, 979667], [979669, 993110], [993112, 993114], [993116, 995299],
+        [995301, 995315], [995318, 995318], [995320, 996628], [996630, 1017425], [1017427, 1029586], [1029588, 1029591],
+        [1029593, 1032419], [1032421, 1032422], [1032424, 1032954], [1032956, 1032961], [1032963, 1032976], [1032978, 1033988],
+        [1033991, 1033991], [1033994, 1042953], [1042958, 1043531], [1043534, 1043569], [1043571, 1043624], [1043626, 1043633],
+        [1043635, 1043637], [1043639, 1043639], [1043641, 1043642], [1043644, 1043650], [1043654, 1044219], [1044222, 1044228],
+        [1044230, 1044249], [1044252, 1044263], [1044266, 1044271], [1044273, 1044319], [1044321, 1044344], [1044346, 1048320],
+        [1048322, 1048323], [1048325, 1048348], [1048350, 1048368], [1048370, 1048391], [1048393, 1048417], [1048419, 1048457],
+        [1048459, 1048467], [1048469, 1048485], [1048488, 1048496], [1048498, 1048507], [1048509, 1048548], [1048550, 1048581],
+        [1048583, 1048584], [1048586, 1048597], [1048599, 1048602], [1048604, 1048610], [1048612, 1048636], [1048638, 1065618],
+        [1065622, 1066478], [1066480, 1066497], [1066500, 1086161], [1086163, 1094219], [1094221, 1094228], [1094230, 1094230],
+        [1094233, 1094236], [1094238, 1094238], [1094240, 1094244], [1094246, 1094249], [1094253, 1094255], [1094257, 1095635],
+        [1095638, 1095686], [1095688, 1095688], [1095690, 1095701], [1095703, 1095721], [1095724, 1095750], [1095753, 1095756],
+        [1095758, 1097447], [1097449, 1097455], [1097457, 1097466], [1097468, 1097483], [1097485, 1097491], [1097494, 1097497],
+        [1097499, 1097515], [1097517, 1097584], [1097586, 1097599], [1097601, 1097627], [1097629, 1097645], [1097647, 1097655],
+        [1097657, 1097693], [1097695, 1097703], [1097705, 1100306], [1100308, 1100310], [1100312, 1100387], [1100390, 1104360],
+        [1104362, 1109274], [1109276, 1109781], [1109783, 1109791], [1109793, 1110838], [1110840, 1110845], [1110847, 1110853],
+        [1110855, 1111490]
+      ]
     }
   ]
 }

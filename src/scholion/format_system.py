@@ -181,6 +181,11 @@ def _system_polygenic(poly: Any, register: str) -> List[str]:
                                         else "system.polygenic.unreliable"))
         if (r.get("saved_result") or {}).get("note"):
             line += "\n     " + r["saved_result"]["note"]
+        for key in ("model_selection_note", "history_note", "model_comparison_note"):
+            if r.get(key):
+                line += "\n     " + str(r[key])
+        if r.get("orientation_note"):
+            line += "\n     " + str(r["orientation_note"])
         if r.get("calibration_note"):
             line += "\n     " + str(r["calibration_note"])
         applicability = r.get("model_applicability") or {}

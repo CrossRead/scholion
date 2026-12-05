@@ -38,6 +38,7 @@ import sys
 from pathlib import Path
 from statistics import NormalDist
 
+from .pgs_orientation import ALGORITHM as PGS_ALGORITHM, ModelOrientation
 from .pgs_validation import reference_snapshot
 
 SEED = 20260815
@@ -267,17 +268,17 @@ def build_pgx() -> dict:
 # ── 5. prs_results.json ────────────────────────────────────────────────────
 def build_prs() -> dict:
     T = [
-        ("Venous thromboembolism", "clotting", 94, 0.95, "PGS000803", True, "clinical",
+        ("Venous thromboembolism", "clotting", 94, 0.95, "PGS002235", True, "clinical",
          "A positive control: the high score agrees with the known carriage of factor V Leiden."),
         ("Autoimmune thyroiditis", "immunity", 89, 0.93, "PGS001901", True, "supportive",
          "Coincides with the positive anti-TPO antibodies — the phenotype confirms the score, not the other way round."),
-        ("Migraine", "neurology", 81, 0.90, "PGS000330", True, "supportive", None),
-        ("Osteoporosis", "bone", 74, 0.92, "PGS000015", True, "supportive", None),
+        ("Migraine", "neurology", 81, 0.90, "PGS004797", True, "supportive", None),
+        ("Osteoporosis", "bone", 74, 0.92, "PGS001273", True, "supportive", None),
         ("Iron deficiency anaemia", "blood", 67, 0.87, "PGS002102", True, "research", None),
-        ("Type 2 diabetes", "metabolism", 22, 0.94, "PGS000804", True, "clinical", None),
-        ("Coronary artery disease", "heart", 31, 0.95, "PGS000018", True, "clinical", None),
-        ("Body mass index", "metabolism", 38, 0.96, "PGS000841", True, "supportive", None),
-        ("Hypothyroidism", "endocrinology", 77, 0.91, "PGS001902", True, "supportive", None),
+        ("Type 2 diabetes", "metabolism", 22, 0.94, "PGS000031", True, "clinical", None),
+        ("Coronary artery disease", "heart", 31, 0.95, "PGS000010", True, "clinical", None),
+        ("Body mass index", "metabolism", 38, 0.96, "PGS000034", True, "supportive", None),
+        ("Hypothyroidism", "endocrinology", 77, 0.91, "PGS005270", True, "supportive", None),
         ("Breast cancer", "oncology", 88, 0.58, "PGS000004", False, "research",
          "Withdrawn from trust: the model's coverage is 58 % — nearly half of the variants are not called, a percentile is not computed on such an input."),
         ("Irritable bowel syndrome", "gastrointestinal", 92, 0.89, "PGS002091", False, "research",
@@ -310,8 +311,9 @@ def build_prs() -> dict:
                    reference_panel_ancestry="EUR", genome_build="GRCh38",
                    detected_genome_build="GRCh38", model_original_build="GRCh38",
                    model_harmonized_build="GRCh38", build_mismatch=False)
-        rec["scoring_validation"] = {"checked": True, "algorithm": "scholion-called-alleles-v2",
-                                     "allele_orientation": {"model_forward_verified": False, "unresolved_rows": 0},
+        rec["scoring_validation"] = {"checked": True, "algorithm": PGS_ALGORITHM, "genome_build": "GRCh38",
+                                     "allele_orientation": {"model_forward_verified": False, "unresolved_rows": 0,
+                                                            "pgs_id": pgs, "review_signature": ModelOrientation("1"*64, "GRCh38", pgs).signature},
                                      "input_sha256": "0" * 64, "model_sha256": "1" * 64,
                                      "synthetic": True,
                                      "source": "Synthetic demo, not a genome calculation"}

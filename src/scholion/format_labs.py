@@ -318,7 +318,12 @@ def fhir_report(r: Dict[str, Any]) -> str:
                     results=_plural(len(r.get("points") or []), "count.results")))
     elif added:
         L.append(_t("fhir.added", n=len(added)))
+    protected = {(p["marker"], p["date"]) for p in r.get("manual_retained", [])}
+    for kept in r.get("manual_retained", []):
+        L.append(_t("ingest.manual_retained", marker=kept["marker"], date=kept["date"]))
     for p in (r.get("points") or []):
+        if (p["key"], p["date"]) in protected:
+            continue
         mark = "·" if r.get("dry_run") else "✓"
         rng = ""
         if p.get("ref_low") is not None or p.get("ref_high") is not None:
@@ -544,6 +549,10 @@ def ingest_labs_report(r: Dict[str, Any]) -> str:
     for rep in (r.get("same_day_replaced") or [])[:10]:
         L.append(_t("ingest.same_day_replaced", marker=rep["marker"], date=rep["date"],
                     replaced=", ".join(rep["replaced"])))
+    for kept in (r.get("manual_retained") or [])[:10]:
+        L.append(_t("ingest.manual_retained", marker=kept["marker"], date=kept["date"]))
+    for moved in (r.get("moved_files") or [])[:10]:
+        L.append(_t("ingest.same_content_moved", name=moved["file"]))
     if r.get("errors"):
         L.append(_t("ingest.errors_footer",
                     files=_plural(len(r["errors"]), "count.files_errored")))

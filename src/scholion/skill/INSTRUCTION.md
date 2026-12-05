@@ -175,8 +175,11 @@ crossed clinical threshold.
 
 **8. What is probabilistic is called probabilistic.** A polygenic percentile
 depends on the model, the reference population and which variants were actually
-called; the model is pinned in a registry, and swapping it breaks the series and
-requires an explicit note. A catalogue of published longevity associations is
+called. The registry pins the primary model. When it yields no checked rank, a
+reviewed model for the same outcome and population may supply a distinct
+percentile. Name both models and the reason the primary rank is unavailable.
+Keep previously displayed percentiles as history and state the break in scale
+whenever the model changes. A catalogue of published longevity associations is
 navigation, not risk. A hypothesis is not presented as a fact. A percentile is
 relayed only with verified calibration and matching genome/model coordinate
 builds. Coverage and a sidecar reliability flag alone do not establish either.

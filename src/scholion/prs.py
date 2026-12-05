@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Callable, Optional
 
 from .i18n import plural as _plural, t as _t
-from .pgs_validation import number, reference_snapshot, validate
+from .pgs_validation import model_matches_outcome, number, orientation_unresolved, reference_snapshot, validate
 from .pgs_scoring import ScoringVCF
 from .pgs_reference import calibration_for
 
@@ -84,6 +84,10 @@ class PrsUnavailable(RuntimeError):
 
 class PrsCancelled(RuntimeError):
     """A requested stop interrupted the isolated scorer."""
+
+
+class PrsToolError(RuntimeError):
+    """The sidecar answered with an error for a requested model operation."""
 
 
 class _MCP:
@@ -212,7 +216,7 @@ class _MCP:
             for item in (res.get("content") or []):
                 if item.get("type") == "text":
                     txt += item.get("text", "")
-            raise RuntimeError(txt or "tool error")
+            raise PrsToolError(txt or "tool error")
         # either a structured result or textual JSON in content[]
         if isinstance(res, dict) and res.get("structuredContent") is not None:
             sc = res["structuredContent"]
@@ -325,7 +329,8 @@ def _model_build(pgs_id: str, build: str) -> dict:
         return {}
     return {"model_original_build": header.get("genome_build"),
             "model_harmonized_build": header.get("HmPOS_build"),
-            "model_format_version": header.get("format_version")}
+            "model_format_version": header.get("format_version"),
+            "model_trait_id": header.get("trait_efo")}
 
 
 def _score_row(m, row: dict, source: ScoringVCF, build: str, population: str) -> dict:
@@ -336,7 +341,7 @@ def _score_row(m, row: dict, source: ScoringVCF, build: str, population: str) ->
         raise ValueError("Invalid PGS identifier")
     model = _cache_root() / "scores" / f"{pid}_hmPOS_{build}.txt.gz"
     got["sidecar_diagnostic_score"] = got.get("score")
-    got.update(source.score(model, build))
+    got.update(source.score(model, build, expected_id=pid))
     for key in ("percentile", "diagnostic_percentile", "reliable", "calibration_error",
                 "quality_summary", "error", "integrity_note", "validity_note"):
         got.pop(key, None)
@@ -345,15 +350,60 @@ def _score_row(m, row: dict, source: ScoringVCF, build: str, population: str) ->
     got.setdefault("detected_genome_build", build)
     calibration = calibration_for(got, population)
     if calibration is None:
-        calibration = m.call("percentile", {"pgs_id": pid, "prs_score": got["score"],
-            "superpopulation": population, "weight_mass_coverage": got["weight_mass_coverage"]})
-    got["percentile"] = calibration.get("percentile")
+        try:
+            calibration = m.call("percentile", {"pgs_id": pid, "prs_score": got["score"],
+                "superpopulation": population, "weight_mass_coverage": got["weight_mass_coverage"]})
+        except PrsToolError as error:
+            # An explicit refusal for this model is distinct from a lost scorer.
+            # Keep the validated allele evidence so other models can still finish.
+            got["calibration_error"] = str(error)
+            return validate(got, expected_build=build, expected_ancestry=population)
+    # A percentile of the partial sum is not an earlier personal result.
+    got["percentile"] = None if orientation_unresolved(got) else calibration.get("percentile")
     return _verify_row(m, got, got, build, population, calibration=calibration)
 
 
 def _pinned_models() -> dict:
     from .core import _read_knowledge
     return _read_knowledge("prs_models.json").get("models") or {}
+
+
+def alternative_models(pin: dict, population: str) -> dict[str, str]:
+    """Reviewed model IDs and exact catalogue trait IDs for this population."""
+    return {entry["pgs_id"]: entry["trait_id"] for entry in pin.get("alternatives", [])
+            if population in entry["populations"]}
+
+
+def _score_alternatives(m, row, source, build, population, alternatives, available, previous):
+    """Retain the pin when its percentile is usable, otherwise try reviewed models."""
+    primary = row["chosen"]
+    results = [primary]
+    attempted = {}
+    for pid, trait_id in alternatives.items():
+        if pid not in available:
+            attempted[pid] = ["model_unavailable"]
+            continue
+        if not model_matches_outcome(_model_build(pid, build), trait_id):
+            attempted[pid] = ["trait_mismatch"]
+            continue
+        try:
+            result = _score_row(m, {"pgs_id": pid}, source, build, population)
+        except PrsCancelled:
+            raise
+        except (RuntimeError, OSError, ValueError, EOFError):
+            attempted[pid] = ["calculation_unavailable"]
+            continue
+        results.append(result)
+        attempted[pid] = list(result["calibration"]["reasons"])
+    row["models"] = _models_summary({"rows": results, "n_failed": len(attempted) + 1 - len(results)},
+                                    len(alternatives) + 1)
+    row["result"] = {"rows": results}
+    row["alternative_attempts"] = attempted
+    if not primary["reliable"]:
+        verified = {r["pgs_id"]: r for r in results[1:] if r["reliable"]}
+        alternative = verified.get(previous) or next(iter(verified.values()), None)
+        if alternative is not None:
+            row.update(chosen=alternative, selection="reviewed_alternative", primary_model=primary)
 
 
 def _verify_row(m, row: dict, context: dict, build: str, population: str, *, calibration=None) -> dict:
@@ -391,6 +441,7 @@ def _verify_row(m, row: dict, context: dict, build: str, population: str, *, cal
                 "source": "just-prs.percentile (quality-filtered reference)",
                 "sidecar": PKG, "library": "just-prs==0.4.12",
                 "snapshot_sha256": reference_snapshot(got)}
+            got["reference_validation"]["scale_accepted"] = calibration.get("reliable") is True
             if independent is not None:
                 got["reference_validation"] = dict(independent["validation"],
                                                    snapshot_sha256=reference_snapshot(got))
@@ -534,7 +585,7 @@ def resolve_superpopulation(asked=None):
     return {"value": "EUR", "source": "default"}
 
 
-def _models_summary(rep: dict, requested: int) -> dict:
+def _models_summary(rep: dict, requested: int, *, same_trait: bool = True) -> dict:
     """What the server did with the trait's candidate models, in numbers the
     report can carry — and the rule behind the largest of them, named.
 
@@ -550,15 +601,14 @@ def _models_summary(rep: dict, requested: int) -> dict:
     percentile to spread.
     """
     rows = _rows_of(rep)
-    pct = [float(r["percentile"]) for r in rows
-           if validate(r).get("reliable") is True
-           and isinstance(r.get("percentile"), (int, float))]
+    checked = [r for r in rows if validate(r).get("reliable") is True]
+    pct = [float(r["percentile"]) for r in checked]
     n = {k: rep.get(k) for k in ("n_scored", "n_returned", "n_skipped", "n_failed")} \
         if isinstance(rep, dict) else {}
     scored = n.get("n_scored") if isinstance(n.get("n_scored"), int) else len(rows)
     not_scored = n.get("n_skipped") if isinstance(n.get("n_skipped"), int) else 0
     failed = n.get("n_failed") if isinstance(n.get("n_failed"), int) else 0
-    return {"validated": True, "requested": requested, "scored": scored,
+    summary = {"validated": True, "requested": requested, "scored": scored,
             "returned": n.get("n_returned") if isinstance(n.get("n_returned"), int) else len(rows),
             "failed": failed, "not_scored": not_scored,
             # The one rule: candidates beyond `--models` are not scored. Stored as
@@ -568,6 +618,13 @@ def _models_summary(rep: dict, requested: int) -> dict:
             "pgs_ids": [r.get("pgs_id") for r in rows if r.get("pgs_id")],
             "percentiles": [round(p, 1) for p in pct],
             "spread_pp": round(max(pct) - min(pct), 1) if len(pct) >= 2 else None}
+    if same_trait and pct and min(pct) < 50 < max(pct):
+        # The legacy parallel arrays have different lengths for rejected models.
+        # Keep each percentile attached to its own ID and validation evidence.
+        from .pgs_results import KEEP
+        summary["comparison_rows"] = [{k: r[k] for k in ("pgs_id", *KEEP) if k in r}
+                                      for r in checked if r.get("pgs_id")]
+    return summary
 
 
 def _rejected_keys(error_text: str, extra: dict) -> set:
@@ -586,7 +643,7 @@ def report(vcf_path: str, traits=None, superpopulation=None,
            only=None, normalize: bool = True, models_per_trait: int = 3,
            profile: str = "curated", include_children: bool = False,
            pick: str = "server", min_match_rate=None, fallback: bool = False,
-           progress=None, stop=None) -> dict:
+           progress=None, stop=None, available_alternatives=None, previous_models=None) -> dict:
     """Normalise the VCF once → compute_prs_by_trait(interpret) for each trait.
 
     only — a list of substrings to filter traits (a quick test on a single one).
@@ -662,12 +719,13 @@ def report(vcf_path: str, traits=None, superpopulation=None,
                 geno = None
                 _log(_t("prs.normalise_failed", error=e))
         for i, t in enumerate(traits, 1):
+            pin = pins.get(t.get("term")) or {}
+            label = pin.get("label") or t.get("label")
             if progress is not None:
-                progress(i - 1, len(traits), t.get("label") or t.get("term"))
+                progress(i - 1, len(traits), label or t.get("term"))
             _log(_t("prs.scoring_progress"))
-            row = {"label": t.get("label"), "category": t.get("category"), "term": t.get("term")}
+            row = {"label": label, "category": t.get("category"), "term": t.get("term")}
             try:
-                pin = pins.get(t.get("term")) or {}
                 if pin.get("pgs_id"):
                     args = {"pgs_id": pin["pgs_id"], "vcf_path": vcf_path,
                             "genome_build": build, "attach_performance": True}
@@ -677,9 +735,17 @@ def report(vcf_path: str, traits=None, superpopulation=None,
                     if source is None:
                         source = ScoringVCF(vcf_path)
                     pinned_chosen = _score_row(m, raw, source, build, superpopulation)
+                    if pin.get("trait_id") and not model_matches_outcome(pinned_chosen, pin["trait_id"]):
+                        raise ValueError(_t("prs.validation.model_outcome_mismatch", model=pin["pgs_id"]))
                     row.update(status="ok", chosen=pinned_chosen, selection="pinned",
                                result={"rows": [pinned_chosen]},
                                models=_models_summary({"rows": [pinned_chosen]}, 1))
+                    if available_alternatives is not None:
+                        alternatives = alternative_models(pin, superpopulation)
+                        if alternatives:
+                            _score_alternatives(m, row, source, build, superpopulation,
+                                                alternatives, available_alternatives,
+                                                (previous_models or {}).get(t["term"]))
                     out.append(row)
                     continue
                 efo = t.get("efo_id")
@@ -738,7 +804,7 @@ def report(vcf_path: str, traits=None, superpopulation=None,
                     row["efo_id"] = efo
                     row["result"] = rep
                     row["chosen"] = chosen
-                    row["models"] = _models_summary(rep, models_per_trait)
+                    row["models"] = _models_summary(rep, models_per_trait, same_trait=not include_children)
                     _log(_t("prs.models_line",
                             scored=_plural(row["models"]["scored"], "count.models"),
                             candidates=_plural(row["models"]["candidates"], "count.candidates"),

@@ -15,6 +15,41 @@ _KINDS = frozenset({"reported", "holdout", "separate_publication"}) | _LIMITED
 _INDEPENDENCE = frozenset({"reported_independent", "heldout", "overlap_possible", "not_established"})
 
 
+def annotate_trait_evidence(traits: list[Dict[str, Any]]) -> None:
+    """Project the reviewed phenotype and evidence of the exact score ID."""
+    cat = core._read_knowledge("prs_traits.json")
+    tiers = (cat.get("_meta") or {}).get("evidence_tiers", {})
+    by_term, by_label = {}, {}
+    for c in cat.get("traits", []):
+        if c.get("term"):
+            by_term[c["term"].lower()] = c
+        if c.get("label"):
+            by_label[c["label"].lower()] = c
+    for trait in traits:
+        src = by_term.get(str(trait.get("term", "")).lower()) or by_label.get(str(trait.get("label", "")).lower())
+        if not src:
+            continue
+        model_evidence = src.get("model_evidence")
+        if isinstance(model_evidence, dict):
+            scoped = model_evidence.get(trait.get("pgs_id")) or {}
+        else:
+            scoped = {} if trait.get("model_selection") else src
+        ev = scoped.get("evidence", "research")
+        if not ev:
+            continue
+        trait["evidence"] = ev
+        trait["evidence_label"] = (tiers.get(ev) or {}).get("label", ev)
+        trait.pop("evidence_note", None)
+        if scoped.get("evidence_note"):
+            trait["evidence_note"] = scoped["evidence_note"]
+        if scoped.get("label"):
+            trait["label"] = scoped["label"]
+        if scoped.get("outcome") and scoped.get("source"):
+            trait["model_outcome"] = {"value": scoped["outcome"], "source": scoped["source"]}
+        if scoped.get("outcome_matches_trait") is False:
+            trait["outcome_matches_trait"] = False
+
+
 def annotate(traits: list[Dict[str, Any]], population: Optional[str]) -> None:
     """Compare broad groups using the profile assignment, never the scoring panel."""
     registry = core._read_knowledge("pgs_population_evidence.json").get("models") or {}
@@ -58,7 +93,7 @@ def describe(model_id: str, evidence: Optional[Dict[str, Any]],
                 "independence": independence,
                 "independence_label": t("prs.applicability.independence." + independence),
                 "source": f"https://www.pgscatalog.org/rest/performance/{identifier}",
-                **{key: row[key] for key in ("limitations", "publication", "sample_set", "sample_size", "metrics") if key in row},
+                **{key: row[key] for key in ("limitations", "publication", "sample_set", "sample_size", "outcome", "metrics") if key in row},
             })
         if population not in core.ANCESTRIES:
             result["status"] = "unknown_population"

@@ -160,14 +160,15 @@ MESSAGES = {
     "mt.clinvar.stars": "ClinVar review {stars}★",
     'mt.title': 'Mitochondria',
     'mt.intro': 'Maternal lineage, mitochondrial DNA variants and the quality of the reads supporting them.',
-    'mt.status.ready': 'An indexed BAM and local analysis tools are available.',
+    'mt.status.ready': 'The indexed alignment and local analysis tools are available.',
     'mt.status.analyzed': 'The mitochondrial analysis is saved.',
-    'mt.status.needs_bam': 'Connect a local BAM alignment to run this analysis. A variant-only VCF cannot establish read fractions or coverage.',
-    'mt.status.needs_index': 'The BAM needs a current BAI or CSI index beside it.',
+    'mt.status.needs_bam': 'Connect a local BAM or CRAM alignment to run this analysis. A variant-only VCF cannot establish read fractions or coverage.',
+    "mt.status.needs_index": "The alignment needs a current BAI, CSI or CRAI index.",
+    "mt.status.needs_reference": "CRAM requires the indexed reference FASTA used to encode it.",
     'mt.status.needs_tools': 'Local tools are required for this analysis.',
-    'mt.status.reference_mismatch': 'The BAM and mitochondrial reference could not be matched to rCRS (NC_012920.1).',
-    'mt.status.multiple_samples': 'This BAM names more than one sample. Supply an alignment for one sample.',
-    'mt.status.no_reads': 'The BAM has no usable mitochondrial reads at the configured quality thresholds.',
+    'mt.status.reference_mismatch': 'The alignment and mitochondrial reference could not be matched to rCRS (NC_012920.1).',
+    'mt.status.multiple_samples': 'This alignment names more than one sample. Supply an alignment for one sample.',
+    'mt.status.no_reads': 'The alignment has no usable mitochondrial reads at the configured quality thresholds.',
     'mt.status.tool_failed': 'A local analysis tool failed or exceeded its time limit. Any earlier result was retained.',
     'mt.status.unreadable': 'The BAM, its index or the analysis data could not be read.',
     'mt.status.source_changed': 'The alignment, analysis method or annotation source changed. Review the available action and confirm it again.',
@@ -4684,6 +4685,7 @@ will go through them later.
     'fib4.input.alt': 'ALT',
     'fib4.input.platelets': 'platelets',
     'prs.recalculate.title': 'Check saved PGS after the scoring correction',
+    'prs.recalculate.new_traits': 'The panel has models for {count} additional traits. Recalculate to check which percentiles your readings and reference population support.',
     'prs.recalculate.note': 'The corrected allele calculation is not confirmed for {count} traits. Their previous percentiles are retained as diagnostic history and are excluded from confirmed results. Updating the application does not recalculate them.',
     'prs.recalculate.instructions': 'First reuse the existing scoring-site VCF with called reference homozygotes to check the pinned models. Re-read positions from BAM only if required calls are missing; do not repeat whole-genome preparation. Keep a backup and rebuild the saved PGS report; retain unavailable reference results as unverified. This is a separate local genome operation and is not started by this update.',
     'prs.recalculate.open': 'How to recalculate',
@@ -4692,6 +4694,7 @@ will go through them later.
     'prs.validation.method_unknown': 'The calculation method was not recorded.',
     'prs.validation.method_unsupported': 'This fallback does not establish a validated population percentile.',
     'prs.validation.percentile_missing': 'No valid percentile is available.',
+    'prs.validation.model_outcome_mismatch': 'The scoring file for {model} does not identify the reviewed phenotype.',
     'prs.validation.reference_parameters_missing': 'Raw score or reference mean, SD and z are missing.',
     'prs.validation.calibration_inconsistent': 'The percentile does not agree with the recorded score and reference.',
     'prs.validation.reference_identity_missing': 'The reference panel or population is unknown.',
@@ -5784,7 +5787,17 @@ MESSAGES.update({"variant_knowledge.unresolved_gene_assignment": 'The retained r
     'variant_knowledge.missing_sources': 'No source supporting this retained context is recorded.',
 })
 
-MESSAGES["prs.validation.allele_orientation_unresolved"] = "The scoring model has unresolved A/T or C/G orientation for a homozygous contribution. Review the exact model source before using a percentile; repeating genotyping alone cannot resolve this."
+MESSAGES["prs.validation.allele_orientation_unresolved"] = "The model source needs strand verification before a population percentile can be reported."
+MESSAGES["prs.orientation.coverage"] = "Unambiguous contributions cover {positions}% of model positions and {weights}% of absolute model weight."
+MESSAGES["prs.orientation.remaining"] = "Rows with an unresolved contribution: {count}. A single value requires confirmation of the strand convention used by the model authors."
+MESSAGES["prs.orientation.alternatives"] = "At chr{chrom}:{pos}, the studied allele {allele} corresponds to {forward} copies on the forward strand and {reverse} on the reverse strand."
+MESSAGES["prs.orientation.bounds"] = "With the two possible orientations, the measured contribution lies between {low} and {high} score units ({measured} of {total} model rows)."
+MESSAGES["prs.orientation.above"] = "The entire range is above the reference population mean."
+MESSAGES["prs.orientation.below"] = "The entire range is below the reference population mean."
+MESSAGES["prs.orientation.spans"] = "The reference population mean falls within these bounds."
+MESSAGES["prs.orientation.model_pair_unresolved"] = "Ambiguous allele pair in the model: {count}."
+MESSAGES["prs.orientation.observed_site_unresolved"] = "Ambiguity at the measured site: {count}."
+MESSAGES["prs.orientation.conflicting_reviews"] = "Conflicting source reviews: {count}."
 
 MESSAGES.update({
     'gene_information.title': 'What this gene does and why it matters',
@@ -5803,3 +5816,15 @@ MESSAGES.update({
     'gene_information.no_clinical': 'No gene–disease assertion is retained in this source snapshot. This is not evidence that the gene has no clinical relevance.',
     'gene_information.original': 'Original source text; the primary study has not been independently re-reviewed by this import.',
 })
+MESSAGES["prs.comparison.opposite"] = "Models of this trait give different results for the same genome. Your score falls below the {population} median with {low_id} ({low}) and above it with {high_id} ({high}). Models can use different variants or weights. These ranks show how the result depends on the model chosen."
+MESSAGES["prs.alternative.chosen"] = "Checked percentile from the reviewed alternative {model}. Primary model {primary}: {reason}"
+MESSAGES["prs.alternative.refresh"] = "Reviewed alternatives are available for {count} traits. Recalculate to see which can return a checked percentile on your data. Earlier ranks remain in your history."
+MESSAGES["prs.alternative.total"] = "{count} checked results use reviewed alternatives."
+MESSAGES["prs.history.withheld"] = "Previously displayed: {value} ({model}). The current result is unconfirmed; the reason is shown with this score."
+MESSAGES["prs.history.same_model"] = "Previously displayed: {value} ({model}). The current rank reflects the recalculation and the calls it could verify."
+MESSAGES["prs.history.different_model"] = "Previously displayed: {value} ({model}). Each model has its own scale; read these as separate results."
+MESSAGES["ingest.manual_retained"] = "  · {marker} ({date}) — the manual correction was preserved."
+MESSAGES["ingest.same_content_moved"] = "  · {name} — already imported from its previous location."
+MESSAGES["genome_status.alignment"] = "Genotyping from {kind} — {state}"
+MESSAGES["genome_status.alignment_ready"] = "local prerequisites available"
+MESSAGES["update.exit_before_upgrade"] = "Close Scholion and any assistant using this installation. Then run the update in PowerShell with `{command}`."

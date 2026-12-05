@@ -322,9 +322,12 @@ def ingest(path: str, dry_run: bool = False) -> Dict[str, Any]:
         r = store.add_lab_point(p["key"], p["date"], p["value"], name=p["label"],
                                 unit=p["unit"], ref_low=p["ref_low"], ref_high=p["ref_high"],
                                 date_source="issued" if p["source_record"]["date_role"] == "issued" else "form",
-                                subject="owner", reference_context={**p.get("context", {}),
+                                subject="owner", from_import=True, reference_context={**p.get("context", {}),
                                     "source_record": p["source_record"]})
-        if r.get("ok"):
+        if r.get("manual_retained"):
+            res.setdefault("manual_retained", []).append(
+                {"marker": p["key"], "date": r["date"], "disagrees": r["disagrees"]})
+        elif r.get("ok"):
             added.append(p["key"])
         else:
             # The unit gate refused. That is the gate working: a value whose unit

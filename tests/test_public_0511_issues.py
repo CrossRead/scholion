@@ -114,6 +114,25 @@ class TestPublicImportReports(TableCase):
         self.assertTrue(row["reference_withheld"])
         self.assertEqual(2, len(row["reference_table"]))
 
+    def test_cortisol_ranges_stay_with_cortisol_in_both_pdf_layouts(self):
+        morning = "До полудня: 171 - 536"
+        afternoon = "После полудня: 64 - 327"
+        progesterone = "Прогестерон 1,10 нмоль/л 0,159 - 2,00"
+        cortisol = "Кортизол 410 нмоль/л"
+        estradiol = "Эстрадиол 130 пмоль/л 40 - 161"
+        layouts = ("\n".join((progesterone, morning, afternoon, cortisol, estradiol)),
+                   "\n".join((f"{progesterone} {cortisol}", f"{estradiol} {morning}", afternoon)))
+        for layout in layouts:
+            for time, bounds in (("08:15", (171, 536)), ("14:30", (64, 327)), ("", (None, None))):
+                with self.subTest(layout=layout, time=time):
+                    _, rows = il.parse_report(HEADER.replace("08:30", time) + layout,
+                                              core.lab_markers()["markers"])
+                    for key, expected in (("progesterone", (1.1, 0.159, 2.0)),
+                                          ("cortisol", (410, *bounds)),
+                                          ("estradiol_immuno", (130, 40, 161))):
+                        row = rows[key]
+                        self.assertEqual(expected, (row["value"], row["ref_low"], row["ref_high"]))
+
     def test_issue_11_a_censored_bound_is_not_a_unique_grade(self):
         row = self.parse("25-ОН витамин D < 30,0 нг/мл\nдефицит < 20\n"
                          "недостаточность 20 - 30\nадекватный уровень 30 - 100")["vitamin_d"]

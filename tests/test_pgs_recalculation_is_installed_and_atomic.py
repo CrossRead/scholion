@@ -114,6 +114,71 @@ class Recalculation(unittest.TestCase):
         self.assertIsNone(row['percentile'])
         self.assertTrue(scoring_verified(row))
 
+    def test_calibration_refusal_keeps_allele_evidence_and_the_historical_rank(self):
+        sidecar = Sidecar()
+        original = sidecar.call
+        def call(name, args):
+            if name == 'percentile':
+                raise prs.PrsToolError('No reference available for this model')
+            return original(name, args)
+        with mock.patch.object(sidecar, 'call', side_effect=call), mock.patch.object(prs, '_MCP', return_value=sidecar):
+            result = self.run_calculation()
+        self.assertTrue(result['ok'], result)
+        row, = json.loads(self.path.read_text(encoding='utf-8'))['traits']
+        self.assertTrue(scoring_verified(row))
+        self.assertIsNone(row['percentile'])
+        self.assertEqual(100, row['historical_percentile']['percentile'])
+        self.assertEqual('No reference available for this model', row['calibration_error'])
+
+    def test_reviewed_alternative_restores_rank_and_preserves_previous_scale(self):
+        with gzip.open(self.model, 'wt', encoding='utf-8') as stream:
+            stream.write('#HmPOS_build=GRCh38\n#genome_build=GRCh37\n'
+                         'hm_chr\thm_pos\teffect_allele\tother_allele\teffect_weight\n'
+                         '1\t2\tT\tA\t0.4\n')
+        alternative = self.model.with_name('PGS000002_hmPOS_GRCh38.txt.gz')
+        with gzip.open(alternative, 'wt', encoding='utf-8') as stream:
+            stream.write('#HmPOS_build=GRCh38\n#genome_build=GRCh37\n#trait_efo=EFO_0000001\n'
+                         'hm_chr\thm_pos\teffect_allele\tother_allele\teffect_weight\n'
+                         '1\t1\tG\tA\t0.2\n')
+        pins = {'synthetic': {'pgs_id': 'PGS000001', 'alternatives': [
+            {'pgs_id': 'PGS000002', 'trait_id': 'EFO_0000001', 'populations': ['EUR']},
+            {'pgs_id': 'PGS000003', 'trait_id': 'EFO_0000001', 'populations': ['EUR']}]}}
+        with mock.patch.object(prs, '_pinned_models', return_value=pins):
+            self.assertEqual(2, prs_recompute.preflight()['reviewed_alternatives'])
+            for run in range(3):
+                if run == 2:
+                    legacy_save = json.loads(self.path.read_text(encoding='utf-8'))
+                    legacy_row, = legacy_save['traits']
+                    del legacy_row['model_changed_from']
+                    self.path.write_text(json.dumps(legacy_save), encoding='utf-8')
+                    core.reset_cache()
+                result = self.run_calculation()
+                self.assertTrue(result['ok'], result)
+                saved = json.loads(self.path.read_text(encoding='utf-8'))
+                row, = saved['traits']
+                self.assertEqual('PGS000002', row['pgs_id'])
+                self.assertEqual('PGS000001', row['primary_model']['pgs_id'])
+                self.assertEqual(100, row['historical_percentile']['percentile'])
+                self.assertEqual('PGS000001', row['model_changed_from'])
+                self.assertEqual(['model_unavailable'], row['alternative_attempts']['PGS000003'])
+                self.assertFalse(prs_recompute.recalculation_status(saved)['required'])
+            from scholion.engine.genomics import prs_findings
+            finding = prs_findings()['categories'][0]['traits'][0]
+            self.assertIn('PGS000002', finding['model_selection_note'])
+            self.assertIn('PGS000001', finding['history_note'])
+            self.assertTrue(finding['reliable'])
+            with gzip.open(alternative, 'rt', encoding='utf-8') as stream:
+                wrong = stream.read().replace('EFO_0000001', 'EFO_0000002')
+            with gzip.open(alternative, 'wt', encoding='utf-8') as stream:
+                stream.write(wrong)
+            result = self.run_calculation()
+        self.assertTrue(result['ok'], result)
+        row, = json.loads(self.path.read_text(encoding='utf-8'))['traits']
+        self.assertEqual('PGS000001', row['pgs_id'])
+        self.assertIsNone(row['percentile'])
+        self.assertEqual(['trait_mismatch'], row['alternative_attempts']['PGS000002'])
+        self.assertEqual('PGS000002', row['historical_percentile']['pgs_id'])
+
     def test_missing_vcf_calls_are_not_imputed_and_vcf_only_is_usable_input(self):
         text = self.vcf.read_text(encoding='utf-8')
         self.vcf.write_text(text[:text.rfind('1\t2\t')], encoding='utf-8')
@@ -158,6 +223,57 @@ class Recalculation(unittest.TestCase):
         with mock.patch.object(core, 'ancestry_check', return_value={'samples': ['OTHER']}):
             self.assertEqual('sample_mismatch', prs_recompute.preflight()['reason'])
         self.assertEqual(self.original, self.path.read_bytes())
+
+    def test_automatic_input_skips_a_derived_file_for_another_sample(self):
+        from scholion import genome
+        wrong = self.root / "scoring_sites.recomputed.vcf.gz"
+        good = self.root / "scoring_sites.vcf.gz"
+        text = self.vcf.read_text(encoding="utf-8")
+        for path, data in ((wrong, text.replace("SYNTHETIC", "OTHER")), (good, text)):
+            with gzip.open(path, "wt", encoding="utf-8") as stream:
+                stream.write(data)
+        with mock.patch.object(genome, "sites_directory", return_value=self.root), \
+                mock.patch.object(core, "patient_source_env", return_value=None):
+            self.assertEqual(good, prs_recompute._input())
+        with mock.patch.object(core, "patient_source_env", return_value=str(wrong)), \
+                mock.patch.object(genome, "assembly_evidence") as evidence:
+            evidence.return_value = {"assembly": "GRCh38"}
+            self.assertEqual("sample_mismatch", prs_recompute.preflight()["reason"])
+        self.assertEqual(self.original, self.path.read_bytes())
+
+    def test_a_partial_bam_recalculation_preserves_other_scoring_inputs(self):
+        from scholion import fastalite, gene_region, genome, population, sites
+        directory = self.root / 'derived'
+        ref_size = next(size for size, build in sites._CHR1.items() if build == 'GRCh38')
+        fasta = mock.Mock(index={'chr1': (ref_size,)})
+        alignment = {'assembly': 'GRCh38', 'prefix': 'chr', 'contigs': {'chr1'}}
+
+        def run_with(output):
+            def run(commands):
+                for command in commands:
+                    if command[1] == 'index':
+                        Path(command[-1] + '.tbi').write_text('index ' + output, encoding='utf-8')
+                    elif '-o' in command:
+                        Path(command[command.index('-o') + 1]).write_text(output, encoding='utf-8')
+                return {'rc': 0}
+            return run
+
+        with mock.patch.object(gene_region, 'bam_path', return_value=self.root / 'sample.bam'), \
+                mock.patch.object(gene_region, 'reference_path', return_value=self.root / 'ref.fa'), \
+                mock.patch.object(fastalite, 'Fasta', return_value=fasta), \
+                mock.patch.object(sites, 'refusal', return_value=None), \
+                mock.patch.object(sites, 'alignment_build', return_value=alignment), \
+                mock.patch.object(genome, 'sites_directory', return_value=directory), \
+                mock.patch.object(population, 'samples', return_value=['SYNTHETIC']):
+            first, _ = prs_recompute._augment(self.vcf, {('1', 10)}, 'GRCh38', None, None, run=run_with('first'))
+            stamp = prs_recompute._stamp(first)
+            second, _ = prs_recompute._augment(self.vcf, {('1', 20)}, 'GRCh38', None, None, run=run_with('second'))
+            duplicate, _ = prs_recompute._augment(self.vcf, {('1', 10)}, 'GRCh38', None, None, run=run_with('first'))
+        self.assertNotEqual(first, second)
+        self.assertEqual(stamp, prs_recompute._stamp(first))
+        self.assertEqual('first', first.read_text(encoding='utf-8'))
+        self.assertEqual('index first', first.with_suffix('.gz.tbi').read_text(encoding='utf-8'))
+        self.assertEqual(first, duplicate)
 
     def test_unknown_population_is_not_an_implicit_eur_default(self):
         with mock.patch.object(prs, 'resolve_superpopulation', return_value={'value': 'EUR', 'source': 'default'}):
@@ -210,6 +326,22 @@ class Recalculation(unittest.TestCase):
             self.assertEqual('population_changed', prs_recompute.recalculation_status(stored)['reason'])
         self.vcf.write_text(self.vcf.read_text(encoding='utf-8') + '\n', encoding='utf-8')
         self.assertEqual('input_changed', prs_recompute.recalculation_status(stored)['reason'])
+
+    def test_catalogue_addition_requests_calculation_without_withdrawing_old_result(self):
+        self.assertTrue(self.run_calculation()['ok'])
+        stored = json.loads(self.path.read_text(encoding='utf-8'))
+        old = stored['traits'][0]
+        with mock.patch.object(prs, '_load_traits', return_value=[
+            {'term': 'synthetic'}, {'term': 'new trait'}, {'term': 'unpinned'}
+        ]), mock.patch.object(prs, '_pinned_models', return_value={
+            'synthetic': {'pgs_id': 'PGS000001'}, 'new trait': {'pgs_id': 'PGS000002'},
+        }):
+            status = prs_recompute.recalculation_status(stored)
+        self.assertTrue(status['required'])
+        self.assertEqual('new_traits', status['reason'])
+        self.assertEqual(['new trait'], status['affected_terms'])
+        self.assertEqual([], status['stale_terms'])
+        self.assertTrue(old['reliable'])
 
     def test_unpinned_diagnostics_do_not_request_an_unfinishable_repeat_job(self):
         with mock.patch.object(prs, '_pinned_models', return_value={}):

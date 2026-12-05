@@ -17,7 +17,8 @@ import urllib.request
 
 from . import core, genome, population, prs, sites
 from .i18n import t as _t
-from .pgs_scoring import ScoringVCF, _forward_model_verified, _open, dosage, model_coordinate
+from .pgs_orientation import ModelOrientation
+from .pgs_scoring import ScoringVCF, _open, _row_value, _sha, model_alleles, model_coordinate
 
 
 class Stopped(Exception):
@@ -48,12 +49,22 @@ def _input():
         directory = genome.sites_directory(connected)
         candidates = [str(directory / "scoring_sites.recomputed.vcf.gz"),
                       str(directory / "scoring_sites.vcf.gz")]
-    candidates += [old.get("last_recalculation_input_vcf"), old.get("input_vcf")]
+    candidates = [old.get("last_recalculation_input_vcf"), old.get("input_vcf"), *candidates]
     if connected:
         candidates.append(str(connected))
+    try:
+        expected_samples = population.samples(connected) if connected else []
+    except (OSError, ValueError, EOFError):
+        expected_samples = []
     for name in candidates:
         if name and Path(name).expanduser().is_file() and core.patient_source_allowed("genome_vcf", Path(name).expanduser()):
             path = Path(name).expanduser()
+            if connected and path != connected:
+                try:
+                    if not expected_samples or population.samples(path) != expected_samples:
+                        continue
+                except (OSError, ValueError, EOFError):
+                    continue
             if connected and path != connected and core.managed_patient_sources():
                 if not core.patient_source_allowed("genome_vcf", path.parent) or not genome.matching_site_sample(connected, path):
                     continue
@@ -77,6 +88,8 @@ def preflight(only=None):
     selected = [t for t in traits if (pins.get(t.get("term")) or {}).get("pgs_id")]
     result = {"status": "ready", "reason": None, "vcf": str(path) if path else None,
               "traits": len(selected), "unavailable_models": [t["term"] for t in traits if t not in selected],
+              "reviewed_alternatives": sum(len(prs.alternative_models(pins[t["term"]], panel["value"]))
+                                           for t in selected),
               "population": panel, "assembly": None}
     def refuse(reason):
         result.update(status="needs_input", reason=reason, message=_t("prs.recompute." + reason))
@@ -120,19 +133,18 @@ def preflight(only=None):
 
 def recalculation_status(data):
     """A changed input/population, not an application version, invalidates reuse."""
-    from .pgs_validation import orientation_unresolved, recalculation_status as scoring_status
+    from .pgs_results import _checked_alternative
+    from .pgs_validation import recalculation_status as scoring_status, validate
     rows = data.get("traits", [])
     pins = prs._pinned_models()
     applicable = [row for row in rows if (pins.get(row.get("term")) or {}).get("pgs_id")]
     result = scoring_status(applicable)
-    if not rows and genome.vcf_path():
-        selected = [t for t in _traits() if (pins.get(t.get("term")) or {}).get("pgs_id")]
-        if selected:
-            return {"required": True, "traits": len(selected), "reason": "not_calculated"}
-    if result["required"]:
-        return result
-    meta = data.get("_meta") or {}
     connected = genome.vcf_path()
+    selected = {t["term"] for t in _traits() if (pins.get(t.get("term")) or {}).get("pgs_id")} if connected else set()
+    if not rows and selected:
+        return {"required": True, "traits": len(selected), "reason": "not_calculated"}
+    new_terms = selected - {row.get("term") for row in rows}
+    meta = data.get("_meta") or {}
     previous = meta.get("connected_genome")
     if connected and previous and (str(connected.resolve()) != previous.get("path") or
                                    _stamp(connected) != previous.get("stat")):
@@ -141,21 +153,42 @@ def recalculation_status(data):
     if (meta.get("superpopulation") and panel["source"] != "default"
             and meta["superpopulation"] != panel["value"]):
         return {"required": True, "traits": len(rows), "reason": "population_changed"}
+    changed_terms = set(result["affected_terms"])
+    stale_terms = set()
+    search_terms = set()
     for row in applicable:
-        if row.get("pgs_id") != pins[row["term"]]["pgs_id"]:
-            return {"required": True, "traits": len(applicable), "reason": "model_changed"}
-        witness = row.get("scoring_validation") or {}
+        term = row["term"]
+        witness = row.get("scoring_validation")
+        witness = witness if isinstance(witness, dict) else {}
         build = witness.get("genome_build")
-        if (orientation_unresolved(row) and build in ("GRCh37", "GRCh38")
-                and _forward_model_verified(witness.get("model_sha256") or "", build)):
-            return {"required": True, "traits": len(applicable), "reason": "allele_orientation_reviewed"}
-        if build in ("GRCh37", "GRCh38"):
+        primary = pins[term]["pgs_id"]
+        alternatives = prs.alternative_models(pins[term], panel["value"])
+        used = row.get("pgs_id")
+        alternate_used = row.get("model_selection") == "reviewed_alternative"
+        changed_model = used != primary and (
+            not alternate_used or used not in alternatives or
+            not _checked_alternative(row, row.get("primary_model"), pins[term], panel["value"]))
+        if build in ("GRCh37", "GRCh38") and not changed_model:
             model = prs._cache_root() / "scores" / f"{row['pgs_id']}_hmPOS_{build}.txt.gz"
-            if witness.get("model_stat") and model.is_file() and _stamp(model) != witness["model_stat"]:
-                return {"required": True, "traits": len(applicable), "reason": "model_changed"}
+            changed_model = witness.get("model_stat") and model.is_file() and _stamp(model) != witness["model_stat"]
         path = witness.get("input_vcf")
-        if path and witness.get("input_stat") and Path(path).is_file() and _stamp(Path(path)) != witness["input_stat"]:
-            return {"required": True, "traits": len(rows), "reason": "input_changed"}
+        changed_input = path and witness.get("input_stat") and Path(path).is_file() and _stamp(Path(path)) != witness["input_stat"]
+        if changed_model or changed_input:
+            changed_terms.add(term)
+            stale_terms.add(term)
+            result["reason"] = "model_changed" if changed_model else "input_changed"
+        if (set(row.get("alternative_attempts") or {}) != set(alternatives)
+                and not validate(row, expected_ancestry=panel["value"])["reliable"]):
+            search_terms.add(term)
+    if not changed_terms:
+        if search_terms:
+            result["reason"] = "reviewed_alternatives"
+        elif new_terms:
+            result["reason"] = "new_traits"
+    changed_terms.update(search_terms | new_terms)
+    if changed_terms:
+        result.update(required=True, traits=len(changed_terms), affected_terms=sorted(changed_terms),
+                      stale_terms=sorted(stale_terms))
     return result
 
 
@@ -169,6 +202,7 @@ def _stamp(path):
 
 def _model_rows(path, build):
     meta, header = {}, None
+    index = 0
     with _open(path) as stream:
         for line in stream:
             if line.startswith("#"):
@@ -181,70 +215,95 @@ def _model_rows(path, build):
                 if meta.get("HmPOS_build") != build or not {"hm_chr", "hm_pos", "effect_allele"} <= set(header):
                     raise ValueError("Model coordinates are not verified for " + build)
                 continue
+            index += 1
             row = dict(zip(header, line.rstrip("\n").split("\t")))
             coordinate, _ = model_coordinate(row, meta.get("pgs_id") or Path(path).name)
             if coordinate is not None:
-                yield coordinate[0], coordinate[1], row
+                yield coordinate[0], coordinate[1], row, index, meta.get("pgs_id")
     if header is None:
         raise ValueError("Empty model file")
 
 
-def _models(traits, build, progress, stop):
-    """Download only public pinned weights, never genotype or clinical data."""
+def _model_file(pid, build, stop):
+    if not re.fullmatch(r"PGS\d+", pid):
+        raise ValueError("Invalid score ID")
+    path = prs._cache_root() / "scores" / f"{pid}_hmPOS_{build}.txt.gz"
+    if path.is_file():
+        return path
+    if os.environ.get("SCHOLION_OFFLINE") == "1":
+        raise ValueError(_t("prs.recompute.model_missing", id=pid))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    url = (f"https://ftp.ebi.ac.uk/pub/databases/spot/pgs/scores/{pid}/ScoringFiles/"
+           f"Harmonized/{pid}_hmPOS_{build}.txt.gz")
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as output:
+        temp = Path(output.name)
+        try:
+            with urllib.request.urlopen(url, timeout=30) as response:
+                while True:
+                    _check(stop)
+                    chunk = response.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    output.write(chunk)
+            output.close()
+            if next(iter(_model_rows(temp, build)), None) is None:
+                raise ValueError("Empty downloaded model")
+            os.replace(temp, path)
+        finally:
+            output.close()
+            temp.unlink(missing_ok=True)
+    return path
+
+
+def _models(traits, build, progress, stop, alternatives=None):
+    """Fetch only public files. A missing optional model leaves the panel usable."""
     pins = prs._pinned_models()
+    primary = {pins[t["term"]]["pgs_id"] for t in traits if t["term"] in pins}
+    alternate = set(alternatives or ())
     paths = []
-    for i, trait in enumerate(traits):
+    requested = sorted(primary) + sorted(alternate - primary)
+    for i, pid in enumerate(requested):
         _check(stop)
-        pid = (pins.get(trait["term"]) or {}).get("pgs_id")
-        if not pid:
-            continue
-        if not re.fullmatch(r"PGS\d+", pid):
-            raise ValueError("Invalid pinned score ID")
         if progress:
-            progress(i, len(traits), _t("prs.recompute.model", id=pid))
-        path = prs._cache_root() / "scores" / f"{pid}_hmPOS_{build}.txt.gz"
-        if not path.exists():
-            if os.environ.get("SCHOLION_OFFLINE") == "1":
-                raise ValueError(_t("prs.recompute.model_missing", id=pid))
-            path.parent.mkdir(parents=True, exist_ok=True)
-            url = (f"https://ftp.ebi.ac.uk/pub/databases/spot/pgs/scores/{pid}/ScoringFiles/"
-                   f"Harmonized/{pid}_hmPOS_{build}.txt.gz")
-            with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as output:
-                temp = Path(output.name)
-                try:
-                    with urllib.request.urlopen(url, timeout=30) as response:
-                        while True:
-                            _check(stop)
-                            chunk = response.read(1024 * 1024)
-                            if not chunk:
-                                break
-                            output.write(chunk)
-                    output.close()
-                    if next(iter(_model_rows(temp, build)), None) is None:
-                        raise ValueError("Empty downloaded model")
-                    os.replace(temp, path)
-                finally:
-                    output.close()
-                    temp.unlink(missing_ok=True)
+            progress(i, len(requested), _t("prs.recompute.model", id=pid))
+        try:
+            path = _model_file(pid, build, stop)
+        except (OSError, ValueError, EOFError):
+            if pid in primary:
+                raise
+            continue
         paths.append(path)
     return paths
 
 
-def _missing(vcf, models, build, stop, progress=None):
+def _missing(vcf, models, build, stop, progress=None, optional=()):
     missing = set()
     source = ScoringVCF(vcf)
     try:
         for i, path in enumerate(models):
             _check(stop)
+            file_pid = Path(path).name.split("_")[0]
             if progress:
-                progress(i, len(models), _t("prs.recompute.scan", id=Path(path).name.split("_")[0]))
-            for chrom, pos, row in _model_rows(path, build):
-                other = row.get("other_allele") or row.get("hm_inferOtherAllele") or ""
-                if not set(other.upper()) <= set("ACGT"):
-                    other = ""
-                value, _ = dosage(row["effect_allele"], other, source.get(chrom, str(pos)))
-                if value is None:
-                    missing.add((chrom, pos))
+                progress(i, len(models), _t("prs.recompute.scan", id=file_pid))
+            review = None
+            pending = set()
+            try:
+                for chrom, pos, row, index, pid in _model_rows(path, build):
+                    if review is None:
+                        review = ModelOrientation(_sha(path), build, pid)
+                    records = source.get(chrom, str(pos))
+                    if not records:
+                        pending.add((chrom, pos))
+                        continue
+                    effect, other = model_alleles(row)
+                    _, status, _, _ = _row_value(effect, other, records, (0, 1, 2), review, index)
+                    if status in ("no_call", "allele_mismatch", "conflicting_calls"):
+                        pending.add((chrom, pos))
+            except (OSError, ValueError, EOFError):
+                if file_pid not in optional:
+                    raise
+                continue
+            missing.update(pending)
     finally:
         source.close()
     return missing
@@ -304,8 +363,8 @@ def _augment(vcf, missing, build, progress, stop, run=None):
     ref_build = sites._CHR1.get((fa.index.get("chr1") or fa.index.get("1") or (0,))[0])
     if alignment["assembly"] != build or ref_build != build:
         raise ValueError(_t("prs.recompute.build_mismatch"))
-    target = genome.sites_directory(genome.vcf_path() or vcf) / "scoring_sites.recomputed.vcf.gz"
-    target.parent.mkdir(parents=True, exist_ok=True)
+    directory = genome.sites_directory(genome.vcf_path() or vcf)
+    directory.mkdir(parents=True, exist_ok=True)
     run = run or (lambda commands: _run_cancellable(commands, stop))
     per_chrom = {}
     for chrom, pos in missing:
@@ -319,7 +378,7 @@ def _augment(vcf, missing, build, progress, stop, run=None):
         _check(stop)
         if result.get("rc"):
             raise ValueError(str(result.get("stderr") or "PGS genotyping failed")[-600:])
-    with tempfile.TemporaryDirectory(prefix=".pgs-sites-", dir=target.parent) as folder:
+    with tempfile.TemporaryDirectory(prefix=".pgs-sites-", dir=directory) as folder:
         work = Path(folder)
         base = work / "base.vcf.gz"
         excluded = work / "replaced.bed"
@@ -341,12 +400,23 @@ def _augment(vcf, missing, build, progress, stop, run=None):
                 raise ValueError(_t("prs.recompute.sample_mismatch"))
             execute([["bcftools", "index", "-t", str(part)]])
             parts.append(str(part))
-        merged = work / target.name
+        snapshot = work / "snapshot"
+        snapshot.mkdir()
+        merged = snapshot / "scoring_sites.recomputed.vcf.gz"
         execute([["bcftools", "concat", "-a", "-Ou"] + parts,
                  ["bcftools", "sort", "-Oz", "-o", str(merged)]])
         execute([["bcftools", "index", "-t", str(merged)]])
-        os.replace(merged, target)
-        os.replace(str(merged) + ".tbi", str(target) + ".tbi")
+        # Saved traits keep their own input witness. A later partial calculation
+        # must never replace the VCF or index used by an earlier result.
+        fingerprint = _sha(merged)
+        published = directory / f"pgs-scoring-{fingerprint}"
+        target = published / merged.name
+        try:
+            os.rename(snapshot, published)
+        except OSError:
+            if (not target.is_file() or _sha(target) != fingerprint
+                    or not target.with_suffix(target.suffix + ".tbi").is_file()):
+                raise
     return target, "targeted_bam"
 
 
@@ -360,10 +430,21 @@ def calculate(confirm=False, only=None, progress=None, stop=None):
         if plan["status"] != "ready":
             return {"ok": False, **plan}
         try:
-            traits = [t for t in _traits(only) if (prs._pinned_models().get(t["term"]) or {}).get("pgs_id")]
+            pins = prs._pinned_models()
+            traits = [t for t in _traits(only) if (pins.get(t["term"]) or {}).get("pgs_id")]
             vcf, build = Path(plan["vcf"]), plan["assembly"]
-            models = _models(traits, build, progress, stop)
-            missing = _missing(vcf, models, build, stop, progress)
+            alternatives = {pid for t in traits
+                            for pid in prs.alternative_models(pins[t["term"]], plan["population"]["value"])}
+            models = _models(traits, build, progress, stop, alternatives)
+            primary = {pins[t["term"]]["pgs_id"] for t in traits}
+            optional = alternatives - primary
+            bam = plan.get("bam_preparation")
+            if bam and not bam["available"]:
+                # Optional new sites cannot make a working saved panel require a BAM repair.
+                models_to_prepare = [p for p in models if p.name.split("_")[0] in primary]
+            else:
+                models_to_prepare = models
+            missing = _missing(vcf, models_to_prepare, build, stop, progress, optional)
             preparation = "reused_scoring_vcf"
             if missing:
                 vcf, preparation = _augment(vcf, missing, build, progress, stop)
@@ -372,12 +453,16 @@ def calculate(confirm=False, only=None, progress=None, stop=None):
                 _check(stop)
                 if progress:
                     progress(done, total, item)
-            raw = prs.report(str(vcf), traits=traits, normalize=False, progress=tick, stop=stop)
+            prepared = {p.name.split("_")[0] for p in models}
+            previous_models = {t["term"]: t.get("pgs_id") for t in core.prs_results().get("traits", [])
+                               if t.get("model_selection") == "reviewed_alternative"}
+            raw = prs.report(str(vcf), traits=traits, normalize=False, progress=tick, stop=stop,
+                             available_alternatives=prepared, previous_models=previous_models)
             _check(stop)
             connected = genome.vcf_path()
             if connected:
                 raw["connected_genome"] = {"path": str(connected.resolve()), "stat": _stamp(connected)}
-            result = pgs_results.save(raw, prs._pinned_models(), stop=stop)
+            result = pgs_results.save(raw, pins, stop=stop)
             result.update(preparation=preparation, missing_before=len(missing),
                           message=_t("prs.recompute.written") if result["ok"] else _t("prs.recompute.stopped"))
             return result

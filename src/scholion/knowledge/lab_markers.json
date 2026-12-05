@@ -392,7 +392,8 @@
               "reverse t3",
               "reverse triiodothyronine",
               "rt3"
-            ]
+            ],
+            "exclude": ["t3/rt3", "t3 / rt3"]
           },
           "ru": {
             "display": "Трийодтиронин (Т3) реверсивный",
@@ -400,7 +401,8 @@
               "реверсивный т3",
               "т3 реверсивный",
               "реверсивный трийодтиронин"
-            ]
+            ],
+            "exclude": ["индекс т3/rт3", "т3/rt3", "т3 / rt3", "т3/rт3", "т3/рт3"]
           }
         },
         "recognition_source": "https://github.com/CrossRead/scholion/issues/10"
@@ -5825,6 +5827,42 @@
       "ref_sex": "any",
       "ref_age": "any"
     },
+    "glucose_post_load": {
+      "unit": "mmol/L",
+      "labels": {
+        "ru": {
+          "names": [
+            "глюкоза после нагрузки"
+          ],
+          "exclude": [
+            "толерантн",
+            "гликирован"
+          ],
+          "display": "Глюкоза после нагрузки"
+        },
+        "en": {
+          "display": "Glucose after a glucose load",
+          "names": [
+            "post-load glucose"
+          ],
+          "exclude": [
+            "glycated",
+            "glycosylated",
+            "tolerance",
+            "haemoglobin",
+            "hemoglobin",
+            "hba1c",
+            "a1c",
+            "urine"
+          ]
+        }
+      },
+      "convert": {
+        "mg/dL": 0.05551,
+        "мг/дл": 0.05551
+      },
+      "convert_note": "Glucose M = 180.16 g/mol; 1 mg/dL = 10/180.16 = 0.05551 mmol/L."
+    },
     "glucose": {
       "unit": "mmol/L",
       "ref_low": 3.9,
@@ -6330,6 +6368,44 @@
       },
       "ref_sex": "male",
       "ref_age": "banded"
+    },
+    "insulin_post_load": {
+      "unit": "u[IU]/mL",
+      "labels": {
+        "ru": {
+          "names": [
+            "инсулин после нагрузки"
+          ],
+          "exclude": [
+            "подобн",
+            "резистент",
+            "индекс",
+            "homa"
+          ],
+          "display": "Инсулин после нагрузки"
+        },
+        "en": {
+          "display": "Insulin after a glucose load",
+          "names": [
+            "post-load insulin"
+          ],
+          "exclude": [
+            "antibod",
+            "c-peptide",
+            "resistance"
+          ]
+        }
+      },
+      "convert": {
+        "pmol/L": 0.1667,
+        "пмоль/л": 0.1667,
+        "мкМЕ/мл": 1.0,
+        "µIU/mL": 1.0,
+        "uIU/mL": 1.0,
+        "mIU/L": 1.0,
+        "мМЕ/л": 1.0
+      },
+      "convert_note": "As for fasting insulin, 1 µIU/mL = 6.00 pmol/L under the WHO standard, so 1 pmol/L = 0.1667 µIU/mL. A different insulin assay standard can change the factor."
     },
     "insulin": {
       "unit": "u[IU]/mL",
@@ -8856,6 +8932,8 @@
           "names": [
             "17-oh-прогестерон",
             "17-он прогестерон",
+            "17 он-прогестерон",
+            "17 он прогестерон",
             "17-он-прогестерон"
           ],
           "exclude": [

@@ -26,12 +26,12 @@ class IndependentReference(unittest.TestCase):
                     "reference_sample_list_sha256": "2" * 64,
                     "reference_called_sites_sha256": "3" * 64,
                     "model_sha256_by_build": {"GRCh37": "1" * 64, "GRCh38": "1" * 64}}
-        self.row = calibrated({"pgs_id": "PGS999999", "percentile": 50.0})
-        self.row["score"] = 7.0
-        self.row["scoring_validation"].update(genome_build="GRCh38", variants_total=32, variants_matched=32)
         self.patch = mock.patch.object(core, "_read_knowledge", return_value={"references": [self.ref]})
         self.patch.start()
         self.addCleanup(self.patch.stop)
+        self.row = calibrated({"pgs_id": "PGS999999", "percentile": 50.0})
+        self.row["score"] = 7.0
+        self.row["scoring_validation"].update(genome_build="GRCh38", variants_total=32, variants_matched=32)
 
     def test_both_checked_builds_use_same_original_model_scale(self):
         for build in ("GRCh37", "GRCh38"):
@@ -93,6 +93,22 @@ class IndependentReference(unittest.TestCase):
         self.assertFalse(got["reading"]["sufficient"])
         self.assertFalse(got["reliable"])
         self.assertFalse(validate(got)["reliable"])
+
+    def test_reference_checks_the_witness_build_after_the_score_is_verified(self):
+        row = copy.deepcopy(self.row)
+        row["scoring_validation"]["genome_build"] = "GRCh37"
+        with mock.patch("scholion.pgs_reference.scoring_verified", return_value=True):
+            self.assertIsNone(calibration_for(row, "EUR"))
+
+    def test_preceding_scoring_witness_reuses_only_an_unchanged_forward_result(self):
+        witness = self.row["scoring_validation"]
+        witness.update(algorithm="scholion-called-alleles-v2", counts={"zero": 32})
+        witness["allele_orientation"]["model_forward_verified"] = True
+        self.assertIsNotNone(calibration_for(self.row, "EUR"))
+        for counts in ({"flip": 1}, None):
+            with self.subTest(counts=counts):
+                witness["counts"] = counts
+                self.assertIsNone(calibration_for(self.row, "EUR"))
 
 
 class BundledReferenceProvenance(unittest.TestCase):

@@ -132,6 +132,20 @@ class TestTheInstall(_Cache):
             r = upgrade.install(confirm=True, run=mock.Mock(side_effect=AssertionError("ran")))
         self.assertEqual((False, "offline"), (r["ok"], r["reason"]))
 
+    def test_windows_launcher_returns_the_external_command_without_trying_to_replace_itself(self):
+        from scholion import format as fmt
+        planned = {**self._pip(), "needs_exit": True,
+                   "command": [r"C:\O'Brien\Program Files\Python\python.exe", "-m", "pip", "install", "--upgrade", "scholion"]}
+        with mock.patch.object(upgrade, "route", return_value=planned), \
+                mock.patch.dict("os.environ", {"SCHOLION_OFFLINE": ""}):
+            run = mock.Mock()
+            result = upgrade.install(confirm=True, run=run)
+        run.assert_not_called()
+        self.assertEqual("exit_before_upgrade", result["reason"])
+        command = r"& 'C:\O''Brien\Program Files\Python\python.exe' '-m' 'pip' 'install' '--upgrade' 'scholion'"
+        self.assertIn(command, fmt.update_install_report(result))
+        self.assertIn(command, fmt.update_report({"status": "newer", "route": planned}))
+
     def test_a_confirmed_install_runs_the_route_and_says_to_restart(self):
         ran = []
         def run(cmd, **kw):

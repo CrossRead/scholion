@@ -1300,7 +1300,12 @@ def available() -> Dict[str, Any]:
     else:
         frame = (None, False, None)
     paths = answerable_paths(*frame)
-    from . import population_preparation
+    from . import cram, population_preparation, sites
+    alignment_req = sites.requirements()
+    alignment_path = alignment_req.get("bam")
+    alignment = Path(alignment_path) if alignment_path else None
+    alignment_kind = alignment.suffix[1:].lower() if alignment else None
+    alignment_reason = sites.refusal(alignment_req)
     return {
         "unusable": near,
         # Which reader answered, and whether it was chosen or merely available.
@@ -1354,6 +1359,14 @@ def available() -> Dict[str, Any]:
         # out of three commands: which questions this input opens and which it
         # shuts. See `answerable_paths`.
         "paths": paths,
+        "alignment": {
+            "kind": alignment_kind,
+            "indexed": any(p.is_file() for p in cram.indexes(alignment)) if alignment else False,
+            "reference_connected": bool(alignment_req.get("reference")),
+            "cram_decoder_available": bool(cram.available()) if alignment_kind == "cram" else None,
+            "genotyping_ready": alignment_reason is None,
+            "genotyping_refusal": alignment_reason,
+        },
         "array": arr if arr.get("available") else None,
         # A file that IS an array and could not be read is a third state, and it
         # has to be visible: `array: null` alone reads as «no array here».

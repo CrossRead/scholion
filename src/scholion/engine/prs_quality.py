@@ -13,6 +13,7 @@ import re
 from typing import Any, Dict, List, Optional
 
 from .. import core
+from ..i18n import t as _t
 
 #: The 90th percentile of a standard normal minus the 10th: 2 × 1.2816. The
 #: distance, in standard deviations of the score, between a person at P10 and
@@ -97,3 +98,38 @@ def annotate_measurement(traits: List[Dict[str, Any]]) -> None:
             info["p90_vs_p10_shift"] = round(es["per_sd"] * P90_P10_SD, 2)
         info["missing"] = [k for k in ("auroc", "per_sd") if info[k] is None]
         t["informativeness"] = info
+
+
+def _annotate_prs_calibration(tr):
+    """Explain the source of a checked percentile or the reason it was withheld."""
+    reasons = tr["calibration"]["reasons"]
+    if reasons:
+        tr["calibration_note"] = _t("prs.validation.calibration_only" if tr["build_validation"]["valid"]
+                                    and not {"scoring_unverified", "allele_orientation_unresolved"}.intersection(reasons)
+                                    else "prs.validation.withdrawn") + " " + " ".join(
+            _t("prs.validation." + reason) for reason in reasons)
+    if tr.get("orientation_note"):
+        decisions = tr["scoring_validation"]["allele_orientation"].get("decisions") or {}
+        for kind in ("model_pair_unresolved", "observed_site_unresolved", "conflicting_reviews"):
+            if decisions.get(kind):
+                tr["calibration_note"] += " " + _t("prs.orientation." + kind, count=decisions[kind])
+    ref = tr.get("reference_validation") or {}
+    if not reasons and ref.get("kind") == "independent_called_reference":
+        tr["reference_note"] = _t("prs.independent_reference", count=ref.get("samples"),
+                                  population=tr.get("reference_panel_ancestry"))
+
+
+def _annotate_prs_reading(tr):
+    """Describe measured coverage separately from unresolved allele orientation."""
+    if tr.get("orientation_note"):
+        reading = tr["reading"]
+        if reading["match_rate"] is not None and reading["weight_mass_coverage"] is not None:
+            tr["reading_note"] = _t("prs.orientation.coverage", positions=round(100 * reading["match_rate"], 1),
+                                    weights=round(100 * reading["weight_mass_coverage"], 1))
+        return
+    if tr.get("pgs_id") and (tr.get("reading") or {}).get("sufficient") is False:
+        tr["reading_note"] = _t("prs.reading_sources")
+    if not tr.get("reliable") and (tr.get("percentile") is not None or tr.get("reading_note")):
+        mr, wm = tr.get("match_rate"), tr.get("weight_mass_coverage")
+        tr["reliability_note"] = _t("prs.reading_incomplete" if not (tr.get("reading") or {}).get("sufficient") else "web.prs.unverified", positions=(round(mr * 100, 1) if isinstance(mr, (int, float)) else "—"),
+                                   weights=(round(wm * 100, 1) if isinstance(wm, (int, float)) else "—"))

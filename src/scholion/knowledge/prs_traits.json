@@ -82,7 +82,21 @@
         "en": "Cardiovascular",
         "ru": "Сердечно-сосудистые"
       },
-      "evidence": "supportive"
+      "evidence": "supportive",
+      "model_evidence": {
+        "PGS004458": {
+          "evidence": "supportive",
+          "source": "https://www.pgscatalog.org/score/PGS004458/"
+        },
+        "PGS018412": {
+          "evidence": "research",
+          "source": "https://www.pgscatalog.org/score/PGS018412/",
+          "evidence_note": {
+            "en": "The file contains only the genetic component. The study evaluated prevalent and newly occurring myocardial infarction with age, sex, body surface area and ancestry components. A genetic percentile compares scores within the reference group.",
+            "ru": "Файл содержит генетическую часть модели. В исследовании отдельно оценивали перенесённый и впервые возникший инфаркт с учётом возраста, пола, площади поверхности тела и генетического происхождения. Генетический процентиль сравнивает оценки внутри референсной группы."
+          }
+        }
+      }
     },
     {
       "label": {
@@ -106,7 +120,18 @@
         "en": "Cardiovascular",
         "ru": "Сердечно-сосудистые"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000901": {
+          "label": {
+            "en": "Systolic blood pressure (score developed in men)",
+            "ru": "Систолическое АД (модель разработана на мужчинах)"
+          },
+          "outcome": "EFO_0006335|PATO_0000384",
+          "source": "https://www.pgscatalog.org/score/PGS000901/",
+          "evidence": "research"
+        }
+      }
     },
     {
       "label": {
@@ -246,7 +271,18 @@
         "en": "Metabolism",
         "ru": "Метаболизм"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000827": {
+          "label": {
+            "en": "Waist circumference (score developed in men)",
+            "ru": "Окружность талии (модель разработана на мужчинах)"
+          },
+          "outcome": "OBA_1001085|PATO_0000384",
+          "source": "https://www.pgscatalog.org/score/PGS000827/",
+          "evidence": "research"
+        }
+      }
     },
     {
       "label": {
@@ -294,7 +330,18 @@
         "en": "Metabolism",
         "ru": "Метаболизм"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000306": {
+          "label": {
+            "en": "BMI-adjusted fasting glucose",
+            "ru": "Глюкоза натощак с поправкой на ИМТ"
+          },
+          "outcome": "EFO_0008036",
+          "source": "https://www.pgscatalog.org/score/PGS000306/",
+          "evidence": "research"
+        }
+      }
     },
     {
       "label": {
@@ -330,7 +377,23 @@
         "en": "Lipids",
         "ru": "Липиды"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS002782": {
+          "evidence": "research",
+          "label": {
+            "en": "Non-HDL cholesterol",
+            "ru": "Холестерин не-ЛПВП"
+          },
+          "evidence_note": {
+            "en": "The weights estimate non-HDL cholesterol. This is a separate lipid measurement.",
+            "ru": "Веса относятся к холестерину не-ЛПВП. Это самостоятельный показатель липидограммы."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS002782/",
+          "outcome": "EFO_0005689",
+          "outcome_matches_trait": false
+        }
+      }
     },
     {
       "label": {
@@ -354,7 +417,37 @@
         "en": "Lipids",
         "ru": "Липиды"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000936": {
+          "evidence": "research",
+          "label": {
+            "en": "Hypercholesterolaemia",
+            "ru": "Гиперхолестеринемия"
+          },
+          "evidence_note": {
+            "en": "The study predicted the high-cholesterol phenotype. The percentile ranks that score in its reference group.",
+            "ru": "В исследовании оценивали признак повышенного холестерина. Процентиль показывает место этой оценки в референсной группе."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000936/",
+          "outcome": "HP_0003124",
+          "outcome_matches_trait": false
+        },
+        "PGS002764": {
+          "evidence": "research",
+          "label": {
+            "en": "Hypercholesterolaemia",
+            "ru": "Гиперхолестеринемия"
+          },
+          "evidence_note": {
+            "en": "The authors used LDL cholesterol associations to build the score and evaluated it against recorded hypercholesterolaemia in FinnGen. The percentile ranks this model in its reference group.",
+            "ru": "Авторы построили оценку по ассоциациям с уровнем ЛПНП и проверили её по зарегистрированной гиперхолестеринемии в FinnGen. Процентиль показывает место оценки по этой модели в референсной группе."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS002764/",
+          "outcome": "HP_0003124",
+          "outcome_matches_trait": false
+        }
+      }
     },
     {
       "label": {
@@ -366,7 +459,37 @@
         "en": "Lipids",
         "ru": "Липиды"
       },
-      "evidence": "supportive"
+      "evidence": "supportive",
+      "model_evidence": {
+        "PGS002101": {
+          "evidence": "research",
+          "label": {
+            "en": "Apolipoprotein A1 (ApoA1)",
+            "ru": "Аполипопротеин A1 (АпоА1)"
+          },
+          "evidence_note": {
+            "en": "This score applies to apolipoprotein A1. Earlier versions displayed it in the lipoprotein(a) row.",
+            "ru": "Шкала относится к аполипопротеину A1. Раньше она отображалась в строке липопротеина(а)."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS002101/",
+          "outcome": "EFO_0004614",
+          "outcome_matches_trait": false
+        },
+        "PGS001888": {
+          "evidence": "research",
+          "label": {
+            "en": "Apolipoprotein A1 (ApoA1)",
+            "ru": "Аполипопротеин A1 (АпоА1)"
+          },
+          "evidence_note": {
+            "en": "This score applies to apolipoprotein A1. Earlier versions displayed it in the lipoprotein(a) row.",
+            "ru": "Шкала относится к аполипопротеину A1. Раньше она отображалась в строке липопротеина(а)."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001888/",
+          "outcome": "EFO_0004614",
+          "outcome_matches_trait": false
+        }
+      }
     },
     {
       "label": {
@@ -378,10 +501,33 @@
         "en": "Cancer screening",
         "ru": "Онко-скрининг"
       },
-      "evidence": "clinical",
-      "evidence_note": {
-        "en": "BARCODE1 (NEJM 2025): in men in the top decile of the PRS, 71.8% more clinically significant tumours were found than along the standard PSA+MRI route. It changes the screening strategy; there are no mortality data yet",
-        "ru": "BARCODE1 (NEJM 2025): у мужчин верхней децили PRS выявлено на 71.8% больше клинически значимых опухолей, чем стандартным путём ПСА+МРТ. Меняет стратегию скрининга, данных по смертности пока нет"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS005205": {
+          "evidence": "clinical",
+          "evidence_note": {
+            "en": "BARCODE1 studied this 130-variant score in men aged 55–69 of European ancestry. Of 103 screen-detected cases at intermediate risk or higher, 74 (71.8%) would have been missed by the standard UK diagnostic pathway. PMID 40214032.",
+            "ru": "В BARCODE1 эту шкалу из 130 вариантов изучали у мужчин 55–69 лет европейского происхождения. Из 103 случаев промежуточного риска или выше, найденных при скрининге, 74 (71,8%) остались бы вне стандартного британского диагностического пути. PMID 40214032."
+          },
+          "source": "https://www.pgscatalog.org/publication/PGP000730/",
+          "outcome": "prostate cancer at intermediate risk or higher in a screening cohort",
+          "population": "European ancestry, men aged 55–69"
+        },
+        "PGS001292": {
+          "evidence": "research",
+          "label": {
+            "en": "Family history of prostate cancer",
+            "ru": "Семейный анамнез рака простаты"
+          },
+          "evidence_note": {
+            "en": "The score was developed for reported family history of prostate cancer. It describes an inherited proxy for that outcome.",
+            "ru": "Шкалу обучали на сведениях о раке простаты у родственников. Она описывает генетическую связь с этим признаком."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001292/",
+          "outcome_matches_trait": false,
+          "outcome": "reported family history of prostate cancer",
+          "population": "UK Biobank, white British development cohort"
+        }
       },
       "applies_to_sex": "male"
     },
@@ -395,7 +541,19 @@
         "en": "Cancer screening",
         "ru": "Онко-скрининг"
       },
-      "evidence": "supportive"
+      "evidence": "supportive",
+      "model_evidence": {
+        "PGS000376": {
+          "label": {
+            "en": "Colon cancer",
+            "ru": "Рак ободочной кишки"
+          },
+          "outcome": "MONDO_0002032",
+          "source": "https://www.pgscatalog.org/score/PGS000376/",
+          "evidence": "research",
+          "outcome_matches_trait": false
+        }
+      }
     },
     {
       "label": {
@@ -407,7 +565,23 @@
         "en": "Cancer screening",
         "ru": "Онко-скрининг"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS001392": {
+          "evidence": "research",
+          "label": {
+            "en": "Family history of lung cancer",
+            "ru": "Семейный анамнез рака лёгкого"
+          },
+          "evidence_note": {
+            "en": "The study predicted reported lung cancer in relatives.",
+            "ru": "В исследовании предсказывали сведения о раке лёгкого у родственников."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001392/",
+          "outcome": "EFO_0006953",
+          "outcome_matches_trait": false
+        }
+      }
     },
     {
       "label": {
@@ -516,7 +690,23 @@
         "en": "Cancer screening",
         "ru": "Онко-скрининг"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS003448": {
+          "evidence": "research",
+          "label": {
+            "en": "Acute lymphoblastic leukaemia",
+            "ru": "Острый лимфобластный лейкоз"
+          },
+          "evidence_note": {
+            "en": "The weights were developed for acute lymphoblastic leukaemia. Earlier versions displayed them under non-Hodgkin lymphoma.",
+            "ru": "Веса разработаны для острого лимфобластного лейкоза. Раньше они отображались в строке неходжкинской лимфомы."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS003448/",
+          "outcome": "MONDO_0004967",
+          "outcome_matches_trait": false
+        }
+      }
     },
     {
       "label": {
@@ -580,7 +770,17 @@
         "en": "Neurodegeneration",
         "ru": "Нейродегенерация"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS004797": {
+          "evidence": "research",
+          "source": "https://www.pgscatalog.org/score/PGS004797/",
+          "evidence_note": {
+            "en": "This 23-row score was evaluated in the European-ancestry subset of All of Us. In that study it modestly improved prediction beyond age, sex and ancestry components.",
+            "ru": "Модель из 23 записей проверили в группе участников All of Us европейского происхождения. В исследовании она дала небольшое улучшение прогноза сверх возраста, пола и генетического происхождения."
+          }
+        }
+      }
     },
     {
       "label": {
@@ -604,7 +804,19 @@
         "en": "Autoimmune",
         "ru": "Аутоиммунные"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000195": {
+          "label": {
+            "en": "ACPA-negative rheumatoid arthritis",
+            "ru": "АЦЦП-отрицательный ревматоидный артрит"
+          },
+          "outcome": "EFO_0009460",
+          "source": "https://www.pgscatalog.org/score/PGS000195/",
+          "evidence": "research",
+          "outcome_matches_trait": false
+        }
+      }
     },
     {
       "label": {
@@ -704,7 +916,18 @@
         "en": "Autoimmune",
         "ru": "Аутоиммунные"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS001773": {
+          "label": {
+            "en": "Moderate to severe atopic dermatitis",
+            "ru": "Атопический дерматит умеренной или тяжёлой степени"
+          },
+          "outcome": "MONDO_0004980",
+          "source": "https://www.pgscatalog.org/score/PGS001773/",
+          "evidence": "research"
+        }
+      }
     },
     {
       "label": {
@@ -716,7 +939,19 @@
         "en": "Autoimmune",
         "ru": "Аутоиммунные"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS005270": {
+          "label": {
+            "en": "Hashimoto thyroiditis",
+            "ru": "Тиреоидит Хашимото"
+          },
+          "outcome": "MONDO_0007699",
+          "source": "https://www.pgscatalog.org/score/PGS005270/",
+          "evidence": "research",
+          "outcome_matches_trait": false
+        }
+      }
     },
     {
       "label": {
@@ -768,6 +1003,22 @@
       "evidence_note": {
         "en": "the PGS000210 model predicts the FEV1/FVC ratio; the direction of the scale needs checking",
         "ru": "модель PGS000210 предсказывает отношение ОФВ1/ФЖЕЛ; направление шкалы требует проверки"
+      },
+      "model_evidence": {
+        "PGS000210": {
+          "evidence": "research",
+          "label": {
+            "en": "Lung function (FEV1/FVC)",
+            "ru": "Функция лёгких (ОФВ1/ФЖЕЛ)"
+          },
+          "evidence_note": {
+            "en": "The score applies to the FEV1/FVC ratio. The evaluation relates a higher score to a lower ratio.",
+            "ru": "Шкала относится к отношению ОФВ1/ФЖЕЛ. В исследовании более высокий балл связан с более низким отношением."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000210/",
+          "outcome": "EFO_0004713",
+          "outcome_matches_trait": false
+        }
       }
     },
     {
@@ -780,7 +1031,27 @@
         "en": "Bones and joints",
         "ru": "Кости/суставы"
       },
-      "evidence": "supportive"
+      "evidence": "supportive",
+      "model_evidence": {
+        "PGS001038": {
+          "label": {
+            "en": "Heel bone mineral density",
+            "ru": "Минеральная плотность пяточной кости"
+          },
+          "outcome": "EFO_0009270",
+          "source": "https://www.pgscatalog.org/score/PGS001038/",
+          "evidence": "supportive"
+        },
+        "PGS001955": {
+          "label": {
+            "en": "Heel bone mineral density",
+            "ru": "Минеральная плотность пяточной кости"
+          },
+          "outcome": "EFO_0009270",
+          "source": "https://www.pgscatalog.org/score/PGS001955/",
+          "evidence": "research"
+        }
+      }
     },
     {
       "label": {
@@ -868,7 +1139,23 @@
         "en": "Vision and hearing",
         "ru": "Зрение/слух"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000763": {
+          "evidence": "research",
+          "label": {
+            "en": "Age-related hearing impairment (hearing aid use)",
+            "ru": "Возрастное снижение слуха (по использованию слухового аппарата)"
+          },
+          "evidence_note": {
+            "en": "Hearing aid use was the outcome used to represent age-related hearing impairment in the study.",
+            "ru": "В качестве признака возрастного снижения слуха исследование использовало сведения о слуховом аппарате."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000763/",
+          "outcome": "MONDO_0043765",
+          "outcome_matches_trait": false
+        }
+      }
     },
     {
       "label": {
@@ -892,7 +1179,18 @@
         "en": "Kidney, liver, gut",
         "ru": "Почки/печень/ЖКТ"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS001861": {
+          "label": {
+            "en": "Gallstones and cholecystitis",
+            "ru": "Желчнокаменная болезнь и холецистит"
+          },
+          "outcome": "MONDO_0012672|HP_0001082",
+          "source": "https://www.pgscatalog.org/score/PGS001861/",
+          "evidence": "research"
+        }
+      }
     },
     {
       "label": {
@@ -920,6 +1218,20 @@
       "evidence_note": {
         "en": "genetics explains a negligible share; the heritability of ageing itself has been revised upwards (~50%, Science 2025), but that yields no individual prognosis",
         "ru": "генетика объясняет мизерную долю; наследуемость собственно старения пересмотрена вверх (~50%, Science 2025), но индивидуального прогноза это не даёт"
+      },
+      "model_evidence": {
+        "PGS000906": {
+          "evidence": "research",
+          "label": {
+            "en": "Exceptional longevity",
+            "ru": "Исключительное долголетие"
+          },
+          "evidence_note": {
+            "en": "The study compared long-lived participants with controls. The percentile ranks the genetic score for that comparison. Individual lifespan is outside the model’s scope.",
+            "ru": "В исследовании сравнивали долгожителей с контрольной группой. Процентиль показывает место генетической оценки в рамках этого сравнения. Продолжительность жизни отдельного человека находится за пределами модели."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000906/"
+        }
       }
     },
     {
@@ -960,7 +1272,18 @@
         "en": "Mind and behaviour",
         "ru": "Психика/поведение"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000139": {
+          "label": {
+            "en": "Recurrent major depression",
+            "ru": "Рекуррентная большая депрессия"
+          },
+          "outcome": "MONDO_0002009|EFO_0010246",
+          "source": "https://www.pgscatalog.org/score/PGS000139/",
+          "evidence": "research"
+        }
+      }
     },
     {
       "label": {
@@ -984,7 +1307,73 @@
         "en": "Mind and behaviour",
         "ru": "Психика/поведение"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000203": {
+          "evidence": "research",
+          "label": {
+            "en": "Alcohol consumption",
+            "ru": "Употребление алкоголя"
+          },
+          "evidence_note": {
+            "en": "The source GWAS measured drinks per week. The study evaluated this score against the number of alcohol use disorder criteria in COGA. The percentile ranks the score within its reference group.",
+            "ru": "В исходном исследовании измеряли число порций в неделю. Авторы проверили связь оценки с числом критериев расстройства, связанного с употреблением алкоголя, в когорте COGA. Процентиль показывает место оценки в её референсной группе."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000203/"
+        },
+        "PGS003376": {
+          "evidence": "research",
+          "label": {
+            "en": "Drinks per week",
+            "ru": "Число порций алкоголя в неделю"
+          },
+          "evidence_note": {
+            "en": "The GSCAN model was built and evaluated for drinks per week. The percentile ranks the score within its reference group.",
+            "ru": "Модель GSCAN построена и проверена для числа порций в неделю. Процентиль показывает место оценки в её референсной группе."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS003376/"
+        }
+      }
+    },
+    {
+      "label": {
+        "en": "Lipoprotein(a)",
+        "ru": "Липопротеин(а)"
+      },
+      "term": "lipoprotein(a) measurement",
+      "category": {
+        "en": "Lipids",
+        "ru": "Липиды"
+      },
+      "evidence": "research",
+      "efo_id": "EFO:0006925"
+    },
+    {
+      "label": {
+        "en": "Obstructive sleep apnea",
+        "ru": "Обструктивное апноэ сна"
+      },
+      "term": "obstructive sleep apnea",
+      "category": {
+        "en": "Sleep",
+        "ru": "Сон"
+      },
+      "evidence": "research",
+      "efo_id": "MONDO:0007147",
+      "model_evidence": {
+        "PGS005220": {
+          "evidence": "research",
+          "label": {
+            "en": "Obstructive sleep apnea",
+            "ru": "Обструктивное апноэ сна"
+          },
+          "evidence_note": {
+            "en": "The source association study used a sleep apnea outcome without adjusting genetic associations for BMI. BMI-related genetic effects can therefore contribute to the score. The percentile describes the score in the reference population.",
+            "ru": "Исходное исследование оценивало связь генетических вариантов с апноэ сна без поправки на ИМТ. Вклад генетических факторов массы тела может входить в оценку. Процентиль показывает место оценки в референсной группе."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS005220/"
+        }
+      }
     }
   ]
 }

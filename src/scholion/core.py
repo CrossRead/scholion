@@ -351,7 +351,8 @@ def manifest_lookup(files: Dict[str, float], path: Path) -> Tuple[str, Optional[
 
 
 def write_ingest_manifest(loader: str, files: Dict[str, float],
-                          previous: Optional[Dict[str, float]] = None) -> None:
+                          previous: Optional[Dict[str, float]] = None,
+                          content: Optional[Dict[str, str]] = None) -> None:
     """Merge this import's changes with checkpoints from other processes."""
     with profile_write_lock():
         current = read_ingest_manifest(loader)
@@ -361,12 +362,26 @@ def write_ingest_manifest(loader: str, files: Dict[str, float],
                 current.pop(key, None)
         current.update({key: value for key, value in files.items()
                         if key not in before or before[key] != value})
-        write_json(ingest_manifest_path(loader),
-                   {"_meta": {"shape": INGEST_MANIFEST_SHAPE, "loader": loader},
-                    "files": current}, indent=1)
+        path = ingest_manifest_path(loader)
+        document = {"_meta": {"shape": INGEST_MANIFEST_SHAPE, "loader": loader}, "files": current}
+        if content is not None:
+            hashes = read_ingest_content(loader)
+            hashes.update(content)
+            document["content_sha256"] = {k: v for k, v in hashes.items() if k in current}
+        write_json(path, document, indent=1)
         if previous is not None:
             previous.clear()
             previous.update(files)
+
+
+def read_ingest_content(loader: str) -> Dict[str, str]:
+    """Optional content fingerprints added without changing legacy path entries."""
+    try:
+        document = json.loads(ingest_manifest_path(loader).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    hashes = document.get("content_sha256") if isinstance(document, dict) else None
+    return dict(hashes) if isinstance(hashes, dict) else {}
 
 
 def adopt_ingest_manifest(loader: str) -> Optional[Dict[str, Any]]:

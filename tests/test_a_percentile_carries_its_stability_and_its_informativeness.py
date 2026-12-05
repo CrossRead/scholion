@@ -162,6 +162,27 @@ class TestEveryScoredModelComesBackAndTheRuleTravels(unittest.TestCase):
     def test_one_reliable_row_has_no_spread(self):
         self.assertIsNone(prs._models_summary({"rows": [{"percentile": 5, "percentile_reliable": True}]}, 3)["spread_pp"])
 
+    def test_opposite_ranks_name_only_checked_models_for_the_same_input_and_population(self):
+        from scholion.pgs_results import build_row
+        from scholion.pgs_validation import model_comparison_note
+        low, high, rejected = [calibrated({"pgs_id": f"PGS00000{i}", "percentile": p})
+                               for i, p in enumerate((25, 76, 99), start=1)]
+        rejected["percentile_reliable"] = False
+        rep = {"rows": [rejected, low, high]}
+        summary = prs._models_summary(rep, 3)
+        stored, _ = build_row({"term": "synthetic", "status": "ok", "chosen": low,
+                               "models": summary}, "2026-12-04")
+        note = model_comparison_note(stored, "EUR")
+        for token in ("PGS000001", "P25", "PGS000002", "P76"):
+            self.assertIn(token, note)
+        self.assertNotIn("PGS000003", note)
+        self.assertIsNone(model_comparison_note(stored, "AFR"))
+        self.assertNotIn("comparison_rows", prs._models_summary(rep, 3, same_trait=False))
+        self.assertNotIn("comparison_rows", prs._models_summary({"rows": [high, rejected]}, 2))
+        stored["models"]["comparison_rows"][1]["scoring_validation"] = dict(
+            high["scoring_validation"], input_sha256="2" * 64)
+        self.assertIsNone(model_comparison_note(stored, "EUR"))
+
     def test_the_client_asks_for_every_scored_model(self):
         restore = support.pin_profile(support.ROOT / "tests" / "fixtures" / "profile")
         self.addCleanup(restore)

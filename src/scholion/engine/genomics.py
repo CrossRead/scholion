@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 from .. import core
+from ..pgs_applicability import annotate_trait_evidence as _annotate_prs_evidence
 from ..i18n import lang as _lang, t as _t
 from ..clinical_claims import guard_fields
 from ._helpers import DISCLAIMER
@@ -803,41 +804,15 @@ def _localise_from_catalogue(rows, cat_rows, key_field, fields, extra_key=None):
                 r[f_to] = v
 
 
-def _annotate_prs_evidence(traits: List[Dict[str, Any]]) -> None:
-    """Set the level of evidence from knowledge/prs_traits.json.
-
-    Without it all 74 traits look equally weighty, and that is not true: coronary
-    artery disease and prostate cancer have prospective data, most of the rest have
-    only a population association.
-    """
-    cat = core._read_knowledge("prs_traits.json")
-    tiers = (cat.get("_meta") or {}).get("evidence_tiers", {})
-    by_term, by_label = {}, {}
-    for c in cat.get("traits", []):
-        if c.get("term"):
-            by_term[c["term"].lower()] = c
-        if c.get("label"):
-            by_label[c["label"].lower()] = c
-    for t in traits:
-        src = by_term.get(str(t.get("term", "")).lower()) or by_label.get(str(t.get("label", "")).lower())
-        if not src:
-            continue
-        ev = src.get("evidence")
-        if not ev:
-            continue
-        t["evidence"] = ev
-        t["evidence_label"] = (tiers.get(ev) or {}).get("label", ev)
-        if src.get("evidence_note"):
-            t["evidence_note"] = src["evidence_note"]
-
-
 #: The same 0.90 the variant-count gate uses, applied to the WEIGHT the model
 #: actually places on what was found. Kept equal deliberately: two thresholds
 #: with different numbers would be two policies, and nobody could say which one
 #: a withdrawn percentile failed.
 _PRS_MIN_WEIGHT_MASS = 0.90
 
-from .prs_quality import annotate_measurement as _annotate_prs_measurement  # noqa: E402
+from .prs_quality import (annotate_measurement as _annotate_prs_measurement,  # noqa: E402
+                          _annotate_prs_calibration,
+                          _annotate_prs_reading)
 
 
 def _withheld_by_sex(traits):
@@ -885,7 +860,7 @@ def prs_findings() -> Dict[str, Any]:
     if closed:
         return closed
     data = core.prs_results()
-    from ..pgs_validation import validate as validate_pgs, retain_saved_value
+    from ..pgs_validation import validate as validate_pgs, retain_saved_value, model_comparison_note, history_note
     from ..prs_recompute import recalculation_status
     traits = [validate_pgs(t, expected_ancestry=(data.get("_meta") or {}).get("superpopulation"))
               for t in data.get("traits", [])] if isinstance(data, dict) else []
@@ -895,7 +870,26 @@ def prs_findings() -> Dict[str, Any]:
     recalculation = recalculation_status(data)
     changed = recalculation.get("reason") in {"input_changed", "population_changed", "model_changed"}
     for tr in traits:
-        retain_saved_value(tr, stale=changed)
+        affected = recalculation.get("stale_terms", recalculation.get("affected_terms"))
+        stale = changed and (affected is None or tr.get("term") in affected)
+        retain_saved_value(tr, stale=stale)
+        tr.pop("model_comparison_note", None)
+        tr.pop("model_selection_note", None)
+        tr.pop("history_note", None)
+        history = history_note(tr)
+        if history:
+            tr["history_note"] = history
+        primary = tr.get("primary_model")
+        if not stale and tr.get("reliable") and tr.get("model_selection") == "reviewed_alternative" and primary:
+            validation = validate_pgs(primary, expected_ancestry=tr.get("reference_panel_ancestry"))
+            reasons = validation["calibration"]["reasons"]
+            reason = _t("prs.validation." + reasons[0]) if reasons else _t("web.prs.unverified")
+            tr["model_selection_note"] = _t("prs.alternative.chosen", model=tr["pgs_id"],
+                                             primary=primary["pgs_id"], reason=reason)
+        if not stale:
+            comparison = model_comparison_note(tr, (data.get("_meta") or {}).get("superpopulation"))
+            if comparison:
+                tr["model_comparison_note"] = comparison
     # WHERE THESE NUMBERS CAME FROM, and when. A polygenic score is a stored
     # RESULT: it was computed once from a VCF and lives in the profile afterwards.
     # So the screen could show twelve percentiles a centimetre below a chip
@@ -907,16 +901,7 @@ def prs_findings() -> Dict[str, Any]:
     _computed = _pm.get("generated") or _pm.get("updated")
     _connected = bool(genome_status().get("ready"))
     for tr in traits:                      # a guard layer: double counting of the input shows at once
-        reasons = tr["calibration"]["reasons"]
-        if reasons:
-            tr["calibration_note"] = _t("prs.validation.calibration_only" if tr["build_validation"]["valid"]
-                                        and not {"scoring_unverified", "allele_orientation_unresolved"}.intersection(reasons)
-                                        else "prs.validation.withdrawn") + " " + " ".join(
-                _t("prs.validation." + reason) for reason in reasons)
-        ref = tr.get("reference_validation") or {}
-        if not reasons and ref.get("kind") == "independent_called_reference":
-            tr["reference_note"] = _t("prs.independent_reference", count=ref.get("samples"),
-                                      population=tr.get("reference_panel_ancestry"))
+        _annotate_prs_calibration(tr)
         _mr = tr.get("match_rate")
         if isinstance(_mr, (int, float)) and _mr > 1.0001:
             tr["reliable"] = False
@@ -931,7 +916,8 @@ def prs_findings() -> Dict[str, Any]:
         _wm = tr.get("weight_mass_coverage")
         if isinstance(_wm, (int, float)) and _wm < _PRS_MIN_WEIGHT_MASS:
             tr["reliable"] = False
-            tr["weight_mass_note"] = _t("prs.weight_mass_low",
+            if not tr.get("orientation_note"):
+                tr["weight_mass_note"] = _t("prs.weight_mass_low",
                                         pct=round(float(_wm) * 100, 1))
     # THE SEX GUARD, applied where the report is built and not only where the
     # score is computed. `prs_results.json` is a stored result: it may have been
@@ -962,19 +948,20 @@ def prs_findings() -> Dict[str, Any]:
     def pnum(t):
         p = t.get("percentile")
         return p if isinstance(p, (int, float)) else -1
-    high = sorted([t for t in traits if t.get("reliable") and pnum(t) >= 80],
+    high = sorted([t for t in traits if t.get("reliable") and t.get("outcome_matches_trait") is not False
+                   and pnum(t) >= 80],
                   key=lambda t: -pnum(t))
     for tr in traits:
-        if tr.get("pgs_id") and (tr.get("reading") or {}).get("sufficient") is False:
-            tr["reading_note"] = _t("prs.reading_sources")
-        if not tr.get("reliable") and (tr.get("percentile") is not None or tr.get("reading_note")):
-            mr, wm = tr.get("match_rate"), tr.get("weight_mass_coverage")
-            tr["reliability_note"] = _t("prs.reading_incomplete" if not (tr.get("reading") or {}).get("sufficient") else "web.prs.unverified", positions=(round(mr * 100, 1) if isinstance(mr, (int, float)) else "—"),
-                                       weights=(round(wm * 100, 1) if isinstance(wm, (int, float)) else "—"))
+        _annotate_prs_reading(tr)
     reliable = [t for t in traits if t.get("reliable")]
+    alternatives = sum(t.get("model_selection_note") is not None for t in reliable)
     if recalculation["required"]:
+        recalc_note = {
+            "reviewed_alternatives": "prs.alternative.refresh",
+            "new_traits": "prs.recalculate.new_traits",
+        }.get(recalculation.get("reason"), "prs.recalculate.note")
         recalculation.update(title=_t("prs.recalculate.title"),
-                             note=_t("prs.recalculate.note", count=recalculation["traits"]),
+                             note=_t(recalc_note, count=recalculation["traits"]),
                              instructions=_t("prs.recalculate.instructions"))
     return {
         "available": True,
@@ -992,7 +979,7 @@ def prs_findings() -> Dict[str, Any]:
         # sum happens in another process, and what that process does not do is
         # part of what this number means.
         "method_caveats": prs_method_caveats() + _panel_caveat(data),
-        "stats": {"total": len(traits), "reliable": len(reliable),
+        "stats": {"total": len(traits), "reliable": len(reliable), "using_alternative": alternatives,
                   "high": len(high), **panel,
                   "updated": (data.get("_meta") or {}).get("updated")},
         "disclaimer": PRS_DISCLAIMER(),
@@ -1142,8 +1129,8 @@ def longevity_findings() -> Dict[str, Any]:
 #   · Lp(a) level is driven mostly by the number of KIV-2 repeats in LPA — a
 #     copy-number variant. Short-read sequencing and SNP arrays see it poorly.
 #     A polygenic score is a genetic ESTIMATE and cannot stand in for the
-#     measurement; the catalogue's own «Moderate» quality mark on PGS002101 is
-#     that limit, stated in the place a reader will not look.
+#     measurement. The Lp(a) estimate uses the studied Lp(a) model, with its
+#     calibration verified separately for the profile.
 #   · Not carrying C679X is close to meaningless outside populations of African
 #     descent, where it is almost absent. «Not a carrier» has to say so.
 
@@ -1153,7 +1140,7 @@ _PCSK9_LOF = ["rs11591147", "rs28362286"]        # direction resolved, primary P
 _PCSK9_WAITING = ["rs28362263", "rs72646508"]    # position known, direction unresolved
 
 
-_LPA_PGS = "PGS002101"
+_LPA_PGS = "PGS000667"
 
 
 def _copies_of(genotype: str, allele: str) -> Optional[int]:
@@ -1272,7 +1259,8 @@ def lipid_genetics() -> Dict[str, Any]:
         for tr in cat.get("traits") or []:
             if tr.get("pgs_id") == _LPA_PGS:
                 estimate = {k: tr.get(k) for k in ("pgs_id", "label", "calibration_note", "saved_result",
-                            "reliability_note", "reading_note", "reference_note")}
+                            "reliability_note", "reading_note", "reference_note", "orientation_note",
+                            "model_comparison_note", "model_selection_note", "history_note")}
                 estimate.update(percentile=tr.get("percentile") if tr.get("reliable") else None,
                                 reliable=bool(tr.get("reliable")), quality=tr.get("quality_label"))
                 if not estimate["reliable"]:

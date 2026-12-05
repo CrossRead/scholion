@@ -1,6 +1,7 @@
 """Explicit, synthetic calibrated PGS fixtures; never repairs legacy inputs."""
 from statistics import NormalDist
 
+from scholion.pgs_orientation import ALGORITHM, ModelOrientation
 from scholion.pgs_validation import reference_snapshot
 
 
@@ -16,8 +17,10 @@ def calibrated(row):
     out.setdefault("percentile_reliable", True)
     out.setdefault("match_rate", 1.0)
     out.setdefault("weight_mass_coverage", 1.0)
-    out["scoring_validation"] = {"checked": True, "algorithm": "scholion-called-alleles-v2",
-                                  "allele_orientation": {"model_forward_verified": False, "unresolved_rows": 0},
+    out["scoring_validation"] = {"checked": True, "algorithm": ALGORITHM, "genome_build": "GRCh38",
+                                  "allele_orientation": {"model_forward_verified": False, "unresolved_rows": 0,
+                                                         "pgs_id": out.get("pgs_id"),
+                                                         "review_signature": ModelOrientation("1" * 64, "GRCh38", out.get("pgs_id")).signature},
                                   "input_sha256": "0" * 64, "model_sha256": "1" * 64,
                                   "synthetic": True}
     out["reference_validation"] = {"checked": True, "quality": "passed",

@@ -245,6 +245,21 @@ class TestADayAndItsStampAreOnePoint(_Profile):
                          "the caller was not told its own date was not the one kept")
         self.assertEqual(r.get("date"), "2018-05-22T08:22")
 
+    def test_force_and_moved_form_preserve_a_correction(self):
+        from scholion import ingest_labs
+        (self.forms / "panel.csv").write_text(STAMPED, encoding="utf-8")
+        self.ingest()
+        self.add("2018-05-22", value=47, ref_low=15, ref_high=150)
+        result = ingest_labs.ingest(str(self.forms), force=True)
+        self.assertTrue(result["manual_retained"][0]["disagrees"], result)
+        moved = self.forms.with_name("renamed")
+        self.forms.rename(moved)
+        result = ingest_labs.ingest(str(moved))
+        self.assertEqual([{"file": "panel.csv"}], result["moved_files"])
+        point, = self.series()
+        self.assertEqual((47, 15, 150), (point["value"], point["ref_low"], point["ref_high"]))
+        self.assertEqual(1, len(ingest_labs._load_manifest()))
+
     def test_the_replacement_is_named_in_the_importer_report(self):
         self.add("2018-05-22")
         (self.forms / "panel.csv").write_text(STAMPED, encoding="utf-8")

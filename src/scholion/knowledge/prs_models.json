@@ -3,7 +3,8 @@
     "updated": "2026-08-19",
     "purpose": "A SHARED PUBLIC REGISTRY of pinned PGS models: trait → PGS identifier. There are nobody's genotypes here — only the public IDs of PGS Catalog models.",
     "why": "A percentile has meaning only inside a specific model: each has its own set of variants, training sample and reference distribution. The just-prs server ranking changes over time, and without pinning one and the same genome receives different percentiles from run to run (up to ±68 percentiles was observed on traits with a weak genetic architecture). That is why the model of a trait is pinned here and is changed only deliberately.",
-    "policy": "The life cycle of a model: (1) percentiles are computed only with the pinned model; (2) a run where the server preferred another one does NOT change the values — the model that did not match is recorded as a candidate with a dossier (when it was noticed, how many runs in a row, quality, coverage, whether there is a reference percentile; personal percentiles are not written into the registry); (3) prs_model_review.py gives recommendations once a quarter: REJECT without a reference percentile or with coverage <0.95; MAY BE ACCEPTED when the quality is above that of the pinned one or when it is stable over ≥2 runs with quality not lower; otherwise WAIT; (4) acceptance is pointwise, prs_results_build.py --accept-model <trait>: the old model goes into history, a mark about the break of the series stays in the profile — percentiles before and after the change are not comparable. A shift of the percentile is never a ground on its own.",
+    "policy": "The life cycle of a model: (1) the primary percentile is computed with the pinned model; (2) a run where the server preferred another one does NOT change the values — the model that did not match is recorded as a candidate with a dossier (when it was noticed, how many runs in a row, quality, coverage, whether there is a reference percentile; personal percentiles are not written into the registry); (3) prs_model_review.py gives recommendations once a quarter: REJECT without a reference percentile or with coverage <0.95; MAY BE ACCEPTED when the quality is above that of the pinned one or when it is stable over ≥2 runs with quality not lower; otherwise WAIT; (4) acceptance is pointwise, prs_results_build.py --accept-model <trait>: the old model goes into history, a mark about the break of the series stays in the profile — percentiles before and after the change are not comparable. A shift of the percentile is never a ground on its own.",
+    "alternative_policy": "An ordered, reviewed list may supply a separate percentile for the same outcome if the primary model has no checked percentile. The candidate must pass the same scoring and calibration checks on the same input. The previously used alternative stays selected while it passes. Each model keeps its own scale; history and the primary refusal remain visible.",
     "created": "2026-08-14",
     "reference_note": "Percentiles are computed against the 1000G EUR reference by default. This is a documented default, NOT a determination about any person: ancestry is a property of a profile, not of this shared registry, so no per-profile ancestry conclusion is stored here. A profile whose ancestry is not European should treat the percentiles as uncalibrated — the measured median spread between references is 26.7 pp.",
     "source_tier": "curated_reference"
@@ -20,20 +21,41 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS012563",
+          "trait_id": "MONDO_0005350",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS012563/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS002054",
+          "trait_id": "MONDO_0005350",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002054/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "systolic blood pressure": {
       "pgs_id": "PGS000901",
       "label": {
-        "en": "Systolic blood pressure",
-        "ru": "Систолическое АД"
+        "en": "Systolic blood pressure (score developed in men)",
+        "ru": "Систолическое АД (модель разработана на мужчинах)"
       },
       "quality_label": "Moderate",
       "pinned": "2026-08-14",
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "trait_id": "EFO_0006335|PATO_0000384"
     },
     "venous thromboembolism": {
       "pgs_id": "PGS002235",
@@ -46,7 +68,18 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS002772",
+          "trait_id": "MONDO_0005399",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002772/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "hypertension": {
       "pgs_id": "PGS004456",
@@ -85,7 +118,45 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS004905",
+          "trait_id": "MONDO_0004981",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004905/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS004292",
+          "trait_id": "MONDO_0004981",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004292/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS004293",
+          "trait_id": "MONDO_0004981",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004293/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS004294",
+          "trait_id": "MONDO_0004981",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004294/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "peripheral arterial disease": {
       "pgs_id": "PGS005158",
@@ -124,7 +195,36 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS000200",
+          "trait_id": "MONDO_0005010",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000200/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS000059",
+          "trait_id": "MONDO_0005010",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000059/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS004308",
+          "trait_id": "MONDO_0005010",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004308/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "myocardial infarction": {
       "pgs_id": "PGS004458",
@@ -137,20 +237,44 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "trait_id": "MONDO_0004781",
+      "alternatives": [
+        {
+          "pgs_id": "PGS018412",
+          "trait_id": "MONDO_0005068",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS018412/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "waist circumference": {
       "pgs_id": "PGS000827",
       "label": {
-        "en": "Waist circumference",
-        "ru": "Окружность талии"
+        "en": "Waist circumference (score developed in men)",
+        "ru": "Окружность талии (модель разработана на мужчинах)"
       },
       "quality_label": "Moderate",
       "pinned": "2026-08-14",
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "trait_id": "OBA_1001085|PATO_0000384",
+      "alternatives": [
+        {
+          "pgs_id": "PGS001983",
+          "trait_id": "OBA_1001085",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001983/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "non-alcoholic fatty liver disease": {
       "pgs_id": "PGS000655",
@@ -176,20 +300,50 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS004007",
+          "trait_id": "EFO_0004531",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004007/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS004131",
+          "trait_id": "EFO_0004531",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004131/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS004019",
+          "trait_id": "EFO_0004531",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004019/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "fasting blood glucose": {
       "pgs_id": "PGS000306",
       "label": {
-        "en": "Fasting blood glucose",
-        "ru": "Глюкоза натощак"
+        "en": "BMI-adjusted fasting glucose",
+        "ru": "Глюкоза натощак с поправкой на ИМТ"
       },
       "quality_label": "Moderate",
       "pinned": "2026-08-14",
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "trait_id": "EFO_0008036"
     },
     "obesity": {
       "pgs_id": "PGS001825",
@@ -215,7 +369,18 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS004104",
+          "trait_id": "EFO_0004340",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004104/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "gout": {
       "pgs_id": "PGS001248",
@@ -228,7 +393,36 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS002307",
+          "trait_id": "MONDO_0005393",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002307/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS004266",
+          "trait_id": "MONDO_0005393",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004266/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS004268",
+          "trait_id": "MONDO_0005393",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004268/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "type 1 diabetes": {
       "pgs_id": "PGS000023",
@@ -241,10 +435,22 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS004132",
+          "trait_id": "MONDO_0005147",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004132/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "glycated hemoglobin HbA1c": {
       "pgs_id": "PGS000128",
+      "trait_id": "EFO_0004541",
       "label": {
         "en": "HbA1c (glycated haemoglobin)",
         "ru": "HbA1c (гликир. гемоглобин)"
@@ -254,7 +460,18 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS002171",
+          "trait_id": "EFO_0004541",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002171/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "type 2 diabetes": {
       "pgs_id": "PGS000031",
@@ -267,20 +484,43 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS000033",
+          "trait_id": "MONDO_0005148",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000033/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "total cholesterol": {
       "pgs_id": "PGS000936",
       "label": {
-        "en": "Total cholesterol",
-        "ru": "Общий холестерин"
+        "en": "Hypercholesterolaemia",
+        "ru": "Гиперхолестеринемия"
       },
       "quality_label": "High",
       "pinned": "2026-08-14",
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "trait_id": "HP_0003124",
+      "alternatives": [
+        {
+          "pgs_id": "PGS002764",
+          "trait_id": "HP_0003124",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002764/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "LDL cholesterol": {
       "pgs_id": "PGS000061",
@@ -293,33 +533,46 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS000065",
+          "trait_id": "EFO_0004611",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000065/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "lipoprotein A": {
       "pgs_id": "PGS002101",
       "label": {
-        "en": "Lipoprotein(a)",
-        "ru": "Липопротеин(а)"
+        "en": "Apolipoprotein A1 (ApoA1)",
+        "ru": "Аполипопротеин A1 (АпоА1)"
       },
       "quality_label": "Moderate",
       "pinned": "2026-08-14",
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "trait_id": "EFO_0004614"
     },
     "HDL cholesterol": {
       "pgs_id": "PGS002782",
       "label": {
-        "en": "HDL cholesterol",
-        "ru": "Холестерин ЛПВП (HDL)"
+        "en": "Non-HDL cholesterol",
+        "ru": "Холестерин не-ЛПВП"
       },
       "quality_label": "Moderate",
       "pinned": "2026-08-14",
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "trait_id": "EFO_0005689"
     },
     "triglyceride measurement": {
       "pgs_id": "PGS000063",
@@ -332,7 +585,54 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS000066",
+          "trait_id": "EFO_0004530",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000066/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS000312",
+          "trait_id": "EFO_0004530",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000312/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS004916",
+          "trait_id": "EFO_0004530",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004916/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS001979",
+          "trait_id": "EFO_0004530",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001979/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS002197",
+          "trait_id": "EFO_0004530",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002197/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "chronic lymphocytic leukemia": {
       "pgs_id": "PGS000646",
@@ -376,15 +676,16 @@
     "lung cancer": {
       "pgs_id": "PGS001392",
       "label": {
-        "en": "Lung cancer",
-        "ru": "Рак лёгкого"
+        "en": "Family history of lung cancer",
+        "ru": "Семейный анамнез рака лёгкого"
       },
       "quality_label": "Moderate",
       "pinned": "2026-08-14",
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "trait_id": "EFO_0006953"
     },
     "testicular germ cell cancer": {
       "pgs_id": "PGS001806",
@@ -402,15 +703,16 @@
     "colorectal cancer": {
       "pgs_id": "PGS000376",
       "label": {
-        "en": "Colorectal cancer",
-        "ru": "Колоректальный рак"
+        "en": "Colon cancer",
+        "ru": "Рак ободочной кишки"
       },
       "quality_label": "Moderate",
       "pinned": "2026-08-14",
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "trait_id": "MONDO_0002032"
     },
     "pancreatic cancer": {
       "pgs_id": "PGS000159",
@@ -436,7 +738,18 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS003745",
+          "trait_id": "MONDO_0005012",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS003745/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "gastric cancer": {
       "pgs_id": "PGS002299",
@@ -475,20 +788,41 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS004245",
+          "trait_id": "MONDO_0005086",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004245/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS000076",
+          "trait_id": "MONDO_0005086",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000076/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "non-Hodgkin lymphoma": {
       "pgs_id": "PGS003448",
       "label": {
-        "en": "Non-Hodgkin lymphoma",
-        "ru": "Неходжкинская лимфома"
+        "en": "Acute lymphoblastic leukaemia",
+        "ru": "Острый лимфобластный лейкоз"
       },
       "quality_label": "Moderate",
       "pinned": "2026-08-14",
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "trait_id": "MONDO_0004967"
     },
     "thyroid cancer": {
       "pgs_id": "PGS018581",
@@ -527,7 +861,27 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS001281",
+          "trait_id": "MONDO_0005277",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001281/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS001282",
+          "trait_id": "MONDO_0005277",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001282/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "epilepsy": {
       "pgs_id": "PGS002760",
@@ -566,7 +920,18 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS000803",
+          "trait_id": "MONDO_0007915",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000803/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "celiac disease": {
       "pgs_id": "PGS000040",
@@ -579,20 +944,50 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS004930",
+          "trait_id": "MONDO_0005130",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004930/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS001856",
+          "trait_id": "MONDO_0005130",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001856/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS002067",
+          "trait_id": "MONDO_0005130",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002067/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "atopic dermatitis": {
       "pgs_id": "PGS001773",
       "label": {
-        "en": "Atopic dermatitis",
-        "ru": "Атопический дерматит"
+        "en": "Moderate to severe atopic dermatitis",
+        "ru": "Атопический дерматит умеренной или тяжёлой степени"
       },
       "quality_label": "High",
       "pinned": "2026-08-14",
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "trait_id": "MONDO_0004980"
     },
     "psoriasis": {
       "pgs_id": "PGS001871",
@@ -636,15 +1031,16 @@
     "hypothyroidism": {
       "pgs_id": "PGS005270",
       "label": {
-        "en": "Hypothyroidism",
-        "ru": "Гипотиреоз"
+        "en": "Hashimoto thyroiditis",
+        "ru": "Тиреоидит Хашимото"
       },
       "quality_label": "Moderate",
       "pinned": "2026-08-14",
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "trait_id": "MONDO_0007699"
     },
     "ankylosing spondylitis": {
       "pgs_id": "PGS001876",
@@ -670,7 +1066,27 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS001331",
+          "trait_id": "MONDO_0005011",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001331/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS001330",
+          "trait_id": "MONDO_0005011",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001330/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "multiple sclerosis": {
       "pgs_id": "PGS000809",
@@ -683,33 +1099,55 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS004699",
+          "trait_id": "MONDO_0005301",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004699/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS001270",
+          "trait_id": "MONDO_0005301",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001270/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "rheumatoid arthritis": {
       "pgs_id": "PGS000195",
       "label": {
-        "en": "Rheumatoid arthritis",
-        "ru": "Ревматоидный артрит"
+        "en": "ACPA-negative rheumatoid arthritis",
+        "ru": "АЦЦП-отрицательный ревматоидный артрит"
       },
       "quality_label": "Moderate",
       "pinned": "2026-08-14",
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "trait_id": "EFO_0009460"
     },
     "FEV1": {
       "pgs_id": "PGS000210",
       "label": {
-        "en": "Lung function (FEV1)",
-        "ru": "Функция лёгких (ОФВ1)"
+        "en": "Lung function (FEV1/FVC)",
+        "ru": "Функция лёгких (ОФВ1/ФЖЕЛ)"
       },
       "quality_label": "Moderate",
       "pinned": "2026-08-14",
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "trait_id": "EFO_0004713"
     },
     "chronic obstructive pulmonary disease": {
       "pgs_id": "PGS001334",
@@ -722,7 +1160,27 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS012564",
+          "trait_id": "MONDO_0005002",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS012564/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS001332",
+          "trait_id": "MONDO_0005002",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001332/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "asthma": {
       "pgs_id": "PGS000799",
@@ -735,7 +1193,18 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS000037",
+          "trait_id": "MONDO_0004979",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000037/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "osteoarthritis": {
       "pgs_id": "PGS001882",
@@ -761,20 +1230,43 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS001883",
+          "trait_id": "MONDO_0005298",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001883/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "bone mineral density": {
       "pgs_id": "PGS001038",
       "label": {
-        "en": "Bone mineral density",
-        "ru": "Плотность костной ткани"
+        "en": "Heel bone mineral density",
+        "ru": "Минеральная плотность пяточной кости"
       },
       "quality_label": "Moderate",
       "pinned": "2026-08-14",
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "trait_id": "EFO_0009270",
+      "alternatives": [
+        {
+          "pgs_id": "PGS001955",
+          "trait_id": "EFO_0009270",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001955/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "age-related macular degeneration": {
       "pgs_id": "PGS002269",
@@ -787,7 +1279,18 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS001834",
+          "trait_id": "MONDO_0005150",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001834/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "cataract": {
       "pgs_id": "PGS001837",
@@ -805,15 +1308,16 @@
     "age-related hearing impairment": {
       "pgs_id": "PGS000763",
       "label": {
-        "en": "Age-related hearing loss",
-        "ru": "Возрастная потеря слуха"
+        "en": "Age-related hearing impairment (hearing aid use)",
+        "ru": "Возрастное снижение слуха (по использованию слухового аппарата)"
       },
       "quality_label": "Moderate",
       "pinned": "2026-08-14",
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "trait_id": "MONDO_0043765"
     },
     "myopia": {
       "pgs_id": "PGS003564",
@@ -826,7 +1330,19 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS001994",
+          "trait_id": "MONDO_0001384",
+          "catalog_trait_id": "HP_0000545",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001994/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "glaucoma": {
       "pgs_id": "PGS001322",
@@ -839,7 +1355,27 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS001836",
+          "trait_id": "MONDO_0005041",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001836/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS001321",
+          "trait_id": "MONDO_0005041",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001321/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "chronic kidney disease": {
       "pgs_id": "PGS000859",
@@ -852,7 +1388,18 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS004112",
+          "trait_id": "MONDO_0005300",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004112/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "diverticular disease": {
       "pgs_id": "PGS000996",
@@ -870,28 +1417,30 @@
     "gallstones": {
       "pgs_id": "PGS001861",
       "label": {
-        "en": "Gallstone disease",
-        "ru": "Желчнокаменная болезнь"
+        "en": "Gallstones and cholecystitis",
+        "ru": "Желчнокаменная болезнь и холецистит"
       },
       "quality_label": "Moderate",
       "pinned": "2026-08-14",
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "trait_id": "MONDO_0012672|HP_0001082"
     },
     "major depressive disorder": {
       "pgs_id": "PGS000139",
       "label": {
-        "en": "Major depressive disorder",
-        "ru": "Депрессия"
+        "en": "Recurrent major depression",
+        "ru": "Рекуррентная большая депрессия"
       },
       "quality_label": "Moderate",
       "pinned": "2026-08-14",
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "trait_id": "MONDO_0002009|EFO_0010246"
     },
     "insomnia": {
       "pgs_id": "PGS001932",
@@ -917,7 +1466,27 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
-      }
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS002826",
+          "trait_id": "OBA_1000840",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002826/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS003376",
+          "trait_id": "OBA_1000840",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS003376/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
     },
     "longevity": {
       "pgs_id": "PGS000906",
@@ -925,6 +1494,54 @@
       "quality_label": null,
       "pinned": "2026-10-10",
       "reason": "pinned at the first usable computation"
+    },
+    "lipoprotein(a) measurement": {
+      "pgs_id": "PGS000667",
+      "label": {
+        "en": "Lipoprotein(a)",
+        "ru": "Липопротеин(а)"
+      },
+      "trait_id": "EFO_0006925",
+      "pinned": "2026-12-04",
+      "reason": {
+        "en": "Model for the named lipid measurement, with a published evaluation.",
+        "ru": "Модель для указанного показателя липидограммы с опубликованной оценкой."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS000667/",
+      "alternatives": [
+        {
+          "pgs_id": "PGS001963",
+          "trait_id": "EFO_0006925",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001963/",
+          "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS002181",
+          "trait_id": "EFO_0006925",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002181/",
+          "reviewed_on": "2026-12-04"
+        }
+      ]
+    },
+    "obstructive sleep apnea": {
+      "pgs_id": "PGS005220",
+      "trait_id": "MONDO_0007147",
+      "label": {
+        "en": "Obstructive sleep apnea",
+        "ru": "Обструктивное апноэ сна"
+      },
+      "pinned": "2026-12-04",
+      "reason": {
+        "en": "Exact obstructive sleep apnea model with a documented European score reference.",
+        "ru": "Точная модель обструктивного апноэ сна с проверенной шкалой для европейской референсной группы."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS005220/"
     }
   }
 }

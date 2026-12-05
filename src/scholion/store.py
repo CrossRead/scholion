@@ -551,6 +551,7 @@ def add_lab_point(marker: str, date: str, value: float, *, name: Optional[str] =
                   date_source: Optional[str] = None,
                   subject: Optional[str] = None,
                   reference_context: Optional[Dict[str, Any]] = None,
+                  from_import: bool = False,
                   _data: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Add/update a marker point in labs.json.
 
@@ -724,6 +725,20 @@ def add_lab_point(marker: str, date: str, value: float, *, name: Optional[str] =
     # knowledge, and a month or a day entered before the form was read is not a
     # reason to throw it away.
     gone = _points_this_write_replaces(series, date)
+    def manual_correction(point):
+        return point.get("manual_correction") is True or (
+            point.get("date_source") == "manual" and bool(point.get("source_record")))
+
+    kept = next((point for point in gone if manual_correction(point)), None)
+    if from_import and kept is not None:
+        return {"ok": True, "marker": marker, "points": len(series), "date": kept["date"],
+                "manual_retained": True, "disagrees": any((
+                    kept.get("value") != value, kept.get("ref_low") != ref_low,
+                    kept.get("ref_high") != ref_high, kept.get("censored") != censored))}
+    corrected_import = not from_import and date_source in (None, "manual") and any(
+        manual_correction(point) or point.get("ingest_method") or point.get("source_record")
+        or point.get("date_source") in ("form", "ordered", "filename", "issued")
+        for point in gone)
     requested = date
     finest = max((str(pt.get("date") or "") for pt in gone), key=len, default=date)
     date_kept_from_old = len(finest) > len(date)
@@ -733,6 +748,8 @@ def add_lab_point(marker: str, date: str, value: float, *, name: Optional[str] =
     mixed = _mixed_resolution(series, date)
     pt: Dict[str, Any] = {"date": date, "value": value,
                           "date_source": date_source or "unrecorded"}
+    if corrected_import:
+        pt["manual_correction"] = True
     for field in ("reference_table", "reference_grade", "reference_kind", "reference_withheld", "ingest_method", "source",
                   "specimen", "biomaterial", "specimen_source", "sample_id", "draw_id", "form_id", "method", "fasting", "source_record"):
         if reference_context and field in reference_context:
@@ -811,6 +828,7 @@ def add_lab_batch(rows: List[Dict[str, Any]], *, from_forms: bool = False,
     if _subj.erasable(core.profile_dir()) or any(
             s in _subj.NOT_THE_OWNER for s in _subj.subjects_in(data)):
         return {"ok": False, "written": 0, "error": _t("import_csv.personal_profile_required")}
+    protected = []
     for row in rows:
         result = add_lab_point(row["key"], row["date"], row["value"],
                                unit=row["unit"] or None, ref_low=row["ref_low"],
@@ -819,10 +837,12 @@ def add_lab_batch(rows: List[Dict[str, Any]], *, from_forms: bool = False,
                                direction=row.get("direction") if from_forms else None,
                                censored=row.get("censored") if from_forms else None,
                                reference_context=row.get("reference_context") if from_forms else None,
-                               _data=data)
+                               from_import=True, _data=data)
         if not result.get("ok"):
             return {"ok": False, "written": 0,
                     "error": _t("import_csv.write_failed", row=row.get("row", row["key"]), detail=result.get("error", ""))}
+        if result.get("manual_retained"):
+            protected.append({"marker": row["key"], "date": result["date"], "disagrees": result["disagrees"]})
     observation_count = 0
     for observation in observations or []:
         if not from_forms:
@@ -832,10 +852,12 @@ def add_lab_batch(rows: List[Dict[str, Any]], *, from_forms: bool = False,
         if not result.get("ok") or result.get("conflicts"):
             return {"ok": False, "written": 0, "error": "conflicting_or_invalid_observation"}
         observation_count += len(result["added"])
-    if rows or observation_count:
+    written = len(rows) - len(protected)
+    if written or observation_count:
         _write_json(path, data)
         core.reset_cache()
-    return {"ok": True, "written": len(rows), "observations_added": observation_count}
+    return {"ok": True, "written": written, "observations_added": observation_count,
+            **({"manual_retained": protected} if protected else {})}
 
 
 #: What a re-add keeps from the entry already there unless the caller gives

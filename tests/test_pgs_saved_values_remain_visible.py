@@ -20,7 +20,7 @@ class SavedValues(unittest.TestCase):
     def test_legacy_numbers_survive_reading_on_all_shared_surfaces(self):
         rows = [{"term": "coronary artery disease", "label": "CAD", "pgs_id": "PGS000001",
                  "percentile": 99.86, "reliable": True},
-                {"term": "lipoprotein a", "label": "Lp(a)", "pgs_id": genomics._LPA_PGS,
+                {"term": "lipoprotein(a) measurement", "label": "Lp(a)", "pgs_id": genomics._LPA_PGS,
                  "percentile": 91.2, "reliable": True}]
         with tempfile.TemporaryDirectory() as temp:
             profile = Path(temp)

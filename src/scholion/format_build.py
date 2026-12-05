@@ -242,6 +242,11 @@ def version_check_report(r: Dict[str, Any]) -> str:
     return _t("version.check_current", installed=r.get("installed") or "—")
 
 
+def _windows_update_command(args: List[str]) -> str:
+    quoted = ["'" + arg.replace("'", "''") + "'" for arg in args]
+    return "& " + " ".join(quoted)
+
+
 def update_report(n: Dict[str, Any]) -> str:
     """Whether a newer build is out and how it installs here — what a session opens with."""
     st = n.get("status")
@@ -260,8 +265,12 @@ def update_report(n: Dict[str, Any]) -> str:
     command = " ".join(route.get("command") or [])
     if st == "newer":
         kind = route.get("kind")
-        key = {"source": "update.how.source", "host": "update.how.host",
-               "tree": "update.how.tree"}.get(kind, "update.how.install")
+        if route.get("needs_exit"):
+            key = "update.exit_before_upgrade"
+            command = _windows_update_command(route["command"])
+        else:
+            key = {"source": "update.how.source", "host": "update.how.host",
+                   "tree": "update.how.tree"}.get(kind, "update.how.install")
         lines.append(_t(key, command=command, host=route.get("host") or "—"))
     return "\n".join(lines)
 
@@ -284,6 +293,8 @@ def update_install_report(r: Dict[str, Any]) -> str:
         return _t("update.how.host", host=(r.get("route") or {}).get("host") or "—")
     if reason == "offline":
         return _t("version.check_offline")
+    if reason == "exit_before_upgrade":
+        return _t("update.exit_before_upgrade", command=_windows_update_command(r["route"]["command"]))
     code = r.get("code")
     head = _t("update.failed", code="—" if code is None else code, command=command)
     return head + ("\n" + r["tail"] if r.get("tail") else "")

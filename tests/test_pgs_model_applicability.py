@@ -10,10 +10,50 @@ from scholion.pgs_applicability import annotate, describe
 
 
 class ModelApplicability(unittest.TestCase):
+    def test_old_model_ids_keep_values_under_the_reviewed_outcome(self):
+        profile = {"_meta": {"superpopulation": "EUR"}, "traits": [
+            calibrated({"term": "HDL cholesterol", "pgs_id": "PGS002782", "percentile": 94}),
+            calibrated({"term": "lipoprotein A", "pgs_id": "PGS002101", "percentile": 97}),
+            calibrated({"term": "non-Hodgkin lymphoma", "pgs_id": "PGS003448", "percentile": 90}),
+        ]}
+        original = copy.deepcopy(profile)
+        expected = {"en": ["Non-HDL cholesterol", "Apolipoprotein A1 (ApoA1)", "Acute lymphoblastic leukaemia"],
+                    "ru": ["Холестерин не-ЛПВП", "Аполипопротеин A1 (АпоА1)", "Острый лимфобластный лейкоз"]}
+        with mock.patch.object(core, "prs_results", return_value=profile), \
+             mock.patch("scholion.prs_recompute.recalculation_status",
+                        return_value={"required": False, "reason": None}):
+            for language, labels in expected.items():
+                with mock.patch.object(i18n._state, "current", language, create=True):
+                    result = engine.prs_findings()
+                    rows = [row for category in result["categories"] for row in category["traits"]]
+                    self.assertEqual(labels, [row["label"] for row in rows])
+                    self.assertEqual([94, 97, 90], [row["percentile"] for row in rows])
+                    self.assertEqual([], result["high"])
+                    self.assertTrue(all(row["outcome_matches_trait"] is False for row in rows))
+                    self.assertTrue(all(row["model_outcome"]["source"].endswith(row["pgs_id"] + "/") for row in rows))
+        self.assertEqual(original, profile)
+
+    def test_a_file_with_the_wrong_lipid_endpoint_cannot_replace_a_saved_result(self):
+        from scholion import pgs_results, prs
+
+        trait = "HDL cholesterol"
+        file_row = calibrated({"pgs_id": "PGS002782", "percentile": 72, "model_trait_id": "EFO:0004612"})
+        raw = {"ok": True, "superpopulation": "EUR", "traits": [
+            {"term": trait, "label": "HDL", "status": "ok", "chosen": file_row},
+        ]}
+        with self.assertRaisesRegex(ValueError, "outcome differs"):
+            pgs_results.merge(raw, {}, prs._pinned_models())
+        file_row["model_trait_id"] = "EFO:0005689"
+        saved = pgs_results.merge(raw, {}, prs._pinned_models())
+        self.assertEqual(72, saved["traits"][0]["percentile"])
+
     def test_pinned_models_have_sourced_coverage_with_explicit_independence(self):
         pinned = core._read_knowledge_raw("prs_models.json")["models"]
         evidence = core._read_knowledge_raw("pgs_population_evidence.json")["models"]
-        self.assertEqual({row["pgs_id"] for row in pinned.values()}, set(evidence))
+        alternatives = {entry["pgs_id"] for row in pinned.values() for entry in row.get("alternatives", [])}
+        self.assertEqual({row["pgs_id"] for row in pinned.values()} | alternatives, set(evidence))
+        for model in alternatives:
+            self.assertEqual("evaluation_reported", describe(model, evidence[model], "EUR")["status"])
         for model, record in evidence.items():
             with self.subTest(model=model):
                 self.assertEqual(f"https://www.pgscatalog.org/rest/score/{model}", record["source"])

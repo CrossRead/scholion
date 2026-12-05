@@ -2,8 +2,9 @@
   "_meta": {
     "updated": "2026-11-04",
     "source_tier": "curated_reference",
+    "alternative_scope": "One outcome-matched European evaluation per reviewed alternative. The digest describes the retained score, development and performance metadata.",
     "source": "PGS Catalog score and all linked performance metadata. Existing paper-reviewed holdout distinctions retained.",
-    "scope": "All pinned models. A reported performance is not proof of independent validation or personal calibration. Unknown ancestry, pooled groups, overlap and modified weights remain explicit."
+    "scope": "Pinned and reviewed alternative models. A reported performance is not proof of independent validation or personal calibration. Unknown ancestry, pooled groups, overlap and modified weights remain explicit."
   },
   "models": {
     "PGS000010": {
@@ -12974,6 +12975,1635 @@
       "source": "https://www.pgscatalog.org/rest/score/PGS018581",
       "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS018581",
       "source_digest": "365489553ce7d2e1ef7d3413e11711e7720a9a223ac28f7ab45e0dd1fc909180"
+    },
+    "PGS000033": {
+      "gwas": [
+        "EUR"
+      ],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM000069",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS000043",
+          "sample_size": 1650,
+          "outcome": "Incident type 2 diabetes cases"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS000033",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000020",
+        "PMID": 24520119,
+        "doi": "10.2337/db13-1663"
+      },
+      "source_digest": "ba8351678e95a2a2ac130a854a292c51918729e4494d7fb273e7dc5f0628d3e5"
+    },
+    "PGS000037": {
+      "gwas": [],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM000084",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS000056",
+          "sample_size": 187,
+          "outcome": "Asthma onset"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS000037",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000025",
+        "PMID": 24429243,
+        "doi": "10.1016/S2213-2600(13)70101-2"
+      },
+      "source_digest": "7182f5a53714be9dc4946d13f170fd769488f58787e2dfa76af2f6733dfe3c27"
+    },
+    "PGS000059": {
+      "gwas": [],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM000149",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS000095",
+          "sample_size": 1206,
+          "outcome": "Incident coronary heart disease"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS000059",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000044",
+        "PMID": 30354305,
+        "doi": "10.1161/CIRCGEN.118.002324"
+      },
+      "source_digest": "c7fd11b761fc9cc9a8674b457b12ad7900a97232e5383526dfe9b9468f3a3036"
+    },
+    "PGS000065": {
+      "gwas": [],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM000168",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS000104",
+          "sample_size": 9962,
+          "outcome": "Serum low-density lipoprotein (LDL) levels"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS000065",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000046",
+        "PMID": 31551420,
+        "doi": "10.1038/s41467-019-12026-7"
+      },
+      "source_digest": "71181351056867f7c4ade0a30d49315d528944d6a343aa358853b862fc985b67"
+    },
+    "PGS000066": {
+      "gwas": [],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM000169",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS000104",
+          "sample_size": 9962,
+          "outcome": "Serum triglyceride (TG) levels"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS000066",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000046",
+        "PMID": 31551420,
+        "doi": "10.1038/s41467-019-12026-7"
+      },
+      "source_digest": "33dfa434e4df32705f3e261395698cf4f47d2a3744d9440be2078fafe0a5b17f"
+    },
+    "PGS000076": {
+      "gwas": [
+        "EUR"
+      ],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM002042",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS001015",
+          "sample_size": 391610,
+          "outcome": "Incident kidney cancer"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS000076",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000050",
+        "PMID": 33579919,
+        "doi": "10.1038/s41467-021-21288-z"
+      },
+      "source_digest": "ed2653f683c449b2f621f0cf7eb31fc632d9131a8daa536c054fe7e7a2f3df8d"
+    },
+    "PGS000200": {
+      "gwas": [],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM000584",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS000329",
+          "sample_size": 24124,
+          "outcome": "Incident coronary heart disease"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS000200",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000082",
+        "PMID": 23599444,
+        "doi": "10.1161/atvbaha.112.301120"
+      },
+      "source_digest": "909b8b57a895bcc803bbc89e8dfd962d8db363e8567b84d6641331d262b682d4"
+    },
+    "PGS000312": {
+      "gwas": [
+        "EUR"
+      ],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM000782",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS000376",
+          "sample_size": 1354,
+          "outcome": "Triglycerides (mmol/l)"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS000312",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000092",
+        "PMID": 32527150,
+        "doi": "10.1161/circgen.119.002775"
+      },
+      "source_digest": "5e91612262bab43fe52d358da704620a6333bafdd0ee3bf3a137f59400655dff"
+    },
+    "PGS000803": {
+      "gwas": [
+        "EUR"
+      ],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM002103",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS001040",
+          "sample_size": 18698,
+          "outcome": "Systemic lupus erythematosus"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS000803",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000192",
+        "PMID": 33977795,
+        "doi": "10.1177/09612033211014952"
+      },
+      "source_digest": "2dfe2719a4807d219658bfbe203f7df5a05f71ca018d467b74bb684185e8c11b"
+    },
+    "PGS001270": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM008853",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS004276",
+          "sample_size": 67425,
+          "outcome": "Multiple sclerosis"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001270",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000244",
+        "PMID": 35324888,
+        "doi": "10.1371/journal.pgen.1010105"
+      },
+      "source_digest": "a8e96a1f767f25cdbccc0660d1a5605366c76da035641cfddca771f5ca545c65"
+    },
+    "PGS001281": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM008907",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS004676",
+          "sample_size": 67425,
+          "outcome": "Migraine"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001281",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000244",
+        "PMID": 35324888,
+        "doi": "10.1371/journal.pgen.1010105"
+      },
+      "source_digest": "35194e2aa50844e461cda649dfa6490e3652484ac18c7bf0f90cde5c650ee6df"
+    },
+    "PGS001282": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM008912",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS004646",
+          "sample_size": 67425,
+          "outcome": "TTE migraine"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001282",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000244",
+        "PMID": 35324888,
+        "doi": "10.1371/journal.pgen.1010105"
+      },
+      "source_digest": "a0f4b1202055056da877ae07aeedf1e9595b5aa339df2ec07331437725a825f4"
+    },
+    "PGS001321": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM009101",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS003853",
+          "sample_size": 22623,
+          "outcome": "Eye problems/disorders Glaucoma"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001321",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000244",
+        "PMID": 35324888,
+        "doi": "10.1371/journal.pgen.1010105"
+      },
+      "source_digest": "a0ce3941c39812d2943a78edd3252cd28c57f6cf968cd197e1476335bdda86b8"
+    },
+    "PGS001330": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM009141",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS004118",
+          "sample_size": 67425,
+          "outcome": "TTE crohn's disease [regional enteritis]"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001330",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000244",
+        "PMID": 35324888,
+        "doi": "10.1371/journal.pgen.1010105"
+      },
+      "source_digest": "6eb0dbf8c241d1f8877be50c7684dac742f37e581e03d866706514874b23afa5"
+    },
+    "PGS001331": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM009145",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS004446",
+          "sample_size": 67425,
+          "outcome": "Crohns disease"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001331",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000244",
+        "PMID": 35324888,
+        "doi": "10.1371/journal.pgen.1010105"
+      },
+      "source_digest": "bf3c88337740a74fded1b3ef624ebbc204bd9d1a97704aa065d513c2b60c3d60"
+    },
+    "PGS001332": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM009150",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS004510",
+          "sample_size": 67425,
+          "outcome": "Chronic obstructive airways disease/copd"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001332",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000244",
+        "PMID": 35324888,
+        "doi": "10.1371/journal.pgen.1010105"
+      },
+      "source_digest": "38fc3aabdcbfbaed76ff65cde9161b6941abc9451f3067ce3e40ae096e659836"
+    },
+    "PGS001834": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM009566",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS008632",
+          "sample_size": 6470,
+          "outcome": "Macular degeneration (senile) of retina NOS"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001834",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "PMID": 34995502,
+        "doi": "10.1016/j.ajhg.2021.11.008"
+      },
+      "source_digest": "7b38ed497d81dccf07ca6f9f59769bb0d519d046046d2218f2c88afc3fdc3f65"
+    },
+    "PGS001836": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM009580",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS008634",
+          "sample_size": 6540,
+          "outcome": "Glaucoma"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001836",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "PMID": 34995502,
+        "doi": "10.1016/j.ajhg.2021.11.008"
+      },
+      "source_digest": "6beca055db7866665d9c0fee7b0ea841c246dba4c7e71c8690d287e8a32b6374"
+    },
+    "PGS001883": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM009950",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS008688",
+          "sample_size": 6657,
+          "outcome": "Osteoporosis"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001883",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "PMID": 34995502,
+        "doi": "10.1016/j.ajhg.2021.11.008"
+      },
+      "source_digest": "b717c3843c7940399109c28d2e5644d1b6446741f438d71d5fea2e8e6ee12ef5"
+    },
+    "PGS001994": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM010829",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS008805",
+          "sample_size": 2021,
+          "outcome": "Myopia diagnosis"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001994",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "PMID": 34995502,
+        "doi": "10.1016/j.ajhg.2021.11.008"
+      },
+      "source_digest": "077cb88998cb146ace778c946db114d800cab4d741dda9f08050097d187a6ef3"
+    },
+    "PGS002307": {
+      "gwas": [
+        "EUR"
+      ],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM013044",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS009665",
+          "sample_size": 416481,
+          "outcome": "Incident gout"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS002307",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000329",
+        "PMID": 35484537,
+        "doi": "10.1186/s12916-022-02341-0"
+      },
+      "source_digest": "c02d389773b5cac32e2cf432b56b9fcdc7de2fce75d0e1e5fbef0cfb3646422b"
+    },
+    "PGS002826": {
+      "gwas": [
+        "EUR"
+      ],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM015617",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS009996",
+          "sample_size": 13334,
+          "outcome": "Alcohol consumption"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS002826",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000393",
+        "PMID": 36152628,
+        "doi": "10.1016/j.ajhg.2022.09.001"
+      },
+      "source_digest": "0d0ec1efef8a053c7ef6a781918acb0088ea6a43b5970e1e7bc1acb044763dca"
+    },
+    "PGS003745": {
+      "gwas": [
+        "EUR"
+      ],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM018501",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS010995",
+          "sample_size": 448,
+          "outcome": "Skin Melanoma"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS003745",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000470",
+        "PMID": 36739632,
+        "doi": "10.1016/j.ebiom.2023.104454"
+      },
+      "source_digest": "b513cb48b2caee8f9c5f581c408b3114f3726499e13a2952050d0608537edaf2"
+    },
+    "PGS004007": {
+      "gwas": [],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM019908",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS011279",
+          "sample_size": 85973,
+          "outcome": "Urate"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS004007",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000517",
+        "PMID": 38908374,
+        "doi": "10.1016/j.ajhg.2024.06.003"
+      },
+      "source_digest": "1d03a35c76d05772c44119f1babe5c1e409ad9e6b61cc5596742191200db6f9b"
+    },
+    "PGS004019": {
+      "gwas": [],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM019918",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS011279",
+          "sample_size": 85973,
+          "outcome": "Urate"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS004019",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000517",
+        "PMID": 38908374,
+        "doi": "10.1016/j.ajhg.2024.06.003"
+      },
+      "source_digest": "1bdcb7c18d81655d1e237dae1687a8cf30ebf7b06b4b1ea2b2ed5a59aaf57f55"
+    },
+    "PGS004104": {
+      "gwas": [],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM019164",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS011267",
+          "sample_size": 89976,
+          "outcome": "Body Mass Index"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS004104",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000517",
+        "PMID": 38908374,
+        "doi": "10.1016/j.ajhg.2024.06.003"
+      },
+      "source_digest": "412c666a001099274fc39c9369043bb021b43174766795058edff65f6a7f153e"
+    },
+    "PGS004112": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM019704",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS011269",
+          "sample_size": 90274,
+          "outcome": "Chronic kidney disease or dialysis"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS004112",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000517",
+        "PMID": 38908374,
+        "doi": "10.1016/j.ajhg.2024.06.003"
+      },
+      "source_digest": "de1882bb124bbc9ffdf5b30d02a3b4084802c6e556089c39bcd4ca55ec10af78"
+    },
+    "PGS004131": {
+      "gwas": [],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM019836",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS011279",
+          "sample_size": 85973,
+          "outcome": "Urate"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS004131",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000517",
+        "PMID": 38908374,
+        "doi": "10.1016/j.ajhg.2024.06.003"
+      },
+      "source_digest": "8a4d03a1cc959db1e81ae697b150dd413f12b38753b491bfa2c7e9ba6d30cabd"
+    },
+    "PGS004132": {
+      "gwas": [],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM019949",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS011277",
+          "sample_size": 90274,
+          "outcome": "T1D"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS004132",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000517",
+        "PMID": 38908374,
+        "doi": "10.1016/j.ajhg.2024.06.003"
+      },
+      "source_digest": "90e99923d4342e91c92f804eb8481c47a8f4bbd3b6423dc49c60e35ae5423f0c"
+    },
+    "PGS004245": {
+      "gwas": [
+        "EUR"
+      ],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM020310",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS011329",
+          "sample_size": 115207,
+          "outcome": "Kidney cancer"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS004245",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000542",
+        "PMID": 37087533,
+        "doi": "10.1038/s41698-023-00377-w"
+      },
+      "source_digest": "3a0c0d7e6763e542cfa8546b1188c2e84e38372986e3ae02671e09067110f67e"
+    },
+    "PGS004699": {
+      "gwas": [],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM020919",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS011452",
+          "sample_size": 116767,
+          "outcome": "Multiple sclerosis"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS004699",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000603",
+        "PMID": 38418465,
+        "doi": "10.1038/s41467-024-44917-9"
+      },
+      "source_digest": "058cc2e3a7affd7f0f69c669fcff765704fd72859765318cbaf49b22371517f0"
+    },
+    "PGS004905": {
+      "gwas": [
+        "EUR"
+      ],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM021355",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS011700",
+          "sample_size": 401251,
+          "outcome": "Incident atrial fibrillation"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS004905",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000638",
+        "PMID": 37523535,
+        "doi": "10.1073/pnas.2302708120"
+      },
+      "source_digest": "43e65f4c77a8d7a99f29fb439a97103cd9642483b98172e43066e2407f360431"
+    },
+    "PGS004916": {
+      "gwas": [],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM021381",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS011717",
+          "sample_size": 389971,
+          "outcome": "Triglyceride levels"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS004916",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000647",
+        "PMID": 31694394,
+        "doi": "10.1161/atvbaha.119.313381"
+      },
+      "source_digest": "1e83a709afe1497c632cc94e4ce792695ecc6158ea9602c3e7b3d28799c01469"
+    },
+    "PGS004930": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM021718",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS011762",
+          "sample_size": 8417,
+          "outcome": "Celiac disease"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS004930",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000665",
+        "PMID": 39218908,
+        "doi": "10.1186/s40246-024-00664-y"
+      },
+      "source_digest": "6c9e6d481d1015291746bbcd538f25acde2192fb7719ca2621ce77a11986735c"
+    },
+    "PGS012563": {
+      "gwas": [
+        "EUR"
+      ],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM030698",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS012254",
+          "sample_size": 449463,
+          "outcome": "Incident Abdominal aortic aneurysm"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS012563",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000803",
+        "PMID": 38241289,
+        "doi": "10.1093/eurheartj/ehad886"
+      },
+      "source_digest": "04f96114ab28e3a651246fc8ab936363a9677ad92e6ef793a5df07e36bc1d9f4"
+    },
+    "PGS012564": {
+      "gwas": [],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM030710",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS012261",
+          "sample_size": 277059,
+          "outcome": "Incident COPD"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS012564",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000808",
+        "PMID": 38225649,
+        "doi": "10.1186/s12916-023-03240-8"
+      },
+      "source_digest": "1462cd580b9c4dc921d452457ed20cfb8f98e2f8e4c2d4de8b1e54e60efca0ce"
+    },
+    "PGS000667": {
+      "source": "https://www.pgscatalog.org/rest/score/PGS000667",
+      "publication": {
+        "id": "PGP000127",
+        "PMID": 33021622,
+        "doi": "10.1001/jamacardio.2020.5398"
+      },
+      "evaluation": [
+        {
+          "id": "PPM001380",
+          "sample_set": "PSS000615",
+          "sample_size": 350903,
+          "outcome": "Measured levels of lipoprotein(a)",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established"
+        }
+      ],
+      "gwas": [
+        "EUR"
+      ],
+      "training": [],
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "source_digest": "e98e816d8aaf49d724cb1dcfad48dac24a659391123c1c45ddc64cf4715b1891"
+    },
+    "PGS002171": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM012215",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS009434",
+          "sample_size": 19060,
+          "outcome": "Glycated haemoglobin (HbA1c)"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS002171",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "PMID": 34995502,
+        "doi": "10.1016/j.ajhg.2021.11.008"
+      },
+      "source_digest": "4416fa8e545de900bfbd5f9ce10304335c78c900cebec6b2a37745dfd13e5e56"
+    },
+    "PGS002054": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM011294",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS009317",
+          "sample_size": 19545,
+          "outcome": "Abdominal aortic aneurysm"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS002054",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "PMID": 34995502,
+        "doi": "10.1016/j.ajhg.2021.11.008"
+      },
+      "source_digest": "8d035d61947da8ddafa086d4c785dbd49265d5778859dae13f152d50cacc9d08"
+    },
+    "PGS004292": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM020360",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "sample_set": "PSS011337",
+          "sample_size": 67428,
+          "outcome": "Atrial fibrillation"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS004292",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000546",
+        "PMID": 38811555,
+        "doi": "10.1038/s41467-024-48654-x"
+      },
+      "source_digest": "2fa486eabda2ab8cf4920340fafaa820be5ba44debd68c79bb5d928a2f9e743f"
+    },
+    "PGS004266": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM020334",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "sample_set": "PSS011346",
+          "sample_size": 67428,
+          "outcome": "Gout"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS004266",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000546",
+        "PMID": 38811555,
+        "doi": "10.1038/s41467-024-48654-x"
+      },
+      "source_digest": "56bab2883fc4a776ffda29a18630a4652acc53a019105f3cf7fc8c63786742f6"
+    },
+    "PGS004268": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM020336",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "sample_set": "PSS011346",
+          "sample_size": 67428,
+          "outcome": "Gout"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS004268",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000546",
+        "PMID": 38811555,
+        "doi": "10.1038/s41467-024-48654-x"
+      },
+      "source_digest": "e5c31035b83fbb2fb2534049ae600e8bce27958b16eb872fbf9f76d25534e1cd"
+    },
+    "PGS001963": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM010579",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS009452",
+          "sample_size": 15154,
+          "outcome": "Lipoprotein A"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001963",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "PMID": 34995502,
+        "doi": "10.1016/j.ajhg.2021.11.008"
+      },
+      "source_digest": "0eb2d52adebada418a49b64062b6148a98ec0923b0083f8c2b6fbd953612daa6"
+    },
+    "PGS002181": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM012295",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS009452",
+          "sample_size": 15154,
+          "outcome": "Lipoprotein A"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS002181",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "PMID": 34995502,
+        "doi": "10.1016/j.ajhg.2021.11.008"
+      },
+      "source_digest": "6a1e40c019e5e22f35c7635b57dfde26f697a21a58e5a77094ddc60380824a8a"
+    },
+    "PGS004293": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM020361",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "sample_set": "PSS011337",
+          "sample_size": 67428,
+          "outcome": "Atrial fibrillation"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS004293",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000546",
+        "PMID": 38811555,
+        "doi": "10.1038/s41467-024-48654-x"
+      },
+      "source_digest": "04d1b2a4c09b465c7f429f2fdf2991b8960da73996194e78b137e5d2f813e89a"
+    },
+    "PGS004294": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM020362",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "sample_set": "PSS011337",
+          "sample_size": 67428,
+          "outcome": "Atrial fibrillation"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS004294",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000546",
+        "PMID": 38811555,
+        "doi": "10.1038/s41467-024-48654-x"
+      },
+      "source_digest": "91955ac3317d50727ab5e6a4de4af9ca1509b81ef94664034f1fdd1375c01919"
+    },
+    "PGS004308": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM020376",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "sample_set": "PSS011339",
+          "sample_size": 67428,
+          "outcome": "Coronary artery disease"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS004308",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000546",
+        "PMID": 38811555,
+        "doi": "10.1038/s41467-024-48654-x"
+      },
+      "source_digest": "a61f0595b5c1c4518e8329075f50a749517eeeb2a91c6eebf2dbdbabe94e6975"
+    },
+    "PGS001856": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM009738",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS009331",
+          "sample_size": 16106,
+          "outcome": "Celiac disease"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001856",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "PMID": 34995502,
+        "doi": "10.1016/j.ajhg.2021.11.008"
+      },
+      "source_digest": "bc53222f1f1c3f5013fdbeb856b922c67ecf4da0b0d82b0f8b29928d753efab1"
+    },
+    "PGS002067": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM011398",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS009331",
+          "sample_size": 16106,
+          "outcome": "Celiac disease"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS002067",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "PMID": 34995502,
+        "doi": "10.1016/j.ajhg.2021.11.008"
+      },
+      "source_digest": "573247a37de42ae6c6d202be3669e7fa136688b5972c18ea70c2b18e02862eef"
+    },
+    "PGS001983": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM010739",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS009471",
+          "sample_size": 19966,
+          "outcome": "Waist circumference"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001983",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "PMID": 34995502,
+        "doi": "10.1016/j.ajhg.2021.11.008"
+      },
+      "source_digest": "6e987963196999d6ef8998f1265cbc93a5a71e0b6e3a3bb78c7556f8270a27b3"
+    },
+    "PGS001955": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM010515",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS009446",
+          "sample_size": 11484,
+          "outcome": "Heel bone mineral density (BMD)"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001955",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "PMID": 34995502,
+        "doi": "10.1016/j.ajhg.2021.11.008"
+      },
+      "source_digest": "3164a8a5a5612cb5208fc9311665c0951529cfa547eef3e12d80dd79f2eb28da"
+    },
+    "PGS001979": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM010707",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS009467",
+          "sample_size": 18986,
+          "outcome": "Triglycerides"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001979",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "PMID": 34995502,
+        "doi": "10.1016/j.ajhg.2021.11.008"
+      },
+      "source_digest": "12f4f6997e1db84a6049d3d706bf6d8950764a06ecb4bbced9e5f96df4bdd847"
+    },
+    "PGS002197": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM012423",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS009467",
+          "sample_size": 18986,
+          "outcome": "Triglycerides"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS002197",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "PMID": 34995502,
+        "doi": "10.1016/j.ajhg.2021.11.008"
+      },
+      "source_digest": "4af354e0223fa3cddccc068d7bcfe0ed9a2cd951e75bc9949009feac164489aa"
+    },
+    "PGS002764": {
+      "gwas": [],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM014964",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS009939",
+          "sample_size": 39444,
+          "outcome": "Hypercholesterolemia"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS002764",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000364",
+        "PMID": 36347255,
+        "doi": "10.1016/j.ajhg.2022.10.009"
+      },
+      "source_digest": "efe35068f90452eb76feee863cbd255853b7d185f794133d836504445a198a14"
+    },
+    "PGS002772": {
+      "gwas": [],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM014972",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS009939",
+          "sample_size": 39444,
+          "outcome": "Venous thromboembolism"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS002772",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000364",
+        "PMID": 36347255,
+        "doi": "10.1016/j.ajhg.2022.10.009"
+      },
+      "source_digest": "06053bfa787b9cbe067234e57084ee873952b5b95e074f6b77c87f0c5b6a6650"
+    },
+    "PGS003376": {
+      "gwas": [
+        "EUR"
+      ],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM016232",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS010063",
+          "sample_size": 6092,
+          "outcome": "Drinks per week"
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS003376",
+      "checked_on": "2026-12-04",
+      "review_status": "catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000410",
+        "PMID": 36477530,
+        "doi": "10.1038/s41586-022-05477-4"
+      },
+      "source_digest": "deb112cf946ab9063655015dfeb1e3bd1ba27a230447e7cc42d599c94aa7a8c5"
+    },
+    "PGS005220": {
+      "gwas": [
+        "EUR",
+        "AFR",
+        "AMR",
+        "ASN",
+        "NR"
+      ],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM022620",
+          "groups": [
+            "EUR",
+            "AFR",
+            "EAS",
+            "AMR"
+          ],
+          "kind": "mixed",
+          "independence": "reported_independent",
+          "sample_set": "PSS012043",
+          "sample_size": 21975,
+          "outcome": "Obstructive sleep apnea",
+          "limitations": "The performance estimate is reported for the combined ancestry groups with covariates including BMI."
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS005220",
+      "source_digest": "dc3c4302405c5ee54602878e5c3fdc9917e3ad8c6519ac5065546db1a588f941",
+      "checked_on": "2026-12-04",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000734",
+        "PMID": 40472801,
+        "doi": "10.1016/j.ebiom.2025.105790"
+      }
+    },
+    "PGS018412": {
+      "gwas": [],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM036548",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS012304",
+          "sample_size": 7838,
+          "outcome": "Prevalent myocardial infarction",
+          "limitations": "The reported performance includes age, sex, body surface area and principal components in addition to the genetic score."
+        },
+        {
+          "id": "PPM036549",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS012305",
+          "sample_size": 5984,
+          "outcome": "Incident myocardial infarction (1–10 years)",
+          "limitations": "The reported performance includes age, sex, body surface area and principal components in addition to the genetic score."
+        },
+        {
+          "id": "PPM036550",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "sample_set": "PSS012306",
+          "sample_size": 16433,
+          "outcome": "Myocardial infarction",
+          "limitations": "The reported performance includes age, sex, body surface area and principal components in addition to the genetic score."
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS018412",
+      "checked_on": "2026-12-04",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000826",
+        "PMID": 42373625,
+        "doi": "10.1038/s41467-026-74575-y"
+      },
+      "source_digest": "a02b099bbadc7386d9a237ff99ef8e4bd8a96635b44ce2912b126c3402e9fed8"
     }
   }
 }

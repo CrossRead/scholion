@@ -22,7 +22,7 @@
       "weight_mass_coverage": 0.92,
       "percentile_reliable": true,
       "effect_size": "clinical",
-      "pgs_id": "PGS000803",
+      "pgs_id": "PGS002235",
       "reliable": true,
       "source": "demo",
       "validity_note": "A positive control: the high score agrees with the known carriage of factor V Leiden.",
@@ -40,10 +40,13 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v2",
+        "algorithm": "scholion-called-alleles-v3",
+        "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
-          "unresolved_rows": 0
+          "unresolved_rows": 0,
+          "pgs_id": "PGS002235",
+          "review_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
         },
         "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
         "model_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
@@ -54,7 +57,7 @@
         "checked": true,
         "quality": "passed",
         "source": "synthetic demo, not a population measurement",
-        "snapshot_sha256": "b906b785511cefd12dcf6ae0b5cc8923cb54191b63b9ba8545ba6e69559b7db4"
+        "snapshot_sha256": "cfaec635abdc8f3b473ee1dbb7c06e4934401cc6b57efa1fcd2b13387267a627"
       }
     },
     {
@@ -85,10 +88,13 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v2",
+        "algorithm": "scholion-called-alleles-v3",
+        "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
-          "unresolved_rows": 0
+          "unresolved_rows": 0,
+          "pgs_id": "PGS001901",
+          "review_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
         },
         "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
         "model_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
@@ -112,7 +118,7 @@
       "weight_mass_coverage": 0.87,
       "percentile_reliable": true,
       "effect_size": "supportive",
-      "pgs_id": "PGS000330",
+      "pgs_id": "PGS004797",
       "reliable": true,
       "source": "demo",
       "validity_note": null,
@@ -130,10 +136,13 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v2",
+        "algorithm": "scholion-called-alleles-v3",
+        "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
-          "unresolved_rows": 0
+          "unresolved_rows": 0,
+          "pgs_id": "PGS004797",
+          "review_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
         },
         "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
         "model_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
@@ -144,7 +153,7 @@
         "checked": true,
         "quality": "passed",
         "source": "synthetic demo, not a population measurement",
-        "snapshot_sha256": "53729ba8f385b907b7c43cf626c16128f363f244279554163e20af51d907689e"
+        "snapshot_sha256": "e206657f2f06df70f9c36d083432b52c874b6f1aaacd4510e607d9d1f2b5e183"
       }
     },
     {
@@ -157,7 +166,7 @@
       "weight_mass_coverage": 0.89,
       "percentile_reliable": true,
       "effect_size": "supportive",
-      "pgs_id": "PGS000015",
+      "pgs_id": "PGS001273",
       "reliable": true,
       "source": "demo",
       "validity_note": null,
@@ -175,10 +184,13 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v2",
+        "algorithm": "scholion-called-alleles-v3",
+        "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
-          "unresolved_rows": 0
+          "unresolved_rows": 0,
+          "pgs_id": "PGS001273",
+          "review_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
         },
         "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
         "model_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
@@ -189,7 +201,7 @@
         "checked": true,
         "quality": "passed",
         "source": "synthetic demo, not a population measurement",
-        "snapshot_sha256": "63574bd1f4d6ee8786ab77926863fcf030736eeb78de5189a5c9d5283319b99a"
+        "snapshot_sha256": "ec812a35c9123bb9a1d9668c5c31026dc75257d5050bd69b4749aafc5f8809ea"
       }
     },
     {
@@ -220,10 +232,13 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v2",
+        "algorithm": "scholion-called-alleles-v3",
+        "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
-          "unresolved_rows": 0
+          "unresolved_rows": 0,
+          "pgs_id": "PGS002102",
+          "review_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
         },
         "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
         "model_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
@@ -247,7 +262,7 @@
       "weight_mass_coverage": 0.91,
       "percentile_reliable": true,
       "effect_size": "clinical",
-      "pgs_id": "PGS000804",
+      "pgs_id": "PGS000031",
       "reliable": true,
       "source": "demo",
       "validity_note": null,
@@ -265,10 +280,13 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v2",
+        "algorithm": "scholion-called-alleles-v3",
+        "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
-          "unresolved_rows": 0
+          "unresolved_rows": 0,
+          "pgs_id": "PGS000031",
+          "review_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
         },
         "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
         "model_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
@@ -279,7 +297,7 @@
         "checked": true,
         "quality": "passed",
         "source": "synthetic demo, not a population measurement",
-        "snapshot_sha256": "e482215827d9376e25bd1b068a7275f48029daedc1da27817133efa16d36a0fb"
+        "snapshot_sha256": "0b1dec55d132cfa9cc9c29fa387021feed52a9d4767c407bfe8f7b4401a8f6fd"
       }
     },
     {
@@ -292,7 +310,7 @@
       "weight_mass_coverage": 0.92,
       "percentile_reliable": true,
       "effect_size": "clinical",
-      "pgs_id": "PGS000018",
+      "pgs_id": "PGS000010",
       "reliable": true,
       "source": "demo",
       "validity_note": null,
@@ -310,10 +328,13 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v2",
+        "algorithm": "scholion-called-alleles-v3",
+        "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
-          "unresolved_rows": 0
+          "unresolved_rows": 0,
+          "pgs_id": "PGS000010",
+          "review_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
         },
         "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
         "model_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
@@ -324,7 +345,7 @@
         "checked": true,
         "quality": "passed",
         "source": "synthetic demo, not a population measurement",
-        "snapshot_sha256": "03625e26a2a4178f31d2fb0efddff15efe886bdc71fae2701d0ace179a72f36b"
+        "snapshot_sha256": "24753373f36e041e72e1fedcf0dbd613e2376e95e899791784e8ac303b50d2dd"
       }
     },
     {
@@ -337,7 +358,7 @@
       "weight_mass_coverage": 0.93,
       "percentile_reliable": true,
       "effect_size": "supportive",
-      "pgs_id": "PGS000841",
+      "pgs_id": "PGS000034",
       "reliable": true,
       "source": "demo",
       "validity_note": null,
@@ -355,10 +376,13 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v2",
+        "algorithm": "scholion-called-alleles-v3",
+        "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
-          "unresolved_rows": 0
+          "unresolved_rows": 0,
+          "pgs_id": "PGS000034",
+          "review_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
         },
         "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
         "model_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
@@ -369,7 +393,7 @@
         "checked": true,
         "quality": "passed",
         "source": "synthetic demo, not a population measurement",
-        "snapshot_sha256": "34fc5bea03a1b45202b9cdb19a83e0c70d23d7e8e5fc01a093536d30ca0d7f05"
+        "snapshot_sha256": "4d9188536b6b93576f205012e6ae42c1d8c6236e28e876349b059e21750fe749"
       }
     },
     {
@@ -382,7 +406,7 @@
       "weight_mass_coverage": 0.88,
       "percentile_reliable": true,
       "effect_size": "supportive",
-      "pgs_id": "PGS001902",
+      "pgs_id": "PGS005270",
       "reliable": true,
       "source": "demo",
       "validity_note": null,
@@ -400,10 +424,13 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v2",
+        "algorithm": "scholion-called-alleles-v3",
+        "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
-          "unresolved_rows": 0
+          "unresolved_rows": 0,
+          "pgs_id": "PGS005270",
+          "review_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
         },
         "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
         "model_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
@@ -414,7 +441,7 @@
         "checked": true,
         "quality": "passed",
         "source": "synthetic demo, not a population measurement",
-        "snapshot_sha256": "f8b35bc74676816b6ea90339c2913a4e238af3b407cf3e169a0f8e183e60ae9f"
+        "snapshot_sha256": "806000b33b005c8ba96831aa3700cd9afe5cd20f680a13b202697fda22a624ff"
       }
     },
     {
@@ -445,10 +472,13 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v2",
+        "algorithm": "scholion-called-alleles-v3",
+        "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
-          "unresolved_rows": 0
+          "unresolved_rows": 0,
+          "pgs_id": "PGS000004",
+          "review_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
         },
         "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
         "model_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
@@ -493,10 +523,13 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v2",
+        "algorithm": "scholion-called-alleles-v3",
+        "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
-          "unresolved_rows": 0
+          "unresolved_rows": 0,
+          "pgs_id": "PGS002091",
+          "review_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
         },
         "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
         "model_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
@@ -541,10 +574,13 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v2",
+        "algorithm": "scholion-called-alleles-v3",
+        "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
-          "unresolved_rows": 0
+          "unresolved_rows": 0,
+          "pgs_id": "PGS002080",
+          "review_signature": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
         },
         "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
         "model_sha256": "1111111111111111111111111111111111111111111111111111111111111111",

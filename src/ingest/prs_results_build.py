@@ -44,48 +44,15 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 from scholion.pgs_validation import validate  # noqa: E402
+from scholion.pgs_results import build_row  # noqa: E402
 from scholion import core  # noqa: E402
 
 RESULTS = core.profile_dir() / "prs_results.json"
 REGISTRY = ROOT / "src" / "scholion" / "knowledge" / "prs_models.json"
-KEEP = ("percentile", "quality_label", "match_rate", "weight_mass_coverage",
-        "percentile_reliable", "effect_size",
-        # The model's own discrimination, as the server estimates it — the one
-        # informativeness figure on a common scale for a disease trait (task 132).
-        "auroc_estimate")
-KEEP += ("score", "percentile_method", "percentile_caveat", "reference_panel",
-         "reference_panel_ancestry", "reference_mean", "reference_std", "z_score",
-         "reference_validation", "genome_build", "detected_genome_build", "build_mismatch",
-         "model_original_build", "model_harmonized_build", "model_format_version",
-         "diagnostic_percentile", "diagnostic_validity_note", "calibration_error",
-         "scoring_validation", "sidecar_diagnostic_score", "variants_total", "variants_matched",
-         "weight_mass_total", "weight_mass_matched")
-#: What travels from the report's per-trait `models` block into the stored row:
-#: how many candidates there were, how many were scored and by what rule the
-#: rest were not, and the spread of the percentile across the scored models.
-#: The spread is the stability figure a bare percentile lacks (tasks 131b, 132).
-MODELS_KEEP = ("validated", "candidates", "scored", "not_scored", "not_scored_rule",
-               "pgs_ids", "percentiles", "spread_pp")
 
 
 def _num(x):
     return x if isinstance(x, (int, float)) else None
-
-
-def _chosen(t):
-    ch = t.get("chosen")
-    if t.get("status") == "ok_fallback":
-        fb = t.get("fallback") or {}
-        ch = fb.get("result") or fb.get("chosen")
-    return ch or {}
-
-
-def _pgs_id(row):
-    for k in ("pgs_id", "id", "score_id"):
-        v = row.get(k)
-        if isinstance(v, str) and v.startswith("PGS"):
-            return v
-    return None
 
 
 def _record_candidate(pin, row, today):
@@ -106,31 +73,6 @@ def _record_candidate(pin, row, today):
     c["match_rate"] = row.get("match_rate")
     c["has_percentile"] = _num(row.get("percentile")) is not None
     c["percentile_reliable"] = row.get("percentile_reliable")
-
-
-def build_row(t, today):
-    ch = _chosen(t)
-    row = {"label": t.get("label"), "category": t.get("category"), "term": t.get("term")}
-    for k in KEEP:
-        if k in ch:
-            row[k] = ch[k]
-    if isinstance(t.get("models"), dict):
-        row["models"] = {k: t["models"].get(k) for k in MODELS_KEEP}
-    row["pgs_id"] = _pgs_id(ch)
-    p, mr = _num(row.get("percentile")), _num(row.get("match_rate"))
-    problems = []
-    if t.get("status") not in ("ok", "ok_fallback"):
-        problems.append(f"status={t.get('status')}")
-    if p is None:
-        problems.append("no percentile (the model has no reference distribution)")
-    if mr is not None and mr > 1.0001:
-        problems.append("coverage >1 — positions double-counted in the input VCF")
-    row = validate(row)
-    row["reliable"] = not problems and row["reliable"]
-    if problems:
-        row["integrity_note"] = "; ".join(problems)
-    row["source"] = f"rebuild-{today}"
-    return row, row["reliable"]
 
 
 def main(argv):

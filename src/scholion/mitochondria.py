@@ -53,6 +53,9 @@ class Refused(ValueError):
 
 
 def _index(path: Path) -> Path | None:
+    if path.suffix.lower() == ".cram":
+        from .cram import indexes
+        return next((p for p in indexes(path) if p.is_file()), None)
     return next((p for p in (Path(str(path) + ".bai"), path.with_suffix(".bai"),
                              Path(str(path) + ".csi"), path.with_suffix(".csi")) if p.is_file()), None)
 
@@ -69,7 +72,7 @@ def _alignment() -> tuple[Path | None, Path | None]:
         path = Path(chosen).expanduser() if chosen else None
     else:
         path = gene_region.bam_path()
-    if not path or path.suffix.lower() != ".bam" or not path.is_file():
+    if not path or path.suffix.lower() not in (".bam", ".cram") or not path.is_file():
         return None, None
     return path, _index(path)
 
@@ -89,7 +92,22 @@ def _tools() -> tuple[Path, dict[str, str], list[str]]:
 
 
 def _status(path: Path | None, index: Path | None, missing: list[str]) -> str:
-    return "needs_bam" if not path else "needs_index" if not index else "needs_tools" if missing else "ready"
+    if path is None:
+        return "needs_bam"
+    if index is None:
+        return "needs_index"
+    if path.suffix.lower() == ".cram" and gene_region.reference_path() is None:
+        return "needs_reference"
+    return "needs_tools" if missing else "ready"
+
+
+def _source_witness(path: Path, index: Path) -> list[str]:
+    witness = [_witness(path), _witness(index)]
+    if path.suffix.lower() == ".cram":
+        reference = gene_region.reference_path()
+        if reference is not None:
+            witness.extend((_witness(reference), _witness(Path(str(reference) + ".fai"))))
+    return witness
 
 
 @lru_cache(maxsize=128)
@@ -165,7 +183,7 @@ def report() -> dict[str, Any]:
     reasons = []
     try:
         if result:
-            if not bam or not index or saved.get("source") != [_witness(bam), _witness(index)]:
+            if not bam or not index or saved.get("source") != _source_witness(bam, index):
                 reasons.append("source")
             if saved.get("method") != _method(folder):
                 reasons.append("method")
@@ -255,11 +273,13 @@ def _reference_bases(folder: Path) -> str:
     return reference
 
 
-def _reference(folder: Path, bam: Path, work: Path) -> tuple[str, str, str]:
+def _reference(folder: Path, bam: Path, work: Path, fasta: Path | None = None) -> tuple[str, str, str]:
     import pysam
 
     reference = _reference_bases(folder)
-    with pysam.AlignmentFile(str(bam), "rb", require_index=True) as alignment:
+    mode = "rc" if fasta else "rb"
+    options = {"reference_filename": str(fasta)} if fasta else {}
+    with pysam.AlignmentFile(str(bam), mode, require_index=True, **options) as alignment:
         header = alignment.header.to_dict()
         sequences = header.get("SQ", [])
         matching = [item for item in sequences if item["SN"].upper() in _CONTIGS]
@@ -461,7 +481,7 @@ def _save(result: dict[str, Any], folder: Path) -> None:
     with core.profile_write_lock():
         _progress("saving")
         bam, index = _alignment()
-        if not bam or not index or result["source"] != [_witness(bam), _witness(index)]:
+        if not bam or not index or result["source"] != _source_witness(bam, index):
             raise Refused("source_changed")
         if result["method"] != _method(folder) or result["annotation_source"] != _annotation():
             raise Refused("source_changed")
@@ -504,14 +524,19 @@ def _analyze() -> dict[str, Any]:
         return report()
     java, samtools = commands["java"], commands["samtools"]
     try:
-        witness = [_witness(bam), _witness(index)]
+        fasta = gene_region.reference_path() if bam.suffix.lower() == ".cram" else None
+        if bam.suffix.lower() == ".cram" and fasta is None:
+            raise Refused("needs_reference")
+        witness = _source_witness(bam, index)
         method, annotation = _method(folder), _annotation()
         with tempfile.TemporaryDirectory(prefix="scholion-mtdna-") as name:
             work = Path(name)
             _progress("reference")
-            contig, reference, verification = _reference(folder, bam, work)
+            contig, reference, verification = (_reference(folder, bam, work, fasta) if fasta
+                                                else _reference(folder, bam, work))
             _progress("extract")
-            _run([samtools, "view", "-b", "-o", "chrM.bam", str(bam.resolve()), contig], work)
+            reference_args = ["-T", str(fasta.resolve())] if fasta else []
+            _run([samtools, "view", "-b", *reference_args, "-o", "chrM.bam", str(bam.resolve()), contig], work)
             _run([samtools, "index", "chrM.bam"], work)
             _progress("variants")
             _run([java, "-Xmx1g", "-jar", str(folder / "mutserve.jar"), "call", "--reference", "rCRS.fa",

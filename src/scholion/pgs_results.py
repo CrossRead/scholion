@@ -6,7 +6,7 @@ import shutil
 from datetime import datetime, date
 
 from . import core, store, __version__
-from .pgs_validation import orientation_unresolved, validate
+from .pgs_validation import model_matches_outcome, orientation_unresolved, saved_percentile_snapshot, scoring_verified, validate
 
 KEEP: tuple[str, ...] = ("percentile", "quality_label", "match_rate", "weight_mass_coverage",
         "percentile_reliable", "effect_size",
@@ -14,6 +14,7 @@ KEEP: tuple[str, ...] = ("percentile", "quality_label", "match_rate", "weight_ma
         # informativeness figure on a common scale for a disease trait (task 132).
         "auroc_estimate")
 KEEP += ("score", "percentile_method", "percentile_caveat", "reference_panel",
+         "model_trait_id",
          "reference_panel_ancestry", "reference_mean", "reference_std", "z_score",
          "reference_validation", "genome_build", "detected_genome_build", "build_mismatch",
          "model_original_build", "model_harmonized_build", "model_format_version",
@@ -25,7 +26,7 @@ KEEP += ("score", "percentile_method", "percentile_caveat", "reference_panel",
 #: rest were not, and the spread of the percentile across the scored models.
 #: The spread is the stability figure a bare percentile lacks (tasks 131b, 132).
 MODELS_KEEP = ("validated", "candidates", "scored", "not_scored", "not_scored_rule",
-               "pgs_ids", "percentiles", "spread_pp")
+               "pgs_ids", "percentiles", "spread_pp", "comparison_rows")
 
 
 def _num(x):
@@ -57,11 +58,13 @@ def build_row(t, today):
     if isinstance(t.get("models"), dict):
         row["models"] = {k: t["models"].get(k) for k in MODELS_KEEP}
     row["pgs_id"] = _pgs_id(ch)
+    if isinstance(t.get("alternative_attempts"), dict):
+        row["alternative_attempts"] = t["alternative_attempts"]
     p, mr = _num(row.get("percentile")), _num(row.get("match_rate"))
     problems = []
     if t.get("status") not in ("ok", "ok_fallback"):
         problems.append(f"status={t.get('status')}")
-    if p is None:
+    if p is None and not orientation_unresolved(row):
         problems.append("no percentile (the model has no reference distribution)")
     if mr is not None and mr > 1.0001:
         problems.append("coverage >1 — positions double-counted in the input VCF")
@@ -85,6 +88,24 @@ def _orientation_only(row):
             and counts.get("unsupported_weight", 0) == 0
             and all(isinstance(witness.get(k), str) and len(witness[k]) == 64
                     for k in ("input_sha256", "model_sha256")))
+
+
+def _checked_alternative(candidate, primary, pin, population):
+    from .prs import alternative_models
+    pid = candidate.get("pgs_id")
+    if not isinstance(primary, dict) or not isinstance(pid, str):
+        return False
+    concept = alternative_models(pin, population).get(pid)
+    evidence = candidate.get("scoring_validation") or {}
+    original = primary.get("scoring_validation") or {}
+    build = candidate.get("genome_build")
+    return (bool(concept) and model_matches_outcome(candidate, concept)
+            and primary.get("pgs_id") == pin.get("pgs_id")
+            and evidence.get("input_sha256") == original.get("input_sha256")
+            and evidence.get("input_vcf") == original.get("input_vcf")
+            and original.get("genome_build") == build
+            and validate(candidate, expected_build=build, expected_ancestry=population)["reliable"]
+            and not validate(primary, expected_build=build, expected_ancestry=population)["reliable"])
 
 
 def merge(raw, old, pins):
@@ -112,17 +133,39 @@ def merge(raw, old, pins):
         seen.add(term)
         row, _ = build_row(t, today)
         pin = pins.get(term) or {}
-        witness = row.get("scoring_validation") or {}
         if t.get("status") not in ("ok", "ok_fallback"):
             failures.append(f"{term}: calculation status {t.get('status')}")
         elif not row.get("pgs_id"):
             failures.append(f"{term}: missing score ID")
         elif pin.get("pgs_id") != row["pgs_id"]:
-            failures.append(f"{term}: score ID differs from the pin")
-        elif not isinstance(witness, dict) or (witness.get("checked") is not True and not _orientation_only(row)):
+            primary = t.get("primary_model")
+            if (t.get("selection") != "reviewed_alternative"
+                    or not _checked_alternative(row, primary, pin, raw.get("superpopulation"))):
+                failures.append(f"{term}: score ID differs from the pin or its reviewed alternatives")
+            else:
+                row["model_selection"] = "reviewed_alternative"
+                row["primary_model"] = {k: primary[k] for k in ("pgs_id", *KEEP) if k in primary}
+        elif pin.get("trait_id") and not model_matches_outcome(row, pin["trait_id"]):
+            failures.append(f"{term}: model outcome differs from the reviewed phenotype")
+        elif not scoring_verified(row) and not _orientation_only(row):
             failures.append(f"{term}: unverified scoring calculation")
         if term in previous:
-            row["previous_result"] = {k: v for k, v in previous[term].items() if k != "previous_result"}
+            before = previous[term]
+            row["previous_result"] = {k: v for k, v in before.items() if k != "previous_result"}
+            snapshot = saved_percentile_snapshot(before)
+            if snapshot == saved_percentile_snapshot(row):
+                snapshot = None
+            history = snapshot or before.get("historical_percentile")
+            if not history and isinstance(before.get("previous_result"), dict):
+                history = saved_percentile_snapshot(before["previous_result"])
+            if history:
+                row["historical_percentile"] = history
+            earlier = before.get("pgs_id")
+            if earlier == row["pgs_id"]:
+                historical_model = history.get("pgs_id") if isinstance(history, dict) else None
+                earlier = before.get("model_changed_from") or historical_model
+            if earlier and earlier != row["pgs_id"] and (row.get("model_selection") or before.get("model_selection")):
+                row["model_changed_from"] = earlier
         merged[term] = row
     if failures:
         raise ValueError("Incomplete or unpinned PGS calculation: " + "; ".join(failures))
@@ -161,4 +204,5 @@ def save(raw, pins, stop=None):
         core.reset_cache()
         return {"ok": True, "status": "written", "path": str(path),
                 "backup": str(backup) if backup else None,
+                "using_alternative": sum(t.get("model_selection") == "reviewed_alternative" for t in document["traits"]),
                 "rows": len(document["traits"]), "reliable": document["_meta"]["reliable_count"]}

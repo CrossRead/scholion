@@ -82,6 +82,31 @@ class TestMitochondrialAnalysis(_Live):
         with mock.patch.object(mt, "_alignment", return_value=(self.bam, None)):
             self.assertEqual("needs_index", mt.report()["status"])
 
+    def test_cram_extraction_uses_the_connected_fasta_and_the_result_tracks_it(self):
+        alignment = self.bam.with_suffix(".cram")
+        index = alignment.with_suffix(".cram.crai")
+        fasta = alignment.with_suffix(".fa")
+        for path in (alignment, index, fasta, fasta.with_suffix(".fa.fai")):
+            path.write_bytes(b"synthetic inputs")
+        with mock.patch.object(mt, "_alignment", return_value=(alignment, index)), \
+                mock.patch.object(mt.gene_region, "reference_path", return_value=None):
+            self.assertEqual("needs_reference", mt.report()["status"])
+        with mock.patch.object(mt, "_alignment", return_value=(alignment, index)), \
+                mock.patch.object(mt.gene_region, "reference_path", return_value=fasta), \
+                mock.patch.object(mt, "_reference", return_value=("chrM", "A" * mt.LENGTH, "md5")) as reference, \
+                mock.patch.object(mt, "_run") as run, \
+                mock.patch.object(mt, "_confirmed", return_value=set()), \
+                mock.patch.object(mt, "_summarize", return_value=([], {}, [], [])), \
+                mock.patch.object(mt, "_haplogroup", return_value={"status": "unassigned"}), \
+                mock.patch.object(mt, "_clinvar", return_value={"status": "unavailable"}):
+            result = mt._analyze()
+            self.assertEqual("analyzed", result["status"])
+            self.assertEqual(fasta, reference.call_args.args[-1])
+            self.assertIn(str(fasta.resolve()), run.call_args_list[0].args[0])
+            self.assertTrue(result["current"])
+            fasta.write_bytes(b"changed reference")
+            self.assertFalse(mt.report()["current"])
+
     def test_running_tool_can_be_stopped_from_another_request(self):
         self.result.write_bytes(b'{"schema":1,"variants":[]}')
         before = self.result.read_bytes()

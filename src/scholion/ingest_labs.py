@@ -14,6 +14,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import hashlib
 import re
 import unicodedata
 import shutil
@@ -27,6 +28,10 @@ from .reference_tables import printed_context
 from .lab_observations import parse_observations
 
 _NUM = r"\d+(?:[.,]\d+)?"
+_CHALLENGE_HEADING = re.compile(r"глюкозотолерантн\w* тест|oral glucose tolerance test", re.I)
+_POST_LOAD = re.compile(r"после нагрузк\w*|post[- ](?:load|challenge)|after (?:the )?(?:glucose )?load", re.I)
+_CORTISOL_RESULT = re.compile(r"\b(?:кортизол|cortisol)\s+" + _NUM + r"\s+(?:нмоль/л|nmol/l)\s*$", re.I)
+_CORTISOL_PERIOD = re.compile(r"(?<!\w)(до|после)\s+полудня\s*:\s*" + _NUM + r"\s*[-–—]\s*" + _NUM + r"\s*$", re.I)
 # A «clean» number: not part of a word on either side, and never cut short.
 #
 # The lookahead used to forbid a LETTER after the number, and the regex engine
@@ -636,8 +641,17 @@ def _load_manifest() -> Dict[str, float]:
     return core.read_ingest_manifest("labs")
 
 
-def _save_manifest(d: Dict[str, float], previous: Optional[Dict[str, float]] = None) -> None:
-    core.write_ingest_manifest("labs", d, previous)
+def _save_manifest(d: Dict[str, float], previous: Optional[Dict[str, float]] = None,
+                   content: Optional[Dict[str, str]] = None) -> None:
+    core.write_ingest_manifest("labs", d, previous, content)
+
+
+def _content_hash(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def _manifest_moved(loader: str) -> Optional[Dict[str, Any]]:
@@ -1155,8 +1169,11 @@ def _logical_result_lines(text: str) -> List[str]:
                        continuation.startswith("плотности"))
             hs_crp = ("реактивный белок" in low
                       and continuation.startswith(("ультрачувствитель", "высокочувствитель")))
-            if renal or non_hdl or hs_crp:
-                line = " ".join(lines[i:i + 3])
+            thyroid_antibodies = ("антитела к тиреоидной" in low
+                                  and continuation.startswith("пероксидазе")
+                                  and _VALUE_LINE.match(lines[i + 1]))
+            if renal or non_hdl or hs_crp or thyroid_antibodies:
+                line = " ".join((lines[i], lines[i + 2], lines[i + 1]) if thyroid_antibodies else lines[i:i + 3])
                 if renal:
                     label = re.sub(r"\s*мл/мин/1[.,]73\s*$", "", lines[i])
                     method = re.sub(r"\s*кв\.м\.\s*$", "", lines[i + 2])
@@ -1292,6 +1309,33 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
         # does not apply and would give garbage («10» out of «10^6»), so the branch returns.
         return date, _parse_dysb(text, markers)
     lines = _logical_result_lines(text)
+    challenge_phases = set()
+    for line in lines:
+        if _CHALLENGE_HEADING.search(line):
+            challenge_phases.add("post" if _POST_LOAD.search(line) else "unspecified")
+    document_post_load = challenge_phases == {"post"}
+    # Some extracted reports put the cortisol interval column before its row.
+    # Move explicit time-of-day rows only when the next result is cortisol.
+    for i in range(len(lines) - 1, -1, -1):
+        heading = re.match(r"\s*(?:кортизол|cortisol)\b", lines[i], re.I)
+        if not heading:
+            # The reader can flatten two printed columns into the same text line.
+            # Move a complete morning/afternoon block under the right-hand cortisol
+            # result, retaining the left-hand measurements on all three lines.
+            cortisol = _CORTISOL_RESULT.search(lines[i])
+            following = lines[i + 1:i + 3]
+            periods = [m for line in following if (m := _CORTISOL_PERIOD.search(line))]
+            if (cortisol and _RANGE.search(lines[i][:cortisol.start()])
+                    and len({p.group(1).lower() for p in periods}) == 2):
+                left_column = [line[:p.start()].rstrip() for line, p in zip(following, periods)]
+                lines[i:i + 3] = [lines[i][:cortisol.start()].rstrip(), cortisol.group(),
+                                  *(p.group() for p in periods), *(line for line in left_column if line)]
+            continue
+        j = i
+        while j and re.match(r"\s*(?:до|после)\s+полудня\s*:", lines[j - 1], re.I):
+            j -= 1
+        if j != i:
+            lines[j:i + 1] = [lines[i], *lines[j:i]]
     found: Dict[str, Any] = {}
 
     def _wrapped_tail(i: int) -> str:
@@ -1402,18 +1446,28 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
         if not any(c.isalpha() for c in ln):
             continue
         low = ln.lower()
+        if _CHALLENGE_HEADING.search(low):
+            continue
+        post_load = bool(_POST_LOAD.search(low)) or (document_post_load and not
+                     re.search(r"до нагрузк\w*|натощак|fasting|pre[- ]load", low))
         # 1) for every key — the LONGEST matching name and ALL of its occurrences
         hits = {}
         for key, spec in markers.items():
             if key in found:
                 continue
+            if key in {"glucose", "insulin", "glucose_post_load", "insulin_post_load"}:
+                if key.endswith("_post_load") != post_load:
+                    continue
             row_required = core.marker_rules(spec, "row_require")
             if row_required and not any(_name_key(x) in _name_key(low) for x in row_required):
                 continue
             if any(_name_key(x) in _name_key(low) for x in core.marker_rules(spec, "exclude")):
                 continue
             best = None
-            for syn in core.marker_rules(spec, "names"):
+            names = core.marker_rules(spec, "names")
+            if key in {"glucose_post_load", "insulin_post_load"}:
+                names.extend(core.marker_rules(markers.get(key.removesuffix("_post_load"), {}), "names"))
+            for syn in names:
                 pos = _occ(low, syn)
                 if pos and (best is None or len(syn) > best[0]):
                     best = (len(syn), syn, pos)
@@ -1547,6 +1601,7 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
             nm, tail, fac, from_unit = got
             rl = rh = None
             rest = _AGERANGE.sub(lambda mm: " " * (mm.end() - mm.start()), tail)[nm.end():]
+            rest = re.sub(r"\(\s*\d{1,2}[.:]\d{2}\s*[-–—]\s*\d{1,2}[.:]\d{2}\s*\)", "", rest)
             sp = _range_span(rest)                      # the range is SOUGHT after the value
             if sp:
                 rl, rh = sp[2] * fac, sp[3] * fac
@@ -1646,6 +1701,8 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
                     break
                 following.append(reference_line)
             context = printed_context(rest, following, date or "", _to_float(nm.group(1)), censored=cens)
+            if context.get("reference_kind") == "conditional" and sp:
+                context = {}
             if context:
                 selected = context.pop("selected_range", None)
                 if selected and from_unit:
@@ -1971,6 +2028,9 @@ def _carry_store_flags(out: Dict[str, Any], key: str, date: str, r: Dict[str, An
     if r.get("replaced"):
         out.setdefault("same_day_replaced", []).append(
             {"marker": key, "date": r.get("date") or date, "replaced": r["replaced"]})
+    if r.get("manual_retained"):
+        out.setdefault("manual_retained", []).append(
+            {"marker": key, "date": r["date"], "disagrees": r["disagrees"]})
 
 
 def _inputs(folder: str) -> Dict[str, Any]:
@@ -2051,6 +2111,8 @@ def ingest(folder: str, force: bool = False,
     moved = _manifest_moved("labs")
     manifest = _load_manifest()
     manifest_before = dict(manifest)
+    content = {k: v for k, v in core.read_ingest_content("labs").items() if k in manifest}
+    paths_by_hash = {v: k for k, v in content.items()}
     out: Dict[str, Any] = {
            "ok": True, "engine": ex, "files_seen": len(files), "files_processed": 0,
            "observations_added": 0, "observation_conflicts": [],
@@ -2094,7 +2156,24 @@ def ingest(folder: str, force: bool = False,
             out.setdefault("errors", []).append(f.name)
             continue
         rk, known = core.manifest_lookup(manifest, f)
+        try:
+            digest = content[rk] if known == mt and rk in content else _content_hash(f)
+        except OSError:
+            digest = None
+        prior = paths_by_hash.get(digest) if digest else None
+        if not force and digest and prior and prior != rk and prior in manifest and not Path(prior).exists():
+            manifest.pop(prior)
+            content.pop(prior, None)
+            manifest[rk] = mt
+            content[rk] = digest
+            paths_by_hash[digest] = rk
+            out.setdefault("moved_files", []).append({"file": f.name})
+            out["skipped"] += 1
+            continue
         if not force and known == mt:
+            if digest:
+                content[rk] = digest
+                paths_by_hash[digest] = rk
             out["skipped"] += 1
             continue
         if f.suffix.lower() == ".pdf" and not ex:
@@ -2136,6 +2215,7 @@ def ingest(folder: str, force: bool = False,
                 for row in result.get("refused") or []:
                     out["not_ingested"].append({"file": f.name, "reason": "point_refused",
                                                 "detail": row.get("reason"), "label": row.get("label")})
+                out.setdefault("manual_retained", []).extend(result.get("manual_retained") or [])
                 if not result.get("refused"):
                     manifest[rk] = mt
                 continue
@@ -2166,9 +2246,10 @@ def ingest(folder: str, force: bool = False,
                                                 censored=pt.get("censored"),
                                                 # A delimited export dates every ROW,
                                                 # and that column is the draw.
-                                                date_source="form", subject="owner")
+                                                date_source="form", subject="owner", from_import=True)
                         if r.get("ok"):
-                            added_here.append(pt["key"])
+                            if not r.get("manual_retained"):
+                                added_here.append(pt["key"])
                             _carry_store_flags(out, pt["key"], pt["date"], r)
                         else:
                             out["not_ingested"].append({"file": f.name, "reason": r.get("reason") or "point_refused",
@@ -2377,10 +2458,13 @@ def ingest(folder: str, force: bool = False,
                     r = store.add_lab_point(key, stamp, v["value"], name=name, unit=v.get("unit") or spec.get("unit"),
                                             ref_low=rl, ref_high=rh, direction=spec.get("direction"),
                                             censored=v.get("censored"),
-                                            date_source=date_src, subject="owner", reference_context={**v,
+                                            date_source=date_src, subject="owner", from_import=True, reference_context={**v,
                                                 "ingest_method": {"path": rk, "mtime": mt, "priority": prio,
                                                 **({"section": document["section"]} if document.get("section") else {})}})
                     if r.get("ok"):
+                        if r.get("manual_retained"):
+                            _carry_store_flags(out, key, stamp, r)
+                            continue
                         seen_pt[(key, stamp)] = (v["value"], f.name, prio, stamp)
                         if same_day is None or mixed_stamp:
                             seen_pt[(key, day)] = (v["value"], f.name, prio, stamp)
@@ -2418,7 +2502,10 @@ def ingest(folder: str, force: bool = False,
         finally:
             # A host may kill this invocation before the whole folder finishes.
             # Every completed file is checkpointed; failed files stay retryable.
-            _save_manifest(manifest, manifest_before)
-    _save_manifest(manifest, manifest_before)
+            if digest and manifest.get(rk) == mt:
+                content[rk] = digest
+                paths_by_hash[digest] = rk
+            _save_manifest(manifest, manifest_before, content)
+    _save_manifest(manifest, manifest_before, content)
     core.reset_cache()
     return out

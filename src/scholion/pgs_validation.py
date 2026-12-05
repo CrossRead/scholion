@@ -11,6 +11,14 @@ import json
 import math
 from typing import Any
 
+from .pgs_orientation import ALGORITHM, PREVIOUS, ModelOrientation
+
+
+def model_matches_outcome(row: dict, expected: str) -> bool:
+    """Compare the outcome declared in the exact scoring file with its review."""
+    reported = row.get("model_trait_id")
+    return isinstance(reported, str) and reported.replace(":", "_") == expected
+
 
 def number(value: Any) -> float | None:
     if isinstance(value, (int, float)) and not isinstance(value, bool):
@@ -39,37 +47,121 @@ def percentile_label(value: Any) -> str:
     return "P" + f"{p:.2f}".rstrip("0").rstrip(".")
 
 
-def scoring_verified(row: dict) -> bool:
-    """Whether a stored score carries the corrected called-allele witness."""
+def saved_percentile_snapshot(row: dict) -> dict | None:
+    value = number(row.get("percentile"))
+    if value is None:
+        value = number(row.get("diagnostic_percentile"))
+    if value is None or not 0 <= value <= 100 or not row.get("pgs_id"):
+        return None
+    return {"percentile": value, "pgs_id": row["pgs_id"]}
+
+
+def history_note(row: dict) -> str | None:
+    """Keep an earlier displayed number visible when the current answer changes."""
+    from .i18n import t
+    earlier = row.get("historical_percentile") or row.get("previous_result")
+    if not isinstance(earlier, dict):
+        return None
+    saved = saved_percentile_snapshot(earlier)
+    if saved is None:
+        return None
+    value, model = saved["percentile"], saved["pgs_id"]
+    same_model = model == row.get("pgs_id")
+    if same_model and value in (row.get("percentile"), (row.get("saved_result") or {}).get("value")):
+        return None
+    key = ("prs.history.withheld" if not row.get("reliable") else
+           "prs.history.same_model" if same_model else "prs.history.different_model")
+    return t(key, value=percentile_label(value), model=model)
+
+
+def _current_orientation(row):
     witness = row.get("scoring_validation")
-    orientation = witness.get("allele_orientation") if isinstance(witness, dict) else None
-    return (isinstance(witness, dict) and witness.get("checked") is True
-            and witness.get("algorithm") == "scholion-called-alleles-v2"
-            and isinstance(orientation, dict) and orientation.get("unresolved_rows") == 0
-            and all(isinstance(witness.get(k), str) and len(witness[k]) == 64
-                    for k in ("input_sha256", "model_sha256")))
+    if not isinstance(witness, dict) or witness.get("algorithm") not in (ALGORITHM, PREVIOUS):
+        return None
+    orientation = witness.get("allele_orientation")
+    if (not isinstance(orientation, dict)
+            or witness.get("genome_build") not in ("GRCh37", "GRCh38")
+            or row.get("genome_build", witness["genome_build"]) != witness["genome_build"]
+            or not all(isinstance(witness.get(k), str) and len(witness[k]) == 64
+                       for k in ("input_sha256", "model_sha256"))):
+        return None
+    review = ModelOrientation(witness["model_sha256"], witness["genome_build"], row.get("pgs_id"))
+    if witness["algorithm"] == PREVIOUS:
+        # An older checked result is reusable when the exact file is still
+        # certified forward and its matched calls respected that convention.
+        counts = witness.get("counts")
+        if (not row.get("pgs_id") or orientation.get("model_forward_verified") is not True
+                or not review.whole or review.ranges or not isinstance(counts, dict)
+                or counts.get("flip", 0) or not witness.get("checked") or orientation.get("unresolved_rows") != 0):
+            return None
+    elif (orientation.get("pgs_id") != row.get("pgs_id")
+          or orientation.get("review_signature") != review.signature):
+        return None
+    unresolved = orientation.get("unresolved_rows")
+    if type(unresolved) is not int or unresolved < 0:
+        return None
+    decisions = orientation.get("decisions", {})
+    if not isinstance(decisions, dict) or any(type(n) is not int or n < 0 for n in decisions.values()):
+        return None
+    return orientation
+
+
+def scoring_verified(row: dict) -> bool:
+    """A checked calculation for this person, model, build and current evidence."""
+    orientation = _current_orientation(row)
+    return (orientation is not None and orientation["unresolved_rows"] == 0
+            and row["scoring_validation"].get("checked") is True)
 
 
 def orientation_unresolved(row: dict) -> bool:
-    """Current scoring found a source ambiguity; repeating genotyping cannot fix it."""
-    witness = row.get("scoring_validation") or {}
-    if not isinstance(witness, dict):
-        return False
-    orientation = witness.get("allele_orientation") or {}
-    if not isinstance(orientation, dict):
-        return False
-    return (witness.get("algorithm") == "scholion-called-alleles-v2"
-            and isinstance(orientation.get("unresolved_rows"), int)
-            and orientation["unresolved_rows"] > 0)
+    """An unchanged model with unresolved evidence needs source review."""
+    orientation = _current_orientation(row)
+    return orientation is not None and orientation["unresolved_rows"] > 0
 
 
 def recalculation_status(rows: list) -> dict:
-    """An update never supplies missing scoring evidence or starts a genome job."""
-    pending = sum(1 for row in rows if row.get("pgs_id") and orientation_unresolved(row))
-    count = sum(1 for row in rows if row.get("pgs_id") and not scoring_verified(row)
-                and not orientation_unresolved(row))
-    return {"required": count > 0, "traits": count, "reason": "scoring_unverified" if count else None,
-            "source_review_required": pending > 0, "source_review_traits": pending}
+    """Keep source review and a useful new computation separate for each trait."""
+    pending, refresh = [], []
+    for row in rows:
+        if not row.get("pgs_id"):
+            continue
+        orientation = _current_orientation(row)
+        if orientation and orientation["unresolved_rows"]:
+            pending.append(row)
+        elif orientation is None or row["scoring_validation"].get("checked") is not True:
+            refresh.append(row)
+    return {"required": bool(refresh), "traits": len(refresh), "reason": "scoring_unverified" if refresh else None,
+            "source_review_required": bool(pending), "source_review_traits": len(pending),
+            "affected_terms": [row["term"] for row in refresh if row.get("term")]}
+
+
+def _orientation_note(row, reasons, expected_ancestry):
+    from .i18n import t
+    orientation = row["scoring_validation"]["allele_orientation"]
+    notes = []
+    for example in orientation.get("unresolved_examples") or ():
+        copies = example.get("effect_copies_by_strand") if isinstance(example, dict) else None
+        if isinstance(copies, list) and len(copies) == 2 and copies[0] != copies[1]:
+            notes.append(t("prs.orientation.alternatives", chrom=example.get("chromosome"), pos=example.get("position"),
+                           allele=example.get("effect_allele"), forward=copies[0], reverse=copies[1]))
+            break
+    bounds = orientation.get("measured_score_bounds")
+    if isinstance(bounds, dict):
+        lo, hi = number(bounds.get("lower")), number(bounds.get("upper"))
+        if lo is not None and hi is not None and lo <= hi:
+            notes.append(t("prs.orientation.bounds", low=f"{lo:.8g}", high=f"{hi:.8g}",
+                           measured=bounds.get("measured_rows"), total=bounds.get("model_rows")))
+            # Only compare complete measured sums with a checked, population-matched scale.
+            if (type(bounds.get("model_rows")) is int and bounds["model_rows"] > 0
+                    and bounds.get("measured_rows") == bounds["model_rows"] == row.get("variants_total")
+                    and expected_ancestry and expected_ancestry == row.get("reference_panel_ancestry")
+                    and set(reasons) <= {"allele_orientation_unresolved", "percentile_missing"}
+                    and (row.get("reference_validation") or {}).get("scale_accepted") is True):
+                mean = row["reference_mean"]
+                side = "above" if lo > mean else "below" if hi < mean else "spans"
+                notes.append(t("prs.orientation." + side))
+    notes.append(t("prs.orientation.remaining", count=orientation["unresolved_rows"]))
+    return " ".join(notes)
 
 
 def validate(row: dict, *, expected_build: str | None = None,
@@ -135,6 +227,9 @@ def validate(row: dict, *, expected_build: str | None = None,
                and 0.9 <= mr <= 1.0001 and 0.9 <= wm <= 1.0001}
     out["reading"] = reading
     out["build_validation"] = {"valid": not build_reasons, "reasons": build_reasons}
+    out.pop("orientation_note", None)
+    if "allele_orientation_unresolved" in reasons:
+        out["orientation_note"] = _orientation_note(row, reasons, expected_ancestry)
     out["calibration"] = {"valid": not reasons, "method": method, "reasons": reasons}
     upstream = row.get("percentile_reliable") is True
     manually_withdrawn = row.get("reliable") is False
@@ -156,10 +251,38 @@ def validate(row: dict, *, expected_build: str | None = None,
     return out
 
 
+def model_comparison_note(row: dict, population: str | None) -> str | None:
+    """Compare ranks only for this input, the same trait, build and reference population."""
+    from .i18n import t
+    models = row.get("models")
+    alternatives = models.get("comparison_rows") if isinstance(models, dict) else None
+    if not population or not isinstance(alternatives, list):
+        return None
+    witness = row.get("scoring_validation") or {}
+    build = row.get("genome_build")
+    ranks: dict[str, float] = {}
+    for model in alternatives:
+        if (not isinstance(model, dict) or not model.get("pgs_id")
+                or (model.get("scoring_validation") or {}).get("input_sha256") != witness.get("input_sha256")
+                or not validate(model, expected_build=build, expected_ancestry=population)["reliable"]):
+            continue
+        pid, rank = model["pgs_id"], model["percentile"]
+        if pid in ranks and ranks[pid] != rank:
+            return None
+        ranks[pid] = rank
+    if len(ranks) < 2 or not min(ranks.values()) < 50 < max(ranks.values()):
+        return None
+    ordered = sorted(ranks, key=ranks.__getitem__)
+    low, high = ordered[0], ordered[-1]
+    return t("prs.comparison.opposite", low_id=low, low=percentile_label(ranks[low]),
+             high_id=high, high=percentile_label(ranks[high]), population=population)
+
+
 def retain_saved_value(row: dict, *, stale: bool = False) -> None:
     """Expose stored numbers as history, never as a confirmed population result."""
     from .i18n import t as _t
     if stale:
+        row.pop("orientation_note", None)
         if row.get("percentile") is not None:
             row["diagnostic_percentile"] = row["percentile"]
         row.update(percentile=None, reliable=False, percentile_reliable=False)
@@ -167,7 +290,7 @@ def retain_saved_value(row: dict, *, stale: bool = False) -> None:
     if saved is None and not row.get("reliable"):
         saved = number(row.get("percentile"))
     if saved is not None and 0 <= saved <= 100 and not row.get("reliable"):
-        pending_orientation = orientation_unresolved(row)
+        pending_orientation = not stale and orientation_unresolved(row)
         required = stale or (not scoring_verified(row) and not pending_orientation)
         row["saved_result"] = {"value": saved, "status": "unverified",
                                "recalculation_required": required,

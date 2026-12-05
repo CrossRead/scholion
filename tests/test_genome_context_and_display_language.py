@@ -133,7 +133,7 @@ class LipidPercentileValidity(unittest.TestCase):
     def test_unverified_percentiles_are_not_promoted_by_the_lipid_card(self):
         from scholion.format_genome import lipid_genetics_report
         for reliable, percentile in ((True, 99.9999), (False, 99.0), (False, None)):
-            row = {"pgs_id": "PGS002101", "label": "Synthetic Lp(a)", "percentile": percentile,
+            row = {"pgs_id": genomics._LPA_PGS, "label": "Synthetic Lp(a)", "percentile": percentile,
                    "reliable": reliable, "calibration_note": None if reliable else "Synthetic calibration gap",
                    "reading_note": None if reliable else "Synthetic VCF help"}
             with patch.object(genomics, "prs_findings", return_value={"categories": [{"traits": [row]}]}):
@@ -148,3 +148,8 @@ class LipidPercentileValidity(unittest.TestCase):
             else:
                 self.assertIn("Synthetic calibration gap", rendered)
                 self.assertNotIn("Synthetic Lp(a): 99", rendered)
+
+    def test_apoa1_is_not_a_lipoprotein_a_estimate(self):
+        row = {"pgs_id": "PGS002101", "label": "Apolipoprotein A1", "percentile": 98, "reliable": True}
+        with patch.object(genomics, "prs_findings", return_value={"categories": [{"traits": [row]}]}):
+            self.assertIsNone(genomics.lipid_genetics()["lpa"]["estimate"])

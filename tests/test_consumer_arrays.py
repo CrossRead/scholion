@@ -153,7 +153,7 @@ class TestTheFormatFactsFromTheRealExport(_Array):
 
 
 class TestStrandAmbiguousLociAreNamed(_Array):
-    """Eleven catalogue loci have alleles that are their own complement. If a
+    """Some catalogue loci have alleles that are their own complement. If a
     provider reported the minus strand the call would still land inside
     {ref, alt} — indistinguishable from a correct one — and DPYD and TPMT, the
     chemotherapy dosing genes, are among them.
@@ -165,12 +165,12 @@ class TestStrandAmbiguousLociAreNamed(_Array):
     """
 
     # The A/T and C/G loci of the catalogue, by hand — a strand-ambiguous
-    # position a chip cannot orient. Grew with the panels of task 199 (18.09.2026).
+    # position a chip cannot orient. The corrected rs5219 pair is T/C on GRCh38.
     EXPECTED = {"rs67376798", "rs75017182", "rs1800462",
                 "rs1799945", "rs17580", "rs12934922",
                 "rs738409", "rs1801282", "rs1801253", "rs151261408", "rs119461977",
                 "rs10830963", "rs1236009877", "rs2109505", "rs6295", "rs2470152", "rs27044",
-                "rs397514332", "rs5219", "rs594242", "rs590688", "rs7754840", "rs9939609", "rs1049793", "rs12325817", "rs121908524",
+                "rs397514332", "rs594242", "rs590688", "rs7754840", "rs9939609", "rs1049793", "rs12325817", "rs121908524",
                 "rs6318", "rs228697", "rs137852870"}
 
     def test_they_are_computed_from_the_catalogue_not_hardcoded(self):

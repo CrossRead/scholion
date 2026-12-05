@@ -255,13 +255,30 @@ class TestTheRun(_Profile):
             raise AssertionError("the tick after a stop must not return")
 
         garmin = mock.Mock(return_value={"ok": True})
-        r = recompute.run(confirm=True, since="9.0.0", text=ONLY_RUNNABLE,
-                          calls={"scholion ingest-labs": labs, "scholion ingest-garmin": garmin})
+        with mock.patch("scholion.wearables.find_export", return_value=(self.profile, "garmin")):
+            r = recompute.run(confirm=True, since="9.0.0", text=ONLY_RUNNABLE,
+                              calls={"scholion ingest-labs": labs, "scholion ingest-garmin": garmin})
         self.assertEqual("stopped", r["job"]["status"])
         self.assertEqual(["stopped", "waiting"], [s["state"] for s in r["job"]["steps"]])
         garmin.assert_not_called()
         self.assertEqual(before, (self.profile / "labs.json").read_text(encoding="utf-8"))
         self.assertFalse((self.profile / recompute.STOP).exists())
+
+    def test_garmin_step_distinguishes_whoop_only_profile_and_missing_expected_export(self):
+        self.ready_profile()
+        garmin = "scholion ingest-garmin"
+        def step_state():
+            plan = recompute.plan(since="9.0.0", text=ONLY_RUNNABLE)
+            return next(step["state"] for step in plan["steps"] if step["key"] == garmin)
+        cases = (
+            ({"_meta": {"source": "WHOOP"}, "metrics": {"Recovery": {}}}, None, "not_applicable"),
+            ({"sources": {"whoop": {}, "garmin": {}}}, None, "needs_input"),
+            ({"sources": {"whoop": {}, "garmin": {}}}, (self.profile, "garmin"), "ready"),
+        )
+        for document, export, state in cases:
+            self.write("wearable_trends.json", document)
+            with mock.patch("scholion.wearables.find_export", return_value=export):
+                self.assertEqual(state, step_state())
 
     def test_a_failed_step_stops_the_steps_after_it(self):
         self.ready_profile()

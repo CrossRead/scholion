@@ -6,7 +6,7 @@ import unittest
 from unittest import mock
 
 import support  # noqa: F401
-from scholion import genome
+from scholion import core, gene_review_table, genome
 from scholion.engine import panel_genotype
 from scholion.panel_reference import genome_context
 from tests.test_a_row_at_the_position_is_not_the_locus import _Reader, row
@@ -109,6 +109,7 @@ class TestLiteralSnpCatalogue(unittest.TestCase):
         entries = [(rs, loc) for rs,loc in genome.loci()['loci'].items()
                    if (loc.get('allele_identity') or {}).get('scope')=='literal_genotype_only']
         self.assertGreater(len(entries), 50)
+        longevity = core._read_knowledge('longevity_directions.json')['directions']
         for rs, locus in entries:
             self.assertNotIn('risk_allele', locus)
             for assembly in ('GRCh37','GRCh38'):
@@ -117,11 +118,16 @@ class TestLiteralSnpCatalogue(unittest.TestCase):
             if context['variant_status']=='described':
                 # A separately reviewed literature association remains visible;
                 # the coordinate passport still cannot provide an effect allele.
-                from scholion import core
-                reviewed=core._read_knowledge('longevity_directions.json')['directions'][rs]
-                self.assertFalse(reviewed['personal_effect_permitted'],rs)
-                self.assertTrue(reviewed['source_passport']['sources'],rs)
-                self.assertIn(context['level'],('C','D'),rs)
+                reviewed = longevity.get(rs)
+                if reviewed:
+                    self.assertFalse(reviewed['personal_effect_permitted'], rs)
+                    self.assertTrue(reviewed['source_passport']['sources'], rs)
+                    self.assertIn(context['level'], ('C', 'D'), rs)
+                else:
+                    reference = gene_review_table.reference_row(locus['gene'], rs)
+                    self.assertIsNotNone(reference, rs)
+                    self.assertIn(context['variant_source'], reference['sources'], rs)
+                    self.assertEqual(context['level'], reference['level'], rs)
 
     def test_intergenic_record_does_not_invent_a_gene_function(self):
         result = genome_context('—','rs17085007')

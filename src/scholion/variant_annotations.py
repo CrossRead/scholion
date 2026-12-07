@@ -428,13 +428,13 @@ def reference(gene: str, variant: str = "", *, offset: int = 0, limit: int = 10,
     models = model_references(gene, variant)
     if variant and kind != "experimental":
         from .scientific_review import source_refresh_status
-        for row in gene_review_table.reference_rows():
-            if row['gene'] != gene.upper() or variant not in [row['rsid'], *row.get('aliases', [])]:
-                continue
+        row = gene_review_table.reference_row(gene, variant)
+        if row:
             freshness = source_refresh_status(row['checked_on'], date.today())
             models.append({'id': 'review-table:' + row['rsid'], 'gene': row['gene'],
                 'variant_ids': [row['rsid']], 'kind': 'reviewed_study_context',
                 'effect': local_text(row['summary']), 'comparator': row['study_allele'],
+                'review_notes': gene_review_table.review_notes(row),
                 'sources': row['sources'], 'checked_on': row['checked_on'], 'level': [row['level']],
                 'freshness': freshness, 'review_required': freshness != 'current',
                 'genotypes': [], 'clinical_eligibility_upgrade': False})
@@ -534,9 +534,10 @@ def reference(gene: str, variant: str = "", *, offset: int = 0, limit: int = 10,
             "clinical_eligibility_upgrade": False}
 
 
-def lines(data: dict) -> list[str]:
+def lines(data: dict, *, include_review_notes: bool = True) -> list[str]:
     """CLI, reports and agent responses carry the same self-contained meanings."""
     from .i18n import t
+    from .gene_review_table import review_note_lines
     if not data:
         return []
     output = [t("variant_knowledge.title") + " · " + data.get("gene", "")]
@@ -571,6 +572,8 @@ def lines(data: dict) -> list[str]:
             if genotype.get("direction"):
                 output.append(t("variant_knowledge.direction") + ": " + genotype["direction"])
         output.extend(value for value in (model.get("gene_mapping_note"), model.get("comparison_design"), model.get("limitations")) if value)
+        if include_review_notes:
+            output.extend(review_note_lines(model.get('review_notes') or {}))
         for source in model.get("sources") or []:
             url = source if isinstance(source, str) else source.get("url")
             if url:

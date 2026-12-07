@@ -40,6 +40,38 @@ lab values, no dates of anyone's tests. This journal records what changed in the
 
 <!-- NEW ENTRIES GO HERE -->
 
+## v0.7.14 — 07.12.2026
+
+### What you can do now
+
+**Review 36 positions in the clinician's list.** Gene cards include four new
+positions in ELOVL2, PEMT and NOS3. The existing PEMT Val175Met position is now
+part of this list as well. Each card brings together the saved reading and its
+source, the study comparison, and the mechanism or association supported by
+the evidence.
+
+**See which measurements can inform a discussion.** The cards include context
+for interpreting relevant measurements, with recorded values where available.
+The clinician details name the source and conditions for discussing a medicine
+or supplement when the evidence supports an option.
+
+### Corrected interpretations
+
+The linked ELOVL2 markers share a fatty-acid context and should be interpreted
+together. The NOS3 promoter comparison identifies TT as the group in which the
+study found a greater rise in blood pressure. Prescribing decisions depend on
+the person's measured results, clinical context and the treating clinician.
+
+### What needs recomputing
+
+**Run `scholion genotype-sites` — if the update report offers to refresh its catalogue positions.**
+Use the refresh after updating when the saved position file predates this
+catalogue and you want to check the newly added sites. It requires a supported
+indexed BAM or CRAM, the matching reference and the local genotyping tools.
+Open the update report or run `scholion recompute` to see which steps are
+available for your inputs. Installing the update preserves saved readings.
+With a variant-only VCF, a missing record can leave a new position unresolved.
+
 ## v0.7.13 — 04.12.2026
 
 ### What you can do now

@@ -9,7 +9,7 @@
   "regions_note": "`regions` holds whole-gene windows for the alignment target. A point locus is padded from `loci` and needs nothing here; a gene lands here only when A POINT IS NOT ENOUGH — CYP2D6 is called from structural variation (Cyrius/PyPGx over the BAM), so the gene has to be in the target entire. Two entries would already be one too many: every window is a coordinate, and coordinates written twice drift. `src/ingest/fastq_to_vcf.sh` generates its BED from `loci` plus this section — it carries no table of its own.",
   "pending": "Not entered and requiring a separate tool: UGT1A1*28 (a TA repeat in the promoter — not a SNP, PyPGx or a targeted indel call is needed), CYP2D6 as a whole (structural variants — Cyrius/PyPGx on top of the BAM). CLOSED 17.08.2026 — DPYD *13 (rs55886062). It was held out because the coordinate the old script carried had never been checked against a primary source; chr1:97515787 A>C is now confirmed in dbSNP and the locus is in `loci` and in the interpretation model. The note stays instead of being deleted: what was withheld, and on what the withholding ended, is worth more than a clean list. CYP2D6 likewise now has a declared window in `regions` for the alignment target — the structural call on top of the BAM is still a separate tool. CLOSED 13.09.2026 — FADS1 rs174537 and rs174546: the coordinates were verified against Ensembl REST GRCh38 and NCBI dbSNP esummary while the radar-segment panels were composed, and both loci are in `loci` with the omega-3 conversion note the vitamins panel reads.",
   "celiac_hla_note": "The coeliac tag-SNP panel (Monsuur 2008): DQ2.5=rs2187668, DQ2.2=rs7775228+rs2395182(+rs4713586 to exclude DQ4), DQ8=rs7454108, DQ7.5=rs4639334. rs2187668 alone is NOT ENOUGH: it only sees DQ2.5 in the cis configuration. The combination DQ2.2 + DQ7.5 gives DQ2.5 in trans (the DR5/DR7 genotype) — a coeliac risk factor that a panel without rs4639334 misses (a false-negative result). Added on 14.08.2026.",
-  "updated": "2026-11-30",
+  "updated": "2026-12-07",
   "source_tier": "primary_literature",
   "assembly_secondary": "GRCh37",
   "assembly_secondary_note": {
@@ -20,7 +20,7 @@
    "en": "The position question is closed — every locus answers in both builds. Two things are not. (1) Allele orientation: rs6025, rs1065852 and rs762551 appear in a corpus GRCh37 file with REF/ALT the reverse of this catalogue's (file T>C vs catalogue C>T; G>A vs A>G; C>A vs A>C). Their GRCh37 positions here come from NCBI and Ensembl, not from that file, so the coordinates are unaffected; what is unresolved is which strand that exporter reports on, and it is left open rather than settled from one caller's output. (2) The same run also compared every GRCh38 position in this catalogue against dbSNP. It reported to the console and the console was not kept, so that comparison is not on record here — the script now writes a report file beside its output, and the next run will leave one.",
    "ru": "Вопрос о позициях закрыт — каждый локус отвечает в обеих сборках. Незакрытых два. (1) Ориентация аллелей: rs6025, rs1065852 и rs762551 встречаются в файле GRCh37 из корпуса с REF/ALT, обратными нашим (в файле T>C против C>T в каталоге; G>A против A>G; C>A против A>C). Координаты GRCh37 у них взяты из NCBI и Ensembl, а не из этого файла, так что на позиции это не влияет; неразрешено то, с какой цепи отчитывается этот экспортёр, и вопрос оставлен открытым, а не решён по выводу одного вызывателя. (2) Тот же прогон сверил и все координаты GRCh38 этого каталога с dbSNP. Он отчитался в консоль, консоль не сохранена — значит, этой сверки здесь нет на бумаге. Теперь скрипт пишет отчёт рядом с выходным файлом, и следующий прогон его оставит."
   },
-  "catalog_updated": "2026-11-30",
+  "catalog_updated": "2026-12-07",
   "grch37_unresolved": {},
   "grch37_unresolved_note": "A locus here answers in GRCh38 only, and says so: `pos_grch37` is null and the reason is above. `fill_grch37.py` cannot close it — the sources disagree, and the next attempt needs a third one, not another run. Recorded 13.09.2026 with the radar-segment panels.",
   "grch37_same_as_grch38": {
@@ -7952,6 +7952,215 @@
   }
  },
  "review_loci": {
+  "rs2236212": {
+   "gene": "ELOVL2",
+   "chrom": "6",
+   "pos": 10994782,
+   "pos_grch37": 10995015,
+   "coordinate_source": "https://api.ncbi.nlm.nih.gov/variation/v0/refsnp/2236212",
+   "note": {
+    "en": "In European-ancestry cohorts, C was associated with a lower share of DHA and higher EPA and DPA in plasma phospholipids. The marker is linked to other ELOVL2 variants, so their effects should be read together.",
+    "ru": "В выборках европейского происхождения C связывался с меньшей долей ДГК и большей долей ЭПК и ДПК в фосфолипидах плазмы. Маркер сцеплен с другими вариантами ELOVL2, поэтому их эффекты рассматривают вместе."
+   },
+   "ref": "G",
+   "reading_alternatives": [
+    "C"
+   ],
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-12-07",
+    "source_record_sha256": "452bb8a00c52e66941353cb6cdac2943f8651d69b7ffe051af81469dc3208371",
+    "builds": {
+     "GRCh38": {
+      "chrom": "6",
+      "position": 10994782,
+      "reference": "G",
+      "alternatives": [
+       "C"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://rest.ensembl.org/variation/human/rs2236212?content-type=application/json",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/6:10994782..10994782:1?content-type=application/json",
+      "sequence_reference": "G",
+      "checked_on": "2026-12-07",
+      "dbsnp_source": "https://api.ncbi.nlm.nih.gov/variation/v0/refsnp/2236212"
+     },
+     "GRCh37": {
+      "chrom": "6",
+      "position": 10995015,
+      "reference": "G",
+      "alternatives": [
+       "C"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://grch37.rest.ensembl.org/variation/human/rs2236212?content-type=application/json",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/6:10995015..10995015:1?content-type=application/json",
+      "sequence_reference": "G",
+      "checked_on": "2026-12-07",
+      "dbsnp_source": "https://api.ncbi.nlm.nih.gov/variation/v0/refsnp/2236212"
+     }
+    }
+   }
+  },
+  "rs3734398": {
+   "gene": "ELOVL2",
+   "chrom": "6",
+   "pos": 10982740,
+   "pos_grch37": 10982973,
+   "coordinate_source": "https://api.ncbi.nlm.nih.gov/variation/v0/refsnp/3734398",
+   "note": {
+    "en": "Population studies linked C to a smaller share of DHA in plasma phospholipids. A signal independent of other linked ELOVL2 markers has not been established for this comparison.",
+    "ru": "Популяционные исследования связывали C с меньшей долей ДГК в фосфолипидах плазмы. Для этого сравнения независимость сигнала от других сцепленных маркеров ELOVL2 не установлена."
+   },
+   "ref": "T",
+   "reading_alternatives": [
+    "A",
+    "C",
+    "G"
+   ],
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-12-07",
+    "source_record_sha256": "b35dd962c1c4ee02cd08f9020a405fee6421fcc4541023db2acfab9ac63b24e3",
+    "builds": {
+     "GRCh38": {
+      "chrom": "6",
+      "position": 10982740,
+      "reference": "T",
+      "alternatives": [
+       "A",
+       "C",
+       "G"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://rest.ensembl.org/variation/human/rs3734398?content-type=application/json",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/6:10982740..10982740:1?content-type=application/json",
+      "sequence_reference": "T",
+      "checked_on": "2026-12-07",
+      "dbsnp_source": "https://api.ncbi.nlm.nih.gov/variation/v0/refsnp/3734398"
+     },
+     "GRCh37": {
+      "chrom": "6",
+      "position": 10982973,
+      "reference": "T",
+      "alternatives": [
+       "A",
+       "C",
+       "G"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://grch37.rest.ensembl.org/variation/human/rs3734398?content-type=application/json",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/6:10982973..10982973:1?content-type=application/json",
+      "sequence_reference": "T",
+      "checked_on": "2026-12-07",
+      "dbsnp_source": "https://api.ncbi.nlm.nih.gov/variation/v0/refsnp/3734398"
+     }
+    }
+   }
+  },
+  "rs4646343": {
+   "gene": "PEMT",
+   "chrom": "17",
+   "pos": 17588763,
+   "pos_grch37": 17492077,
+   "coordinate_source": "https://api.ncbi.nlm.nih.gov/variation/v0/refsnp/4646343",
+   "note": {
+    "en": "The marker was associated with susceptibility to marked choline depletion in a controlled study of women. Altered estrogen induction was shown for a linked PEMT haplotype. The isolated effect of rs4646343 was not established.",
+    "ru": "В контролируемом исследовании у женщин маркер связывался с чувствительностью к выраженному ограничению холина. Изменение эстрогеновой регуляции показано для сцепленного гаплотипа PEMT. Самостоятельный эффект rs4646343 не установлен."
+   },
+   "ref": "G",
+   "reading_alternatives": [
+    "A",
+    "T"
+   ],
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-12-07",
+    "source_record_sha256": "b457be3b0c5b58fa39c6d52b7e0ca2dcf5970c54dc92d7e2c0f6150235113860",
+    "builds": {
+     "GRCh38": {
+      "chrom": "17",
+      "position": 17588763,
+      "reference": "G",
+      "alternatives": [
+       "A",
+       "T"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://rest.ensembl.org/variation/human/rs4646343?content-type=application/json",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/17:17588763..17588763:1?content-type=application/json",
+      "sequence_reference": "G",
+      "checked_on": "2026-12-07",
+      "dbsnp_source": "https://api.ncbi.nlm.nih.gov/variation/v0/refsnp/4646343"
+     },
+     "GRCh37": {
+      "chrom": "17",
+      "position": 17492077,
+      "reference": "G",
+      "alternatives": [
+       "A",
+       "T"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://grch37.rest.ensembl.org/variation/human/rs4646343?content-type=application/json",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/17:17492077..17492077:1?content-type=application/json",
+      "sequence_reference": "G",
+      "checked_on": "2026-12-07",
+      "dbsnp_source": "https://api.ncbi.nlm.nih.gov/variation/v0/refsnp/4646343"
+     }
+    }
+   }
+  },
+  "rs3918226": {
+   "gene": "NOS3",
+   "chrom": "7",
+   "pos": 150993088,
+   "pos_grch37": 150690176,
+   "coordinate_source": "https://api.ncbi.nlm.nih.gov/variation/v0/refsnp/3918226",
+   "note": {
+    "en": "The T promoter showed lower transcription in cell experiments. In a European cohort, blood pressure rose more in TT than in C carriers. CT and CC were similar in that study.",
+    "ru": "В клеточном эксперименте промотор с T демонстрировал меньшую транскрипционную активность. В европейской когорте давление росло сильнее у TT, чем у носителей C. В этой работе у CT и CC различий не выявили."
+   },
+   "ref": "C",
+   "reading_alternatives": [
+    "T"
+   ],
+   "allele_identity": {
+    "scope": "literal_genotype_only",
+    "checked_on": "2026-12-07",
+    "source_record_sha256": "6a4c60451604100b727e3ee34e1042251ffe3ff0a261b5150666f5e5d17b5362",
+    "builds": {
+     "GRCh38": {
+      "chrom": "7",
+      "position": 150993088,
+      "reference": "C",
+      "alternatives": [
+       "T"
+      ],
+      "assembly": "GRCh38",
+      "source": "https://rest.ensembl.org/variation/human/rs3918226?content-type=application/json",
+      "sequence_source": "https://rest.ensembl.org/sequence/region/human/7:150993088..150993088:1?content-type=application/json",
+      "sequence_reference": "C",
+      "checked_on": "2026-12-07",
+      "dbsnp_source": "https://api.ncbi.nlm.nih.gov/variation/v0/refsnp/3918226"
+     },
+     "GRCh37": {
+      "chrom": "7",
+      "position": 150690176,
+      "reference": "C",
+      "alternatives": [
+       "T"
+      ],
+      "assembly": "GRCh37",
+      "source": "https://grch37.rest.ensembl.org/variation/human/rs3918226?content-type=application/json",
+      "sequence_source": "https://grch37.rest.ensembl.org/sequence/region/human/7:150690176..150690176:1?content-type=application/json",
+      "sequence_reference": "C",
+      "checked_on": "2026-12-07",
+      "dbsnp_source": "https://api.ncbi.nlm.nih.gov/variation/v0/refsnp/3918226"
+     }
+    }
+   }
+  },
   "rs72552780": {
    "gene": "ABCB4",
    "chrom": "7",

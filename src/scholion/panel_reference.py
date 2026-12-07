@@ -203,7 +203,10 @@ def reference_lines(row: Dict[str, Any]) -> List[str]:
     from .genotype_reference import lines as genotype_reference_lines
     from .variant_annotations import lines as variant_knowledge_lines
     lines[1:1] = meaning_lines(row) + genotype_reference_lines(context.get('genotype_reference') or {})
-    lines.extend(variant_knowledge_lines(context.get('variant_knowledge') or {}))
+    from .gene_review_table import review_note_lines
+    notes = context.get('review_notes') or {}
+    lines.extend(variant_knowledge_lines(context.get('variant_knowledge') or {}, include_review_notes=not notes))
+    lines.extend(review_note_lines(notes))
     disease = context.get("disease_context")
     if disease:
         lines.extend([disease["label"] + ": " + disease["name"],
@@ -439,7 +442,18 @@ def attach_finding_biology(rows: List[Dict[str, Any]], assembly: str | None = No
 def _scientific_context(gene: str, rsid: str, context: Dict[str, Any]) -> Dict[str, Any]:
     from .scientific_review import context_review
     from .genotype_reference import describe as genotype_reference
-    return {**context, 'scientific_review': context_review(gene, rsid, context),
+    from .gene_review_table import reference_row, review_notes
+
+    row = reference_row(gene, rsid)
+    study = None
+    if row:
+        context = {**context, "review_notes": review_notes(row)}
+        if context.get("variant_status") == "not_curated":
+            study = row
+            context.update(level=row["level"], variant_status="described",
+                           variant_context=core._localized(row["summary"], lang()),
+                           variant_source=row["sources"][0])
+    return {**context, 'scientific_review': context_review(gene, rsid, context, study=study),
             'genotype_reference': genotype_reference(rsid, gene)}
 
 
@@ -528,8 +542,9 @@ def genome_context(gene: str, rsid: str = "") -> Dict[str, Any]:
     review=(core._read_knowledge('clinical_reference_review.json').get('positions') or {}).get(gene+'|'+rsid)
     if review and review.get('outcome') != 'existing_supported_basis':
         context['clinical_review']={k:review[k] for k in ('reviewed_on','outcome','limitations','subclaims')}
+    context = _scientific_context(gene, rsid, context)
     return _annotate_catalogue_position({"gene": gene, "rsid": rsid, "level": context["level"],
-                     "reference_context": _scientific_context(gene, rsid, context)})
+                                         "reference_context": context})
 
 
 def catalogue_records() -> dict[str, dict[str, Any]]:

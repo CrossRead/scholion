@@ -69,6 +69,13 @@ for(const lang of ['en','ru']){
  assert.ok(!visible.includes(longNote)&&!visible.includes(t('genlab.quality.low_depth')+'</p>'));
  assert.ok(!details.includes(longNote) && !details.includes('7×'));
  assert.ok(!/<details[^>]*\bopen(?:\s|>)/.test(plain));
+ const reviewNotes={measurements:'Measured context',checked_on:'2026-12-07',
+   option:{text:'Conditional discussion only',evidence:'guideline',sources:['https://example.org/study']}};
+ const reviewCard=ScholionGeneCards.render({...base,reference_context:{...base.reference_context,review_notes:reviewNotes,
+   variant_knowledge:{gene_id:'HGNC:1',models:[{id:'review-table:rs123',review_notes:reviewNotes}]}}},options);
+ assert.equal((reviewCard.match(/data-gene-review-notes/g)||[]).length,1);
+ assert.ok(reviewCard.indexOf('data-gene-review-notes')>reviewCard.indexOf('data-gene-inheritance'));
+ assert.ok(reviewCard.includes(t('gene_review.discuss_option'))&&reviewCard.includes('https://example.org/study'));
  assert.equal(JSON.stringify(base),before);
 }
 ''')

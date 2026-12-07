@@ -200,6 +200,19 @@
       calledDiplotype:!!p.diplotype};
   }
 
+  function renderReviewNotes(notes, options) {
+    const {escape:e, t} = options;
+    const {measurements, measurement_sources:measurementSources, option, checked_on:checked} = object(notes);
+    if (!measurements && !option) return '';
+    const sources = urls => list(urls).filter(url => /^https:\/\/[^\s]+$/.test(url))
+      .map(url => `<a class="cr-source" href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(url)}</a>`).join(' · ');
+    return `<div data-gene-review-notes>
+      ${measurements ? `<b>${e(t('gene_review.measurement_context'))}</b><p>${e(measurements)}</p>${list(measurementSources).length ? `<p>${sources(measurementSources)}</p>` : ''}` : ''}
+      ${option ? `<b>${e(t('gene_review.discuss_option'))}</b><p>${e(option.text)}</p><p class="cr-caption">${e(t('gene_review.option_evidence.'+option.evidence))}</p><p>${sources(option.sources)}</p>` : ''}
+      ${checked ? `<p class="cr-caption">${e(t('gene_review.checked',{date:checked}))}</p>` : ''}
+      </div>`;
+  }
+
   function renderKnowledge(value, options) {
     const data=object(value), e=options.escape, t=options.t;
     if(!data.gene_id&&!list(data.models).length&&!list(data.records).length)return '';
@@ -225,6 +238,7 @@
       ${m.gene_assignment_unresolved?p(t('variant_knowledge.unresolved_gene_assignment'),'gene-knowledge-review'):''}
       ${m.related_locus?p(t('variant_knowledge.related_locus',{gene:m.gene||'—',target:m.studied_target_gene||data.gene}),'cr-caption'):''}
       ${p(m.gene_mapping_note,'cr-caption')}${p(t('variant_knowledge.model_scope'),'cr-caption')}${field('effect',m.effect)}${field('direction',m.direction)}
+      ${options.reviewNotesShown ? '' : renderReviewNotes(m.review_notes, options)}
       ${field('comparator',m.comparator)}${field('normality',t('variant_knowledge.normality.'+(m.normality_basis||'not_established')))}
       ${field('allele_frame',m.allele_frame_label||m.allele_frame)}${field('applicability',m.applicability)}${p(m.comparison_design)}
       ${list(m.knowledge_gaps).map(g=>p(g,'gene-knowledge-review')).join('')}
@@ -269,7 +283,8 @@
     const para = (value, cls = '') => value ? `<p${cls ? ` class="${cls}"` : ''}>${e(value)}</p>` : '';
     const link = value => /^https?:\/\/[^\s;]+$/i.test(value || '')
       ? `<a class="cr-source" href="${e(value)}" target="_blank" rel="noopener noreferrer">${e(value)}</a>` : e(value || '');
-    const knowledge = renderKnowledge(model.variantKnowledge, options);
+    const reviewNotes = renderReviewNotes(model.reference.review_notes, options);
+    const knowledge = renderKnowledge(model.variantKnowledge, {...options, reviewNotesShown:!!reviewNotes});
     const guide = object(model.genotypeReference);
     const guideHtml = list(guide.frames).length ? `<div class="gene-card-genotypes" data-genotype-reference>
       <div class="gene-card-label">${e(guide.title)} · ${e(guide.rsid)}</div>
@@ -391,7 +406,7 @@
     const role = functionShownAbove ? '' : model.functionText ? `<strong class="gene-card-function">${e(model.functionText)}</strong>` : para(t('science.function_missing_compact'), 'gene-card-function');
     const referenceInheritance=!Object.keys(model.context).length?model.assertions.filter(a=>a.moi_label||a.moi_code||a.moi).map(a=>para([a.disease_label||a.disease,a.moi_label||a.moi_code||a.moi,a.classification_label||a.classification].filter(Boolean).join(' · '))).join(''):'';
     const details = `<div class="gene-card-inheritance">${list(annotation.details).map(value=>para(value)).join('')}${inheritance || referenceInheritance ? `<b>${label('inheritance')}</b>` : ''}${para(inheritance)}${para(model.reference.gene_role_detail || (model.reference.gene_role && model.reference.gene_function!==model.functionText ? model.reference.gene_function : ''))}${unique([model.inclusionReason,model.personalMeaning,model.interpretationBlocked ? '' : model.interpretationSummary,model.reference.variant_context]).filter(value=>value!==model.summary).map(value=>para(cardCaveat(value,t))).join('')}${para(model.context.scope_note)}${para(cardCaveat(model.context.limitations,t))}${link(model.inheritance.source || '')}${para(model.inheritance.snapshot)}${witnesses}${referenceInheritance?para(t('web.gene_card.gene_inheritance'))+referenceInheritance:''}</div>`
-      + (options.extraHtml || '');
+      + reviewNotes + (options.extraHtml || '');
     return `<article class="gene-card" ${model.calledDiplotype?'data-called-diplotype ':''}data-gene-card data-gene="${e(model.gene)}" data-position="${e(model.position)}" data-reading-kind="${readingKind}" data-card-kind="${model.compound ? 'combination' : model.isVariant ? 'variant' : 'gene'}">`
       + (options.positionOnly ? '' : `<div class="gene-card-name">${gene}</div>`)
       + role

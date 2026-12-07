@@ -3,7 +3,7 @@
   "checked_on": "2026-11-30",
   "schema": 1,
   "source_tier": "curated_reference",
-  "updated": "2026-11-30"
+  "updated": "2026-12-07"
  },
  "rows": [
   {
@@ -20,7 +20,11 @@
     "en": "ClinVar classifies the exact p.Arg144Ter allele as pathogenic for specified ABCB4-related conditions. It introduces a premature stop. Relevance of one or two copies depends on the condition and inheritance model.",
     "ru": "ClinVar классифицирует точный аллель p.Arg144Ter как патогенный для указанных состояний, связанных с ABCB4. Замена создаёт преждевременный стоп-кодон. Значение одной или двух копий зависит от конкретного состояния и модели наследования."
    },
-   "markers": [],
+   "markers": [
+    "ggt",
+    "alt",
+    "bilirubin_direct"
+   ],
    "sources": [
     "https://www.ncbi.nlm.nih.gov/clinvar/variation/13696/"
    ],
@@ -32,7 +36,25 @@
      "en": "progressive familial intrahepatic cholestasis type 3",
      "ru": "прогрессирующий семейный внутрипечёночный холестаз 3-го типа"
     }
-   }
+   },
+   "measurement_context": {
+    "en": "If cholestasis or recurrent bile duct stones are suspected, review liver tests and the imaging already available with the clinician.",
+    "ru": "При подозрении на холестаз или повторные камни желчных протоков сопоставить печёночные показатели с имеющимися результатами визуализации."
+   },
+   "measurement_sources": [
+    "https://www.journal-of-hepatology.eu/article/S0168-8278%2824%2900274-5/fulltext"
+   ],
+   "discussion_option": {
+    "evidence": "guideline",
+    "text": {
+     "en": "Ursodeoxycholic acid may be discussed when there is an ABCB4-related cholestatic phenotype or low-phospholipid-associated cholelithiasis. The clinical picture and liver tests determine whether that guidance applies.",
+     "ru": "Урсодезоксихолевую кислоту можно обсуждать при признаках ABCB4-ассоциированного холестаза или синдроме LPAC. Применимость зависит от клинической картины и печёночных показателей."
+    },
+    "sources": [
+     "https://www.journal-of-hepatology.eu/article/S0168-8278%2824%2900274-5/fulltext"
+    ]
+   },
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "ABCG8",
@@ -54,7 +76,15 @@
     "https://pubmed.ncbi.nlm.nih.gov/17632509/",
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC4959966/"
    ],
-   "checked_on": "2026-11-30"
+   "checked_on": "2026-11-30",
+   "measurement_context": {
+    "en": "The study outcome was gallstones. If symptoms are present, relate this marker to the clinical history and available imaging.",
+    "ru": "В исследовании оценивали желчные камни. При симптомах сопоставить маркер с анамнезом и имеющимися результатами визуализации."
+   },
+   "measurement_sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/17632509/"
+   ],
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "PPM1K",
@@ -71,12 +101,21 @@
     "ru": "В китайской когорте аллель C связывался с более высоким валином и суммой BCAA в отдельных группах анализа. PPM1K регулирует ферментный комплекс распада BCAA."
    },
    "markers": [
-    "valine"
+    "valine",
+    "aa_fischer_ratio"
    ],
    "sources": [
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC8366658/"
    ],
-   "checked_on": "2026-11-30"
+   "checked_on": "2026-11-30",
+   "measurement_context": {
+    "en": "If measured, compare valine and the branched-chain amino-acid profile together. The association does not identify a magnesium or manganese deficiency.",
+    "ru": "При наличии измерений сопоставить валин с профилем аминокислот с разветвлённой цепью. Ассоциация не указывает на дефицит магния или марганца."
+   },
+   "measurement_sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/34382495/"
+   ],
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "CPS1",
@@ -100,7 +139,15 @@
     "https://www.nature.com/articles/ncomms10558",
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC8940669/"
    ],
-   "checked_on": "2026-11-30"
+   "checked_on": "2026-11-30",
+   "measurement_context": {
+    "en": "Glycine is the directly studied measurement. An amino-acid profile can provide context if it was obtained for a clinical reason.",
+    "ru": "Глицин — показатель, который изучали напрямую. Профиль аминокислот даёт контекст, если исследование уже проводилось по клиническим основаниям."
+   },
+   "measurement_sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC6585317/"
+   ],
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "ARG1",
@@ -143,7 +190,26 @@
     "https://pubmed.ncbi.nlm.nih.gov/20519558/",
     "https://www.ncbi.nlm.nih.gov/snp/rs33972313"
    ],
-   "checked_on": "2026-11-30"
+   "checked_on": "2026-11-30",
+   "measurement_context": {
+    "en": "Consider plasma ascorbate if measured and the available dietary history. The group association does not identify a deficiency in an individual.",
+    "ru": "Сопоставить концентрацию аскорбата в плазме, если она измерена, с имеющимися данными о рационе. Групповая ассоциация не выявляет дефицит у конкретного человека."
+   },
+   "measurement_sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/20519558/"
+   ],
+   "discussion_option": {
+    "evidence": "research",
+    "text": {
+     "en": "Discuss vitamin C intake and possible supplementation if the diet or clinical assessment independently suggests inadequate intake.",
+     "ru": "Обсудить поступление витамина C и возможную добавку, если рацион или клиническая оценка указывают на недостаточное поступление."
+    },
+    "sources": [
+     "https://pubmed.ncbi.nlm.nih.gov/20519558/",
+     "https://ods.od.nih.gov/factsheets/VitaminC-HealthProfessional/"
+    ]
+   },
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "SLC16A9",
@@ -164,7 +230,15 @@
    "sources": [
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC11988406/"
    ],
-   "checked_on": "2026-11-30"
+   "checked_on": "2026-11-30",
+   "measurement_context": {
+    "en": "Use a measured free carnitine result if available. The study compared circulating concentrations and did not establish a treatment threshold for this variant.",
+    "ru": "Использовать измерение свободного карнитина при его наличии. В исследовании сравнивали концентрации в крови, порог для лечения по этому варианту не установлен."
+   },
+   "measurement_sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC4287344/"
+   ],
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "BCO1",
@@ -180,12 +254,32 @@
     "en": "Studies of beta-carotene conversion examined R267S alone or with A379V. Combination results do not establish a linear effect per copy or the phase of a personal reading.",
     "ru": "Исследования превращения бета-каротина рассматривали R267S отдельно или вместе с A379V. Результаты комбинации не устанавливают линейного эффекта на копию и фазу личного генотипа."
    },
-   "markers": [],
+   "markers": [
+    "vitamin_a"
+   ],
    "sources": [
     "https://pubmed.ncbi.nlm.nih.gov/22113863/",
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC3497927/"
    ],
-   "checked_on": "2026-11-30"
+   "checked_on": "2026-11-30",
+   "measurement_context": {
+    "en": "Consider the dietary sources of preformed vitamin A and beta-carotene together with any existing retinol measurement.",
+    "ru": "Оценивать источники готового витамина A и бета-каротина в рационе вместе с уже имеющимся измерением ретинола."
+   },
+   "measurement_sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/19103647/"
+   ],
+   "discussion_option": {
+    "evidence": "research",
+    "text": {
+     "en": "Discuss dietary vitamin A if intake is predominantly from carotenoids. Whether supplementation is appropriate depends on clinical status and intake, and the conversion study did not establish a genotype-specific supplement requirement.",
+     "ru": "Обсудить поступление витамина A с пищей, если рацион опирается на каротиноиды. Потребность в добавке оценивают по рациону и клиническому статусу. Исследование конверсии не установило потребность в добавке по генотипу."
+    },
+    "sources": [
+     "https://pubmed.ncbi.nlm.nih.gov/19103647/"
+    ]
+   },
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "BCO1",
@@ -201,12 +295,32 @@
     "en": "A379V was studied in relation to beta-carotene conversion. Results on the R267S/A379V combination are kept separate from a single-locus reading.",
     "ru": "A379V изучали в связи с превращением бета-каротина. Данные о комбинации R267S/A379V следует читать отдельно от результата по одному локусу."
    },
-   "markers": [],
+   "markers": [
+    "vitamin_a"
+   ],
    "sources": [
     "https://pubmed.ncbi.nlm.nih.gov/22113863/",
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC3497927/"
    ],
-   "checked_on": "2026-11-30"
+   "checked_on": "2026-11-30",
+   "measurement_context": {
+    "en": "Consider the dietary sources of preformed vitamin A and beta-carotene together with any existing retinol measurement.",
+    "ru": "Оценивать источники готового витамина A и бета-каротина в рационе вместе с уже имеющимся измерением ретинола."
+   },
+   "measurement_sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/19103647/"
+   ],
+   "discussion_option": {
+    "evidence": "research",
+    "text": {
+     "en": "Discuss dietary vitamin A if intake is predominantly from carotenoids. Whether supplementation is appropriate depends on clinical status and intake, and the conversion study did not establish a genotype-specific supplement requirement.",
+     "ru": "Обсудить поступление витамина A с пищей, если рацион опирается на каротиноиды. Потребность в добавке оценивают по рациону и клиническому статусу. Исследование конверсии не установило потребность в добавке по генотипу."
+    },
+    "sources": [
+     "https://pubmed.ncbi.nlm.nih.gov/19103647/"
+    ]
+   },
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "TMPRSS6",
@@ -232,7 +346,15 @@
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC3135421/",
     "https://pubmed.ncbi.nlm.nih.gov/22301935/"
    ],
-   "checked_on": "2026-11-30"
+   "checked_on": "2026-11-30",
+   "measurement_context": {
+    "en": "Interpret hemoglobin, ferritin and transferrin saturation in the clinical context before drawing conclusions about iron deficiency.",
+    "ru": "Оценивать гемоглобин, ферритин и насыщение трансферрина в клиническом контексте, прежде чем делать вывод о дефиците железа."
+   },
+   "measurement_sources": [
+    "https://www.ncbi.nlm.nih.gov/books/NBK569876/"
+   ],
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "TFR2",
@@ -250,13 +372,24 @@
     "ru": "В таблице исследования аллель A связан с более высоким сывороточным железом относительно C (+3,23 мкг/дл на аллель A в объединённом анализе). TFR2 участвует в регуляции обмена железа в печени."
    },
    "markers": [
-    "iron"
+    "iron",
+    "hemoglobin",
+    "ferritin",
+    "transferrin_sat"
    ],
    "sources": [
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC3043660/",
     "https://www.ncbi.nlm.nih.gov/snp/rs7385804"
    ],
-   "checked_on": "2026-11-30"
+   "checked_on": "2026-11-30",
+   "measurement_context": {
+    "en": "Interpret hemoglobin, ferritin and transferrin saturation in the clinical context before drawing conclusions about iron deficiency.",
+    "ru": "Оценивать гемоглобин, ферритин и насыщение трансферрина в клиническом контексте, прежде чем делать вывод о дефиците железа."
+   },
+   "measurement_sources": [
+    "https://www.ncbi.nlm.nih.gov/books/NBK569876/"
+   ],
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "FADS1",
@@ -273,12 +406,32 @@
     "en": "C was associated with differences in fatty-acid composition, including lower arachidonic acid in studied groups. Estimated desaturase indices depend on the fatty-acid fractions and method.",
     "ru": "Аллель C связывался с изменением состава жирных кислот, в том числе с меньшей долей арахидоновой кислоты в изученных группах. Расчётные индексы десатурации зависят от фракции и метода."
    },
-   "markers": [],
+   "markers": [
+    "omega3_index"
+   ],
    "sources": [
     "https://pubmed.ncbi.nlm.nih.gov/39021601/",
     "https://pubmed.ncbi.nlm.nih.gov/26869086/"
    ],
-   "checked_on": "2026-11-30"
+   "checked_on": "2026-11-30",
+   "measurement_context": {
+    "en": "If already measured, use EPA and DHA or the omega-3 index alongside dietary intake. The studies measured plasma fractions, which are distinct from the erythrocyte omega-3 index.",
+    "ru": "Если показатели уже измерены, сопоставьте ЭПК и ДГК или омега-индекс с рационом. В исследованиях измеряли доли в плазме, которые отличаются от омега-индекса эритроцитов."
+   },
+   "measurement_sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/23160180/"
+   ],
+   "discussion_option": {
+    "evidence": "guideline",
+    "text": {
+     "en": "Review dietary EPA and DHA with your clinician. Prescription omega-3 can be discussed for a separate lipid indication such as severe hypertriglyceridemia. These variants do not select a dose or target omega-3 index.",
+     "ru": "Обсудить поступление ЭПК и ДГК с пищей. Рецептурные омега-3 можно обсуждать при самостоятельном липидном показании, например при выраженной гипертриглицеридемии. Эти варианты не определяют дозу или целевой омега-индекс."
+    },
+    "sources": [
+     "https://doi.org/10.1161/CIR.0000000000001423"
+    ]
+   },
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "FADS2",
@@ -295,12 +448,32 @@
     "en": "G was associated with lower concentrations of specific arachidonate-containing phospholipids. ALA, EPA and DHA comparisons depend on the sampled fraction and study design.",
     "ru": "Аллель G связывался с меньшей концентрацией отдельных фосфолипидов с арахидоновой кислотой. Сравнения ALA, EPA и DHA зависят от фракции и дизайна исследования."
    },
-   "markers": [],
+   "markers": [
+    "omega3_index"
+   ],
    "sources": [
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC11988406/",
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC5466308/"
    ],
-   "checked_on": "2026-11-30"
+   "checked_on": "2026-11-30",
+   "measurement_context": {
+    "en": "If already measured, use EPA and DHA or the omega-3 index alongside dietary intake. The studies measured plasma fractions, which are distinct from the erythrocyte omega-3 index.",
+    "ru": "Если показатели уже измерены, сопоставьте ЭПК и ДГК или омега-индекс с рационом. В исследованиях измеряли доли в плазме, которые отличаются от омега-индекса эритроцитов."
+   },
+   "measurement_sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/23160180/"
+   ],
+   "discussion_option": {
+    "evidence": "guideline",
+    "text": {
+     "en": "Review dietary EPA and DHA with your clinician. Prescription omega-3 can be discussed for a separate lipid indication such as severe hypertriglyceridemia. These variants do not select a dose or target omega-3 index.",
+     "ru": "Обсудить поступление ЭПК и ДГК с пищей. Рецептурные омега-3 можно обсуждать при самостоятельном липидном показании, например при выраженной гипертриглицеридемии. Эти варианты не определяют дозу или целевой омега-индекс."
+    },
+    "sources": [
+     "https://doi.org/10.1161/CIR.0000000000001423"
+    ]
+   },
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "FADS2",
@@ -317,11 +490,31 @@
     "en": "G was associated with differences in PUFA profiles, including higher DGLA and lower arachidonic acid in studied groups. Results vary by age, tissue and fatty-acid fraction.",
     "ru": "Аллель G связывался с различиями в составе ПНЖК, включая более высокую DGLA и более низкую арахидоновую кислоту в изученных группах. Результаты зависят от возраста, ткани и фракции жирных кислот."
    },
-   "markers": [],
+   "markers": [
+    "omega3_index"
+   ],
    "sources": [
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC3465695/"
    ],
-   "checked_on": "2026-11-30"
+   "checked_on": "2026-11-30",
+   "measurement_context": {
+    "en": "If already measured, use EPA and DHA or the omega-3 index alongside dietary intake. The studies measured plasma fractions, which are distinct from the erythrocyte omega-3 index.",
+    "ru": "Если показатели уже измерены, сопоставьте ЭПК и ДГК или омега-индекс с рационом. В исследованиях измеряли доли в плазме, которые отличаются от омега-индекса эритроцитов."
+   },
+   "measurement_sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/23160180/"
+   ],
+   "discussion_option": {
+    "evidence": "guideline",
+    "text": {
+     "en": "Review dietary EPA and DHA with your clinician. Prescription omega-3 can be discussed for a separate lipid indication such as severe hypertriglyceridemia. These variants do not select a dose or target omega-3 index.",
+     "ru": "Обсудить поступление ЭПК и ДГК с пищей. Рецептурные омега-3 можно обсуждать при самостоятельном липидном показании, например при выраженной гипертриглицеридемии. Эти варианты не определяют дозу или целевой омега-индекс."
+    },
+    "sources": [
+     "https://doi.org/10.1161/CIR.0000000000001423"
+    ]
+   },
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "ELOVL2",
@@ -338,11 +531,115 @@
     "en": "In cell experiments, the G allele showed stronger enhancer activity than A and affected ELOVL2 expression. Fatty-acid effects in humans depend on the measured endpoint and cohort.",
     "ru": "В клеточных экспериментах аллель G показывал большую активность энхансера, чем A, и влиял на экспрессию ELOVL2. Связь с жирными кислотами у людей зависит от показателя и выборки."
    },
-   "markers": [],
+   "markers": [
+    "omega3_index"
+   ],
    "sources": [
     "https://pubmed.ncbi.nlm.nih.gov/31928966/"
    ],
-   "checked_on": "2026-11-30"
+   "checked_on": "2026-11-30",
+   "measurement_context": {
+    "en": "If already measured, use EPA and DHA or the omega-3 index alongside dietary intake. The studies measured plasma fractions, which are distinct from the erythrocyte omega-3 index.",
+    "ru": "Если показатели уже измерены, сопоставьте ЭПК и ДГК или омега-индекс с рационом. В исследованиях измеряли доли в плазме, которые отличаются от омега-индекса эритроцитов."
+   },
+   "measurement_sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3896629/"
+   ],
+   "discussion_option": {
+    "evidence": "guideline",
+    "text": {
+     "en": "Review dietary EPA and DHA with your clinician. Prescription omega-3 can be discussed for a separate lipid indication such as severe hypertriglyceridemia. These variants do not select a dose or target omega-3 index.",
+     "ru": "Обсудить поступление ЭПК и ДГК с пищей. Рецептурные омега-3 можно обсуждать при самостоятельном липидном показании, например при выраженной гипертриглицеридемии. Эти варианты не определяют дозу или целевой омега-индекс."
+    },
+    "sources": [
+     "https://doi.org/10.1161/CIR.0000000000001423"
+    ]
+   },
+   "notes_checked_on": "2026-12-07"
+  },
+  {
+   "gene": "ELOVL2",
+   "rsid": "rs2236212",
+   "systems": [
+    "lipids",
+    "micronutrients"
+   ],
+   "level": "C",
+   "kind": "association",
+   "study_allele": "C · GC/CC vs GG",
+   "forward_allele": "C",
+   "summary": {
+    "en": "In European-ancestry cohorts, C was associated with a lower share of DHA and higher EPA and DPA in plasma phospholipids. The marker is linked to other ELOVL2 variants, so their effects should be read together.",
+    "ru": "В выборках европейского происхождения C связывался с меньшей долей ДГК и большей долей ЭПК и ДПК в фосфолипидах плазмы. Маркер сцеплен с другими вариантами ELOVL2, поэтому их эффекты рассматривают вместе."
+   },
+   "markers": [
+    "omega3_index"
+   ],
+   "sources": [
+    "https://doi.org/10.1371/journal.pgen.1002193",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3896629/"
+   ],
+   "checked_on": "2026-12-07",
+   "measurement_context": {
+    "en": "If already measured, use EPA and DHA or the omega-3 index alongside dietary intake. The studies measured plasma fractions, which are distinct from the erythrocyte omega-3 index.",
+    "ru": "Если показатели уже измерены, сопоставьте ЭПК и ДГК или омега-индекс с рационом. В исследованиях измеряли доли в плазме, которые отличаются от омега-индекса эритроцитов."
+   },
+   "measurement_sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3896629/"
+   ],
+   "discussion_option": {
+    "evidence": "guideline",
+    "text": {
+     "en": "Review dietary EPA and DHA with your clinician. Prescription omega-3 can be discussed for a separate lipid indication such as severe hypertriglyceridemia. These variants do not select a dose or target omega-3 index.",
+     "ru": "Обсудить поступление ЭПК и ДГК с пищей. Рецептурные омега-3 можно обсуждать при самостоятельном липидном показании, например при выраженной гипертриглицеридемии. Эти варианты не определяют дозу или целевой омега-индекс."
+    },
+    "sources": [
+     "https://doi.org/10.1161/CIR.0000000000001423"
+    ]
+   },
+   "notes_checked_on": "2026-12-07"
+  },
+  {
+   "gene": "ELOVL2",
+   "rsid": "rs3734398",
+   "systems": [
+    "lipids",
+    "micronutrients"
+   ],
+   "level": "C",
+   "kind": "association",
+   "study_allele": "C · TC/CC vs TT",
+   "forward_allele": "C",
+   "summary": {
+    "en": "Population studies linked C to a smaller share of DHA in plasma phospholipids. A signal independent of other linked ELOVL2 markers has not been established for this comparison.",
+    "ru": "Популяционные исследования связывали C с меньшей долей ДГК в фосфолипидах плазмы. Для этого сравнения независимость сигнала от других сцепленных маркеров ELOVL2 не установлена."
+   },
+   "markers": [
+    "omega3_index"
+   ],
+   "sources": [
+    "https://doi.org/10.1371/journal.pgen.1002193",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3896629/"
+   ],
+   "checked_on": "2026-12-07",
+   "measurement_context": {
+    "en": "If already measured, use EPA and DHA or the omega-3 index alongside dietary intake. The studies measured plasma fractions, which are distinct from the erythrocyte omega-3 index.",
+    "ru": "Если показатели уже измерены, сопоставьте ЭПК и ДГК или омега-индекс с рационом. В исследованиях измеряли доли в плазме, которые отличаются от омега-индекса эритроцитов."
+   },
+   "measurement_sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3896629/"
+   ],
+   "discussion_option": {
+    "evidence": "guideline",
+    "text": {
+     "en": "Review dietary EPA and DHA with your clinician. Prescription omega-3 can be discussed for a separate lipid indication such as severe hypertriglyceridemia. These variants do not select a dose or target omega-3 index.",
+     "ru": "Обсудить поступление ЭПК и ДГК с пищей. Рецептурные омега-3 можно обсуждать при самостоятельном липидном показании, например при выраженной гипертриглицеридемии. Эти варианты не определяют дозу или целевой омега-индекс."
+    },
+    "sources": [
+     "https://doi.org/10.1161/CIR.0000000000001423"
+    ]
+   },
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "SOD1",
@@ -473,7 +770,96 @@
     "https://pubmed.ncbi.nlm.nih.gov/21059658/",
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC4062831/"
    ],
-   "checked_on": "2026-11-30"
+   "checked_on": "2026-11-30",
+   "measurement_context": {
+    "en": "Review dietary choline. If steatotic liver disease is already under evaluation, relate the variant to the existing liver assessment and imaging.",
+    "ru": "Оценить поступление холина с пищей. Если уже обследуют предполагаемый стеатоз, сопоставить вариант с имеющимися результатами оценки печени и визуализации."
+   },
+   "measurement_sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3020773/"
+   ],
+   "discussion_option": {
+    "evidence": "research",
+    "text": {
+     "en": "Discuss dietary choline and a possible supplement if intake is independently found to be inadequate. The controlled depletion studies did not establish a routine dose or a genotype-based prescription.",
+     "ru": "Обсудить холин в рационе и возможную добавку, если отдельно подтверждено недостаточное поступление. Исследования с ограничением холина не установили обычную дозу или назначение по генотипу."
+    },
+    "sources": [
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC3020773/"
+    ]
+   },
+   "notes_checked_on": "2026-12-07"
+  },
+  {
+   "gene": "PEMT",
+   "rsid": "rs7946",
+   "systems": [
+    "liver",
+    "micronutrients"
+   ],
+   "level": "C",
+   "kind": "molecular",
+   "study_allele": "T · p.Val175Met",
+   "forward_allele": "T",
+   "summary": {
+    "en": "In a cell experiment the Met175 protein had lower enzyme activity than Val175. PEMT makes phosphatidylcholine. A genotype does not quantify liver enzyme activity or establish steatotic liver disease.",
+    "ru": "В клеточном эксперименте активность белка Met175 была ниже, чем Val175. PEMT образует фосфатидилхолин. По генотипу нельзя измерить активность фермента в печени или установить стеатоз."
+   },
+   "markers": [],
+   "sources": [
+    "https://doi.org/10.1096/fj.04-3580com"
+   ],
+   "checked_on": "2026-12-07",
+   "measurement_context": {
+    "en": "Review dietary choline. If steatotic liver disease is already under evaluation, relate the variant to the existing liver assessment and imaging.",
+    "ru": "Оценить поступление холина с пищей. Если уже обследуют предполагаемый стеатоз, сопоставить вариант с имеющимися результатами оценки печени и визуализации."
+   },
+   "measurement_sources": [
+    "https://doi.org/10.1096/fj.04-3580com"
+   ],
+   "notes_checked_on": "2026-12-07"
+  },
+  {
+   "gene": "PEMT",
+   "rsid": "rs4646343",
+   "systems": [
+    "liver",
+    "micronutrients"
+   ],
+   "level": "C",
+   "kind": "association",
+   "study_allele": {
+    "en": "A on the study strand → T on the genomic strand",
+    "ru": "A в обозначениях исследования → T на прямой цепи"
+   },
+   "forward_allele": "T",
+   "summary": {
+    "en": "The marker was associated with susceptibility to marked choline depletion in a controlled study of women. Altered estrogen induction was shown for a linked PEMT haplotype. The isolated effect of rs4646343 was not established.",
+    "ru": "В контролируемом исследовании у женщин маркер связывался с чувствительностью к выраженному ограничению холина. Изменение эстрогеновой регуляции показано для сцепленного гаплотипа PEMT. Самостоятельный эффект rs4646343 не установлен."
+   },
+   "markers": [],
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3020773/"
+   ],
+   "checked_on": "2026-12-07",
+   "measurement_context": {
+    "en": "Review dietary choline. If steatotic liver disease is already under evaluation, relate the variant to the existing liver assessment and imaging.",
+    "ru": "Оценить поступление холина с пищей. Если уже обследуют предполагаемый стеатоз, сопоставить вариант с имеющимися результатами оценки печени и визуализации."
+   },
+   "measurement_sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3020773/"
+   ],
+   "discussion_option": {
+    "evidence": "research",
+    "text": {
+     "en": "Discuss dietary choline and a possible supplement if intake is independently found to be inadequate. The controlled depletion studies did not establish a routine dose or a genotype-based prescription.",
+     "ru": "Обсудить холин в рационе и возможную добавку, если отдельно подтверждено недостаточное поступление. Исследования с ограничением холина не установили обычную дозу или назначение по генотипу."
+    },
+    "sources": [
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC3020773/"
+    ]
+   },
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "SHMT1",
@@ -491,13 +877,24 @@
     "ru": "В экспериментах Leu474Phe нарушал перенос SHMT1 в ядро клетки. Этот результат не устанавливает направление изменения гомоцистеина в крови."
    },
    "markers": [
-    "homocysteine"
+    "homocysteine",
+    "folate",
+    "vitamin_b12"
    ],
    "sources": [
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC2688753/",
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC3296836/"
    ],
-   "checked_on": "2026-11-30"
+   "checked_on": "2026-11-30",
+   "measurement_context": {
+    "en": "Use measured folate, vitamin B12 and homocysteine to assess the nutritional and metabolic context. The variant does not select a B-vitamin regimen.",
+    "ru": "Сопоставить измеренные фолат, витамин B12 и гомоцистеин для оценки питания и обмена. Вариант не определяет схему приёма витаминов группы B."
+   },
+   "measurement_sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC2688753/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3296836/"
+   ],
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "GSTP1",
@@ -557,7 +954,8 @@
     "ru": "p.Ile278Thr — патогенный аллель в контексте рецессивного дефицита CBS. Одна подтверждённая копия соответствует контексту носительства. Две копии описаны у пациентов и требуют клинической оценки."
    },
    "markers": [
-    "homocysteine"
+    "homocysteine",
+    "aa_methionine"
    ],
    "sources": [
     "https://www.ncbi.nlm.nih.gov/clinvar/RCV000078111.73/",
@@ -571,7 +969,25 @@
      "en": "classic homocystinuria",
      "ru": "классическая гомоцистинурия"
     }
-   }
+   },
+   "measurement_context": {
+    "en": "Total homocysteine and plasma methionine inform evaluation when CBS deficiency is suspected. Carriage and confirmed disease have different implications.",
+    "ru": "Общий гомоцистеин и метионин плазмы помогают в обследовании при подозрении на дефицит CBS. Носительство и подтверждённое заболевание имеют разное значение."
+   },
+   "measurement_sources": [
+    "https://www.ncbi.nlm.nih.gov/books/NBK1524/"
+   ],
+   "discussion_option": {
+    "evidence": "guideline",
+    "text": {
+     "en": "Discuss a specialist-supervised pyridoxine response assessment when CBS deficiency is confirmed. Ile278Thr often responds in that setting. Carrier status alone does not establish an indication.",
+     "ru": "При подтверждённом дефиците CBS можно обсудить со специалистом оценку ответа на пиридоксин. При Ile278Thr ответ часто наблюдается именно в этом контексте. Одно носительство не создаёт показания."
+    },
+    "sources": [
+     "https://www.ncbi.nlm.nih.gov/books/NBK1524/"
+    ]
+   },
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "BHMT",
@@ -594,7 +1010,15 @@
    "sources": [
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC3053054/"
    ],
-   "checked_on": "2026-11-30"
+   "checked_on": "2026-11-30",
+   "measurement_context": {
+    "en": "If homocysteine is elevated, interpret it with the clinical context and measured B-vitamin status. The variant alone does not establish an indication for betaine.",
+    "ru": "Если гомоцистеин повышен, оценивать его с учётом клинического контекста и измеренного статуса витаминов группы B. Вариант сам по себе не создаёт показания к бетаину."
+   },
+   "measurement_sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/pmid/32939549/"
+   ],
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "NOS3",
@@ -610,11 +1034,23 @@
     "en": "Glu298 and Asp298 endothelial cell forms were compared for localisation and response to shear. The experimental difference does not give a personal cardiovascular probability.",
     "ru": "Формы Glu298 и Asp298 сравнивали по локализации в эндотелиальных клетках и ответу на напряжение сдвига. Экспериментальное различие не даёт оценку индивидуального сердечно-сосудистого риска."
    },
-   "markers": [],
+   "markers": [
+    "creatinine",
+    "egfr_ckdepi",
+    "microalbumin_creatinine_ratio"
+   ],
    "sources": [
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC7460804/"
    ],
-   "checked_on": "2026-11-30"
+   "checked_on": "2026-11-30",
+   "measurement_context": {
+    "en": "Use actual blood pressure. If hypertension is being evaluated, creatinine, estimated GFR and urine albumin-to-creatinine ratio can inform assessment under hypertension guidance.",
+    "ru": "Опираться на измеренное артериальное давление. При обследовании по поводу гипертензии оценивают креатинин, расчётную СКФ и отношение альбумина к креатинину мочи."
+   },
+   "measurement_sources": [
+    "https://academic.oup.com/eurheartj/article/45/38/3912/7741010"
+   ],
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "NOS3",
@@ -630,11 +1066,59 @@
     "en": "The −786C promoter showed lower transcription than −786T in a reporter experiment. Personal blood pressure and NO production were not established by that comparison.",
     "ru": "В репортёрном эксперименте промотор −786C показал меньшую транскрипционную активность, чем −786T. Это сравнение не устанавливает личное давление или продукцию NO."
    },
-   "markers": [],
+   "markers": [
+    "creatinine",
+    "egfr_ckdepi",
+    "microalbumin_creatinine_ratio"
+   ],
    "sources": [
     "https://doi.org/10.1161/01.CIR.99.22.2864"
    ],
-   "checked_on": "2026-11-30"
+   "checked_on": "2026-11-30",
+   "measurement_context": {
+    "en": "Use actual blood pressure. If hypertension is being evaluated, creatinine, estimated GFR and urine albumin-to-creatinine ratio can inform assessment under hypertension guidance.",
+    "ru": "Опираться на измеренное артериальное давление. При обследовании по поводу гипертензии оценивают креатинин, расчётную СКФ и отношение альбумина к креатинину мочи."
+   },
+   "measurement_sources": [
+    "https://academic.oup.com/eurheartj/article/45/38/3912/7741010"
+   ],
+   "notes_checked_on": "2026-12-07"
+  },
+  {
+   "gene": "NOS3",
+   "rsid": "rs3918226",
+   "systems": [
+    "cardio"
+   ],
+   "level": "C",
+   "kind": "association",
+   "study_allele": {
+    "en": "T · TT compared with CT and CC",
+    "ru": "T · TT в сравнении с CT и CC"
+   },
+   "forward_allele": "T",
+   "summary": {
+    "en": "The T promoter showed lower transcription in cell experiments. In a European cohort, blood pressure rose more in TT than in C carriers. CT and CC were similar in that study.",
+    "ru": "В клеточном эксперименте промотор с T демонстрировал меньшую транскрипционную активность. В европейской когорте давление росло сильнее у TT, чем у носителей C. В этой работе у CT и CC различий не выявили."
+   },
+   "markers": [
+    "creatinine",
+    "egfr_ckdepi",
+    "microalbumin_creatinine_ratio"
+   ],
+   "sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/24019403/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3234370/"
+   ],
+   "checked_on": "2026-12-07",
+   "measurement_context": {
+    "en": "Use actual blood pressure. If hypertension is being evaluated, creatinine, estimated GFR and urine albumin-to-creatinine ratio can inform assessment under hypertension guidance.",
+    "ru": "Опираться на измеренное артериальное давление. При обследовании по поводу гипертензии оценивают креатинин, расчётную СКФ и отношение альбумина к креатинину мочи."
+   },
+   "measurement_sources": [
+    "https://academic.oup.com/eurheartj/article/45/38/3912/7741010"
+   ],
+   "notes_checked_on": "2026-12-07"
   },
   {
    "gene": "LEPR",

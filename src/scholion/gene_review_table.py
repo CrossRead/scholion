@@ -17,6 +17,46 @@ def reference_rows() -> list[dict]:
     return core._read_knowledge(CATALOGUE).get('rows', [])
 
 
+def reference_row(gene: str, rsid: str) -> dict | None:
+    if not rsid:
+        return None
+    return next((row for row in reference_rows() if row['gene'] == gene.upper()
+                 and rsid.lower() in (row['rsid'], *row.get('aliases', []))), None)
+
+
+def review_notes(row: dict) -> dict:
+    """Source-scoped context for an exact position, independent of any personal call."""
+    measurements = row.get('measurement_context')
+    option = row.get('discussion_option')
+    if not (measurements or option):
+        return {}
+    checked_on = row['notes_checked_on']
+    if option and (source_refresh_status(checked_on, date.today()) != 'current' or _review_status(row)[1]):
+        option = None
+    if not (measurements or option):
+        return {}
+    return {
+        **({'measurements': core._localized(measurements, lang()),
+            'measurement_sources': row.get('measurement_sources', [])} if measurements else {}),
+        **({'option': {**option, 'text': core._localized(option['text'], lang())}}
+           if option else {}),
+        'checked_on': checked_on,
+    }
+
+
+def review_note_lines(notes: dict) -> list[str]:
+    lines = []
+    if notes.get('measurements'):
+        lines += [t('gene_review.measurement_context'), notes['measurements'], *notes.get('measurement_sources', [])]
+    option = notes.get('option')
+    if option:
+        lines += [t('gene_review.discuss_option'), option['text'],
+                  t('gene_review.option_evidence.' + option['evidence']), *option['sources']]
+    if lines:
+        lines.append(t('gene_review.checked', date=notes['checked_on']))
+    return lines
+
+
 def _reading(rsid: str) -> dict:
     result = genome.lookup(rsid=rsid, allow_network=False)
     reading = result.get('result') or {}
@@ -176,7 +216,9 @@ def report(query: str = '') -> dict:
         context = spec.get('clinical_context') or {}
         gene_disease = [entry for entry in (inheritance.get('genes', {}).get(gene) or {}).get('submissions', [])
                         if entry.get('disease_id') == context.get('gencc_disease_id')]
-        rows.append({**spec, 'summary': core._localized(spec['summary'], lang()),
+        public_spec = {key: value for key, value in spec.items() if key != 'discussion_option'}
+        rows.append({**public_spec, 'summary': core._localized(spec['summary'], lang()),
+                     'review_notes': review_notes(spec),
                      'system_labels': [domains.get(key, key) for key in spec['systems']],
                      'function': core._localized(function.get('description'), lang()),
                      'function_source': function.get('source'),
@@ -246,9 +288,10 @@ def grid(data: dict) -> dict:
 def render(data: dict) -> str:
     table = grid(data)
     lines = [table['selection'], table['notice']]
-    for row in table['rows']:
+    for row, source_row in zip(table['rows'], data['rows']):
         lines += ['', ' · '.join(row[:3]), *(
             f"{table['headers'][i]}: {value}" for i, value in enumerate(row[3:], 3) if value)]
+        lines += review_note_lines(source_row.get('review_notes') or {})
     if table['unknown']:
         lines += ['', t('gene_review.unknown') + ' ' + ', '.join(table['unknown'])]
     return '\n'.join(lines)

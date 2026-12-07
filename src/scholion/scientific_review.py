@@ -145,7 +145,8 @@ def physical_position_genes() -> dict[str, str]:
             and _current_witnesses(review)}
 
 
-def context_review(gene: str, rsid: str, context: dict[str, Any]) -> list[dict[str, Any]]:
+def context_review(gene: str, rsid: str, context: dict[str, Any], *,
+                   study: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """Describe the exact available source roles, including unresolved reviews."""
     rows: list[dict[str, Any]] = []
     source_review = (_book('gene_source_review.json').get('genes') or {}).get(gene.upper())
@@ -187,6 +188,10 @@ def context_review(gene: str, rsid: str, context: dict[str, Any]) -> list[dict[s
                     review.pop(field, None)
                 review = {**review, 'status': 'review_stale', 'summary': t('science.review_stale')}
             rows.append({'scope': 'variant', 'label': t('science.scope.variant'), **review})
+        elif study:
+            rows.append({'scope': 'variant', 'status': 'reviewed_study_context',
+                         'label': t('science.scope.variant'), 'summary': t('science.reviewed_study_comparison'),
+                         'sources': study['sources'], 'reviewed_on': study['checked_on']})
         else:
             retained = _retained_literature(gene, rsid)
             if retained:

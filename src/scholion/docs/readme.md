@@ -11,7 +11,7 @@ Use the local web application, the command line, or an assistant connected throu
 MCP, a skill or an Ouroboros plugin. They share the same analysis core and selected
 profile. English and Russian interfaces are included.
 
-**Current source version: 0.7.13.** See [published releases](https://github.com/CrossRead/scholion/releases)
+**Current source version: 0.7.14.** See [published releases](https://github.com/CrossRead/scholion/releases)
 and [PyPI](https://pypi.org/project/scholion/) for the version available to install.
 Scholion is not a medical device, does not diagnose and does not change treatment.
 
@@ -19,6 +19,14 @@ Scholion is not a medical device, does not diagnose and does not change treatmen
 · [Russian presentation](https://crossread.github.io/scholion/presentation.ru.html)
 · [For clinicians](https://github.com/CrossRead/scholion/blob/main/docs/FOR-CLINICIANS.md)
 · [Changes and update instructions](https://github.com/CrossRead/scholion/blob/main/CHANGELOG.md)
+
+**New in 0.7.14.** The clinician's list adds reviewed variants in ELOVL2, PEMT
+and NOS3. Gene cards show study comparisons, measurement context and cited
+options for discussion when applicable. If the update report offers to refresh
+catalogue readings, use `scholion genotype-sites` with a supported indexed
+alignment. See the
+[0.7.14 release notes](https://github.com/CrossRead/scholion/releases/tag/v0.7.14)
+for the requirements.
 
 ## Sixty seconds: try the demo
 

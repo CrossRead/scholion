@@ -879,7 +879,7 @@ LOCALIZABLE_FIELDS = {
     "note", "why", "reason", "action", "advice", "caveat", "comment",
     "interpretation", "patient_summary", "recommendation", "evidence_note", "validity_note",
     "limitations", "evidence_reason", "allele_note",
-    "comparator", "study_scope", "study_summary",
+    "comparator", "study_scope", "study_summary", "study_allele", "measurement_context",
     "comparison_design", "gene_mapping_note", "normality_note", "direction_text", "genotype_label", "outcome_label", "applicability_note",
     "meaning", "effect", "mechanism", "manage", "claim", "effect_size", "context",
     "low_dose_note", "pharmacologic_dose", "verdict_rule", "population_caveat",

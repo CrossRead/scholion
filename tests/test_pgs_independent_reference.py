@@ -81,6 +81,24 @@ class IndependentReference(unittest.TestCase):
             self.ref.update(original, **{key: value})
             self.assertIsNone(calibration_for(self.row, "EUR"), key)
 
+    def test_unknown_original_build_and_orientation_need_their_exact_witnesses(self):
+        from scholion.pgs_orientation import ModelOrientation
+        from scholion.pgs_reference import superseded_scale
+        self.ref.update(model_original_build="NR", supersedes_other_scales=True)
+        self.row["model_original_build"] = "NR"
+        self.assertIsNone(calibration_for(self.row, "EUR"))
+        self.ref["original_file_sha256"] = "4" * 64
+        with mock.patch.dict(self.ref, reference_coordinate_build="NR"):
+            self.assertIsNone(calibration_for(self.row, "EUR"))
+        self.ref["orientation_signature"] = ModelOrientation("1" * 64, "GRCh38", "PGS999999").signature
+        calibrated_result = calibration_for(self.row, "EUR")
+        self.row.update(reference_validation=calibrated_result["validation"],
+                        reference_mean=calibrated_result["reference_mean"],
+                        reference_std=calibrated_result["reference_std"])
+        self.assertFalse(superseded_scale(self.row, "EUR"))
+        self.row["reference_validation"]["orientation_signature"] = "5" * 64
+        self.assertTrue(superseded_scale(self.row, "EUR"))
+
     def test_sex_specific_scale_requires_matching_profile_and_all_components(self):
         from scholion.pgs_reference import superseded_scale
         from scholion.pgs_validation import model_matches_outcome

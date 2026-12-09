@@ -85,6 +85,22 @@ class Catalogue(unittest.TestCase):
                 self.assertIsNone(cat.overview()["audit"])
                 self.assertNotIn("audit", cat.search("PGS000001")["items"][0])
 
+    def test_historical_catalogue_refuses_damaged_or_unknown_audit_states(self):
+        from scholion import genome
+        from scholion.prs_recompute import _stamp
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            vcf = root / "synthetic.vcf"
+            vcf.touch()
+            audit = root / "pgs_catalog_audit.json"
+            witness = {"path": str(vcf), "stat": _stamp(vcf)}
+            with patch.object(core, "profile_dir", return_value=root), patch.object(genome, "vcf_path", return_value=vcf):
+                for damaged in ("{", json.dumps({"checked_on": "2026-01-15", "connected_genome": witness,
+                                                 "states": {"PGS000001": "confirmed_percentile"}})):
+                    audit.write_text(damaged, encoding="utf-8")
+                    self.assertIsNone(cat.overview()["audit"])
+                    self.assertNotIn("audit", cat.search("PGS000001")["items"][0])
+
     def test_search_does_not_fetch_and_matches_across_surfaces(self):
         self.addCleanup(i18n.set_lang, i18n.lang())
         with patch.object(pair.rc, "_model_file", side_effect=AssertionError), patch.object(prs, "_MCP", side_effect=AssertionError):
@@ -173,6 +189,17 @@ class Run(unittest.TestCase):
             self.assertFalse(runs.dispatch({"search": "x", "explore": self.first})["ok"])
             self.assertEqual("unsupported", pair.compare("PGS999999", single=True)["status"])
             self.assertFalse(runs.dispatch({"job": []})["ok"])
+
+    def test_bad_history_preserves_the_score_and_original_history_bytes(self):
+        with patch.object(core, "work_dir", return_value=self.root):
+            self.assertTrue(self.start(confirm=True, remember=True)["history_saved"])
+            path = next((self.root / "pgs-runs").glob("*.json"))
+            path.write_bytes(b'["invalid history entry"]')
+            self.assertEqual("history_error", runs.dispatch({"history": True})["status"])
+            result = self.start(confirm=True, remember=True)
+            self.assertEqual("scored", result["status"])
+            self.assertFalse(result["history_saved"])
+            self.assertEqual(b'["invalid history entry"]', path.read_bytes())
 
     def test_offline_roundtrip_and_tamper(self):
         ref = self.model.parent.parent / "percentiles"

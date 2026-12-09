@@ -132,7 +132,7 @@ class RowReview(unittest.TestCase):
             return ModelOrientation(record["model_sha256"], "GRCh38", record["pgs_id"])
         self.assertEqual([reviewed().direction(i) for i in (0, 1, 2, 8, 9, 10, 11)],
                          [None, "forward", None, "conflict", None, "forward", None])
-        for bad in ({"row_bitmap": "!!!!"}, {"model_rows": 9}, {"rows": [[1, 1]]},
+        for bad in ({"row_bitmap": "!!!!"}, {"row_bitmap": "AA"}, {"model_rows": 9}, {"rows": [[1, 1]]},
                     {"model_rows": False}, {"row_bitmap_sha256": "0"*64}):
             self.assertIsNone(reviewed(**bad).direction(1))
         self.assertEqual(reviewed().direction(10), "forward")
@@ -141,7 +141,7 @@ class RowReview(unittest.TestCase):
         proof = self.proof(1, 1, "forward")
         for change in ({"pgs_id":"PGS999002"}, {"genome_build":"GRCh37"}, {"model_sha256":"0"*64},
                        {"rows":[[2,1]]}, {"rows":[[False,1]]}, {"direction":"unknown"}, {"source":""}, {"rows":[[2,2]]},
-                       {"review_required":True}):
+                       {"rows":[]}, {"inferred_other_on_target_rows":[1]}, {"review_required":True}):
             self.registry["row_orientation_reviews"] = [dict(proof, **change)]
             self.assertTrue(orientation_unresolved(self.score()), change)
         self.registry["row_orientation_reviews"] = [proof, dict(proof, direction="reverse")]

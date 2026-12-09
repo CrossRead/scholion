@@ -40,6 +40,104 @@ lab values, no dates of anyone's tests. This journal records what changed in the
 
 <!-- NEW ENTRIES GO HERE -->
 
+## v0.7.15 — 10.12.2026
+
+### Connect longevity research with your measurements
+
+Genome → Longevity shows readings for LPL rs268 and ANGPTL4 rs116843064
+alongside the same triglyceride history. Links open the relevant Systems and the
+PhenoAge calculation from lab results. The existing polygenic score now
+names its studied outcome, exceptional longevity with preserved cognition.
+If either new position lacks a usable reading, refresh catalogue readings from
+a compatible alignment to check it. Existing lab results and score history
+remain available.
+
+The research score PGS000319 can rank a result against the study's comparison
+group of European men using the same readable positions for the person's score
+and the reference. Scholion shows that estimate only when the reference matches
+the scored positions and the stability checks pass. The result names the
+number of positions used and is specific to that calculation.
+
+### Explore polygenic scores
+
+The panel adds 18 research scores, including breast, prostate and colorectal
+cancer, rheumatoid arthritis, urinary stones, hypothyroidism, apolipoprotein B
+and HDL cholesterol. All existing scores remain available. Family history
+and disease, subtypes and general outcomes have separate labels. Open Genome
+→ PGS and confirm recalculation if you want results for the new entries.
+
+You can search the local catalogue by name, identifier or trait code before
+downloading any model. A separate calculation can optionally read missing
+positions from a compatible alignment and keep a local history for this
+profile. You can stop the run from the page. A prepared score and verified
+reference can be reused offline. A percentile ranks a score in a comparison
+group. Many studies use European cohorts and do not establish clinical benefit
+or a personal probability of disease.
+
+### Compare polygenic scores
+
+For selected traits you can preview a second model and run both models on
+the same local scoring data. Each model keeps its own reference scale and
+coverage details. A missing or unsuitable reference leaves the percentile
+unavailable. The comparison preserves your saved scores and does not change
+the Radar. Existing results require no recalculation to use the update.
+
+The PGS panel labels research scores and identifies which model produced the
+current percentile after a change. For some models, published allele information
+now resolves previously ambiguous scoring positions. Where an allele can still
+be read in two ways that give different scores, the panel explains why the
+percentile is unavailable.
+
+The panel displays each model's rank separately when the same genome falls at
+or below P20 with one model and at or above P80 with another for the same
+outcome. In that case the trait has no overall percentile. The comparison also
+identifies models that measure different aspects of HbA1c or high cholesterol.
+
+Scholion now checks the strand used by the comparison population when a
+published scoring file needs strand corrections. It also withholds percentiles
+for scores with conflicting source data. The LDL score PGS000061 and triglyceride score PGS000063
+have inconsistent effect directions, and the lipoprotein(a) score PGS000667
+has a discrepancy in a weight and an incompletely specified deletion. The
+weights of alcohol consumption score PGS003376 conflict with the direction
+reported for the same alleles in the source studies. Earlier
+values remain available as history. Other models for the same trait keep their
+own results.
+
+Previously displayed percentiles for population-normalized multiplicative cancer
+scores have been withdrawn, including the pancreatic cancer score PGS000159.
+Those percentiles were calculated by adding variant contributions. The published
+method multiplies them and requires a matching reference distribution. Updating
+Scholion applies this correction to saved results automatically.
+
+### Refresh coverage and the ACMG screen
+
+Scholion can recover a cached ClinVar reference after the operating system
+assigns its storage a new identifier. It verifies both the reference and its
+index before reuse. When the connected ClinVar edition differs from the one
+used to produce the saved ACMG table, recomputation offers a fresh screen.
+ClinVar records without an alternate allele are counted and shown as outside
+the scope of the variant screen. Ambiguous classifications of alternate alleles
+still prevent the screen from replacing the saved table.
+
+### Installation on macOS
+
+Scholion's supported macOS platform is Apple Silicon with native arm64
+Python. Before publishing, the release workflow now checks a clean
+installation, laboratory PDF import, a PGS calculation and an upgrade from
+the previous release that preserves the profile.
+
+On Apple Silicon, check the selected Python with
+`python3 -c "import platform; print(platform.machine())"`. It should print
+`arm64` before you use that Python to install Scholion. Run `scholion serve`
+after installation to open the local application.
+
+### What needs recomputing
+
+Updating preserves your clinical records and score history. Use the
+recalculation prompt to add new PGS results, refresh absent catalogue readings,
+or run coverage and an ACMG screen when Scholion identifies outdated inputs.
+No recalculation is needed solely because of the change to macOS support.
+
 ## v0.7.14 — 07.12.2026
 
 ### What you can do now

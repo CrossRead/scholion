@@ -69,6 +69,8 @@ expects a repository whose root is the skill. Use the host’s configured skill 
 The directory has to be named `scholion` — the format requires the folder name
 and the `name` field to match.
 
+On macOS, use Apple Silicon with a native arm64 Python installation.
+
 ```bash
 pip install scholion
 mkdir -p ~/.agents/skills/scholion

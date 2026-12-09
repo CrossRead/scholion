@@ -9,7 +9,7 @@
   "regions_note": "`regions` holds whole-gene windows for the alignment target. A point locus is padded from `loci` and needs nothing here; a gene lands here only when A POINT IS NOT ENOUGH — CYP2D6 is called from structural variation (Cyrius/PyPGx over the BAM), so the gene has to be in the target entire. Two entries would already be one too many: every window is a coordinate, and coordinates written twice drift. `src/ingest/fastq_to_vcf.sh` generates its BED from `loci` plus this section — it carries no table of its own.",
   "pending": "Not entered and requiring a separate tool: UGT1A1*28 (a TA repeat in the promoter — not a SNP, PyPGx or a targeted indel call is needed), CYP2D6 as a whole (structural variants — Cyrius/PyPGx on top of the BAM). CLOSED 17.08.2026 — DPYD *13 (rs55886062). It was held out because the coordinate the old script carried had never been checked against a primary source; chr1:97515787 A>C is now confirmed in dbSNP and the locus is in `loci` and in the interpretation model. The note stays instead of being deleted: what was withheld, and on what the withholding ended, is worth more than a clean list. CYP2D6 likewise now has a declared window in `regions` for the alignment target — the structural call on top of the BAM is still a separate tool. CLOSED 13.09.2026 — FADS1 rs174537 and rs174546: the coordinates were verified against Ensembl REST GRCh38 and NCBI dbSNP esummary while the radar-segment panels were composed, and both loci are in `loci` with the omega-3 conversion note the vitamins panel reads.",
   "celiac_hla_note": "The coeliac tag-SNP panel (Monsuur 2008): DQ2.5=rs2187668, DQ2.2=rs7775228+rs2395182(+rs4713586 to exclude DQ4), DQ8=rs7454108, DQ7.5=rs4639334. rs2187668 alone is NOT ENOUGH: it only sees DQ2.5 in the cis configuration. The combination DQ2.2 + DQ7.5 gives DQ2.5 in trans (the DR5/DR7 genotype) — a coeliac risk factor that a panel without rs4639334 misses (a false-negative result). Added on 14.08.2026.",
-  "updated": "2026-12-07",
+  "updated": "2026-12-09",
   "source_tier": "primary_literature",
   "assembly_secondary": "GRCh37",
   "assembly_secondary_note": {
@@ -20,7 +20,7 @@
    "en": "The position question is closed — every locus answers in both builds. Two things are not. (1) Allele orientation: rs6025, rs1065852 and rs762551 appear in a corpus GRCh37 file with REF/ALT the reverse of this catalogue's (file T>C vs catalogue C>T; G>A vs A>G; C>A vs A>C). Their GRCh37 positions here come from NCBI and Ensembl, not from that file, so the coordinates are unaffected; what is unresolved is which strand that exporter reports on, and it is left open rather than settled from one caller's output. (2) The same run also compared every GRCh38 position in this catalogue against dbSNP. It reported to the console and the console was not kept, so that comparison is not on record here — the script now writes a report file beside its output, and the next run will leave one.",
    "ru": "Вопрос о позициях закрыт — каждый локус отвечает в обеих сборках. Незакрытых два. (1) Ориентация аллелей: rs6025, rs1065852 и rs762551 встречаются в файле GRCh37 из корпуса с REF/ALT, обратными нашим (в файле T>C против C>T в каталоге; G>A против A>G; C>A против A>C). Координаты GRCh37 у них взяты из NCBI и Ensembl, а не из этого файла, так что на позиции это не влияет; неразрешено то, с какой цепи отчитывается этот экспортёр, и вопрос оставлен открытым, а не решён по выводу одного вызывателя. (2) Тот же прогон сверил и все координаты GRCh38 этого каталога с dbSNP. Он отчитался в консоль, консоль не сохранена — значит, этой сверки здесь нет на бумаге. Теперь скрипт пишет отчёт рядом с выходным файлом, и следующий прогон его оставит."
   },
-  "catalog_updated": "2026-12-07",
+  "catalog_updated": "2026-12-09",
   "grch37_unresolved": {},
   "grch37_unresolved_note": "A locus here answers in GRCh38 only, and says so: `pos_grch37` is null and the reason is above. `fill_grch37.py` cannot close it — the sources disagree, and the next attempt needs a third one, not another run. Recorded 13.09.2026 with the radar-segment panels.",
   "grch37_same_as_grch38": {
@@ -1099,6 +1099,62 @@
     "ru": "маркёр исключения DQ4 при вызове DQ2.2 (Monsuur 2008); координата GRCh38 по Ensembl"
    },
    "pos_grch37": 32659582
+  },
+  "rs268": {
+   "gene": "LPL",
+   "chrom": "8",
+   "pos": 19956018,
+   "ref": "A",
+   "alt": "G",
+   "pos_grch37": 19813529,
+   "assembly_alleles": {
+    "GRCh38": {
+     "position": 19956018,
+     "ref": "A",
+     "alt": "G",
+     "checked_on": "2026-12-09",
+     "source": "https://www.ncbi.nlm.nih.gov/clinvar/variation/1550/"
+    },
+    "GRCh37": {
+     "position": 19813529,
+     "ref": "A",
+     "alt": "G",
+     "checked_on": "2026-12-09",
+     "source": "https://www.ncbi.nlm.nih.gov/clinvar/variation/1550/"
+    }
+   },
+   "note": {
+    "en": "The G allele is associated with higher triglycerides than A in population studies.",
+    "ru": "В популяционных исследованиях аллель G связан с более высокими триглицеридами по сравнению с A."
+   }
+  },
+  "rs116843064": {
+   "gene": "ANGPTL4",
+   "chrom": "19",
+   "pos": 8364439,
+   "ref": "G",
+   "alt": "A",
+   "pos_grch37": 8429323,
+   "assembly_alleles": {
+    "GRCh38": {
+     "position": 8364439,
+     "ref": "G",
+     "alt": "A",
+     "checked_on": "2026-12-09",
+     "source": "https://www.ncbi.nlm.nih.gov/clinvar/RCV000004977.4/"
+    },
+    "GRCh37": {
+     "position": 8429323,
+     "ref": "G",
+     "alt": "A",
+     "checked_on": "2026-12-09",
+     "source": "https://www.ncbi.nlm.nih.gov/clinvar/RCV000004977.4/"
+    }
+   },
+   "note": {
+    "en": "In the studied populations the A allele was associated with lower triglycerides than G and lower odds of coronary artery disease.",
+    "ru": "В изученных популяциях аллель A был связан с более низкими триглицеридами по сравнению с G и меньшими шансами ишемической болезни сердца."
+   }
   },
   "rs11591147": {
    "gene": "PCSK9",

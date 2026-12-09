@@ -10,7 +10,7 @@ from unittest import mock
 import support  # noqa: F401
 from scholion import core, prs
 from scholion.pgs_reference import calibration_for
-from scholion.pgs_validation import validate
+from scholion.pgs_validation import recalculation_status, reference_snapshot, retain_saved_value, validate
 from pgs_support import calibrated
 
 
@@ -32,6 +32,16 @@ class IndependentReference(unittest.TestCase):
         self.row = calibrated({"pgs_id": "PGS999999", "percentile": 50.0})
         self.row["score"] = 7.0
         self.row["scoring_validation"].update(genome_build="GRCh38", variants_total=32, variants_matched=32)
+
+    def test_lifted_reference_needs_review_of_the_exact_harmonized_file_and_second_call_set(self):
+        self.ref.update(model_original_build="NCBI36", reviewed_harmonized_build="GRCh38",
+                        original_file_sha256="b" * 64, crosscheck_called_sites_sha256="c" * 64)
+        self.row["model_original_build"] = "NCBI36"
+        self.assertIsNotNone(calibration_for(self.row, "EUR"))
+        for key in ("original_file_sha256", "crosscheck_called_sites_sha256", "reviewed_harmonized_build"):
+            with self.subTest(key=key), mock.patch.dict(self.ref, {key: None}):
+                self.assertIsNone(calibration_for(self.row, "EUR"))
+        self.assertIsNone(calibration_for(self.row, "AFR"))
 
     def test_both_checked_builds_use_same_original_model_scale(self):
         for build in ("GRCh37", "GRCh38"):
@@ -70,6 +80,24 @@ class IndependentReference(unittest.TestCase):
             self.ref.clear()
             self.ref.update(original, **{key: value})
             self.assertIsNone(calibration_for(self.row, "EUR"), key)
+
+    def test_sex_specific_scale_requires_matching_profile_and_all_components(self):
+        from scholion.pgs_reference import superseded_scale
+        from scholion.pgs_validation import model_matches_outcome
+        self.ref.update(applies_to_sex="female", supersedes_other_scales=True)
+        self.row["scoring_validation"]["genome_build"] = "GRCh38"
+        for sex in ("male", None, "female"):
+            with self.subTest(sex=sex), mock.patch.object(core, "profile_sex", return_value=sex):
+                self.assertEqual(calibration_for(self.row, "EUR") is not None, sex == "female")
+                self.assertTrue(superseded_scale(self.row, "EUR"))
+                self.assertTrue(superseded_scale(self.row, "AFR"))
+        with mock.patch.object(core, "profile_sex", return_value="female"):
+            self.row["scoring_validation"]["variants_matched"] -= 1
+            self.assertIsNone(calibration_for(self.row, "EUR"))
+        header = {"model_trait_id": "PATO_0000383|EFO_0005056"}
+        self.assertTrue(model_matches_outcome(header, "EFO_0005056|PATO_0000383"))
+        self.assertFalse(model_matches_outcome(header, "EFO_0005056"))
+        self.assertFalse(model_matches_outcome(header, "EFO_0005056|PATO_0000384"))
 
     def test_verified_reference_works_when_sidecar_is_unavailable_and_does_not_clear_manual_withdrawal(self):
         sidecar = mock.Mock()
@@ -112,6 +140,51 @@ class IndependentReference(unittest.TestCase):
 
 
 class BundledReferenceProvenance(unittest.TestCase):
+    def test_complete_references_supersede_upstream_only_for_the_reviewed_build_and_population(self):
+        from scholion.pgs_orientation import ModelOrientation
+        refs = {r["pgs_id"]: r for r in core._read_knowledge("prs_references.json")["references"]}
+        for pid, count, original in (("PGS000753", 29, "GRCh37"), ("PGS012563", 31, "NR")):
+            with self.subTest(model=pid):
+                ref = refs[pid]
+                digest = ref["model_sha256_by_build"]["GRCh38"]
+                upstream = calibrated({"pgs_id": pid, "percentile": 75.0})
+                upstream["score"] = ref["mean"]
+                upstream["reference_mean"] = upstream["score"] - upstream["z_score"]
+                upstream["reference_validation"]["snapshot_sha256"] = reference_snapshot(upstream)
+                upstream["model_original_build"] = original
+                witness = upstream["scoring_validation"]
+                witness.update(model_sha256=digest, variants_total=count, variants_matched=count)
+                witness["allele_orientation"]["review_signature"] = ModelOrientation(digest, "GRCh38", pid).signature
+                previous = validate(upstream, stored=True)
+                self.assertIn("reference_superseded", previous["calibration"]["reasons"])
+                retain_saved_value(previous)
+                self.assertTrue(previous["saved_result"]["recalculation_required"])
+                self.assertTrue(recalculation_status([upstream])["required"])
+                self.assertEqual("reference_superseded", recalculation_status([upstream])["reason"])
+
+                with mock.patch.object(prs, "_model_build", return_value={"model_original_build": original,
+                                       "model_harmonized_build": "GRCh38"}):
+                    client = mock.Mock()
+                    result = prs._verify_row(client, upstream, upstream, "GRCh38", "EUR",
+                                             calibration={"method": "reference_panel", "percentile": 75.0})
+                    client.call.assert_not_called()
+                self.assertTrue(result["reliable"], result)
+                self.assertEqual(50.0, result["percentile"])
+                self.assertEqual(count, result["reference_validation"]["variants"])
+                self.assertEqual("GRCh37", result["reference_validation"]["reference_coordinate_build"])
+                self.assertTrue(validate(result, stored=True)["reliable"])
+                self.assertFalse(recalculation_status([result])["required"])
+                self.assertIsNone(calibration_for(dict(upstream, model_original_build="GRCh38"), "EUR"))
+                self.assertIsNone(calibration_for(upstream, "AFR"))
+                self.assertNotIn("reference_superseded", validate(upstream, expected_ancestry="AFR")["calibration"]["reasons"])
+
+                witness["variants_matched"] -= 1
+                self.assertIsNone(calibration_for(upstream, "EUR"))
+                self.assertIn("reference_superseded", validate(upstream)["calibration"]["reasons"])
+                witness.update(variants_matched=count, model_sha256="b" * 64)
+                self.assertIsNone(calibration_for(upstream, "EUR"))
+                self.assertNotIn("reference_superseded", validate(upstream)["calibration"]["reasons"])
+
     def test_reviewed_artifacts_are_build_specific(self):
         from scholion.pgs_scoring import _forward_model_verified
         registry = core._read_knowledge("prs_references.json")

@@ -151,7 +151,9 @@ class GeneticComparisonTests(TestCase):
             self.assertIn(r['status'],('supported','hypothesis','excluded'))
             self.assertTrue(gc.sources(r['source']))
             self.assertTrue(r['limitations'])
-            self.assertEqual(r['checked_on'],'2026-10-18')
+            additions = {'LPL:rs268:triglycerides:quantitative', 'ANGPTL4:rs116843064:triglycerides:quantitative'}
+            checked_on = '2026-12-09' if r['association_id'] in additions else '2026-10-18'
+            self.assertEqual(r['checked_on'], checked_on)
 
     def test_shared_marker_produces_one_event_with_system_crosslinks(self):
         marker=self.marker(); items=[{'id':'lab:uric_acid','name':'Urate','events':[],

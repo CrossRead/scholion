@@ -4,8 +4,9 @@
     "provenance": "Assembled on 2026-08-14 from the literature review «the direction of the alleles» (7 parallel reviews by PMID, 12.07.2026) + the KNOWN dictionary from longevity_report.py. The direction of an allele often depends on the population and on the linkage chain — where it cannot be resolved confidently, the variant sits in the unresolved section rather than here.",
     "how_to_extend": "A new entry — only with a PMID and an explicit favorable allele according to the primary source. Aggregate gene-based associations (SKAT and the like) have no direction at the SNP level — their place is in unresolved.",
     "schema": "directions[rsid] = {gene, favorable (an allele or null), label, confidence high/medium/low, zygosity_note?, population_caveat?, pmids[], action?, verdict_by_copies? {0:.., 1:.., 2:..}}",
-    "updated": "2026-11-13",
+    "updated": "2026-12-09",
     "source_tier": "primary_literature",
+    "triglyceride_positions": ["rs268", "rs116843064"],
     "reviewed_positions_228": [
       "rs429358",
       "rs7412",
@@ -1256,6 +1257,119 @@
         "content": "Original Scholion paraphrases of the reviewed source scope. Earlier unsupported allele rankings and advice are withdrawn.",
         "license": "CC BY 4.0 for original Scholion descriptions; articles retain their own rights.",
         "scope": "Study-specific reference context, not a personal longevity direction."
+      }
+    },
+    "rs268": {
+      "gene": "LPL",
+      "favorable": null,
+      "study_allele": "G",
+      "confidence": "curated",
+      "level": "C",
+      "hgvs": "NC_000008.11:g.19956018A>G",
+      "protein": "p.Asn318Ser",
+      "label": {
+        "en": "The A allele, compared with G, had a higher value on mvAge, a research factor combining five ageing traits. G is associated with higher triglycerides in separate population studies.",
+        "ru": "Аллель A по сравнению с G связан с более высоким значением mvAge — исследовательского показателя, объединяющего пять признаков старения. В отдельных популяционных исследованиях G связан с более высокими триглицеридами."
+      },
+      "mechanism": {
+        "en": "Lipoprotein lipase breaks down triglycerides in circulating lipoproteins. This missense variant changes asparagine to serine at position 318.",
+        "ru": "Липопротеинлипаза расщепляет триглицериды в циркулирующих липопротеинах. Этот вариант меняет аспарагин на серин в позиции 318."
+      },
+      "source": "https://doi.org/10.1038/s43587-023-00455-5",
+      "pmids": [
+        "37550455"
+      ],
+      "curated_on": "2026-12-09",
+      "text": {
+        "absent": {
+          "en": "Your A/A reading contains no G, the allele linked to higher triglycerides in the studied populations. In the ageing study, A had a higher mvAge factor value than G. The measured triglyceride trend shows how your own values have changed.",
+          "ru": "В вашем чтении A/A нет аллеля G, который в изученных популяциях связан с более высокими триглицеридами. В исследовании старения аллелю A соответствовало более высокое значение mvAge по сравнению с G. Ваш график показывает, как менялись триглицериды по анализам."
+        },
+        "het": {
+          "en": "One G copy. In the studied populations, G was associated with higher triglycerides than A. Compare that association with your measured triglyceride trend.",
+          "ru": "Одна копия G. В изученных популяциях G был связан с более высокими триглицеридами по сравнению с A. Эту связь можно сопоставить с вашей динамикой триглицеридов."
+        },
+        "hom": {
+          "en": "Two G copies. In the studied populations, G was associated with higher triglycerides than A. Your lipid results show how your triglyceride levels have changed.",
+          "ru": "Две копии G. В изученных популяциях G был связан с более высокими триглицеридами по сравнению с A. Ваши анализы показывают, как менялся уровень триглицеридов."
+        }
+      },
+      "population_caveat": {
+        "en": "The mvAge analysis used predominantly European data. Its effect is on a statistical scale of shared genetic influences.",
+        "ru": "В анализе mvAge использовались преимущественно европейские выборки. Эффект выражен на статистической шкале общих генетических влияний."
+      },
+      "study": {
+        "effect": "mvAge: A vs G, beta +0.024 (SE 0.0044), p=3.38e-8"
+      },
+      "source_passport": {
+        "version": "curation-2026-12-09",
+        "accessed": "2026-12-09",
+        "sources": [
+          "https://doi.org/10.1038/s43587-023-00455-5",
+          "https://pmc.ncbi.nlm.nih.gov/articles/PMC9136713/",
+          "https://academic.oup.com/eurheartj/article/41/24/2288/5817922",
+          "https://www.ncbi.nlm.nih.gov/clinvar/variation/1550/"
+        ],
+        "content": "Original Scholion paraphrases of the sources.",
+        "license": "CC BY 4.0 for original Scholion descriptions.",
+        "scope": "Distinct associations with the multivariate ageing factor and measured triglycerides."
+      }
+    },
+    "rs116843064": {
+      "gene": "ANGPTL4",
+      "favorable": null,
+      "study_allele": "A",
+      "confidence": "curated",
+      "level": "B",
+      "hgvs": "NC_000019.10:g.8364439G>A",
+      "protein": "p.Glu40Lys",
+      "label": {
+        "en": "In the studied populations the A allele was associated with lower triglycerides than G and lower odds of coronary artery disease.",
+        "ru": "В изученных популяциях аллель A был связан с более низкими триглицеридами по сравнению с G и меньшими шансами ишемической болезни сердца."
+      },
+      "mechanism": {
+        "en": "ANGPTL4 inhibits lipoprotein lipase, which breaks down triglycerides in circulating lipoproteins. The E40K variant reduces that inhibition.",
+        "ru": "ANGPTL4 тормозит липопротеинлипазу, которая расщепляет триглицериды в циркулирующих липопротеинах. Вариант E40K ослабляет это торможение."
+      },
+      "source": "https://doi.org/10.1056/NEJMoa1510926; https://doi.org/10.1056/NEJMoa1507652",
+      "pmids": [
+        "26933753",
+        "26933754"
+      ],
+      "curated_on": "2026-12-09",
+      "text": {
+        "absent": {
+          "en": "Your G/G reading has no copy of A, the allele linked with lower triglycerides in these cohorts. Your actual triglyceride levels come from your measurements.",
+          "ru": "В вашем чтении G/G нет аллеля A, который в изученных когортах связан с более низкими триглицеридами. Ваш фактический уровень триглицеридов показывают анализы."
+        },
+        "het": {
+          "en": "Your reading contains one A copy. In the studied populations this allele was associated with lower triglycerides than G. Your measurements show your actual triglyceride levels.",
+          "ru": "В вашем чтении одна копия A. В изученных популяциях этот аллель был связан с более низкими триглицеридами по сравнению с G. Ваш уровень триглицеридов показывают анализы."
+        },
+        "hom": {
+          "en": "Your reading contains two A copies. The studies associate A with lower triglycerides than G. The group effect is not doubled for a personal estimate.",
+          "ru": "В вашем чтении две копии A. В исследованиях A связан с более низкими триглицеридами по сравнению с G. Групповую оценку эффекта нельзя удваивать для индивидуального расчёта."
+        }
+      },
+      "population_caveat": {
+        "en": "The association was reported in cohorts with predominantly European ancestry.",
+        "ru": "Ассоциация описана в выборках преимущественно европейского происхождения."
+      },
+      "action": {
+        "en": "The studies report group differences in triglycerides and coronary disease. Personal values come from the lipid measurements. The study does not estimate years of life.",
+        "ru": "Исследования описывают групповые различия по триглицеридам и ишемической болезни сердца. Уровень триглицеридов человека определяют его анализы. Продолжительность жизни в этих исследованиях не оценивалась."
+      },
+      "source_passport": {
+        "version": "curation-2026-12-09",
+        "accessed": "2026-12-09",
+        "sources": [
+          "https://doi.org/10.1056/NEJMoa1510926",
+          "https://doi.org/10.1056/NEJMoa1507652",
+          "https://www.ncbi.nlm.nih.gov/clinvar/RCV000004977.4/"
+        ],
+        "content": "Original Scholion paraphrases of the sources.",
+        "license": "CC BY 4.0 for original Scholion descriptions.",
+        "scope": "Triglyceride concentrations and coronary artery disease studied separately; no lifespan outcome."
       }
     },
     "rs11591147": {

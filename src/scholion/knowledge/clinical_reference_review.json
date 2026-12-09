@@ -9,7 +9,7 @@
       "proxy_not_hla_typing": 3,
       "gene_validity_not_variant_mechanism": 30
     },
-    "updated": "2026-10-27",
+    "updated": "2026-12-10",
     "source_tier": "curated_reference"
   },
   "positions": {
@@ -5069,6 +5069,64 @@
       "primary_bibliography": [],
       "subclaims": {},
       "record_sha256": "71a921ed892eb72e94ef37d60f658098718d08b609f36f4de74c2deff28ae95d",
+      "automatic_eligibility_changed": false,
+      "reference_context_retained": true
+    },
+    "LPL|rs268": {
+      "file": "system_gene_panels.json",
+      "system": "lipids",
+      "gene": "LPL",
+      "rsid": "rs268",
+      "level": "B",
+      "reviewed_on": "2026-12-09",
+      "outcome": "population_association_only",
+      "limitations": {
+        "en": "The association describes differences between groups. The person’s measurements, sampling conditions and treatment provide the context for interpreting their lipid levels.",
+        "ru": "Ассоциация описывает различия между группами. Уровень липидов человека оценивается по его анализам с учётом условий забора и лечения."
+      },
+      "structural_gaps": [],
+      "unchanged_from_published_base": false,
+      "primary_bibliography": [
+        {
+          "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9136713/",
+          "scope": "population_association"
+        },
+        {
+          "source": "https://academic.oup.com/eurheartj/article/41/24/2288/5817922",
+          "scope": "population_association"
+        }
+      ],
+      "subclaims": {},
+      "record_sha256": "80b245c8a6cc05cc44246c26b3f74402a3683ddb46f61ffd4cc82b981b1418cf",
+      "automatic_eligibility_changed": false,
+      "reference_context_retained": true
+    },
+    "ANGPTL4|rs116843064": {
+      "file": "system_gene_panels.json",
+      "system": "lipids",
+      "gene": "ANGPTL4",
+      "rsid": "rs116843064",
+      "level": "B",
+      "reviewed_on": "2026-12-09",
+      "outcome": "population_association_only",
+      "limitations": {
+        "en": "The studies report group differences in triglycerides and coronary disease. Personal values come from the lipid measurements. The study does not estimate years of life.",
+        "ru": "Исследования описывают групповые различия по триглицеридам и ишемической болезни сердца. Уровень триглицеридов человека определяют его анализы. Продолжительность жизни в этих исследованиях не оценивалась."
+      },
+      "structural_gaps": [],
+      "unchanged_from_published_base": false,
+      "primary_bibliography": [
+        {
+          "source": "https://doi.org/10.1056/NEJMoa1510926",
+          "scope": "population_association"
+        },
+        {
+          "source": "https://doi.org/10.1056/NEJMoa1507652",
+          "scope": "population_association"
+        }
+      ],
+      "subclaims": {},
+      "record_sha256": "a937a9286e82a461d1103454d5c98f888f176ec09a4ac896deea43be19323f68",
       "automatic_eligibility_changed": false,
       "reference_context_retained": true
     }
@@ -10691,6 +10749,64 @@
       "reference_context_retained": true,
       "previous_record_sha256": "a6f9eb193d12294cb0f750974473e29a7039307b5f16904718e80559a7033785",
       "source_continuity_note": "Updated reference/wording disposition is recorded in variant_scientific_review.json; clinical eligibility is still checked independently."
+    },
+    "system_gene_panels.json|lipids|LPL|rs268": {
+      "file": "system_gene_panels.json",
+      "system": "lipids",
+      "gene": "LPL",
+      "rsid": "rs268",
+      "level": "B",
+      "reviewed_on": "2026-12-09",
+      "outcome": "population_association_only",
+      "limitations": {
+        "en": "The association describes differences between groups. The person’s measurements, sampling conditions and treatment provide the context for interpreting their lipid levels.",
+        "ru": "Ассоциация описывает различия между группами. Уровень липидов человека оценивается по его анализам с учётом условий забора и лечения."
+      },
+      "structural_gaps": [],
+      "unchanged_from_published_base": false,
+      "primary_bibliography": [
+        {
+          "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9136713/",
+          "scope": "population_association"
+        },
+        {
+          "source": "https://academic.oup.com/eurheartj/article/41/24/2288/5817922",
+          "scope": "population_association"
+        }
+      ],
+      "subclaims": {},
+      "record_sha256": "80b245c8a6cc05cc44246c26b3f74402a3683ddb46f61ffd4cc82b981b1418cf",
+      "automatic_eligibility_changed": false,
+      "reference_context_retained": true
+    },
+    "system_gene_panels.json|lipids|ANGPTL4|rs116843064": {
+      "file": "system_gene_panels.json",
+      "system": "lipids",
+      "gene": "ANGPTL4",
+      "rsid": "rs116843064",
+      "level": "B",
+      "reviewed_on": "2026-12-09",
+      "outcome": "population_association_only",
+      "limitations": {
+        "en": "The studies report group differences in triglycerides and coronary disease. Personal values come from the lipid measurements. The study does not estimate years of life.",
+        "ru": "Исследования описывают групповые различия по триглицеридам и ишемической болезни сердца. Уровень триглицеридов человека определяют его анализы. Продолжительность жизни в этих исследованиях не оценивалась."
+      },
+      "structural_gaps": [],
+      "unchanged_from_published_base": false,
+      "primary_bibliography": [
+        {
+          "source": "https://doi.org/10.1056/NEJMoa1510926",
+          "scope": "population_association"
+        },
+        {
+          "source": "https://doi.org/10.1056/NEJMoa1507652",
+          "scope": "population_association"
+        }
+      ],
+      "subclaims": {},
+      "record_sha256": "a937a9286e82a461d1103454d5c98f888f176ec09a4ac896deea43be19323f68",
+      "automatic_eligibility_changed": false,
+      "reference_context_retained": true
     }
   }
 }

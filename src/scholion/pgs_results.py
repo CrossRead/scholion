@@ -6,18 +6,18 @@ import shutil
 from datetime import datetime, date
 
 from . import core, store, __version__
-from .pgs_validation import model_matches_outcome, orientation_unresolved, saved_percentile_snapshot, scoring_verified, validate
+from .pgs_validation import called_alleles_verified, requires_product_score, model_matches_outcome, orientation_unresolved, saved_percentile_snapshot, scoring_verified, validate
 
 KEEP: tuple[str, ...] = ("percentile", "quality_label", "match_rate", "weight_mass_coverage",
         "percentile_reliable", "effect_size",
         # The model's own discrimination, as the server estimates it — the one
         # informativeness figure on a common scale for a disease trait (task 132).
         "auroc_estimate")
-KEEP += ("score", "percentile_method", "percentile_caveat", "reference_panel",
+KEEP += ("matched_research", "score", "percentile_method", "percentile_caveat", "reference_panel",
          "model_trait_id",
          "reference_panel_ancestry", "reference_mean", "reference_std", "z_score",
          "reference_validation", "genome_build", "detected_genome_build", "build_mismatch",
-         "model_original_build", "model_harmonized_build", "model_format_version",
+         "model_original_build", "model_weight_type", "model_harmonized_build", "model_format_version",
          "diagnostic_percentile", "diagnostic_validity_note", "calibration_error",
          "scoring_validation", "sidecar_diagnostic_score", "variants_total", "variants_matched",
          "weight_mass_total", "weight_mass_matched")
@@ -26,7 +26,7 @@ KEEP += ("score", "percentile_method", "percentile_caveat", "reference_panel",
 #: rest were not, and the spread of the percentile across the scored models.
 #: The spread is the stability figure a bare percentile lacks (tasks 131b, 132).
 MODELS_KEEP = ("validated", "candidates", "scored", "not_scored", "not_scored_rule",
-               "pgs_ids", "percentiles", "spread_pp", "comparison_rows")
+               "pgs_ids", "percentiles", "spread_pp", "comparison_rows", "refused_rows")
 
 
 def _num(x):
@@ -64,8 +64,8 @@ def build_row(t, today):
     problems = []
     if t.get("status") not in ("ok", "ok_fallback"):
         problems.append(f"status={t.get('status')}")
-    if p is None and not orientation_unresolved(row):
-        problems.append("no percentile (the model has no reference distribution)")
+    if p is None and not orientation_unresolved(row) and not requires_product_score(row):
+        problems.append("no verified percentile for this reading")
     if mr is not None and mr > 1.0001:
         problems.append("coverage >1 — positions double-counted in the input VCF")
     row = validate(row)
@@ -90,12 +90,26 @@ def _orientation_only(row):
                     for k in ("input_sha256", "model_sha256")))
 
 
+def _product_refusal(row, chosen):
+    """Persist a checked reading with an explicit refusal of the additive formula."""
+    witness = row.get("scoring_validation") or {}
+    reasons = set((chosen.get("calibration") or {}).get("reasons", []))
+    return (requires_product_score(row) and reasons == {"multiplicative_model"}
+            and chosen.get("percentile") is None and chosen.get("reliable") is False
+            and row.get("percentile") is None and not row.get("reliable")
+            and called_alleles_verified(row) and witness.get("variants_total", 0) > 0
+            and witness.get("variants_matched") == witness.get("variants_total")
+            and witness.get("variants_matched") == row.get("variants_matched")
+            and row.get("variants_total") == witness.get("variants_total")
+            and set(row["calibration"]["reasons"]) <= {"multiplicative_model", "percentile_missing"})
+
+
 def _checked_alternative(candidate, primary, pin, population):
     from .prs import alternative_models
     pid = candidate.get("pgs_id")
     if not isinstance(primary, dict) or not isinstance(pid, str):
         return False
-    concept = alternative_models(pin, population).get(pid)
+    concept = alternative_models(pin, population, replacements_only=True).get(pid)
     evidence = candidate.get("scoring_validation") or {}
     original = primary.get("scoring_validation") or {}
     build = candidate.get("genome_build")
@@ -147,7 +161,7 @@ def merge(raw, old, pins):
                 row["primary_model"] = {k: primary[k] for k in ("pgs_id", *KEEP) if k in primary}
         elif pin.get("trait_id") and not model_matches_outcome(row, pin["trait_id"]):
             failures.append(f"{term}: model outcome differs from the reviewed phenotype")
-        elif not scoring_verified(row) and not _orientation_only(row):
+        elif not scoring_verified(row) and not _orientation_only(row) and not _product_refusal(row, _chosen(t)):
             failures.append(f"{term}: unverified scoring calculation")
         if term in previous:
             before = previous[term]

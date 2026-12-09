@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import date
 
 from .. import core, knowledge_provenance
-from ..pgs_validation import validate
+from ..pgs_validation import supports_high_rank, validate
 from .insight_events import _current, _event, _fact
 
 
@@ -35,7 +35,7 @@ def linked_pgs_events(labs: dict, pgs: dict | None = None) -> list[dict]:
             continue
         score = validate(candidates[0], expected_ancestry=spec["reference_population"])
         percentile = score.get("percentile")
-        if (score.get("reliable") is not True or not isinstance(percentile, (int, float))
+        if (not supports_high_rank(score, spec["percentile_min"]) or not isinstance(percentile, (int, float))
                 or not spec["percentile_min"] <= percentile < 100
                 or score.get("reference_panel_ancestry") != spec["reference_population"]):
             continue

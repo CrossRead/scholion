@@ -141,8 +141,8 @@ class TestTheScoresOnTheCard(unittest.TestCase):
         self.assertEqual("ok", thyroid["status"])
         self.assertEqual(["hypothyroidism", "Graves disease"], [r["trait"] for r in thyroid["rows"]])
         self.assertEqual(["hypothyroidism"], thyroid["high"])
-        self.assertEqual((3, 2), (thyroid["mapped"], thyroid["scored"]))
-        self.assertEqual(["thyroid cancer"], thyroid["unscored"])
+        self.assertEqual((4, 2), (thyroid["mapped"], thyroid["scored"]))
+        self.assertEqual(["thyroid cancer", "hypothyroidism diagnosis"], thyroid["unscored"])
         self.assertNotIn("migraine", everywhere)
 
     def test_a_reliable_high_score_is_one_question_and_an_unreliable_one_is_none(self):
@@ -232,10 +232,10 @@ class TestTheScoresOnTheCard(unittest.TestCase):
             d = SP.systems()
             listing = fmt.systems_report(d)
         by = {s["key"]: s["genetics"]["polygenic"] for s in d["systems"]}
-        self.assertEqual({"status": "ok", "mapped": 3, "scored": 2, "high": 1}, by["thyroid"])
+        self.assertEqual({"status": "ok", "mapped": 4, "scored": 2, "high": 1}, by["thyroid"])
         self.assertEqual(0, by["fitness"]["mapped"])
         self.assertEqual("no_map", by["adrenals"]["status"])
-        self.assertIn("polygenic: scored 2 of 3", listing)
+        self.assertIn("polygenic: scored 2 of 4", listing)
         with _with(NO_SCORES):
             quiet = {s["key"]: s["genetics"] for s in SP.systems()["systems"]}
         for s in d["systems"]:
@@ -255,7 +255,7 @@ class TestWithoutScoresAndWithoutAFullGenome(unittest.TestCase):
         poly = r["genetics"]["polygenic"]
         self.assertEqual("no_scores", poly["status"])
         self.assertEqual([], poly["rows"])
-        self.assertEqual(3, poly["mapped"])
+        self.assertEqual(4, poly["mapped"])
         self.assertIn("preparing-the-genome", poly["why"])
         self.assertIn("full genome", poly["why"])
         self.assertIn(poly["why"], fmt.system_report(r))
@@ -278,7 +278,7 @@ class TestWithoutScoresAndWithoutAFullGenome(unittest.TestCase):
         fg = SP.system("thyroid")["next"]["genome"]["full_genome"]
         self.assertEqual("none", fg["input"])
         self.assertGreater(fg["genes"], 0)
-        self.assertEqual(3, fg["scores"])
+        self.assertEqual(4, fg["scores"])
         self.assertIn("full genome", fg["text"])
         self.assertIn(str(fg["genes"]), fg["text"])
         self.assertIn("preparing-the-genome", fg["text"])

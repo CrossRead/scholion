@@ -73,10 +73,30 @@ jobs:
           name: dist
           path: dist/
 
-  publish:
-    # Only on a tag: a manual run reaches the build and stops there.
-    if: startsWith(github.ref, 'refs/tags/v')
+  apple-silicon:
+    name: Apple Silicon release check
     needs: build
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: ${{ runner.temp }}/dist
+      - name: Install uv and uvx
+        run: |
+          python -m pip install --only-binary=:all: uv
+      - name: Verify the release wheel on ARM64 macOS
+        run: python src/tools/check_apple_silicon_release.py --wheel "$RUNNER_TEMP"/dist/*.whl
+
+  publish:
+    # Manual runs verify the artifacts. Only tag runs upload to PyPI.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, apple-silicon]
     runs-on: ubuntu-latest
     environment: pypi
     permissions:

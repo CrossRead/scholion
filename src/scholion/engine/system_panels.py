@@ -815,6 +815,7 @@ def _polygenic_block(key: str, findings: Optional[Dict[str, Any]] = None) -> Dic
                 "scored": 0, "unscored": list(traits),
                 "reason": findings.get("status") or "not_computed",
                 "why": _t("system.polygenic.no_scores")}
+    from ..pgs_validation import supports_high_rank
     models = (core._read_knowledge("prs_models.json") or {}).get("models") or {}
     by_term: Dict[str, Dict[str, Any]] = {}
     for cat in findings.get("categories") or []:
@@ -838,8 +839,8 @@ def _polygenic_block(key: str, findings: Optional[Dict[str, Any]] = None) -> Dic
                "evidence": t_.get("evidence"), "evidence_label": t_.get("evidence_label"),
                "reliable": bool(t_.get("reliable"))}
         for k in ("validity_note", "integrity_note", "weight_mass_note", "evidence_note",
-                  "model_changed_from", "saved_result", "orientation_note", "model_comparison_note",
-                  "model_selection_note", "history_note", "calibration_note", "calibration", "reading",
+                  "model_changed_from", "saved_result", "orientation_note", "comparison_blockers", "withdrawn_comparisons", "model_agreement", "model_comparison_note",
+                  "panel_summary", "component_model", "model_selection_note", "history_note", "calibration_note", "calibration", "reading",
                   "build_validation", "percentile_method", "reference_validation", "model_applicability",
                   "model_outcome"):
             if t_.get(k):
@@ -847,7 +848,7 @@ def _polygenic_block(key: str, findings: Optional[Dict[str, Any]] = None) -> Dic
         if t_.get("outcome_matches_trait") is False:
             row["outcome_matches_trait"] = False
         rows.append(row)
-        if row["reliable"] and row.get("outcome_matches_trait") is not False and p is not None and p >= POLYGENIC_HIGH_PERCENTILE:
+        if supports_high_rank(row, POLYGENIC_HIGH_PERCENTILE):
             high.append(name)
     rows.sort(key=lambda r: -(r["percentile"] if r["percentile"] is not None else -1))
     scored = {r["trait"] for r in rows}
@@ -1440,7 +1441,7 @@ _PATIENT_ROW = ("unit", "origin", "gene", "rsid", "mode", "moi", "classification
 #: be trusted. The model id, the evidence tier and the notes are the
 #: clinician's density.
 _PATIENT_POLY_ROW = ("trait", "label", "percentile", "reliable", "calibration_note", "orientation_note",
-                     "model_comparison_note", "model_selection_note", "history_note", "saved_result")
+                     "model_comparison_note", "model_selection_note", "history_note", "saved_result", "comparison_blockers")
 
 
 def _project(gen: Dict[str, Any], register: str) -> Dict[str, Any]:

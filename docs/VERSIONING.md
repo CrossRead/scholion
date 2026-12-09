@@ -297,6 +297,14 @@ version at all. The number of versions measures change, not effort.
 
 ## How to release a version
 
+The publishing workflow verifies the wheel on Apple Silicon before it can
+upload to PyPI. The check installs the exact wheel on macOS arm64, imports a
+synthetic laboratory PDF, reads the saved value through the local web API and
+calculates one PGS with a fresh `uvx` cache. It also upgrades the previous
+PyPI release in a separate environment and checks that the profile is
+preserved. Run the workflow manually on a release candidate to exercise the
+same check before tagging.
+
 ```bash
 cd /path/to/Scholion-project-files
 

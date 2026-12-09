@@ -173,6 +173,16 @@ are diagnostic values, not population positions; do not turn them into high-risk
 flags, reassurance or clinical questions. Keep previously recorded numbers visible
 as unverified saved values, with a recalculation recommendation wherever they
 appear; do not delete them before a replacement report is saved successfully.
+Lead the patient summary with the supported result and the exact model IDs and evidence tiers. Keep technical comparison evidence available on request. A model with a documented unresolved source conflict stays outside the active patient list until reviewed. A missing personal reading is reported for that person. Use quality-checked additional BAM calls when the calculation is authorized and they are available.
+For each PGS comparison identify both models and check the outcome, sample and scale. Give a personal rank only from
+a reproducible eligible model. Withhold a shared conclusion when checked models
+cross screening categories. Keep failed models and incomplete sums in the dated
+research record, with the reason. A panel update preserves the full catalogue audit.
+Explain each withheld estimate
+using its actual blockers: missing or mismatched calls, effect-allele conflicts,
+or an unverified population scale. A strand-invariant personal call does not
+resolve strand for the reference population. Preserve usable single-model
+results and earlier observations. A failed comparison supplies no second rank.
 Relay the explicit reason for withholding a confirmed percentile. A high calibrated percentile is still not a disease probability.
 
 For mitochondrial DNA, keep maternal lineage, the exact allele, read fraction

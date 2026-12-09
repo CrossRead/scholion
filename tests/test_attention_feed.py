@@ -316,7 +316,7 @@ class AttentionTests(TestCase):
         from scholion.engine.insight_links import linked_pgs_events
         row = self.row()
         row['key'] = 'ldl'
-        score = calibrated({'pgs_id':'PGS000061','percentile':90,'reliable':True})
+        score = calibrated({'pgs_id':'PGS000065','percentile':90,'reliable':True})
         pgs = {'stats':{'panel_matches_ancestry':True},'categories':[{'traits':[score]}]}
         event, = linked_pgs_events({'markers':[row]}, pgs)
         self.assertEqual(event['inputs']['fact_indices'], {'phenotype': [0], 'score': [1]})
@@ -328,7 +328,8 @@ class AttentionTests(TestCase):
         self.assertNotEqual(event['facts_digest'], changed_event['facts_digest'])
         changed['categories'][0]['traits'].append(score)
         self.assertEqual(linked_pgs_events({'markers':[row]}, changed), [])
-        for change in ({'reliable':False},{'pgs_id':'PGS-other'},{'reference_panel_ancestry':'EAS'},
+        for change in ({'reliable':False},{'pgs_id':'PGS-other'},{'pgs_id':'PGS000061'},
+                       {'model_agreement':{'status':'different_bands','models':[{'percentile':40},{'percentile':90}]}},{'reference_panel_ancestry':'EAS'},
                        {'percentile':100},{'reference_validation':None},{'scoring_validation':None},
                        {'genome_build':'GRCh37'},{'weight_mass_coverage':0.5}):
             bad = copy.deepcopy(pgs)
@@ -373,7 +374,7 @@ class AttentionTests(TestCase):
         row = self.row()
         row["key"] = "ldl"
         pgs = {"stats": {"panel_matches_ancestry": True}, "categories": [{"traits": [
-            calibrated({"pgs_id": "PGS000061", "percentile": 90, "reliable": True})]}]}
+            calibrated({"pgs_id": "PGS000065", "percentile": 90, "reliable": True})]}]}
         event = linked_pgs_events({"markers": [row]}, pgs)[0]
         with mock.patch("scholion.engine.goals.goal_dashboard", return_value={}), \
                 mock.patch("scholion.engine.insight_links.linked_pgs_events", return_value=[event]):

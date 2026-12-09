@@ -7,7 +7,7 @@ from unittest.mock import patch
 import support  # noqa: F401
 from scholion import core, i18n
 from scholion.engine import genomics
-from scholion.panel_reference import longevity_interpretation
+from scholion.panel_reference import genome_context, longevity_interpretation
 
 EXPECTED={'rs429358','rs7412','rs2802292','rs12206094','rs2253310','rs4946935','rs2764264','rs13217795','rs2075650'}
 
@@ -32,11 +32,46 @@ class TestNinePositions(unittest.TestCase):
             result=genomics.longevity_findings()
         self.assertTrue(result['available'])
         reviewed = core._read_knowledge_raw('longevity_directions.json')['_meta'].get('source_review_positions', [])
-        self.assertEqual({r['rsid'] for r in result['known']}, EXPECTED | set(reviewed))
+        triglyceride_positions = ['rs268', 'rs116843064']
+        self.assertEqual(result['health_context']['triglyceride_positions'], triglyceride_positions)
+        self.assertEqual({r['rsid'] for r in result['known']}, EXPECTED | set(reviewed) | set(triglyceride_positions))
         self.assertTrue(all(not r.get('read') and r.get('genotype') is None for r in result['known']))
         self.assertNotIn('score',result)
         pointers=[r['rsid'] for r in result['known'] if r.get('joint_interpretation_pointer')=='apoe']
         self.assertEqual(set(pointers),{'rs429358','rs7412'})
+
+    def test_lpl_study_allele_does_not_create_a_longevity_verdict(self):
+        spec = core._read_knowledge('longevity_directions.json')['directions']['rs268']
+        locus = core.loci()['loci']['rs268']
+        self.assertEqual((locus['pos'], locus['pos_grch37'], locus['ref'], locus['alt']),
+                         (19956018, 19813529, 'A', 'G'))
+        for assembly in ('GRCh37', 'GRCh38', None):
+            for genotype, state in [('AA', 'absent'), ('AG', 'het'), ('GG', 'hom'), ('AT', None)]:
+                identity = {'assembly': assembly, 'pos': locus['pos_grch37'] if assembly == 'GRCh37' else locus['pos'],
+                            'chrom': '8', 'ref': 'A', 'alt': 'G'}
+                reading = {'confidence': 'called', 'genotype': genotype, 'depth': 30,
+                           'assembly': assembly, 'variant_identity': identity}
+                with self.subTest(assembly=assembly, genotype=genotype), \
+                     patch.object(core, 'genotype_status', return_value=reading):
+                    result = longevity_interpretation({'gene': 'LPL', 'rsid': 'rs268'}, spec)
+                    expected = spec['text'][state] if assembly and state else spec['label']
+                    self.assertEqual(result['interpretation']['summary'], expected)
+                    self.assertIsNone(result['verdict_token'])
+
+    def test_angptl4_reference_and_alternate_reads_keep_the_lipid_endpoint(self):
+        spec = core._read_knowledge('longevity_directions.json')['directions']['rs116843064']
+        reference = genome_context('ANGPTL4', 'rs116843064')['reference_context']
+        self.assertEqual(reference['gene_source'], 'https://www.ncbi.nlm.nih.gov/gene/51129')
+        self.assertIn('LPL', reference['gene_function'])
+        for assembly, pos in [('GRCh37', 8429323), ('GRCh38', 8364439)]:
+            for genotype, state in [('GG', 'absent'), ('GA', 'het'), ('AA', 'hom')]:
+                reading = {'confidence': 'called', 'genotype': genotype, 'depth': 20, 'assembly': assembly,
+                           'variant_identity': {'assembly': assembly, 'pos': pos, 'chrom': '19', 'ref': 'G', 'alt': 'A'}}
+                with self.subTest(assembly=assembly, genotype=genotype), \
+                     patch.object(core, 'genotype_status', return_value=reading):
+                    result = longevity_interpretation({'gene': 'ANGPTL4', 'rsid': 'rs116843064'}, spec)
+                    self.assertEqual(result['interpretation']['summary'], spec['text'][state])
+                    self.assertIsNone(result['verdict_token'])
 
     def test_positive_reading_does_not_imply_an_effect_or_independent_benefit(self):
         spec=core._read_knowledge('longevity_directions.json')['directions']['rs2075650']

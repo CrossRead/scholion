@@ -286,15 +286,17 @@
   .srcchip b{color:var(--ink-2);font-weight:600}
   .prs-cat{margin-bottom:16px}
   .prs-cat-h{font-weight:650;font-size:var(--t-s);color:var(--ink-2);margin:12px 0 6px;border-bottom:1px solid var(--border);padding-bottom:4px}
-  .prs-row{display:flex;align-items:center;gap:10px;padding:4px 0}
-  .prs-row.has-orientation{flex-wrap:wrap}
-  .prs-orientation{flex:0 0 100%;margin:0 0 0.6rem}
-  .prs-lbl{flex:0 0 44%;font-size:13.5px;min-width:0}
-  .prs-bar{flex:1 1 auto}
-  .prs-num{flex:0 0 44px;text-align:right;font-weight:700;font-size:13px;color:var(--ink-2)}
-  .pbar{position:relative;height:8px;background:var(--surface-2);border-radius:999px;overflow:visible}
-  .pbar-fill{height:100%;border-radius:999px}
-  .pbar-mark{position:absolute;top:-2px;width:2px;height:12px;background:var(--ink-2);transform:translateX(-1px)}
+  .prs-models{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0}
+  .prs-model{display:inline-flex;align-items:baseline;gap:5px;font-size:var(--t-s)}
+  .prs-card{min-width:0;overflow-wrap:anywhere}
+  [data-prs-pair]{flex:0 0 100%;min-width:0;margin-bottom:var(--cr-space-2)}
+  [data-prs-pair] .cr-btn{max-width:100%;height:auto;white-space:normal;padding:.35rem .65rem;font-size:var(--t-s)}
+  [data-prs-output]:not(:empty){margin:.4rem 0;padding:.65rem;background:var(--cr-surface-sunken);border-radius:var(--cr-radius-m);overflow-wrap:anywhere}
+  [data-prs-output] select{width:auto;max-width:100%;margin:.5rem}
+  .prs-decisions{flex:0 0 100%;margin:0 0 .6rem;font-size:var(--t-s)}
+  .prs-decisions>div{display:grid;grid-template-columns:minmax(8rem,22%) 1fr;gap:.5rem;padding:.25rem 0}
+  .prs-decisions dt{font-weight:600}.prs-decisions dd{margin:0}
+  @media(max-width:600px){.prs-decisions>div{grid-template-columns:1fr;gap:0}}
   .subnav{margin:0 0 var(--sp5);padding:var(--sp3);background:var(--accent-soft);border-radius:var(--r)}
   .subnav-title{margin:0 0 var(--sp2);font-size:var(--t-s);font-weight:650}
   .subnav-items{display:flex;flex-wrap:wrap;gap:var(--sp2)}
@@ -579,9 +581,6 @@
     .sysindex{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
     .sysindex button{flex:0 0 auto}
     .gen-find>b{min-width:0}
-    .prs-lbl{flex-basis:50%}
-    .prs-bar,.prs-num{min-width:0;overflow-wrap:anywhere}
-    .prs-num{flex-basis:64px}
     h2.section{margin-top:var(--sp5)}
   }
   .intake-view section{margin:24px 0}
@@ -1558,13 +1557,14 @@ function clinicalSummaryHTML(data){
   if(!data)return '';
   return `<section class="cr-card clinical-summary" data-clinical-estimates><div class="toolbar"><h2 class="cr-h2">${esc(data.label)}</h2><button class="cr-btn cr-btn--s" data-system="clinical_estimates">${esc(t('clinical.details'))}</button></div><div class="clinical-estimates-grid">${data.estimates.map(r=>`<a class="clinical-estimate" href="#system/clinical_estimates" data-system="clinical_estimates"><span>${esc(r.name)}</span><strong>${r.value==null?'—':esc(fmtNum(r.value))} <small>${esc(r.unit||'')}</small></strong><span class="cr-caption">${esc(t('clinical.status.'+r.status))}${r.date?' · '+esc(fmtDate(r.date)):''}</span></a>`).join('')}</div></section>`;
 }
-function renderClinicalPanel(root,data){
+function renderClinicalPanel(root,data,focus){
   const value=x=>x===true?t('clinical.yes'):x===false?t('clinical.no'):typeof x==='object'?JSON.stringify(x):String(x??'—');
   root.innerHTML=`<div class="toolbar"><button class="cr-btn" id="clinical-back">← ${esc(t('web.common.close'))}</button><button class="cr-btn cr-btn--ghost" id="clinical-print">${esc(t('system.print'))}</button></div>${pageHead(data.label,'',[])}
     <p class="cr-body-s">${esc(data.context_note)}</p>
-    ${data.estimates.map(r=>`<article class="cr-card"><h2 class="cr-h2">${esc(r.name)} · ${r.value==null?'—':esc(fmtNum(r.value))+' '+esc(r.unit||'')}</h2><p>${esc(t('clinical.status.'+r.status))}</p><p>${esc(r.endpoint)} · ${esc(r.horizon)}</p>${r.interpretation?`<p>${esc(r.interpretation)}</p>`:''}${r.missing.length?`<p>${esc(t('clinical.missing',{fields:r.missing.map(k=>t('clinical.field.'+k)).join(', ')}))}</p>`:''}${r.issues.map(i=>`<p>${esc(i)}</p>`).join('')}<details class="fold"><summary>${esc(t('clinical.inputs'))}</summary><div class="tblwrap"><table class="cr-table cr-table--compact"><tbody>${r.inputs.map(i=>`<tr><th>${esc(i.name||t('clinical.field.'+i.key))}</th><td>${esc(value(i.value))} ${esc(i.unit||'')}</td><td>${esc(i.date||'—')}</td><td>${esc(value(i.source||i.record))}</td></tr>`).join('')}</tbody></table></div><p class="cr-caption">${esc(r.population)}</p><p>${esc(r.version)}</p><p><a class="cr-source" href="${esc(r.source)}" target="_blank" rel="noopener noreferrer">${esc(r.source)}</a></p></details></article>`).join('')}
+    ${data.estimates.map(r=>`<article class="cr-card" id="estimate-${esc(r.key)}" tabindex="-1"><h2 class="cr-h2">${esc(r.name)} · ${r.value==null?'—':esc(fmtNum(r.value))+' '+esc(r.unit||'')}</h2><p>${esc(t('clinical.status.'+r.status))}</p><p>${esc(r.endpoint)} · ${esc(r.horizon)}</p>${r.interpretation?`<p>${esc(r.interpretation)}</p>`:''}${r.missing.length?`<p>${esc(t('clinical.missing',{fields:r.missing.map(k=>t('clinical.field.'+k)).join(', ')}))}</p>`:''}${r.issues.map(i=>`<p>${esc(i)}</p>`).join('')}<details class="fold"><summary>${esc(t('clinical.inputs'))}</summary><div class="tblwrap"><table class="cr-table cr-table--compact"><tbody>${r.inputs.map(i=>`<tr><th>${esc(i.name||t('clinical.field.'+i.key))}</th><td>${esc(value(i.value))} ${esc(i.unit||'')}</td><td>${esc(i.date||'—')}</td><td>${esc(value(i.source||i.record))}</td></tr>`).join('')}</tbody></table></div><p class="cr-caption">${esc(r.population)}</p><p>${esc(r.version)}</p><p><a class="cr-source" href="${esc(r.source)}" target="_blank" rel="noopener noreferrer">${esc(r.source)}</a></p></details></article>`).join('')}
 <p class="cr-caption">${esc(data.disclaimer)}</p>`;
   $('#clinical-back',root).onclick=()=>mount(0);$('#clinical-print',root).onclick=()=>window.print();wireSystems(root,[]);
+  if(focus)$('#estimate-'+CSS.escape(focus),root)?.focus();
 }
 
 function insightBasisHTML(...args){
@@ -2489,9 +2489,10 @@ function systemPolygenicHtml(poly, register){
   if(poly.status!=='ok') return b+`<div class="row-l muted">${esc(poly.why||'')}</div>`;
   b+=`<div class="row-l">${esc(t('system.polygenic.line',{mapped:poly.mapped||0,scored:poly.scored||0,high:(poly.high||[]).length}))}</div>`;
   (poly.rows||[]).forEach(r=>{
-    b+=`<div class="list-item" style="padding:10px 14px;margin-bottom:6px"><div>${esc(t('system.polygenic.row',{label:r.label,percentile:r.saved_result?.label||prsPercentile(r.percentile),reliable:t(r.reliable?'system.polygenic.reliable':'system.polygenic.unreliable')}))}</div>`;
+    b+=`<div class="list-item" style="padding:10px 14px;margin-bottom:6px"><div>${esc(t('system.polygenic.row',{label:r.label,percentile:r.model_agreement?.withheld_label||r.saved_result?.label||prsPercentile(r.percentile),reliable:t(r.reliable?'system.polygenic.reliable':'system.polygenic.unreliable')}))}</div>`;
     if(r.saved_result?.note) b+=`<div class="cr-caption">${esc(r.saved_result.note)}</div>`;
-    for(const note of [r.model_selection_note,r.history_note,r.model_comparison_note].filter(Boolean)) b+=`<div class="why">${esc(note)}</div>`;
+    if(register!=='clinician') b+=prsEvidence(r);
+    b+=prsDecision(r);
     if(r.orientation_note) b+=`<div class="why">${esc(r.orientation_note)}</div>`;
     if(r.calibration_note) b+=`<div class="why muted">${esc(r.calibration_note)}</div>`;
     b+=prsApplicability(r);
@@ -2981,7 +2982,7 @@ window.addEventListener('beforeprint',()=>{
 window.addEventListener('afterprint',()=>{
   intakePrintOpened.forEach(d=>d.open=false);intakePrintOpened=[];
 });
-async function viewSystem(key, register){
+async function viewSystem(key, register, focus){
   // An explicit professional reading also changes the visible global mode;
   // the header must not say Personal while this card is in the clinician register.
   if(['patient','clinician'].includes(register)&&register!==DISPLAY_MODE) setDisplayMode(register,false);
@@ -2989,7 +2990,7 @@ async function viewSystem(key, register){
   await refreshProfileAnswers(true);if(!v.isConnected)return;viewLifecycle.recontext(v);
   const r=await api('/api/system?key='+encodeURIComponent(key)+'&register='+encodeURIComponent(register));
   if(!v.isConnected) return;
-  if(r.clinical_estimates)return renderClinicalPanel(v,r);
+  if(r.clinical_estimates)return renderClinicalPanel(v,r,focus);
   if(r.patient_readings) return viewPanel(key,r);
   if(r.reference_only) return viewPanel(key);
   if(r.status!=='ok'){
@@ -4073,11 +4074,18 @@ function genomeCard(r){
   return geneDisplayCard(r,{contextHtml:context});
 }
 function prsPercentile(p){return p==null?'—':Number(p.toFixed(2))>=100?'≥P99.99':Number(p.toFixed(2))<=0?'≤P0.01':'P'+String(Number(p.toFixed(2)));}
-function pctBar(p,reliable,hasModel=false){
-  if(p==null)return `<div class="muted small">${esc(t(hasModel?'web.prs.unverified':'web.prs.no_model'))}</div>`;
-  const col=!reliable?'var(--muted)':p>=80?'var(--warning)':(p<=20?'var(--good)':'var(--accent)');
-  const op=reliable?1:0.4;
-  return `<div class="pbar" style="opacity:${op}"><div class="pbar-fill" style="width:${Math.max(2,Math.min(100,p))}%;background:${col}"></div><span class="pbar-mark" style="left:${Math.max(0,Math.min(100,p))}%"></span></div>`;
+function prsEvidence(tr){
+  if(!tr.evidence_label)return '';
+  return tr.evidence==='research'
+    ?`<span class="srcchip" data-pgs-tier="research">${esc(tr.evidence_label)}</span>`
+    :`<span class="cr-caption">${esc(tr.evidence_label)}</span>`;
+}
+function prsDecision(tr){
+  const notes=[[tr.history_note,'before'],[tr.model_selection_note,'why'],[tr.model_comparison_note,'comparison']];
+  for(const item of [...(tr.withdrawn_comparisons||[]),...(tr.comparison_blockers||[])])notes.push([item.pgs_id+' · '+item.note,'comparison']);
+  if(!notes.some(([note])=>note))return '';
+  return `<dl class="prs-decisions">${notes.filter(([note])=>note).map(([note,key])=>
+    `<div><dt>${esc(t('prs.change.'+key))}</dt><dd>${esc(note)}</dd></div>`).join('')}</dl>`;
 }
 function prsApplicability(tr, details=false){
   const a=tr.model_applicability;
@@ -4096,11 +4104,68 @@ function prsModelDetails(tr){
   const st=tr.stability||{}, info=tr.informativeness||{};
   const coverage=(tr.orientation_note&&tr.reading_note)||t('web.prs.coverage',{positions:st.coverage_pct==null?'—':st.coverage_pct,weights:st.weight_pct==null?'—':st.weight_pct});
   const accuracy=info.auroc==null?t('web.prs.accuracy_missing'):t('prs.info_auroc',{auroc:info.auroc})+'. '+t('web.prs.accuracy_note');
-  return `<details class="fold"><summary>${esc(t('web.prs.details'))}</summary><p class="cr-caption">${esc(coverage)}</p><p class="cr-caption">${esc(accuracy)}</p>${prsApplicability(tr,true)}${tr.reading_note&&!tr.orientation_note?`<p class="cr-caption">${esc(tr.reading_note)}</p>`:''}${tr.reference_note?`<p class="cr-caption">${esc(tr.reference_note)}</p>`:''}${tr.reference_validation&&/^https:\/\//.test(tr.reference_validation.source||'')?`<a class="small" href="${esc(/^https:\/\//.test(tr.reference_validation.source)?tr.reference_validation.source:"#")}" target="_blank" rel="noopener">${esc(t('web.genome.nav_sources'))}</a>`:''}</details>`;
+  return `<details class="fold"><summary>${esc(t('web.prs.details'))}</summary>${tr.orientation_note?`<p class="cr-caption">${esc(tr.orientation_note)}</p>`:''}<p class="cr-caption">${esc(coverage)}</p><p class="cr-caption">${esc(accuracy)}</p>${prsApplicability(tr,true)}${tr.reading_note&&!tr.orientation_note?`<p class="cr-caption">${esc(tr.reading_note)}</p>`:''}${tr.reference_note?`<p class="cr-caption">${esc(tr.reference_note)}</p>`:''}${tr.reference_validation&&/^https:\/\//.test(tr.reference_validation.source||'')?`<a class="small" href="${esc(/^https:\/\//.test(tr.reference_validation.source)?tr.reference_validation.source:"#")}" target="_blank" rel="noopener">${esc(t('web.genome.nav_sources'))}</a>`:''}</details>`;
 }
 // ---- render helpers (they return HTML) for the combined "Genome" tab ----
+function renderPgsCatalog(report){
+  return `<section class="cr-card card mb-2" data-pgs-catalog><h3 class="cr-h3">${esc(t('prs.catalog.title'))}</h3>
+    <form data-pgs-search><label>${esc(t('prs.catalog.query'))} <input class="cr-input" type="search" required maxlength="160" placeholder="ApoB · PGS001804"></label>
+    <button class="cr-btn" type="submit">${esc(t('prs.catalog.find'))}</button></form>
+    <details class="fold"><summary>${esc(t('prs.catalog.more'))}</summary>
+    <button class="cr-btn cr-btn--ghost" data-pgs-action="history" type="button">${esc(t('prs.catalog.history'))}</button>
+    <button class="cr-btn cr-btn--ghost" data-pgs-action="review" type="button">${esc(t('prs.catalog.review'))}</button></details>
+    <div data-pgs-output aria-live="polite"></div></section>
+    ${(report?.research_traits||[]).map(row=>prsTraitCard(row,false,report?.stats?.superpopulation)).join('')}`;
+}
+function prsComparisonButton(tr){
+  if(tr.paused_models?.some(m=>m.pgs_id===tr.compare_primary))return '';
+  return tr.compare_primary?`<div data-prs-pair="${esc(tr.compare_primary)}"><button type="button" class="cr-btn cr-btn--ghost" data-prs-open>${esc(t('prs.compare.open'))}</button><div class="why" aria-live="polite" data-prs-output></div></div>`:'';
+}
+function prsTraitCard(tr,screening,population){
+  const modelLink=id=>`<a href="https://www.pgscatalog.org/score/${esc(id)}/" target="_blank" rel="noopener">${esc(id)}</a>`;
+  const agreement=tr.model_agreement;
+  const separate=!!agreement?.withheld_label;
+  const current=tr.reliable&&tr.percentile!=null;
+  const models=tr.patient_models||[...(agreement?.models||[]), ...(tr.pgs_id&&!agreement?.models?.length?[tr]:[])];
+  const matched=tr.research_only&&tr.matched_estimate;
+  const result=matched?.label?badge('b-near',matched.label):separate?badge('b-unknown',agreement.withheld_label)
+    :current?badge(tr.panel_summary||tr.research_only?'b-near':tr.percentile>=80?'b-warning':tr.percentile<=20?'b-good':'b-near',prsPercentile(tr.percentile),t('web.guide.term_prs_body'))
+    :badge('b-unknown',t(!tr.pgs_id?'web.prs.not_selected':tr.reading?.sufficient===false&&!tr.panel_paused?'web.prs.reads_short':'web.prs.unavailable'));
+  const ranks=new Map((agreement?.models||[]).map(m=>[m.pgs_id,m.percentile]));
+  const modelList=models.map(m=>{
+    const rank=current&&m.pgs_id===tr.pgs_id?tr.percentile:ranks.get(m.pgs_id);
+    const value=!separate&&models.length>1&&rank!=null?' · '+esc(prsPercentile(rank)):'';
+    const tier=prsEvidence(m.evidence_label?m:(m.pgs_id===tr.pgs_id?tr:m));
+    return `<span class="prs-model">${modelLink(m.pgs_id)}${value} ${tier}${tr.component_model===m.pgs_id?' · '+esc(t('prs.panel.insulin_component')):''}</span>`;
+  }).join('');
+  const notes=[tr.saved_result?.note,tr.reliability_note,tr.calibration_note].filter(Boolean)
+    .map(note=>`<p class="cr-caption">${esc(note)}</p>`).join('');
+  const paused=[...(tr.paused_models||[]),...(tr.unavailable_models||[])].map(m=>`<p class="cr-caption">${modelLink(m.pgs_id)} · ${esc(m.note||m.evidence_label)}</p>`).join('');
+  return `<div class="list-item prs-card" data-prs-trait="${esc(tr.term||tr.label)}">
+    <div class="row"><b>${esc(tr.label)}</b> ${result} <span class="muted">${esc(tr.category||'')}</span></div>
+    ${matched?.note?`<p class="why">${esc(matched.note)}</p>`:''}
+    ${!matched&&tr.calibration?.reasons?.includes('reference_needs_full_reading')?`<p class="why">${esc(t('prs.validation.reference_needs_full_reading'))}</p>`:''}
+    ${agreement?.patient_note?`<p class="why">${esc(agreement.patient_note)}</p>`:''}
+    ${tr.panel_summary?`<p class="why">${esc(tr.panel_summary)} · ${modelLink(tr.pgs_id)}</p>`:''}
+    ${screening?`<div class="why">${esc(t('web.prs.above_average',{pop:population}))}${tr.effect_size?' · '+esc(tr.effect_size):''}</div>`:''}
+    ${modelList?`<div class="prs-models"${separate?' data-pgs-discordant':''}>${modelList}</div>`:''}
+    <details class="fold" data-prs-technical><summary>${esc(t('web.prs.technical'))}</summary>
+      ${current&&tr.history_note?`<p class="cr-caption">${esc(t('prs.change.now'))} · ${modelLink(tr.pgs_id)} · ${esc(prsPercentile(tr.percentile))}</p>`:''}
+      ${tr.saved_result&&!tr.saved_result.withdrawn&&!tr.source_conflict?`<p class="cr-caption">${esc(t('prs.saved.short'))} · ${esc(tr.saved_result.value)}</p>`:''}
+      ${separate?(agreement.models||[]).map(m=>`<p class="cr-caption">${modelLink(m.pgs_id)} · ${esc(prsPercentile(m.percentile))}</p>`).join(''):''}
+      ${notes}${paused}${prsDecision(tr)}${prsApplicability(tr)}${prsModelDetails(tr)}${prsComparisonButton(tr)}
+    </details></div>`;
+}
 function renderPRS(d){
-  if(!d||!d.available)return `<div class="cr-card card muted">${esc((d&&d.message)||t('web.prs.not_ready'))}</div>`;
+  const pending=(d?.pending_models||[]).filter(tr=>!tr.panel_paused);
+  const paused=[...(d?.pending_models||[]),...(d?.categories||[]).flatMap(c=>c.traits)].filter(tr=>tr.panel_paused);
+  const pausedList=paused.length?`<details class="fold" data-prs-paused><summary>${esc(t('web.prs.paused'))} · ${paused.length}</summary>${paused.map(tr=>prsTraitCard(tr,false,d?.stats?.superpopulation)).join('')}</details>`:'';
+  const pendingList=pending.length?`<details class="fold" data-pgs-pending><summary>${esc(t('prs.panel.pending'))} · ${pending.length}</summary>
+    ${pending.map(row=>`<div class="list-item"><b>${esc(row.label)}</b> · <a href="https://www.pgscatalog.org/score/${esc(row.pgs_id)}/" target="_blank" rel="noopener">${esc(row.pgs_id)}</a>
+      <span class="cr-caption">${esc(row.category)} ${prsEvidence(row)}</span>${prsComparisonButton(row)}</div>`).join('')}</details>`:'';
+  const plan=`<button class="cr-btn cr-btn--ghost" type="button" data-recompute-open>${esc(t('prs.panel.run'))}</button>`;
+  const catalogLink=`<button class="cr-btn cr-btn--ghost" type="button" data-genome-pane="pgs-research">${esc(t('prs.catalog.title'))}</button>`;
+  if(!d||!d.available)return `<div class="cr-card card muted">${esc(d?.message||t('web.prs.not_ready'))} ${pending.length?plan:''} ${catalogLink}</div>${pendingList}${pausedList}`;
   const s=d.stats;
   // Twelve percentiles a centimetre below «Full genome (VCF): no data» read as a
   // contradiction. Both are true — a polygenic score is a stored result, computed
@@ -4121,20 +4186,16 @@ function renderPRS(d){
   // the badge for the first time has to leave the page to learn that it is a
   // position in a population and not a probability — so the badge says it where
   // it stands. The wording is the Guide's own, not a second one written here.
-  const high=d.high.map(tr=>`<div class="list-item"><div class="row"><b>${esc(tr.label)}</b> ${badge('b-warning',prsPercentile(tr.percentile),t('web.guide.term_prs_body'))} <span class="muted">${esc(tr.category)}</span></div><div class="why">${esc(t('web.prs.above_average',{pop:s.superpopulation||'EUR'}))}${tr.effect_size?' · '+esc(tr.effect_size):''}</div>${prsApplicability(tr)}${prsModelDetails(tr)}</div>`).join('');
-  let cats='';
-  d.categories.forEach(c=>{
-    const rows=c.traits.map(tr=>{
-      const rel=tr.reliable;const pv=tr.saved_result?String(tr.saved_result.value):prsPercentile(tr.percentile);
-      const warn=(!rel&&tr.percentile!=null)?` <span class="muted" title="${esc(t('web.prs.low_coverage'))}">⚠</span>`:'';
-      const decisionNotes=[tr.model_selection_note,tr.history_note,tr.orientation_note,tr.model_comparison_note].filter(Boolean);
-      return `<div class="prs-row${decisionNotes.length?' has-orientation':''}"><div class="prs-lbl">${esc(tr.label)}${warn}${tr.saved_result?.note?`<div class="cr-caption">${esc(tr.saved_result.note)}</div>`:''}${tr.reliability_note?`<div class="cr-caption">${esc(tr.reliability_note)}</div>`:''}${prsApplicability(tr)}${prsModelDetails(tr)}${tr.calibration_note?`<details class="fold"><summary>${esc(t('web.prs.unverified'))}</summary><div class="why muted">${esc(tr.calibration_note)}</div></details>`:''}</div><div class="prs-bar">${tr.pgs_id?`<a href="https://www.pgscatalog.org/score/${esc(tr.pgs_id)}/" target="_blank" rel="noopener">${esc(tr.pgs_id)}</a>`:''}${pctBar(tr.percentile,rel,!!tr.pgs_id)}</div><div class="prs-num" title="${esc(t('web.guide.term_prs_body'))}">${esc(pv)}${tr.saved_result?`<div class="cr-caption">${esc(t('prs.saved.short'))}</div>`:''}${!rel&&tr.percentile!=null?`<div class="cr-caption">${esc(t('web.prs.incomplete'))}</div>`:''}</div>${decisionNotes.map(note=>`<p class="prs-orientation">${esc(note)}</p>`).join('')}</div>`;
-    }).join('');
-    cats+=`<div class="prs-cat"><div class="prs-cat-h">${esc(c.category)}</div>${rows}</div>`;
-  });
+  const screeningTraits=new Set(d.high.map(tr=>tr.term||tr.label));
+  const card=tr=>prsTraitCard(tr,screeningTraits.has(tr.term||tr.label),s.superpopulation||'EUR');
+  const high=d.high.map(card).join('');
+  const assessed=tr=>tr.reliable&&tr.percentile!=null&&!tr.panel_paused;
+  const cats=d.categories.map(c=>({...c,traits:c.traits.filter(assessed)})).filter(c=>c.traits.length).map(c=>`<div class="prs-cat"><div class="prs-cat-h">${esc(c.category)}</div>${c.traits.map(card).join('')}</div>`).join('');
+  const missing=d.categories.flatMap(c=>c.traits).filter(tr=>!assessed(tr)&&!tr.panel_paused);
+  const missingList=missing.length?`<details class="fold" data-prs-unavailable><summary>${esc(t('prs.panel.unavailable'))} · ${missing.length}</summary>${missing.map(card).join('')}</details>`:'';
   const recalculate=d.recalculation&&d.recalculation.required
     ?`<div class="cr-card card mb-2"><b>${esc(d.recalculation.title)}</b><p>${esc(d.recalculation.note)}</p><button class="cr-btn cr-btn--ghost" data-recompute-open>${esc(t('prs.recalculate.open'))}</button></div>`:'';
-  return `${recalculate}${prov}${populationNote}${panelNote}<div class="stat">
+  return `${recalculate||plan}${catalogLink}${prov}${populationNote}${panelNote}<div class="stat">
       <div class="s"><b>${s.total}</b><span>${esc(t('web.prs.stat_traits'))}</span></div>
       <div class="s"><b>${s.reliable}</b><span>${esc(t('web.prs.stat_reliable'))}</span></div>
       <div class="s"><b>${s.high}</b><span>${esc(t('web.prs.stat_high'))}</span></div>
@@ -4144,7 +4205,7 @@ function renderPRS(d){
     ${high?`<div class="so-h">${esc(t('web.prs.high_h'))}</div><p class="cr-caption">${esc(d.high_note||'')}</p>${high}`:''}
     <div class="so-h">${esc(t('web.prs.all_h'))}</div>
     <div class="muted" style="font-size:12.5px;margin-bottom:8px">${esc(t('web.prs.legend'))}</div>
-    ${cats}`;
+    ${cats}${missingList}${pendingList}${pausedList}`;
 }
 // What the tab found, in sentences. It used to print a gene, an rsID, a genotype
 // and `note` — a field these rows do not carry, so the explanation line was empty
@@ -4159,7 +4220,7 @@ function genomeGeneTable(rows){
 }
 function longevityRow(k){return genomeGeneTable([k]);}
 
-function renderLongevity(d){
+function renderLongevity(d,prs){
   if(!d||!d.available)return `<div class="cr-card card muted">${esc((d&&d.message)||t('web.longevity.not_ready'))}</div>`;
   const ap=d.apoe;
   // The card led with «APOE — status» over two rsIDs, which tells a reader
@@ -4179,11 +4240,19 @@ function renderLongevity(d){
   // more findings under it. They are shown there, inside «how this is computed»,
   // so nothing is lost by not listing them twice.
   const listed=rows.filter(k=>k.joint_interpretation_pointer!=='apoe'&&k.verdict_token!=='see_apoe');
-  const described=listed.filter(k=>k.interpretation?.summary||k.reference_context?.variant_status==='described');
-  const uncurated=listed.filter(k=>!described.includes(k));
+  const context=d.health_context||{}, link=context.clinical_estimate, model=context.polygenic_model;
+  const positions=new Set(context.triglyceride_positions||[]);
+  const lipidRows=listed.filter(row=>positions.has(row.rsid));
+  const remaining=listed.filter(row=>!positions.has(row.rsid));
+  const described=remaining.filter(k=>k.interpretation?.summary||k.reference_context?.variant_status==='described');
+  const uncurated=remaining.filter(k=>!described.includes(k));
   const known=`${described.length?`<div class="so-h">${esc(t('web.longevity.context_h'))} · ${described.length}</div>${genomeGeneTable(described)}`:''}
     ${uncurated.length?`<details class="fold longevity-disclosure"><summary class="cr-btn">${esc(t('web.longevity.uncurated_h'))} · ${uncurated.length}</summary><p class="cr-caption">${esc(d.catalogue_note||'')}</p>${genomeGeneTable(uncurated)}</details>`:''}`;
   const genes=(d.significant_genes||[]).map(g=>`<details class="fold"><summary><b>${esc(g.gene)}</b> · ${g.variants.length}</summary>${g.gene_contexts?.length?genomeGeneTable(g.gene_contexts):geneDisplayCard(g)}${genomeGeneTable(g.variants)}</details>`).join('');
+  const exact=model&&[...(prs?.categories||[]).flatMap(c=>c.traits||[]), ...(prs?.research_traits||[]), ...(prs?.pending_models||[])]
+    .find(row=>row.pgs_id===model.pgs_id);
+  const contextLinks=(context.systems||[]).map(system=>`<a class="cr-btn cr-btn--ghost" href="#system/${esc(system.key)}" data-system="${esc(system.key)}">${esc(system.label)} · ${esc(system.genes.join(', '))}</a>`);
+  if(link)contextLinks.push(`<a class="cr-btn cr-btn--ghost" href="#estimate-${esc(link.key)}" data-system="${esc(link.system)}" data-clinical-key="${esc(link.key)}">${esc(t('web.longevity.phenoage'))}</a>`);
   const st=d.stats;
   return `<div class="stat">
       <div class="s"><b>${st.genotyped??'—'}</b><span>${esc(t('web.longevity.stat_checked'))}</span></div>
@@ -4191,6 +4260,15 @@ function renderLongevity(d){
       <div class="s"><b>${st.significant_genes??'—'}</b><span>${esc(t('web.longevity.stat_genes'))}</span></div>
     </div>
     <p class="cr-caption">${esc(d.count_note||'')}</p>
+    ${contextLinks.length?`<nav class="row mb-2" aria-label="${esc(t('web.longevity.health_context'))}">${contextLinks.join('')}</nav>`:''}
+    ${lipidRows.length?`<section class="mb-2" data-lpl-triglycerides><h2 class="so-h">${esc(t('web.longevity.lipid_genes'))}</h2>
+      ${genomeGeneTable(lipidRows)}
+      ${context.triglycerides?measurements.render(context.triglycerides,'lab'):`<p class="cr-caption">${esc(t('web.longevity.triglycerides_missing'))}</p>`}
+    </section>`:''}
+    ${model?`<section class="cr-card mb-2" data-longevity-pgs><h2 class="cr-h2">${esc(t('web.longevity.polygenic'))}</h2>
+      ${prsTraitCard(exact||model,false,prs?.stats?.superpopulation)}
+      <p class="cr-caption">${esc(model.evidence_note||'')}</p>
+      <button class="cr-btn cr-btn--ghost" type="button" data-genome-pane="risks">${esc(t('web.genome.nav_risks'))}</button></section>`:''}
     ${apCard}
     ${known}
     <details class="fold longevity-disclosure" data-longevity-catalogue><summary class="cr-btn">${esc(t('web.longevity.catalogue'))} · ${st.significant_carriers??'—'} / ${st.significant_genes??'—'}</summary>
@@ -4527,6 +4605,7 @@ function renderACMG(r){
     html+=`<p class="cr-caption">${esc(t('acmg.web_recorded',{assembly:prov.assembly||'—',sample:prov.sample||'—'}))}</p>`;
     html+=`<p class="cr-caption">${esc(t('acmg.source_versions',{clinvar:k.clinvar_file_date||'—',catalogue:k.catalogue_version||'—',rules:k.rules_version||'—',date:k.scanned||'—'}))}</p>`;
     const rows=items=>items.map(h=>geneFindingCards(h)).join('');
+    if(r.clinvar_scope_note)html+=`<p class="cr-caption">${esc(r.clinvar_scope_note)}</p>`;
     const reportable=r.reportable||[];
     html+=`<p>${esc(reportable.length?t('acmg.reportable',{n:reportable.length}):t('acmg.no_reportable'))}</p>`+rows(reportable);
     if(r.coverage?.note)html+=`<p class="cr-caption">${esc(r.coverage.note)}</p>`;
@@ -4612,7 +4691,8 @@ async function viewGenome(root){
   const panes=[
     ['find', t('web.genome.nav_findings'), '', ()=>genomeFindings(cv,prs,lng,lip)],
     ['risks',t('web.genome.nav_risks'), n(prs&&prs.available?prs.stats.total:null), ()=>renderPRS(prs)],
-    ['long', t('web.genome.nav_longevity'), longevityCount==null?'':n(t('web.longevity.positions',{count:longevityCount})), ()=>renderLongevity(lng)],
+    ['pgs-research',t('prs.panel.explore'),'',()=>renderPgsCatalog(prs)],
+    ['long', t('web.genome.nav_longevity'), longevityCount==null?'':n(t('web.longevity.positions',{count:longevityCount})), ()=>renderLongevity(lng,prs)],
     ['mito',t('mt.title'),'',()=>'<div data-mito-results></div>'],
     ['panels',t('thematic.title'),'',()=>`<section class="subnav subnav--panels" aria-labelledby="gene-panel-heading">
       <h2 class="subnav-title" id="gene-panel-heading">${esc(t('thematic.title'))}</h2>
@@ -5362,6 +5442,143 @@ async function pollRecompute(){
   _recompute=Object.assign({steps:[]},_recompute||{},{job:j}); _rcOpen=true; rcRemember(_recompute); renderRecompute();
   if(j.status==='finished'){ forgetAnswers(); _systems=null; _sources=null; try{ mount(current); }catch(e){} }
 }
+async function pgsRequest(box,target,body){
+  const post=viewPost(box);
+  if(body.confirm){
+    body.background=true;
+    body.bam=!!box.querySelector('[data-pgs-bam]')?.checked;
+    body.remember=!!box.querySelector('[data-pgs-remember]')?.checked;
+  }
+  target.textContent=t('prs.compare.busy');
+  let r=await post('/api/prs/compare',body);
+  if(r.status==='running'){
+    const status=document.createElement('span'),stop=document.createElement('button');
+    stop.type='button';stop.className='cr-btn cr-btn--ghost';stop.textContent=t('prs.catalog.stop');
+    let cancel=false;
+    stop.onclick=()=>{cancel=true;stop.disabled=true;};
+    target.textContent='';target.append(status,stop);
+    while(r.status==='running'&&viewLifecycle.current(box)){
+      status.textContent=[r.message,r.item,r.total?String(r.done)+' / '+r.total:''].filter(Boolean).join(' · ');
+      await new Promise(resolve=>setTimeout(resolve,450));
+      if(!viewLifecycle.current(box))return {};
+      r=await post('/api/prs/compare',{job:r.job,stop:cancel});
+    }
+  }
+  return r;
+}
+function pgsConsent(target,r){
+  for(const key of r.bam_available?['bam','remember']:['remember']){
+    const label=document.createElement('label'),check=document.createElement('input');
+    check.type='checkbox';check.checked=key==='bam';check.setAttribute('data-pgs-'+key,'');
+    label.append(check,' '+t('prs.catalog.'+key));target.append(label);
+  }
+}
+async function catalogPrs(button){
+  const box=button.closest('[data-pgs-catalog]'),target=box.querySelector('[data-pgs-output]');
+  const action=button.matches('[data-pgs-search]')?'find':button.dataset.pgsAction,input=box.querySelector('input[type=search]');
+  const query=input.value.trim();
+  if(action==='find'&&(!query||query==='*')){input.focus();target.textContent=t('prs.catalog.query');return;}
+  const body=action==='review'?{review_catalog:true}:action==='history'?{history:true}:
+    action==='find'?{search:query,offset:button.dataset.query===query?Number(button.dataset.offset||0):0}:
+    {explore:button.dataset.id,confirm:action==='run'};
+  if(box.dataset.pending)return;
+  box.dataset.pending='1';
+  try{
+    const r=await pgsRequest(box,target,body);
+    if(!viewLifecycle.current(box))return;
+    target.textContent=r.message||r.error||t('prs.compare.failed');
+    const line=(text,el=target)=>{const p=document.createElement('div');p.className='cr-caption';p.textContent=text;el.append(p);};
+    const add=(action,key,id,where=target)=>{
+      const b=document.createElement('button');b.type='button';b.className='cr-btn cr-btn--ghost';
+      b.dataset.pgsAction=action;b.dataset.id=id;b.textContent=t('prs.catalog.'+key);where.append(b);return b;
+    };
+    if(r.status==='results'){
+      line(r.total?t('prs.catalog.matches',{from:r.offset+1,to:r.offset+r.items.length,total:r.total}):t('prs.catalog.empty'));
+      for(const row of r.items){
+        const card=document.createElement('div');card.className='cr-card card mb-2';
+        const link=document.createElement('a');link.textContent=(row.panel_label||row.label)+' · '+row.pgs_id;
+        link.href=row.source;link.target='_blank';link.rel='noopener noreferrer';card.append(link);
+        if(row.supported)add('preview','select',row.pgs_id,card);else line(row.readiness,card);
+        const details=document.createElement('details'),summary=document.createElement('summary');
+        details.className='fold';summary.textContent=t('prs.catalog.details');details.append(summary);card.append(details);
+        if(row.panel_label&&row.panel_label!==row.label)line(row.label,details);
+        line([row.mapped,row.trait_id,t('prs.catalog.sites')+' '+row.variants].join(' · '),details);
+        line(t('prs.catalog.training')+' · '+(row.training||'—'),details);
+        line(t('prs.catalog.testing')+' · '+(row.evaluation||'—'),details);line(row.terms,details);
+        if(row.paused_reason)line(row.paused_reason,details);
+        if(row.audit)line(t('prs.audit.row',{on:row.audit.on,state:row.audit.label}),details);
+        target.append(card);
+      }
+      if(r.offset+r.items.length<r.total)Object.assign(add('find','next','').dataset,{offset:String(r.offset+r.items.length),query});
+    }
+    if(r.primary)line([r.primary,r.label,r.outcome,r.population,r.assembly].join(' · '));
+    if(r.status==='preview'){pgsConsent(target,r);add('run','run',r.primary);}
+    for(const m of r.models||[]){
+      line([m.pgs_id,m.reliable?prsPercentile(m.percentile):m.message,m.reference_panel,m.evidence_note].filter(Boolean).join(' · '));
+      if(m.weight_mass_coverage!=null&&!m.blocker_evidence)line(t('prs.compare.coverage',{used:m.variants_matched,total:m.variants_total,mass:(100*m.weight_mass_coverage).toFixed(2)}));
+    }
+    for(const row of r.runs||[])line([row.time,row.population,row.assembly,...row.models.map(m=>m.pgs_id+' '+(m.message||prsPercentile(m.percentile)))].join(' · '));
+    if(r.status==='changes'){
+      for(const meta of [r.before,r.after])line([meta.released,meta.scores_sha256,meta.references_sha256].join(' · '));
+      for(const k of ['added','removed','changed','scales'])line(t('prs.catalog.'+k)+' · '+(r[k].join(', ')||'—'));
+    }
+    if(r.history_saved)line(t('prs.catalog.saved'));
+    if(r.disclaimer&&r.status!=='results')line(r.disclaimer);
+  }catch(_err){target.textContent=t('prs.catalog.failed');}
+  finally{delete box.dataset.pending;}
+}
+document.addEventListener('submit',e=>{
+  if(e.target.matches('[data-pgs-search]')){e.preventDefault();catalogPrs(e.target);}
+});
+document.addEventListener('click',e=>{
+  const button=e.target.closest('[data-pgs-action]');
+  if(button)catalogPrs(button);
+});
+async function comparePrs(button){
+  const box=button.closest('[data-prs-pair]');
+  const target=box.querySelector('[data-prs-output]');
+  const primary=box.dataset.prsPair;
+  const run=button.hasAttribute('data-prs-run');
+  const body={primary,confirm:run};
+  if(run)body.alternative=box.querySelector('select').value;
+  const openButton=box.querySelector('[data-prs-open]');
+  openButton.disabled=true;
+  try{
+    const r=await pgsRequest(box,target,body);
+    if(!viewLifecycle.current(box))return;
+    target.textContent=r.message||r.error||t('prs.compare.failed');
+    const line=value=>{const el=document.createElement('div');el.className='cr-caption';el.textContent=value;target.append(el);};
+    if(r.primary)line([r.label,r.population,r.assembly].join(' · '));
+    if(r.status==='preview'){
+      line(t('prs.compare.primary')+' · '+r.primary);
+      const label=document.createElement('label');
+      label.textContent=t('prs.compare.options')+' ';
+      const choice=document.createElement('select');
+      choice.className='cr-input';
+      const options=r.active_options||r.options;
+      if(!options.length){line(t('prs.compare.no_pair'));return;}
+      for(const id of options)choice.add(new Option(id,id));
+      label.append(choice);
+      const calc=document.createElement('button');
+      calc.type='button';calc.className='cr-btn cr-btn--ghost';calc.dataset.prsRun='';
+      calc.textContent=t('prs.compare.run');
+      target.append(label);pgsConsent(target,r);target.append(calc);
+    }
+    for(const row of r.models||[]){
+      line(row.pgs_id+' · '+(row.reliable?prsPercentile(row.percentile):row.message));
+      if(row.weight_mass_coverage!=null)line(t('prs.compare.coverage',{used:row.variants_matched,total:row.variants_total,mass:(row.weight_mass_coverage*100).toFixed(2)}));
+      if(row.reference_panel)line(row.reference_panel);
+      if(row.evidence_note)line(row.evidence_note);
+    }
+    if(r.history_saved)line(t('prs.catalog.saved'));
+    if(r.disclaimer)line(r.disclaimer);
+  }catch(_err){target.textContent=t('prs.compare.failed');}
+  finally{openButton.disabled=false;}
+}
+document.addEventListener('click',e=>{
+  const button=e.target.closest('[data-prs-open],[data-prs-run]');
+  if(button)comparePrs(button);
+});
 document.addEventListener('click',e=>{ if(e.target.closest('[data-recompute-open]')) openRecompute(); });
 // A row of the genetic table opens into the card it used to be.
 document.addEventListener('click',e=>{
@@ -5488,7 +5705,7 @@ document.addEventListener('click',async e=>{
   if(lng){ switchLang(lng.getAttribute('data-lang')); return; }
   // «system: X →» anywhere on the page — a marker card, a gene card, a
   // prescription — opens the system's card; one handler, every face of it.
-  if(sysl){ e.preventDefault(); viewSystem(sysl.getAttribute('data-system'),sysl.getAttribute('data-register')); return; }
+  if(sysl){ e.preventDefault(); viewSystem(sysl.getAttribute('data-system'),sysl.getAttribute('data-register'),sysl.dataset.clinicalKey); return; }
   if(pick){
     e.preventDefault();
     openSourceFolder(pick.getAttribute('data-pick'),pick);

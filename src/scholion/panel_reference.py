@@ -344,11 +344,15 @@ def longevity_interpretation(row: Dict[str, Any], spec: Dict[str, Any]) -> Dict[
     locus = (core.loci().get("loci") or {}).get(row["rsid"]) or {}
     alleles = (str(locus["ref"]), str(locus["alt"])) if locus.get("ref") and locus.get("alt") else None
     from .genetic_comparison import genotype_quality
+    from .personal_meaning import _study_identity, attach as attach_meaning
     positive = reading.get("confidence") in ("called", "confirmed_ref", "reported", "called_array") and bool(reading.get("genotype"))
     quality = genotype_quality({"read": bool(positive), "genotype": reading})
-    count = copies(reading.get("genotype") or "", spec["favorable"], alleles) if alleles and spec.get("favorable") else None
+    study_allele = spec.get("study_allele")
+    named_allele = study_allele or spec.get("favorable")
+    count = copies(reading.get("genotype") or "", named_allele, alleles) if alleles and named_allele else None
     verified = (quality["status"] == "usable" and not reading.get("conflict")
                 and reading.get("interpretation_applicable") is not False
+                and (not study_allele or _study_identity(row["rsid"], reading))
                 and spec.get("personal_effect_permitted", True) and count in (0, 1, 2))
     state = ("absent", "het", "hom")[count] if verified and count is not None else None
     summary = (spec.get("text") or {}).get(state) if state else spec.get("label")
@@ -358,7 +362,6 @@ def longevity_interpretation(row: Dict[str, Any], spec: Dict[str, Any]) -> Dict[
                    population=spec.get("population_caveat"),
                    study_effect=(spec.get("study") or {}).get("effect"),
                    notice=spec.get("action"), source_passport=spec.get("source_passport"))
-    from .personal_meaning import attach as attach_meaning
     return attach_meaning({**row, "level": spec["level"], "reading": reading, "read": bool(positive),
             "reading_quality": quality, "carries_named_allele": None,
             "source_passport": spec.get("source_passport"), "ld_group": spec.get("ld_group"),

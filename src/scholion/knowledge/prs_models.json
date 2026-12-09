@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "updated": "2026-08-19",
+    "updated": "2026-12-09",
     "purpose": "A SHARED PUBLIC REGISTRY of pinned PGS models: trait → PGS identifier. There are nobody's genotypes here — only the public IDs of PGS Catalog models.",
     "why": "A percentile has meaning only inside a specific model: each has its own set of variants, training sample and reference distribution. The just-prs server ranking changes over time, and without pinning one and the same genome receives different percentiles from run to run (up to ±68 percentiles was observed on traits with a weak genetic architecture). That is why the model of a trait is pinned here and is changed only deliberately.",
     "policy": "The life cycle of a model: (1) the primary percentile is computed with the pinned model; (2) a run where the server preferred another one does NOT change the values — the model that did not match is recorded as a candidate with a dossier (when it was noticed, how many runs in a row, quality, coverage, whether there is a reference percentile; personal percentiles are not written into the registry); (3) prs_model_review.py gives recommendations once a quarter: REJECT without a reference percentile or with coverage <0.95; MAY BE ACCEPTED when the quality is above that of the pinned one or when it is stable over ≥2 runs with quality not lower; otherwise WAIT; (4) acceptance is pointwise, prs_results_build.py --accept-model <trait>: the old model goes into history, a mark about the break of the series stays in the profile — percentiles before and after the change are not comparable. A shift of the percentile is never a ground on its own.",
@@ -9,9 +9,128 @@
     "reference_note": "Percentiles are computed against the 1000G EUR reference by default. This is a documented default, NOT a determination about any person: ancestry is a property of a profile, not of this shared registry, so no per-profile ancestry conclusion is stored here. A profile whose ancestry is not European should treat the percentiles as uncalibrated — the measured median spread between references is 26.7 pp.",
     "source_tier": "curated_reference"
   },
+  "comparison_reviews": [
+    {
+      "models": [
+        "PGS000753",
+        "PGS012563",
+        "PGS002054"
+      ],
+      "note": {
+        "en": "The two shorter aneurysm scores share 20 of their 29 and 31 variants, so their results can agree partly for the same reason. PGS002054 uses 592,187 variants. Only 13 of these positions coincide with either short score in the joint reference check. In its UK evaluation the link between this score and an aneurysm diagnosis was very weak (partial correlation 0.0144). A low score on this model offers little reassurance on its own.",
+        "ru": "У двух коротких моделей аневризмы 20 общих позиций из 29 и 31. Поэтому их оценки могут совпасть за счёт одних и тех же вариантов. PGS002054 учитывает 592 187 вариантов. При совместной проверке лишь 13 её позиций совпали с позициями одной из коротких моделей. В британской выборке связь её балла с диагнозом аневризмы была очень слабой (частичная корреляция 0,0144). Низкий балл этой модели сам по себе даёт мало оснований считать риск низким."
+      },
+      "sources": [
+        "https://www.pgscatalog.org/score/PGS000753/",
+        "https://www.pgscatalog.org/score/PGS012563/",
+        "https://www.pgscatalog.org/score/PGS002054/"
+      ],
+      "distinct_outcomes": false,
+      "reviewed_on": "2026-12-09"
+    },
+    {
+      "models": [
+        "PGS000128",
+        "PGS002171"
+      ],
+      "note": {
+        "en": "PGS000128 scores the red-cell contribution to HbA1c using 22 variants selected for African ancestry. PGS002171 scores overall HbA1c.",
+        "ru": "PGS000128 оценивает вклад свойств эритроцитов в HbA1c по 22 вариантам, отобранным для людей африканского происхождения. PGS002171 оценивает HbA1c в целом."
+      },
+      "sources": [
+        "https://doi.org/10.1371/journal.pmed.1002383",
+        "https://www.pgscatalog.org/score/PGS002171/"
+      ],
+      "distinct_outcomes": true,
+      "reviewed_on": "2026-12-09"
+    },
+    {
+      "models": [
+        "PGS000936",
+        "PGS002764"
+      ],
+      "note": {
+        "en": "PGS000936 was evaluated against self-reported high cholesterol. PGS002764 was trained on LDL cholesterol and evaluated using statin purchases as a proxy for hypercholesterolaemia.",
+        "ru": "PGS000936 проверяли по сообщениям участников о повышенном холестерине. PGS002764 обучали на уровне холестерина ЛПНП и проверяли по покупкам статинов как косвенному признаку гиперхолестеринемии."
+      },
+      "sources": [
+        "https://doi.org/10.1371/journal.pgen.1010105",
+        "https://pmc-oa-opendata.s3.amazonaws.com/PMC9748261.1/mmc2.xlsx"
+      ],
+      "distinct_outcomes": true,
+      "reviewed_on": "2026-12-09"
+    },
+    {
+      "models": [
+        "PGS003564",
+        "PGS001994"
+      ],
+      "note": {
+        "en": "Both models concern myopia. Their ranks use different sets of variants and do not give a prescription in diopters.",
+        "ru": "Обе модели изучают близорукость. Они используют разные наборы вариантов. Процентиль не позволяет определить рефракцию в диоптриях."
+      },
+      "sources": [
+        "https://doi.org/10.1038/s41586-023-06079-4",
+        "https://doi.org/10.1016/j.ajhg.2021.11.008"
+      ],
+      "distinct_outcomes": false,
+      "reviewed_on": "2026-12-09"
+    },
+    {
+      "models": [
+        "PGS004292",
+        "PGS004293",
+        "PGS004294"
+      ],
+      "note": {
+        "en": "Three versions of one atrial fibrillation model were evaluated on the same people. Their results share evidence.",
+        "ru": "Три версии модели фибрилляции предсердий проверяли на одной группе участников. Их результаты зависят друг от друга."
+      },
+      "sources": [
+        "https://doi.org/10.1038/s41467-024-48654-x"
+      ],
+      "distinct_outcomes": false,
+      "reviewed_on": "2026-12-09"
+    },
+    {
+      "models": [
+        "PGS002299",
+        "PGS018480",
+        "PGS005161"
+      ],
+      "note": {
+        "en": "The studies used different gastric cancer case definitions. One included in situ disease and a previous diagnosis. The Taiwanese and Chinese cohorts also differ from the European study population.",
+        "ru": "Исследования рака желудка по-разному определяли случаи заболевания. Одно учитывало также рак in situ и перенесённое заболевание. Модели проверяли в европейской, тайваньской и китайской выборках."
+      },
+      "sources": [
+        "https://doi.org/10.1002/ijc.33176",
+        "https://doi.org/10.1038/s41586-025-09350-y",
+        "https://doi.org/10.1371/journal.pmed.1004534"
+      ],
+      "distinct_outcomes": true,
+      "reviewed_on": "2026-12-09"
+    },
+    {
+      "models": [
+        "PGS000827",
+        "PGS001983"
+      ],
+      "note": {
+        "en": "Both scores concern waist circumference. PGS000827 was developed in men. PGS001983 used a broader population.",
+        "ru": "Обе модели изучают окружность талии. PGS000827 разработана на мужчинах, PGS001983 — на более широкой выборке."
+      },
+      "sources": [
+        "https://www.pgscatalog.org/score/PGS000827/",
+        "https://www.pgscatalog.org/score/PGS001983/"
+      ],
+      "distinct_outcomes": false,
+      "reviewed_on": "2026-12-09"
+    }
+  ],
   "models": {
     "abdominal aortic aneurysm": {
       "pgs_id": "PGS000753",
+      "comparison": {"primary": "PGS000753", "trait_id": "MONDO_0005350", "alternatives": ["PGS012563", "PGS002054"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Abdominal aortic aneurysm",
         "ru": "Аневризма брюшной аорты"
@@ -59,6 +178,7 @@
     },
     "venous thromboembolism": {
       "pgs_id": "PGS002235",
+      "comparison": {"primary": "PGS002235", "trait_id": "MONDO_0005399", "alternatives": ["PGS002772"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Venous thromboembolism",
         "ru": "Венозная тромбоэмболия"
@@ -109,6 +229,7 @@
     },
     "atrial fibrillation": {
       "pgs_id": "PGS000035",
+      "comparison": {"primary": "PGS000035", "trait_id": "MONDO_0004981", "alternatives": ["PGS004905", "PGS004292", "PGS004293", "PGS004294"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Atrial fibrillation",
         "ru": "Фибрилляция предсердий"
@@ -186,6 +307,7 @@
     },
     "coronary artery disease": {
       "pgs_id": "PGS000010",
+      "comparison": {"primary": "PGS000010", "trait_id": "MONDO_0005010", "alternatives": ["PGS000200", "PGS000059", "PGS004308"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Coronary artery disease (CAD)",
         "ru": "Ишемическая болезнь сердца (ИБС)"
@@ -252,6 +374,7 @@
       ]
     },
     "waist circumference": {
+      "panel_policy": {"male_model": "PGS000827", "general_model": "PGS001983"},
       "pgs_id": "PGS000827",
       "label": {
         "en": "Waist circumference (score developed in men)",
@@ -291,6 +414,7 @@
     },
     "urate measurement": {
       "pgs_id": "PGS002010",
+      "comparison": {"primary": "PGS002010", "trait_id": "EFO_0004531", "alternatives": ["PGS004007", "PGS004131", "PGS004019"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Uric acid (urate)",
         "ru": "Мочевая кислота (урат)"
@@ -384,6 +508,7 @@
     },
     "gout": {
       "pgs_id": "PGS001248",
+      "comparison": {"primary": "PGS001248", "trait_id": "MONDO_0005393", "alternatives": ["PGS002307", "PGS004266", "PGS004268"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Gout",
         "ru": "Подагра"
@@ -426,6 +551,7 @@
     },
     "type 1 diabetes": {
       "pgs_id": "PGS000023",
+      "comparison": {"primary": "PGS000023", "trait_id": "MONDO_0005147", "alternatives": ["PGS004132"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Type 1 diabetes",
         "ru": "Диабет 1 типа"
@@ -450,6 +576,7 @@
     },
     "glycated hemoglobin HbA1c": {
       "pgs_id": "PGS000128",
+      "comparison": {"primary": "PGS000128", "trait_id": "EFO_0004541", "alternatives": ["PGS002171"], "reviewed_on": "2026-12-09"},
       "trait_id": "EFO_0004541",
       "label": {
         "en": "HbA1c (glycated haemoglobin)",
@@ -474,6 +601,7 @@
       ]
     },
     "type 2 diabetes": {
+      "panel_policy": {"direction_models": ["PGS000031", "PGS003103"], "component_model": "PGS000033"},
       "pgs_id": "PGS000031",
       "label": {
         "en": "Type 2 diabetes",
@@ -485,9 +613,18 @@
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
       },
+      "comparison": {
+        "primary": "PGS000031",
+        "trait_id": "MONDO_0005148",
+        "alternatives": ["PGS003103"],
+        "comparison_only": ["PGS003103"],
+        "reviewed_on": "2026-12-09",
+        "source": "https://www.pgscatalog.org/rest/performance/PPM016013"
+      },
       "alternatives": [
         {
           "pgs_id": "PGS000033",
+          "comparison_only": true,
           "trait_id": "MONDO_0005148",
           "populations": [
             "EUR"
@@ -499,6 +636,7 @@
     },
     "total cholesterol": {
       "pgs_id": "PGS000936",
+      "comparison": {"primary": "PGS000936", "trait_id": "HP_0003124", "alternatives": ["PGS002764"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Hypercholesterolaemia",
         "ru": "Гиперхолестеринемия"
@@ -524,6 +662,7 @@
     },
     "LDL cholesterol": {
       "pgs_id": "PGS000061",
+      "comparison": {"primary": "PGS000061", "trait_id": "EFO_0004611", "alternatives": ["PGS000065"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "LDL cholesterol",
         "ru": "Холестерин ЛПНП (LDL)"
@@ -576,6 +715,7 @@
     },
     "triglyceride measurement": {
       "pgs_id": "PGS000063",
+      "comparison": {"primary": "PGS000063", "trait_id": "EFO_0004530", "alternatives": ["PGS000066", "PGS000312", "PGS004916", "PGS001979", "PGS002197"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Triglycerides",
         "ru": "Триглицериды"
@@ -729,6 +869,7 @@
     },
     "malignant melanoma": {
       "pgs_id": "PGS003382",
+      "comparison": {"primary": "PGS003382", "trait_id": "MONDO_0005012", "alternatives": ["PGS003745"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Melanoma",
         "ru": "Меланома"
@@ -753,6 +894,10 @@
     },
     "gastric cancer": {
       "pgs_id": "PGS002299",
+      "alternatives": [
+        {"pgs_id": "PGS018480", "trait_id": "MONDO_0001056", "populations": ["EUR"], "comparison_only": true, "source": "https://www.pgscatalog.org/score/PGS018480/", "reviewed_on": "2026-12-09"},
+        {"pgs_id": "PGS005161", "trait_id": "MONDO_0001056", "populations": ["EUR"], "comparison_only": true, "source": "https://www.pgscatalog.org/score/PGS005161/", "reviewed_on": "2026-12-09"}
+      ],
       "label": {
         "en": "Gastric cancer",
         "ru": "Рак желудка"
@@ -779,6 +924,7 @@
     },
     "renal cell carcinoma": {
       "pgs_id": "PGS000787",
+      "comparison": {"primary": "PGS000787", "trait_id": "MONDO_0005086", "alternatives": ["PGS004245", "PGS000076"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Renal cell carcinoma",
         "ru": "Почечноклеточный рак"
@@ -852,6 +998,7 @@
     },
     "migraine": {
       "pgs_id": "PGS004797",
+      "comparison": {"primary": "PGS004797", "trait_id": "MONDO_0005277", "alternatives": ["PGS001281"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Migraine",
         "ru": "Мигрень"
@@ -911,6 +1058,7 @@
     },
     "systemic lupus erythematosus": {
       "pgs_id": "PGS000328",
+      "comparison": {"primary": "PGS000328", "trait_id": "MONDO_0007915", "alternatives": ["PGS000803"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Systemic lupus erythematosus",
         "ru": "Системная красная волчанка"
@@ -934,7 +1082,9 @@
       ]
     },
     "celiac disease": {
+      "panel_policy": {"direction_models": ["PGS001856", "PGS002067", "PGS004930", "PGS000040"]},
       "pgs_id": "PGS000040",
+      "comparison": {"primary": "PGS000040", "trait_id": "MONDO_0005130", "alternatives": ["PGS004930", "PGS001856", "PGS002067"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Coeliac disease",
         "ru": "Целиакия"
@@ -1057,6 +1207,7 @@
     },
     "Crohn disease": {
       "pgs_id": "PGS004254",
+      "comparison": {"primary": "PGS004254", "trait_id": "MONDO_0005011", "alternatives": ["PGS001331"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Crohn disease",
         "ru": "Болезнь Крона"
@@ -1090,6 +1241,7 @@
     },
     "multiple sclerosis": {
       "pgs_id": "PGS000809",
+      "comparison": {"primary": "PGS000809", "trait_id": "MONDO_0005301", "alternatives": ["PGS004699", "PGS001270"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Multiple sclerosis",
         "ru": "Рассеянный склероз"
@@ -1184,6 +1336,7 @@
     },
     "asthma": {
       "pgs_id": "PGS000799",
+      "comparison": {"primary": "PGS000799", "trait_id": "MONDO_0004979", "alternatives": ["PGS000037"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Asthma",
         "ru": "Астма"
@@ -1221,6 +1374,7 @@
     },
     "osteoporosis": {
       "pgs_id": "PGS001273",
+      "comparison": {"primary": "PGS001273", "trait_id": "MONDO_0005298", "alternatives": ["PGS001883"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Osteoporosis (fracture)",
         "ru": "Остеопороз (перелом)"
@@ -1244,6 +1398,7 @@
       ]
     },
     "bone mineral density": {
+      "panel_policy": {"section": "research"},
       "pgs_id": "PGS001038",
       "label": {
         "en": "Heel bone mineral density",
@@ -1346,6 +1501,7 @@
     },
     "glaucoma": {
       "pgs_id": "PGS001322",
+      "comparison": {"primary": "PGS001322", "trait_id": "MONDO_0005041", "alternatives": ["PGS001836"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Glaucoma",
         "ru": "Глаукома"
@@ -1379,6 +1535,7 @@
     },
     "chronic kidney disease": {
       "pgs_id": "PGS000859",
+      "comparison": {"primary": "PGS000859", "trait_id": "MONDO_0005300", "alternatives": ["PGS004112"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Chronic kidney disease",
         "ru": "Хроническая болезнь почек"
@@ -1457,6 +1614,7 @@
     },
     "alcohol consumption": {
       "pgs_id": "PGS000203",
+      "comparison": {"primary": "PGS000203", "trait_id": "OBA_1000840", "alternatives": ["PGS003376"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Alcohol consumption",
         "ru": "Употребление алкоголя"
@@ -1497,6 +1655,7 @@
     },
     "lipoprotein(a) measurement": {
       "pgs_id": "PGS000667",
+      "comparison": {"primary": "PGS000667", "trait_id": "EFO_0006925", "alternatives": ["PGS001963", "PGS002181"], "reviewed_on": "2026-12-09"},
       "label": {
         "en": "Lipoprotein(a)",
         "ru": "Липопротеин(а)"
@@ -1542,6 +1701,293 @@
         "ru": "Точная модель обструктивного апноэ сна с проверенной шкалой для европейской референсной группы."
       },
       "source": "https://www.pgscatalog.org/score/PGS005220/"
+    },
+    "colorectal carcinoma": {
+      "pgs_id": "PGS001802",
+      "trait_id": "EFO_0005842",
+      "label": {
+        "en": "Colorectal cancer",
+        "ru": "Колоректальный рак"
+      },
+      "pinned": "2026-12-09",
+      "reason": {
+        "en": "Reviewed UK Biobank association, research use only.",
+        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS001802/",
+      "catalogue_trait_id": "MONDO_0005575"
+    },
+    "female breast carcinoma": {
+      "pgs_id": "PGS001804",
+      "trait_id": "MONDO_0004989",
+      "label": {
+        "en": "Breast cancer in women",
+        "ru": "Рак молочной железы у женщин"
+      },
+      "pinned": "2026-12-09",
+      "reason": {
+        "en": "Reviewed UK Biobank association, research use only.",
+        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS001804/"
+    },
+    "prostate carcinoma diagnosis": {
+      "pgs_id": "PGS001805",
+      "trait_id": "MONDO_0005159",
+      "label": {
+        "en": "Prostate cancer",
+        "ru": "Рак предстательной железы"
+      },
+      "pinned": "2026-12-09",
+      "reason": {
+        "en": "Reviewed UK Biobank association, research use only.",
+        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS001805/"
+    },
+    "hypothyroidism diagnosis": {
+      "pgs_id": "PGS001816",
+      "trait_id": "MONDO_0005420",
+      "label": {
+        "en": "Hypothyroidism",
+        "ru": "Гипотиреоз"
+      },
+      "pinned": "2026-12-09",
+      "reason": {
+        "en": "Reviewed UK Biobank association, research use only.",
+        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS001816/"
+    },
+    "urinary calculus": {
+      "pgs_id": "PGS001864",
+      "trait_id": "MONDO_0024647",
+      "label": {
+        "en": "Urinary stones",
+        "ru": "Мочекаменная болезнь"
+      },
+      "pinned": "2026-12-09",
+      "reason": {
+        "en": "Reviewed UK Biobank association, research use only.",
+        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS001864/"
+    },
+    "rheumatoid arthritis overall": {
+      "pgs_id": "PGS001875",
+      "trait_id": "MONDO_0008383",
+      "label": {
+        "en": "Rheumatoid arthritis, all forms",
+        "ru": "Ревматоидный артрит без разделения по АЦЦП"
+      },
+      "pinned": "2026-12-09",
+      "reason": {
+        "en": "Reviewed UK Biobank association, research use only.",
+        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS001875/"
+    },
+    "apolipoprotein B measurement": {
+      "pgs_id": "PGS001889",
+      "trait_id": "EFO_0004615",
+      "label": {
+        "en": "Apolipoprotein B",
+        "ru": "Аполипопротеин B"
+      },
+      "pinned": "2026-12-09",
+      "reason": {
+        "en": "Reviewed UK Biobank association, research use only.",
+        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS001889/"
+    },
+    "HDL cholesterol measurement": {
+      "pgs_id": "PGS001954",
+      "trait_id": "EFO_0004612",
+      "label": {
+        "en": "HDL cholesterol",
+        "ru": "Холестерин ЛПВП"
+      },
+      "pinned": "2026-12-09",
+      "reason": {
+        "en": "Reviewed UK Biobank association, research use only.",
+        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS001954/"
+    },
+    "automated diastolic blood pressure": {
+      "pgs_id": "PGS001900",
+      "trait_id": "EFO_0006336",
+      "label": {
+        "en": "Diastolic blood pressure",
+        "ru": "Диастолическое давление"
+      },
+      "pinned": "2026-12-09",
+      "reason": {
+        "en": "Reviewed UK Biobank association, research use only.",
+        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS001900/"
+    },
+    "corrected QT interval": {
+      "pgs_id": "PGS001906",
+      "trait_id": "EFO_0004682",
+      "label": {
+        "en": "Corrected QT interval",
+        "ru": "Корригированный интервал QT"
+      },
+      "pinned": "2026-12-09",
+      "reason": {
+        "en": "Reviewed UK Biobank association, research use only.",
+        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS001906/"
+    },
+    "haemoglobin concentration": {
+      "pgs_id": "PGS001926",
+      "trait_id": "EFO_0004509",
+      "label": {
+        "en": "Haemoglobin",
+        "ru": "Гемоглобин"
+      },
+      "pinned": "2026-12-09",
+      "reason": {
+        "en": "Reviewed UK Biobank association, research use only.",
+        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS001926/"
+    },
+    "serum creatinine measurement": {
+      "pgs_id": "PGS001945",
+      "trait_id": "OBA_2050096",
+      "label": {
+        "en": "Creatinine",
+        "ru": "Креатинин крови"
+      },
+      "pinned": "2026-12-09",
+      "reason": {
+        "en": "Reviewed UK Biobank association, research use only.",
+        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS001945/"
+    },
+    "C-reactive protein measurement": {
+      "pgs_id": "PGS001946",
+      "trait_id": "EFO_0004458",
+      "label": {
+        "en": "C-reactive protein",
+        "ru": "С-реактивный белок"
+      },
+      "pinned": "2026-12-09",
+      "reason": {
+        "en": "Reviewed UK Biobank association, research use only.",
+        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS001946/"
+    },
+    "cystatin C measurement": {
+      "pgs_id": "PGS001947",
+      "trait_id": "EFO_0004617",
+      "label": {
+        "en": "Cystatin C",
+        "ru": "Цистатин C"
+      },
+      "pinned": "2026-12-09",
+      "reason": {
+        "en": "Reviewed UK Biobank association, research use only.",
+        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS001947/"
+    },
+    "mean carotid intima media thickness": {
+      "pgs_id": "PGS001966",
+      "trait_id": "OBA_2050108",
+      "label": {
+        "en": "Mean carotid intima–media thickness",
+        "ru": "Средняя толщина комплекса интима–медиа сонных артерий"
+      },
+      "pinned": "2026-12-09",
+      "reason": {
+        "en": "Reviewed UK Biobank association, research use only.",
+        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS001966/"
+    },
+    "haematocrit measurement": {
+      "pgs_id": "PGS001925",
+      "trait_id": "EFO_0004348",
+      "label": {
+        "en": "Haematocrit",
+        "ru": "Гематокрит"
+      },
+      "pinned": "2026-12-09",
+      "reason": {
+        "en": "Reviewed UK Biobank association, research use only.",
+        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS001925/"
+    },
+    "forced vital capacity measurement": {
+      "pgs_id": "PGS001922",
+      "trait_id": "EFO_0004312",
+      "label": {
+        "en": "Forced vital capacity",
+        "ru": "Форсированная жизненная ёмкость лёгких"
+      },
+      "pinned": "2026-12-09",
+      "reason": {
+        "en": "Reviewed UK Biobank association, research use only.",
+        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS001922/"
+    },
+    "gamma glutamyltransferase measurement": {
+      "pgs_id": "PGS001964",
+      "trait_id": "EFO_0004532",
+      "label": {
+        "en": "Gamma-glutamyl transferase",
+        "ru": "Гамма-глутамилтрансфераза"
+      },
+      "pinned": "2026-12-09",
+      "reason": {
+        "en": "Reviewed UK Biobank association, research use only.",
+        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS001964/"
+    },
+    "all-cause mortality (female)": {
+      "pgs_id": "PGS000318",
+      "trait_id": "EFO_0005056|PATO_0000383",
+      "label": {
+        "en": "All-cause mortality (women)",
+        "ru": "Смертность от всех причин (женщины)"
+      },
+      "pinned": "2026-12-09",
+      "panel_policy": {
+        "section": "research"
+      },
+      "reason": {
+        "en": "Research association in European UK Biobank participants. A higher score was associated with higher mortality during follow-up. The score does not estimate remaining years of life.",
+        "ru": "В европейской выборке UK Biobank более высокий балл был связан с большей смертностью за время наблюдения. Модель не рассчитывает, сколько лет проживёт человек."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS000318/"
+    },
+    "all-cause mortality (male)": {
+      "pgs_id": "PGS000319",
+      "trait_id": "EFO_0005056|PATO_0000384",
+      "label": {
+        "en": "All-cause mortality (men)",
+        "ru": "Смертность от всех причин (мужчины)"
+      },
+      "pinned": "2026-12-09",
+      "panel_policy": {
+        "section": "research"
+      },
+      "reason": {
+        "en": "Research association in European UK Biobank participants. A higher score was associated with higher mortality during follow-up. The score does not estimate remaining years of life.",
+        "ru": "В европейской выборке UK Biobank более высокий балл был связан с большей смертностью за время наблюдения. Модель не рассчитывает, сколько лет проживёт человек."
+      },
+      "source": "https://www.pgscatalog.org/score/PGS000319/"
     }
   }
 }

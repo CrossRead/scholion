@@ -120,10 +120,12 @@ class TestASexSpecificScoreIsWithheld(SexCase):
         self.assertIn("prostate cancer", terms)
         self.assertNotIn("prostate cancer", [t.get("term") for t in kept])
 
-    def test_a_man_keeps_them(self):
+    def test_a_man_keeps_the_male_scores_and_withholds_the_female_score(self):
         self.set_sex("male")
         kept, withheld = prs._sex_filtered(self.traits())
-        self.assertEqual(withheld, [])
+        self.assertEqual({w["term"] for w in withheld}, {"female breast carcinoma", "all-cause mortality (female)"})
+        self.assertEqual({t["term"] for t in kept if t.get("applies_to_sex")},
+                         {"all-cause mortality (male)", "prostate cancer", "testicular germ cell cancer", "prostate carcinoma diagnosis"})
 
     def test_an_unrecorded_sex_withholds_rather_than_defaulting(self):
         self.set_sex(None)

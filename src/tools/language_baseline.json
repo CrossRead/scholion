@@ -122,6 +122,8 @@
     "tests/test_owner_split.py": 1,
     "tests/test_pdf_archive_requires_its_reviewed_boundaries.py": 13,
     "tests/test_pgs_model_applicability.py": 1,
+    "tests/test_pgs_patient_panel.py": 1,
+    "tests/test_pgs_saved_values_remain_visible.py": 1,
     "tests/test_privacy_guard.py": 4,
     "tests/test_public_0511_issues.py": 41,
     "tests/test_reference_block_rows.py": 2,

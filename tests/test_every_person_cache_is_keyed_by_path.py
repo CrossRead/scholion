@@ -40,6 +40,8 @@ KEYED = {
     "drugsource._MISS_REASON": ("program", "why a drug NAME was not found in RxNorm — "
                                 "offline or unknown; a fact about the network, not a person"),
     "recompute._last_write": ("program", "when the progress file was last written"),
+    "pgs_runs._jobs": ("path", "random job token plus a checked digest of the pinned profile path and "
+                       "container ID on every poll and cancellation, with a pinned worker"),
     "server._UPD": ("program", "the state of the background update of the program"),
     "container._LAZY_NAMES": ("path", "resolved container directory; only naming events witnessed "
                               "after capture, with the live ID and profile/repo paths rechecked"),
@@ -52,6 +54,8 @@ LRU = {
     "variant_annotations._metadata": "path",
     "variant_annotations._file_hash": "path",
     "variant_annotations._indices": "path",
+    "prs_recompute._model_digest": "path",  # File identity includes device, inode, size and timestamps.
+    "pgs_catalog.index": "package",
     "genome.catalogue_assembly": "package",
     "genome._header": "vcf",
     "genome.samples_of": "vcf",

@@ -86,7 +86,7 @@ class TestEveryPositionIsAState(unittest.TestCase):
         clin = fmt.system_report(SP.system("lipids", "clinician"))
         for text in (pat, clin):
             self.assertIn("Genotype of the system", text, "both registers carry the conclusion")
-            self.assertIn("not read, 7 positions", text, "with no genome the panel is not read, not «none found»")
+            self.assertIn("not read, 9 positions", text, "with no genome the panel is not read, not «none found»")
             self.assertNotIn("none of the named alleles", text)
 
 

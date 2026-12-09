@@ -52,8 +52,9 @@ from scholion import contract, server
 #: branch that does not open anything.
 SWEEP_EXCEPTIONS = {"GET /api/diag", "POST /api/pick-folder"}
 
-#: Bodies for the POST routes. Every one writes into the temporary profile.
+#: Bodies for the POST routes. Writes stay in the temporary profile.
 POST_BODIES = {
+    "/api/prs/compare": {"primary": "PGS000061", "confirm": False},
     "/api/reference-updates": {"action": "schedule", "enabled": False, "interval_months": 3},
     "/api/mitochondria": {},
     "/api/insight-snapshot": {},  # Preview is read-only; confirmation tested separately.

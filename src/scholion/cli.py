@@ -206,8 +206,17 @@ def _add_answers_commands(sub, common) -> None:
                              "the verdict is the same in both")
 
     pg = sub.add_parser("prs", parents=[common], help="polygenic scores: read results or recalculate pinned models")
+    pg.add_argument("--search", metavar="TEXT", help="search the public PGS snapshot without downloading weights")
+    pg.add_argument("--offset", type=int, default=0, help="first catalogue result")
+    pg.add_argument("--explore", metavar="ID", help="preview a separate exploratory PGS calculation")
+    pg.add_argument("--bam", action="store_true", help="also allow targeted reading of missing sites from BAM")
+    pg.add_argument("--remember", action="store_true", help="save a separate local run record")
+    pg.add_argument("--history", action="store_true", help="show optional PGS history for this profile")
+    pg.add_argument("--review-catalog", action="store_true", help="compare a staged public catalogue snapshot")
+    pg.add_argument("--compare", metavar="PRIMARY_ID", help="preview a separate two-model comparison")
+    pg.add_argument("--alternative", metavar="PGS_ID", help="choose a reviewed comparison model")
     pg.add_argument("--recalculate", action="store_true", help="preview an installed-package PGS recalculation")
-    pg.add_argument("--yes", action="store_true", help="confirm --recalculate; preserve the old report on failure")
+    pg.add_argument("--yes", action="store_true", help="confirm --recalculate or --compare")
     pg.add_argument("--scoring-vcf", metavar="PATH", help="called scoring-site VCF; missing raw-VCF rows are never imputed")
     sub.add_parser("longevity", parents=[common], help="the longevity layer (LongevityMap): APOE ε + markers")
     sub.add_parser("lipid-genetics", parents=[common],
@@ -1386,6 +1395,15 @@ def _cmd_acmg(args) -> Any:
 
 
 def _cmd_prs(args) -> Any:
+    if any(getattr(args, key, None) is not None for key in ("compare", "search", "explore")) or any(
+            getattr(args, key, False) for key in ("history", "review_catalog", "bam", "remember", "alternative", "offset")):
+        from .pgs_runs import dispatch
+        if args.recalculate or args.scoring_vcf:
+            raise ValueError("Separate PGS actions cannot recalculate the panel or change its input")
+        body = {key: getattr(args, key) for key in ("search", "offset", "explore", "alternative", "bam",
+                "remember", "history", "review_catalog") if hasattr(args, key)}
+        body.update(primary=getattr(args, "compare", None), confirm=args.yes)
+        return dispatch(body), fmt.prs_report
     if getattr(args, "recalculate", False):
         from . import recompute as rc
         if getattr(args, "scoring_vcf", None):
@@ -1870,7 +1888,7 @@ def _dispatch(p, args) -> int:
         # `scholion limits --bed > weak.bed` must not leave a refusal sentence
         # in a file a laboratory will read as intervals.
         return 1
-    if args.cmd == "prs" and getattr(args, "recalculate", False) and getattr(args, "yes", False) and not res.get("ok"):
+    if args.cmd == "prs" and (getattr(args, "compare", None) is not None or (getattr(args, "recalculate", False) and getattr(args, "yes", False))) and not res.get("ok"):
         return 1
     if args.cmd == "recompute" and getattr(args, "yes", False) and res.get("started") and not res.get("ok"):
         return 1

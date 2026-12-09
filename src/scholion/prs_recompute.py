@@ -6,6 +6,7 @@ matching BAM, one chromosome at a time, without preparing the whole genome.
 """
 from __future__ import annotations
 
+from functools import lru_cache
 import os
 from pathlib import Path
 import re
@@ -79,7 +80,7 @@ def _traits(only=None):
     return traits
 
 
-def preflight(only=None):
+def preflight(only=None, *, cached=False):
     """Cheap readiness, not a full score or an implicit population assignment."""
     path = _input()
     panel = prs.resolve_superpopulation()
@@ -116,7 +117,7 @@ def preflight(only=None):
         return refuse("population_unknown")
     if not selected:
         return refuse("no_models")
-    if not shutil.which("uvx"):
+    if not cached and not shutil.which("uvx"):
         return refuse("no_uvx")
     result["message"] = _t("prs.recompute.ready")
     from . import gene_region
@@ -170,9 +171,15 @@ def recalculation_status(data):
             not _checked_alternative(row, row.get("primary_model"), pins[term], panel["value"]))
         if build in ("GRCh37", "GRCh38") and not changed_model:
             model = prs._cache_root() / "scores" / f"{row['pgs_id']}_hmPOS_{build}.txt.gz"
-            changed_model = witness.get("model_stat") and model.is_file() and _stamp(model) != witness["model_stat"]
+            changed_model = _model_file_changed(model, witness)
         path = witness.get("input_vcf")
         changed_input = path and witness.get("input_stat") and Path(path).is_file() and _stamp(Path(path)) != witness["input_stat"]
+        if used == "PGS000319" and not changed_model and not changed_input:
+            from .pgs_matched_rank import needs_recalculation
+            if needs_recalculation(row, panel["value"]):
+                if not result.get("reason"):
+                    result["reason"] = "matched_reference"
+                changed_terms.add(term)
         if changed_model or changed_input:
             changed_terms.add(term)
             stale_terms.add(term)
@@ -198,6 +205,36 @@ def _stamp(path):
     except OSError:
         return None
     return {"size": stat.st_size, "mtime_ns": stat.st_mtime_ns}
+
+
+@lru_cache(maxsize=256)
+def _model_digest(path, identity):
+    # The cache key includes the file identity so revisiting a card is cheap.
+    return _sha(path)
+
+
+def _model_file_changed(path, witness):
+    prior = witness.get("model_stat")
+    if not prior:
+        return False
+    try:
+        stat = path.stat()
+    except FileNotFoundError:
+        # A cache eviction alone does not invalidate a previously checked score.
+        return False
+    except OSError:
+        return True
+    if stat.st_size != prior.get("size"):
+        return True
+    if stat.st_mtime_ns == prior.get("mtime_ns"):
+        return False
+    if not witness.get("model_sha256"):
+        return True
+    try:
+        identity = (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+        return _model_digest(path, identity) != witness["model_sha256"]
+    except OSError:
+        return True
 
 
 def _model_rows(path, build):
@@ -382,11 +419,8 @@ def _augment(vcf, missing, build, progress, stop, run=None):
         work = Path(folder)
         base = work / "base.vcf.gz"
         excluded = work / "replaced.bed"
-        excluded.write_text("".join(f"{prefix}{chrom}\t{pos-1}\t{pos}\n"
-                                  for chrom, pos in sorted(missing) for prefix in ("", "chr")), encoding="utf-8")
-        execute([["bcftools", "view", "-T", "^" + str(excluded), "-Oz", "-o", str(base), str(vcf)]])
-        execute([["bcftools", "index", "-t", str(base)]])
-        parts = [str(base)]
+        replacements = []
+        parts = []
         chroms = sorted(per_chrom, key=lambda c: int(c) if c.isdigit() else {"X": 23, "Y": 24, "M": 25}[c])
         for i, chrom in enumerate(chroms):
             if progress:
@@ -394,12 +428,28 @@ def _augment(vcf, missing, build, progress, stop, run=None):
             bed = work / f"{chrom}.bed"
             bed.write_text("".join(f"{alignment['prefix']}{chrom}\t{pos-1}\t{pos}\n" for pos in sorted(per_chrom[chrom])), encoding="utf-8")
             part = work / f"{chrom}.vcf.gz"
-            execute([["bcftools", "mpileup", "-R", str(bed), "-f", str(reference), "-a", "FORMAT/DP", "-Ou", str(bam)],
-                     ["bcftools", "call", "-m", "-Oz", "-o", str(part)]])
+            # Apply the quality gate only to new BAM calls. A missing replacement
+            # must leave an existing input record available to other models.
+            execute([["bcftools", "mpileup", "-q", "20", "-Q", "20", "-R", str(bed), "-f", str(reference),
+                      "-a", "FORMAT/DP", "-Ou", str(bam)],
+                     ["bcftools", "call", "-m", "-f", "GQ", "-Ou"],
+                     ["bcftools", "view", "-i", f'FMT/DP>={genome._MIN_DEPTH} && (FMT/GQ>=20 || (GT="RR" && QUAL>=30))',
+                      "-Oz", "-o", str(part)]])
             if population.samples(part) != population.samples(vcf):
                 raise ValueError(_t("prs.recompute.sample_mismatch"))
+            called = work / f"{chrom}.called"
+            execute([["bcftools", "query", "-f", "%POS\n", "-o", str(called), str(part)]])
+            positions = [int(value) for value in called.read_text(encoding="ascii").split()]
+            replacements.extend((chrom, pos) for pos in positions)
             execute([["bcftools", "index", "-t", str(part)]])
             parts.append(str(part))
+        if not replacements:
+            return vcf, "no_usable_bam_calls"
+        excluded.write_text("".join(f"{prefix}{chrom}\t{pos-1}\t{pos}\n"
+                                    for chrom, pos in sorted(set(replacements)) for prefix in ("", "chr")), encoding="utf-8")
+        execute([["bcftools", "view", "-T", "^" + str(excluded), "-Oz", "-o", str(base), str(vcf)]])
+        execute([["bcftools", "index", "-t", str(base)]])
+        parts.insert(0, str(base))
         snapshot = work / "snapshot"
         snapshot.mkdir()
         merged = snapshot / "scoring_sites.recomputed.vcf.gz"
@@ -448,6 +498,9 @@ def calculate(confirm=False, only=None, progress=None, stop=None):
             preparation = "reused_scoring_vcf"
             if missing:
                 vcf, preparation = _augment(vcf, missing, build, progress, stop)
+            connected = genome.vcf_path()
+            if preparation == "no_usable_bam_calls" and connected and vcf.resolve() == connected.resolve():
+                return {"ok": False, "status": "sites_required", "message": _t("prs.compare.sites_required")}
             _check(stop)
             def tick(done, total, item=None):
                 _check(stop)
@@ -459,7 +512,6 @@ def calculate(confirm=False, only=None, progress=None, stop=None):
             raw = prs.report(str(vcf), traits=traits, normalize=False, progress=tick, stop=stop,
                              available_alternatives=prepared, previous_models=previous_models)
             _check(stop)
-            connected = genome.vcf_path()
             if connected:
                 raw["connected_genome"] = {"path": str(connected.resolve()), "stat": _stamp(connected)}
             result = pgs_results.save(raw, pins, stop=stop)

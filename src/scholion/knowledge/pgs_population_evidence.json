@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "updated": "2026-11-04",
+    "updated": "2026-12-09",
     "source_tier": "curated_reference",
-    "alternative_scope": "One outcome-matched European evaluation per reviewed alternative. The digest describes the retained score, development and performance metadata.",
+    "alternative_scope": "Outcome-matched evaluations for reviewed alternatives. Comparison-only models retain the populations in their source evaluations.",
     "source": "PGS Catalog score and all linked performance metadata. Existing paper-reviewed holdout distinctions retained.",
     "scope": "Pinned and reviewed alternative models. A reported performance is not proof of independent validation or personal calibration. Unknown ancestry, pooled groups, overlap and modified weights remain explicit."
   },
@@ -14604,6 +14604,4821 @@
         "doi": "10.1038/s41467-026-74575-y"
       },
       "source_digest": "a02b099bbadc7386d9a237ff99ef8e4bd8a96635b44ce2912b126c3402e9fed8"
+    },
+    "PGS001802": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM009322",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009272",
+          "sample_size": 18722,
+          "outcome": "Colorectal cancer",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0376,
+                "ci_lower": 0.0233,
+                "ci_upper": 0.0519
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009323",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009046",
+          "sample_size": 3922,
+          "outcome": "Colorectal cancer",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0422,
+                "ci_lower": 0.0108,
+                "ci_upper": 0.0735
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009324",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008600",
+          "sample_size": 6241,
+          "outcome": "Colorectal cancer",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0237,
+                "ci_lower": -0.0012,
+                "ci_upper": 0.0485
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009325",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008378",
+          "sample_size": 1123,
+          "outcome": "Colorectal cancer",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0416,
+                "ci_lower": -0.0175,
+                "ci_upper": 0.1004
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009326",
+          "groups": [
+            "SAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008154",
+          "sample_size": 6010,
+          "outcome": "Colorectal cancer",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0135,
+                "ci_lower": -0.0118,
+                "ci_upper": 0.0389
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009327",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007942",
+          "sample_size": 1719,
+          "outcome": "Colorectal cancer",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0226,
+                "ci_lower": -0.025,
+                "ci_upper": 0.0701
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009328",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007724",
+          "sample_size": 2362,
+          "outcome": "Colorectal cancer",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0193,
+                "ci_lower": -0.0212,
+                "ci_upper": 0.0598
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009329",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008826",
+          "sample_size": 3757,
+          "outcome": "Colorectal cancer",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0259,
+                "ci_lower": -0.0062,
+                "ci_upper": 0.0579
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001802",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS001802",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "doi": "10.1016/j.ajhg.2021.11.008",
+        "PMID": 34995502
+      },
+      "source_digest": "fb0301c231cbc62ab8c0cd3ac9d94f608d24bd78fd688f9199bc34526721f808"
+    },
+    "PGS001804": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM009338",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009274",
+          "sample_size": 10197,
+          "outcome": "Breast cancer [female]",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1101,
+                "ci_lower": 0.0908,
+                "ci_upper": 0.1292
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009339",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009048",
+          "sample_size": 2440,
+          "outcome": "Breast cancer [female]",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0843,
+                "ci_lower": 0.0446,
+                "ci_upper": 0.1237
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009340",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008602",
+          "sample_size": 3484,
+          "outcome": "Breast cancer [female]",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1125,
+                "ci_lower": 0.0795,
+                "ci_upper": 0.1453
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009341",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008380",
+          "sample_size": 467,
+          "outcome": "Breast cancer [female]",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0772,
+                "ci_lower": -0.0155,
+                "ci_upper": 0.1687
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009342",
+          "groups": [
+            "SAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008156",
+          "sample_size": 2782,
+          "outcome": "Breast cancer [female]",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0673,
+                "ci_lower": 0.0301,
+                "ci_upper": 0.1044
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009343",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007944",
+          "sample_size": 1143,
+          "outcome": "Breast cancer [female]",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0983,
+                "ci_lower": 0.0401,
+                "ci_upper": 0.1559
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009344",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007726",
+          "sample_size": 1482,
+          "outcome": "Breast cancer [female]",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0416,
+                "ci_lower": -0.0097,
+                "ci_upper": 0.0927
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009345",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008828",
+          "sample_size": 2035,
+          "outcome": "Breast cancer [female]",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0889,
+                "ci_lower": 0.0454,
+                "ci_upper": 0.132
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001804",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS001804",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "doi": "10.1016/j.ajhg.2021.11.008",
+        "PMID": 34995502
+      },
+      "source_digest": "c2f29c3d5ebf09e4ebf8ca6363bf52cfba5638927eadf1d79c909598da8f94ee"
+    },
+    "PGS001805": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM009346",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009275",
+          "sample_size": 8501,
+          "outcome": "Cancer of prostate",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1532,
+                "ci_lower": 0.1323,
+                "ci_upper": 0.1739
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009347",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009049",
+          "sample_size": 1468,
+          "outcome": "Cancer of prostate",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.168,
+                "ci_lower": 0.1175,
+                "ci_upper": 0.2176
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009348",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008603",
+          "sample_size": 2749,
+          "outcome": "Cancer of prostate",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0919,
+                "ci_lower": 0.0546,
+                "ci_upper": 0.129
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009349",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008381",
+          "sample_size": 664,
+          "outcome": "Cancer of prostate",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1243,
+                "ci_lower": 0.0476,
+                "ci_upper": 0.1996
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009350",
+          "groups": [
+            "SAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008157",
+          "sample_size": 3182,
+          "outcome": "Cancer of prostate",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0832,
+                "ci_lower": 0.0484,
+                "ci_upper": 0.1177
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009351",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007945",
+          "sample_size": 575,
+          "outcome": "Cancer of prostate",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0843,
+                "ci_lower": 0.0011,
+                "ci_upper": 0.1663
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009352",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007727",
+          "sample_size": 844,
+          "outcome": "Cancer of prostate",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0638,
+                "ci_lower": -0.0044,
+                "ci_upper": 0.1315
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009353",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008829",
+          "sample_size": 1711,
+          "outcome": "Cancer of prostate",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0537,
+                "ci_lower": 0.006,
+                "ci_upper": 0.1011
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001805",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS001805",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "doi": "10.1016/j.ajhg.2021.11.008",
+        "PMID": 34995502
+      },
+      "source_digest": "3f1a0d83332b65e11119032ce910962562eb9dd1a10a117ca7c63766d0b6eec2"
+    },
+    "PGS001816": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM009428",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009286",
+          "sample_size": 19852,
+          "outcome": "Hypothyroidism",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1192,
+                "ci_lower": 0.1054,
+                "ci_upper": 0.1329
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009429",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009060",
+          "sample_size": 4100,
+          "outcome": "Hypothyroidism",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1349,
+                "ci_lower": 0.1047,
+                "ci_upper": 0.1649
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009430",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008614",
+          "sample_size": 6601,
+          "outcome": "Hypothyroidism",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1003,
+                "ci_lower": 0.0763,
+                "ci_upper": 0.1241
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009431",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008390",
+          "sample_size": 1186,
+          "outcome": "Hypothyroidism",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1247,
+                "ci_lower": 0.0677,
+                "ci_upper": 0.1808
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009432",
+          "groups": [
+            "SAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008168",
+          "sample_size": 6272,
+          "outcome": "Hypothyroidism",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.11,
+                "ci_lower": 0.0854,
+                "ci_upper": 0.1344
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009433",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007955",
+          "sample_size": 1782,
+          "outcome": "Hypothyroidism",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.044,
+                "ci_lower": -0.0027,
+                "ci_upper": 0.0905
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009434",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007736",
+          "sample_size": 2434,
+          "outcome": "Hypothyroidism",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0033,
+                "ci_lower": -0.0366,
+                "ci_upper": 0.0432
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009435",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008839",
+          "sample_size": 3876,
+          "outcome": "Hypothyroidism",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0419,
+                "ci_lower": 0.0104,
+                "ci_upper": 0.0734
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001816",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS001816",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "doi": "10.1016/j.ajhg.2021.11.008",
+        "PMID": 34995502
+      },
+      "source_digest": "4c7a995c2109da26114390e881df3ea68d73852de5440d8bd6f0cfe1424331e5"
+    },
+    "PGS001864": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM009801",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009339",
+          "sample_size": 19913,
+          "outcome": "Urinary calculus",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0323,
+                "ci_lower": 0.0184,
+                "ci_upper": 0.0462
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009802",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009113",
+          "sample_size": 4121,
+          "outcome": "Urinary calculus",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0291,
+                "ci_lower": -0.0015,
+                "ci_upper": 0.0597
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009803",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008667",
+          "sample_size": 6632,
+          "outcome": "Urinary calculus",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0503,
+                "ci_lower": 0.0263,
+                "ci_upper": 0.0743
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009804",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008441",
+          "sample_size": 1192,
+          "outcome": "Urinary calculus",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0222,
+                "ci_lower": -0.0352,
+                "ci_upper": 0.0793
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009805",
+          "groups": [
+            "SAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008221",
+          "sample_size": 6306,
+          "outcome": "Urinary calculus",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.033,
+                "ci_lower": 0.0082,
+                "ci_upper": 0.0576
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009806",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008002",
+          "sample_size": 1803,
+          "outcome": "Urinary calculus",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0058,
+                "ci_lower": -0.0406,
+                "ci_upper": 0.0522
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009807",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007786",
+          "sample_size": 2475,
+          "outcome": "Urinary calculus",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.005,
+                "ci_lower": -0.0345,
+                "ci_upper": 0.0446
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009808",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008890",
+          "sample_size": 3912,
+          "outcome": "Urinary calculus",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0052,
+                "ci_lower": -0.0262,
+                "ci_upper": 0.0366
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001864",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS001864",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "doi": "10.1016/j.ajhg.2021.11.008",
+        "PMID": 34995502
+      },
+      "source_digest": "b183bc7547961970de8ecb29ab773e7f3d3183bd57fe9e8ff6c07d5d968b309a"
+    },
+    "PGS001875": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM009888",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009352",
+          "sample_size": 18393,
+          "outcome": "Rheumatoid arthritis",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0416,
+                "ci_lower": 0.0272,
+                "ci_upper": 0.056
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009889",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009126",
+          "sample_size": 3878,
+          "outcome": "Rheumatoid arthritis",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0554,
+                "ci_lower": 0.0239,
+                "ci_upper": 0.0868
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009890",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008680",
+          "sample_size": 6241,
+          "outcome": "Rheumatoid arthritis",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0322,
+                "ci_lower": 0.0073,
+                "ci_upper": 0.057
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009891",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008454",
+          "sample_size": 1128,
+          "outcome": "Rheumatoid arthritis",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0363,
+                "ci_lower": -0.0226,
+                "ci_upper": 0.095
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009892",
+          "groups": [
+            "SAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008234",
+          "sample_size": 5728,
+          "outcome": "Rheumatoid arthritis",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0097,
+                "ci_lower": -0.0163,
+                "ci_upper": 0.0356
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009893",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008014",
+          "sample_size": 1754,
+          "outcome": "Rheumatoid arthritis",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0277,
+                "ci_lower": -0.0194,
+                "ci_upper": 0.0746
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009894",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007799",
+          "sample_size": 2277,
+          "outcome": "Rheumatoid arthritis",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": -0.0138,
+                "ci_lower": -0.055,
+                "ci_upper": 0.0275
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009895",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008903",
+          "sample_size": 3634,
+          "outcome": "Rheumatoid arthritis",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": -0.0251,
+                "ci_lower": -0.0577,
+                "ci_upper": 0.0075
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001875",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS001875",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "doi": "10.1016/j.ajhg.2021.11.008",
+        "PMID": 34995502
+      },
+      "source_digest": "a8e30c29e6575dda23248fb51f175beac55f60e396365b657b6074cf772953b1"
+    },
+    "PGS001889": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM009996",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009385",
+          "sample_size": 18910,
+          "outcome": "Apolipoprotein B",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3928,
+                "ci_lower": 0.3807,
+                "ci_upper": 0.4048
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009997",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009159",
+          "sample_size": 3935,
+          "outcome": "Apolipoprotein B",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3999,
+                "ci_lower": 0.3732,
+                "ci_upper": 0.4258
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009998",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008713",
+          "sample_size": 6296,
+          "outcome": "Apolipoprotein B",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3644,
+                "ci_lower": 0.3428,
+                "ci_upper": 0.3857
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM009999",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008487",
+          "sample_size": 1115,
+          "outcome": "Apolipoprotein B",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3471,
+                "ci_lower": 0.2939,
+                "ci_upper": 0.3981
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010000",
+          "groups": [
+            "SAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008265",
+          "sample_size": 5953,
+          "outcome": "Apolipoprotein B",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2716,
+                "ci_lower": 0.2479,
+                "ci_upper": 0.295
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010001",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008043",
+          "sample_size": 1705,
+          "outcome": "Apolipoprotein B",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3064,
+                "ci_lower": 0.2625,
+                "ci_upper": 0.349
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010002",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007829",
+          "sample_size": 2325,
+          "outcome": "Apolipoprotein B",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3326,
+                "ci_lower": 0.2958,
+                "ci_upper": 0.3684
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010003",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008933",
+          "sample_size": 3626,
+          "outcome": "Apolipoprotein B",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2588,
+                "ci_lower": 0.2281,
+                "ci_upper": 0.289
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001889",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS001889",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "doi": "10.1016/j.ajhg.2021.11.008",
+        "PMID": 34995502
+      },
+      "source_digest": "7e7a364d62e1a7a1fe111007b9fb29d24e01e63efda47936e45b65bc94e8bd1d"
+    },
+    "PGS001954": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM010507",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009432",
+          "sample_size": 17454,
+          "outcome": "HDL cholesterol",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.4605,
+                "ci_lower": 0.4488,
+                "ci_upper": 0.4721
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010508",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009206",
+          "sample_size": 3590,
+          "outcome": "HDL cholesterol",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.4525,
+                "ci_lower": 0.4261,
+                "ci_upper": 0.4782
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010509",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008760",
+          "sample_size": 5800,
+          "outcome": "HDL cholesterol",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.4564,
+                "ci_lower": 0.4357,
+                "ci_upper": 0.4765
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010510",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008534",
+          "sample_size": 1034,
+          "outcome": "HDL cholesterol",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.4038,
+                "ci_lower": 0.351,
+                "ci_upper": 0.4541
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010511",
+          "groups": [
+            "SAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008312",
+          "sample_size": 5476,
+          "outcome": "HDL cholesterol",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.409,
+                "ci_lower": 0.3867,
+                "ci_upper": 0.4309
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010512",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008089",
+          "sample_size": 1562,
+          "outcome": "HDL cholesterol",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3656,
+                "ci_lower": 0.3215,
+                "ci_upper": 0.408
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010513",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007876",
+          "sample_size": 2160,
+          "outcome": "HDL cholesterol",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3126,
+                "ci_lower": 0.2739,
+                "ci_upper": 0.3504
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010514",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008980",
+          "sample_size": 3401,
+          "outcome": "HDL cholesterol",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2509,
+                "ci_lower": 0.219,
+                "ci_upper": 0.2822
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001954",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS001954",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "doi": "10.1016/j.ajhg.2021.11.008",
+        "PMID": 34995502
+      },
+      "source_digest": "c244176f612049e84ad1826b9a355714938ebdf6247372e1e235c9e10c86175b"
+    },
+    "PGS001900": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM010083",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009397",
+          "sample_size": 18718,
+          "outcome": "Diastolic blood pressure, automated reading",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2491,
+                "ci_lower": 0.2356,
+                "ci_upper": 0.2625
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010084",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009171",
+          "sample_size": 3930,
+          "outcome": "Diastolic blood pressure, automated reading",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2605,
+                "ci_lower": 0.231,
+                "ci_upper": 0.2895
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010085",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008725",
+          "sample_size": 6338,
+          "outcome": "Diastolic blood pressure, automated reading",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2168,
+                "ci_lower": 0.1932,
+                "ci_upper": 0.2402
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010086",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008499",
+          "sample_size": 1151,
+          "outcome": "Diastolic blood pressure, automated reading",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1801,
+                "ci_lower": 0.1231,
+                "ci_upper": 0.2359
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010087",
+          "groups": [
+            "SAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008277",
+          "sample_size": 6098,
+          "outcome": "Diastolic blood pressure, automated reading",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1863,
+                "ci_lower": 0.162,
+                "ci_upper": 0.2105
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010088",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008054",
+          "sample_size": 1719,
+          "outcome": "Diastolic blood pressure, automated reading",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2437,
+                "ci_lower": 0.1985,
+                "ci_upper": 0.288
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010089",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007841",
+          "sample_size": 2438,
+          "outcome": "Diastolic blood pressure, automated reading",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1048,
+                "ci_lower": 0.0652,
+                "ci_upper": 0.144
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010090",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008945",
+          "sample_size": 3850,
+          "outcome": "Diastolic blood pressure, automated reading",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.0834,
+                "ci_lower": 0.0519,
+                "ci_upper": 0.1148
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001900",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS001900",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "doi": "10.1016/j.ajhg.2021.11.008",
+        "PMID": 34995502
+      },
+      "source_digest": "f2fdc3d10fe747a7f40122a0d48819835d6604090ce5333857f1958a35582b30"
+    },
+    "PGS001906": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM010131",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009366",
+          "sample_size": 1040,
+          "outcome": "QTC interval",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2353,
+                "ci_lower": 0.1765,
+                "ci_upper": 0.2925
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010132",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009140",
+          "sample_size": 191,
+          "outcome": "QTC interval",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2876,
+                "ci_lower": 0.1438,
+                "ci_upper": 0.4196
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010133",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008694",
+          "sample_size": 225,
+          "outcome": "QTC interval",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1528,
+                "ci_lower": 0.0161,
+                "ci_upper": 0.2839
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010134",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008468",
+          "sample_size": 26,
+          "outcome": "QTC interval",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.5901,
+                "ci_lower": -0.425,
+                "ci_upper": 0.9478
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010135",
+          "groups": [
+            "SAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008248",
+          "sample_size": 165,
+          "outcome": "QTC interval",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": -0.0987,
+                "ci_lower": -0.2576,
+                "ci_upper": 0.0654
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010136",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008026",
+          "sample_size": 72,
+          "outcome": "QTC interval",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2317,
+                "ci_lower": -0.044,
+                "ci_upper": 0.4746
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010137",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007812",
+          "sample_size": 49,
+          "outcome": "QTC interval",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": -0.0515,
+                "ci_lower": -0.4103,
+                "ci_upper": 0.321
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010138",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008916",
+          "sample_size": 61,
+          "outcome": "QTC interval",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1979,
+                "ci_lower": -0.1168,
+                "ci_upper": 0.4766
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001906",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS001906",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "doi": "10.1016/j.ajhg.2021.11.008",
+        "PMID": 34995502
+      },
+      "source_digest": "17561c4c19c3f050a80769b621e270414a9a675795ea660016b8a585861629d0"
+    },
+    "PGS001926": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM010283",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009412",
+          "sample_size": 19423,
+          "outcome": "Haemoglobin concentration",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3431,
+                "ci_lower": 0.3306,
+                "ci_upper": 0.3555
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010284",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009186",
+          "sample_size": 4001,
+          "outcome": "Haemoglobin concentration",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3146,
+                "ci_lower": 0.2864,
+                "ci_upper": 0.3423
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010285",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008740",
+          "sample_size": 6436,
+          "outcome": "Haemoglobin concentration",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2911,
+                "ci_lower": 0.2686,
+                "ci_upper": 0.3134
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010286",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008514",
+          "sample_size": 1153,
+          "outcome": "Haemoglobin concentration",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2493,
+                "ci_lower": 0.1938,
+                "ci_upper": 0.3031
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010287",
+          "groups": [
+            "SAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008292",
+          "sample_size": 6077,
+          "outcome": "Haemoglobin concentration",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2104,
+                "ci_lower": 0.1863,
+                "ci_upper": 0.2344
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010288",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008069",
+          "sample_size": 1762,
+          "outcome": "Haemoglobin concentration",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.208,
+                "ci_lower": 0.1627,
+                "ci_upper": 0.2525
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010289",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007856",
+          "sample_size": 2340,
+          "outcome": "Haemoglobin concentration",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1224,
+                "ci_lower": 0.0822,
+                "ci_upper": 0.1623
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010290",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008960",
+          "sample_size": 3709,
+          "outcome": "Haemoglobin concentration",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1163,
+                "ci_lower": 0.0844,
+                "ci_upper": 0.148
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001926",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS001926",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "doi": "10.1016/j.ajhg.2021.11.008",
+        "PMID": 34995502
+      },
+      "source_digest": "3260a0eaafc4b2d8975bf46f43a6b36c9ce293d4e50d8d739afeaf257588f3b2"
+    },
+    "PGS001945": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM010435",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009439",
+          "sample_size": 18993,
+          "outcome": "Creatinine",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3568,
+                "ci_lower": 0.3443,
+                "ci_upper": 0.3691
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010436",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009213",
+          "sample_size": 3950,
+          "outcome": "Creatinine",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3499,
+                "ci_lower": 0.3221,
+                "ci_upper": 0.377
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010437",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008767",
+          "sample_size": 6322,
+          "outcome": "Creatinine",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3344,
+                "ci_lower": 0.3123,
+                "ci_upper": 0.3562
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010438",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008541",
+          "sample_size": 1124,
+          "outcome": "Creatinine",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3425,
+                "ci_lower": 0.2894,
+                "ci_upper": 0.3936
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010439",
+          "groups": [
+            "SAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008319",
+          "sample_size": 6003,
+          "outcome": "Creatinine",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2881,
+                "ci_lower": 0.2647,
+                "ci_upper": 0.3112
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010440",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008096",
+          "sample_size": 1716,
+          "outcome": "Creatinine",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2465,
+                "ci_lower": 0.2013,
+                "ci_upper": 0.2907
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010441",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007883",
+          "sample_size": 2345,
+          "outcome": "Creatinine",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1379,
+                "ci_lower": 0.0978,
+                "ci_upper": 0.1776
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010442",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008987",
+          "sample_size": 3655,
+          "outcome": "Creatinine",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1382,
+                "ci_lower": 0.1062,
+                "ci_upper": 0.17
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001945",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS001945",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "doi": "10.1016/j.ajhg.2021.11.008",
+        "PMID": 34995502
+      },
+      "source_digest": "9f2e601c1fcf62923d14fda2a205412db8908f97498b724ce8d73d9cab1fc3a0"
+    },
+    "PGS001946": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM010443",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009430",
+          "sample_size": 18962,
+          "outcome": "C-reactive protein",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3858,
+                "ci_lower": 0.3736,
+                "ci_upper": 0.3978
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010444",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009204",
+          "sample_size": 3944,
+          "outcome": "C-reactive protein",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3769,
+                "ci_lower": 0.3497,
+                "ci_upper": 0.4034
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010445",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008758",
+          "sample_size": 6308,
+          "outcome": "C-reactive protein",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3495,
+                "ci_lower": 0.3276,
+                "ci_upper": 0.371
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010446",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008532",
+          "sample_size": 1124,
+          "outcome": "C-reactive protein",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3484,
+                "ci_lower": 0.2954,
+                "ci_upper": 0.3991
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010447",
+          "groups": [
+            "SAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008310",
+          "sample_size": 5978,
+          "outcome": "C-reactive protein",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3629,
+                "ci_lower": 0.3406,
+                "ci_upper": 0.3847
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010448",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008087",
+          "sample_size": 1710,
+          "outcome": "C-reactive protein",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3027,
+                "ci_lower": 0.2588,
+                "ci_upper": 0.3454
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010449",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007874",
+          "sample_size": 2339,
+          "outcome": "C-reactive protein",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.215,
+                "ci_lower": 0.1758,
+                "ci_upper": 0.2534
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010450",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008978",
+          "sample_size": 3653,
+          "outcome": "C-reactive protein",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1982,
+                "ci_lower": 0.1667,
+                "ci_upper": 0.2292
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001946",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS001946",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "doi": "10.1016/j.ajhg.2021.11.008",
+        "PMID": 34995502
+      },
+      "source_digest": "a2b233da6a72aa6748d3cd98e58b7ba91a61114ec6dd18a30b05cacdbe504268"
+    },
+    "PGS001947": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM010451",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009441",
+          "sample_size": 18996,
+          "outcome": "Cystatin C",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.418,
+                "ci_lower": 0.4062,
+                "ci_upper": 0.4297
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010452",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009215",
+          "sample_size": 3953,
+          "outcome": "Cystatin C",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.4317,
+                "ci_lower": 0.4059,
+                "ci_upper": 0.4568
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010453",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008769",
+          "sample_size": 6319,
+          "outcome": "Cystatin C",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3864,
+                "ci_lower": 0.3652,
+                "ci_upper": 0.4072
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010454",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008543",
+          "sample_size": 1126,
+          "outcome": "Cystatin C",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3385,
+                "ci_lower": 0.2852,
+                "ci_upper": 0.3897
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010455",
+          "groups": [
+            "SAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008321",
+          "sample_size": 6001,
+          "outcome": "Cystatin C",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3057,
+                "ci_lower": 0.2826,
+                "ci_upper": 0.3285
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010456",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008098",
+          "sample_size": 1718,
+          "outcome": "Cystatin C",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2689,
+                "ci_lower": 0.2242,
+                "ci_upper": 0.3125
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010457",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007885",
+          "sample_size": 2342,
+          "outcome": "Cystatin C",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1917,
+                "ci_lower": 0.1522,
+                "ci_upper": 0.2306
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010458",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008989",
+          "sample_size": 3658,
+          "outcome": "Cystatin C",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1856,
+                "ci_lower": 0.1541,
+                "ci_upper": 0.2168
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001947",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS001947",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "doi": "10.1016/j.ajhg.2021.11.008",
+        "PMID": 34995502
+      },
+      "source_digest": "f2e2e6f68ead80dd9c965c9c6b5f0bc8a79f1d9e9942a42aaff44356ce8f4ba9"
+    },
+    "PGS001966": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM010603",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009455",
+          "sample_size": 1841,
+          "outcome": "Mean carotid IMT (intima-medial thickness) at 120/150/210/240 degrees",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1935,
+                "ci_lower": 0.1489,
+                "ci_upper": 0.2374
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010604",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009229",
+          "sample_size": 337,
+          "outcome": "Mean carotid IMT (intima-medial thickness) at 120/150/210/240 degrees",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1687,
+                "ci_lower": 0.0597,
+                "ci_upper": 0.2738
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010605",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008783",
+          "sample_size": 516,
+          "outcome": "Mean carotid IMT (intima-medial thickness) at 120/150/210/240 degrees",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1529,
+                "ci_lower": 0.0658,
+                "ci_upper": 0.2378
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010606",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008557",
+          "sample_size": 51,
+          "outcome": "Mean carotid IMT (intima-medial thickness) at 120/150/210/240 degrees",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1742,
+                "ci_lower": -0.192,
+                "ci_upper": 0.4978
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010607",
+          "groups": [
+            "SAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008335",
+          "sample_size": 301,
+          "outcome": "Mean carotid IMT (intima-medial thickness) at 120/150/210/240 degrees",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1582,
+                "ci_lower": 0.0419,
+                "ci_upper": 0.2702
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010608",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008112",
+          "sample_size": 143,
+          "outcome": "Mean carotid IMT (intima-medial thickness) at 120/150/210/240 degrees",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1195,
+                "ci_lower": -0.0588,
+                "ci_upper": 0.2904
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010609",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007899",
+          "sample_size": 77,
+          "outcome": "Mean carotid IMT (intima-medial thickness) at 120/150/210/240 degrees",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1213,
+                "ci_lower": -0.1438,
+                "ci_upper": 0.3702
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010610",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009003",
+          "sample_size": 134,
+          "outcome": "Mean carotid IMT (intima-medial thickness) at 120/150/210/240 degrees",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.196,
+                "ci_lower": 0.0125,
+                "ci_upper": 0.3667
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001966",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS001966",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "doi": "10.1016/j.ajhg.2021.11.008",
+        "PMID": 34995502
+      },
+      "source_digest": "49cc5bb98f3f03508f6d1bd70724217d35421ab8d923b9bca7fe54901c9cd913"
+    },
+    "PGS001925": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM010275",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009411",
+          "sample_size": 19423,
+          "outcome": "Haematocrit percentage",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3256,
+                "ci_lower": 0.3129,
+                "ci_upper": 0.3381
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010276",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009185",
+          "sample_size": 4002,
+          "outcome": "Haematocrit percentage",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3126,
+                "ci_lower": 0.2843,
+                "ci_upper": 0.3404
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010277",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008739",
+          "sample_size": 6437,
+          "outcome": "Haematocrit percentage",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2824,
+                "ci_lower": 0.2597,
+                "ci_upper": 0.3047
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010278",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008513",
+          "sample_size": 1153,
+          "outcome": "Haematocrit percentage",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2516,
+                "ci_lower": 0.1962,
+                "ci_upper": 0.3053
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010279",
+          "groups": [
+            "SAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008291",
+          "sample_size": 6078,
+          "outcome": "Haematocrit percentage",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2255,
+                "ci_lower": 0.2015,
+                "ci_upper": 0.2493
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010280",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008068",
+          "sample_size": 1762,
+          "outcome": "Haematocrit percentage",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.2014,
+                "ci_lower": 0.1559,
+                "ci_upper": 0.2461
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010281",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007855",
+          "sample_size": 2343,
+          "outcome": "Haematocrit percentage",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.13,
+                "ci_lower": 0.0898,
+                "ci_upper": 0.1698
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010282",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008959",
+          "sample_size": 3711,
+          "outcome": "Haematocrit percentage",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1286,
+                "ci_lower": 0.0967,
+                "ci_upper": 0.1602
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001925",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS001925",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "doi": "10.1016/j.ajhg.2021.11.008",
+        "PMID": 34995502
+      },
+      "source_digest": "4822b58c61f4ecee1018e664699bba8a4c973b792a4b23119ece48393a891d93"
+    },
+    "PGS001922": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM010255",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009370",
+          "sample_size": 15118,
+          "outcome": "Forced vital capacity (FVC), Best measure",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3635,
+                "ci_lower": 0.3496,
+                "ci_upper": 0.3773
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010256",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009144",
+          "sample_size": 2907,
+          "outcome": "Forced vital capacity (FVC), Best measure",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.346,
+                "ci_lower": 0.3135,
+                "ci_upper": 0.3777
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010257",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008698",
+          "sample_size": 4520,
+          "outcome": "Forced vital capacity (FVC), Best measure",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3258,
+                "ci_lower": 0.2995,
+                "ci_upper": 0.3517
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010258",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008472",
+          "sample_size": 163,
+          "outcome": "Forced vital capacity (FVC), Best measure",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.307,
+                "ci_lower": 0.1505,
+                "ci_upper": 0.4486
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001922",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS001922",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "doi": "10.1016/j.ajhg.2021.11.008",
+        "PMID": 34995502
+      },
+      "source_digest": "d9c24f400f6bc55041c8c4b6295450b1ce300eead0962960137be913563a0f4b"
+    },
+    "PGS001964": {
+      "gwas": [],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM010587",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009453",
+          "sample_size": 18990,
+          "outcome": "Gamma glutamyltransferase",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.4046,
+                "ci_lower": 0.3926,
+                "ci_upper": 0.4164
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010588",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009227",
+          "sample_size": 3948,
+          "outcome": "Gamma glutamyltransferase",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3675,
+                "ci_lower": 0.3401,
+                "ci_upper": 0.3942
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010589",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008781",
+          "sample_size": 6321,
+          "outcome": "Gamma glutamyltransferase",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3709,
+                "ci_lower": 0.3494,
+                "ci_upper": 0.392
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010590",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008555",
+          "sample_size": 1124,
+          "outcome": "Gamma glutamyltransferase",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.4245,
+                "ci_lower": 0.3749,
+                "ci_upper": 0.4717
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010591",
+          "groups": [
+            "SAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008333",
+          "sample_size": 6000,
+          "outcome": "Gamma glutamyltransferase",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3621,
+                "ci_lower": 0.3399,
+                "ci_upper": 0.3839
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010592",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS008110",
+          "sample_size": 1716,
+          "outcome": "Gamma glutamyltransferase",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.3412,
+                "ci_lower": 0.2984,
+                "ci_upper": 0.3825
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010593",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS007897",
+          "sample_size": 2344,
+          "outcome": "Gamma glutamyltransferase",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1377,
+                "ci_lower": 0.0976,
+                "ci_upper": 0.1774
+              }
+            ]
+          }
+        },
+        {
+          "id": "PPM010594",
+          "groups": [
+            "OTH"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000263",
+            "doi": "10.1016/j.ajhg.2021.11.008",
+            "PMID": 34995502
+          },
+          "sample_set": "PSS009001",
+          "sample_size": 3654,
+          "outcome": "Gamma glutamyltransferase",
+          "metrics": {
+            "othermetrics": [
+              {
+                "name_long": "Partial correlation",
+                "name_short": "partial-r",
+                "estimate": 0.1235,
+                "ci_lower": 0.0913,
+                "ci_upper": 0.1554
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS001964",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS001964",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation",
+      "publication": {
+        "id": "PGP000263",
+        "doi": "10.1016/j.ajhg.2021.11.008",
+        "PMID": 34995502
+      },
+      "source_digest": "f8e264f3ff841c36ef48d4bf9cbabac8f26e249bcca4ec5ef21daf2a6abc72e6"
+    },
+    "PGS005161": {
+      "gwas": [
+        "EAS"
+      ],
+      "training": [],
+      "evaluation": [
+        {
+          "id": "PPM022398",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "limitations": [],
+          "publication": {
+            "id": "PGP000711",
+            "doi": "10.1371/journal.pmed.1004534",
+            "PMID": 40019942
+          },
+          "sample_set": "PSS011938",
+          "sample_size": 100219,
+          "metrics": {
+            "effect_sizes": [
+              {
+                "name_long": "Hazard Ratio",
+                "name_short": "HR",
+                "estimate": 1.27,
+                "ci_lower": 1.18,
+                "ci_upper": 1.38
+              },
+              {
+                "name_long": "Beta",
+                "name_short": "β",
+                "estimate": 0.239
+              }
+            ],
+            "class_acc": [
+              {
+                "name_long": "Concordance Statistic",
+                "name_short": "C-index",
+                "estimate": 0.572
+              }
+            ],
+            "othermetrics": []
+          }
+        }
+      ],
+      "checked_on": "2026-12-09",
+      "review_status": "catalogue_checked",
+      "publication": {
+        "id": "PGP000711",
+        "doi": "10.1371/journal.pmed.1004534",
+        "PMID": 40019942
+      },
+      "source": "https://www.pgscatalog.org/rest/score/PGS005161",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS005161",
+      "source_digest": "5f09db248303729b08f4a9586e652143585722f1a50a08b5fab48b5373ac5112"
+    },
+    "PGS018480": {
+      "gwas": [
+        "EAS"
+      ],
+      "training": [
+        "EAS"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM036662",
+          "groups": [
+            "EAS"
+          ],
+          "kind": "reported",
+          "independence": "not_established",
+          "limitations": [],
+          "publication": {
+            "id": "PGP000835",
+            "doi": "10.1038/s41586-025-09350-y",
+            "PMID": 41094136
+          },
+          "sample_set": "PSS012383",
+          "sample_size": 15552,
+          "metrics": {
+            "effect_sizes": [],
+            "class_acc": [
+              {
+                "name_long": "Area Under the Receiver-Operating Characteristic Curve",
+                "name_short": "AUROC",
+                "estimate": 0.616140190575643
+              }
+            ],
+            "othermetrics": [
+              {
+                "name_long": "Proportion of the variance explained",
+                "name_short": "R²",
+                "estimate": 0.00612481984261885
+              }
+            ]
+          }
+        }
+      ],
+      "checked_on": "2026-12-09",
+      "review_status": "catalogue_checked",
+      "publication": {
+        "id": "PGP000835",
+        "doi": "10.1038/s41586-025-09350-y",
+        "PMID": 41094136
+      },
+      "source": "https://www.pgscatalog.org/rest/score/PGS018480",
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS018480",
+      "source_digest": "acbac07862c1b6f1f86d8bf95b03962d1b335070b90103943eb3b10018d29587"
+    },
+    "PGS000318": {
+      "gwas": [
+        "AFR",
+        "AMR",
+        "ASN",
+        "EAS",
+        "EUR",
+        "NR",
+        "SAS"
+      ],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM000850",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000095",
+            "doi": "10.1016/j.ajhg.2020.07.002",
+            "PMID": 32758451
+          },
+          "sample_set": "PSS000409",
+          "sample_size": 60308,
+          "outcome": "All-cause mortality (age at death in females)",
+          "metrics": {
+            "effect_sizes": [
+              {
+                "name_long": "Hazard Ratio",
+                "name_short": "HR",
+                "estimate": 1.1,
+                "ci_lower": 1.05,
+                "ci_upper": 1.16
+              }
+            ],
+            "class_acc": [],
+            "othermetrics": []
+          }
+        },
+        {
+          "id": "PPM000854",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000095",
+            "doi": "10.1016/j.ajhg.2020.07.002",
+            "PMID": 32758451
+          },
+          "sample_set": "PSS000409",
+          "sample_size": 60308,
+          "outcome": "All-cause mortality (age at death in females)",
+          "metrics": {
+            "effect_sizes": [
+              {
+                "name_long": "Hazard Ratio",
+                "name_short": "HR",
+                "estimate": 1.06,
+                "ci_lower": 0.99,
+                "ci_upper": 1.13
+              }
+            ],
+            "class_acc": [],
+            "othermetrics": []
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS000318",
+      "publication": {
+        "id": "PGP000095",
+        "doi": "10.1016/j.ajhg.2020.07.002",
+        "PMID": 32758451
+      },
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS000318",
+      "source_digest": "fd5f38ca067557b07d85a7fcb87024045348d1aa0d533fe751d244558cd5a2d1",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation"
+    },
+    "PGS000319": {
+      "gwas": [
+        "AFR",
+        "AMR",
+        "ASN",
+        "EAS",
+        "EUR",
+        "NR",
+        "SAS"
+      ],
+      "training": [
+        "EUR"
+      ],
+      "evaluation": [
+        {
+          "id": "PPM000851",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000095",
+            "doi": "10.1016/j.ajhg.2020.07.002",
+            "PMID": 32758451
+          },
+          "sample_set": "PSS000410",
+          "sample_size": 52074,
+          "outcome": "All-cause mortality (age at death in males)",
+          "metrics": {
+            "effect_sizes": [
+              {
+                "name_long": "Hazard Ratio",
+                "name_short": "HR",
+                "estimate": 1.15,
+                "ci_lower": 1.1,
+                "ci_upper": 1.19
+              }
+            ],
+            "class_acc": [],
+            "othermetrics": []
+          }
+        },
+        {
+          "id": "PPM000855",
+          "groups": [
+            "EUR"
+          ],
+          "kind": "holdout",
+          "independence": "heldout",
+          "limitations": [
+            "same_biobank"
+          ],
+          "publication": {
+            "id": "PGP000095",
+            "doi": "10.1016/j.ajhg.2020.07.002",
+            "PMID": 32758451
+          },
+          "sample_set": "PSS000410",
+          "sample_size": 52074,
+          "outcome": "All-cause mortality (age at death in males)",
+          "metrics": {
+            "effect_sizes": [
+              {
+                "name_long": "Hazard Ratio",
+                "name_short": "HR",
+                "estimate": 1.1,
+                "ci_lower": 1.04,
+                "ci_upper": 1.15
+              }
+            ],
+            "class_acc": [],
+            "othermetrics": []
+          }
+        }
+      ],
+      "source": "https://www.pgscatalog.org/rest/score/PGS000319",
+      "publication": {
+        "id": "PGP000095",
+        "doi": "10.1016/j.ajhg.2020.07.002",
+        "PMID": 32758451
+      },
+      "evaluation_source": "https://www.pgscatalog.org/rest/performance/search?pgs_id=PGS000319",
+      "source_digest": "95af32d52fbfed94944e4b3636ef57726ab1b4c1d6a38ee04d296c33a98f8acb",
+      "checked_on": "2026-12-09",
+      "review_status": "paper_and_catalogue_linked_evaluation"
     }
   }
 }

@@ -86,7 +86,7 @@ assert.equal(regionExpansions,2,'region contents are available before printing')
 
     def test_late_system_cannot_reopen_a_reference_or_patient_list(self):
         page = (support.ROOT / "src/scholion/web/index.html").read_text(encoding="utf-8")
-        start = page.index("async function viewSystem(key, register){")
+        start = page.index("async function viewSystem(")
         function = page[start:page.index("\n}\n", start) + 2]
         script = r"""
 const assert=require('node:assert/strict');

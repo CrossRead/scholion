@@ -233,11 +233,11 @@ class TestTheStoredPanelCarriesWhatTheReportLearned(unittest.TestCase):
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         t = {"label": "T", "category": "C", "term": "t", "status": "ok",
-             "chosen": {"pgs_id": "PGS000010", "percentile": 71.0, "percentile_reliable": True,
+             "chosen": {"pgs_id": "PGS999010", "percentile": 71.0, "percentile_reliable": True,
                         "match_rate": 0.96, "auroc_estimate": 0.62, "effect_size": "HR=1.17"},
              "models": {"scored": 3, "spread_pp": 17.0, "percentiles": [58.0, 71.0, 75.0],
                         "candidates": 88, "not_scored": 85, "not_scored_rule": "limit",
-                        "pgs_ids": ["PGS000010", "PGS2", "PGS3"], "returned": 3}}
+                        "pgs_ids": ["PGS999010", "PGS2", "PGS3"], "returned": 3}}
         t["chosen"] = calibrated(t["chosen"])
         row, usable = mod.build_row(t, "2026-09-08")
         self.assertTrue(usable)

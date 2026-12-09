@@ -153,7 +153,11 @@ def _row_value(effect, other, records, contributions, review, index):
     if direction == "reverse":
         if len(effect) != 1 or len(other) > 1:
             return None, "unsupported_allele", None, None
-        effect, other = effect.translate(_COMPLEMENT), other.translate(_COMPLEMENT)
+        effect = effect.translate(_COMPLEMENT)
+        # A harmonized inferred other allele can already be on the target
+        # strand while the original effect allele is still on the source strand.
+        if index not in review.target_other_rows:
+            other = other.translate(_COMPLEMENT)
     dose, status = dosage(effect, other, records, allow_flip=direction is None)
     ambiguous = _ambiguous(effect, other, records)
     if status == "allele_mismatch" and ambiguous and direction is None and len(other) <= 1:
@@ -242,6 +246,7 @@ class ScoringVCF:
         unresolved_examples = []
         lower_terms, upper_terms = [], []
         review = None
+        called_rows = set() if expected_id == "PGS000319" else None
         variants = matched = 0
         parts, total_mass, matched_mass = [], 0.0, 0.0
         reasons = Counter()
@@ -314,6 +319,8 @@ class ScoringVCF:
                                                     "effect_copies_by_strand": list(doses) if doses else None})
                     reasons[status] += 1
                     continue
+                if called_rows is not None:
+                    called_rows.add(variants)
                 parts.append(value)
                 matched_mass += mass
                 matched += 1
@@ -345,6 +352,8 @@ class ScoringVCF:
                    "model_stat": {"size": model_stat.st_size, "mtime_ns": model_stat.st_mtime_ns},
                    "counts": dict(reasons), "variants_total": variants,
                    "variants_matched": matched, "absent_positions_imputed": 0}
+        if called_rows is not None:
+            witness["missing_model_rows"] = sorted(set(range(1, variants + 1)) - called_rows)
         return {"score": score, "variants_total": variants, "variants_matched": matched,
                 "match_rate": matched / variants if variants else 0.0,
                 "weight_mass_total": total_mass, "weight_mass_matched": matched_mass,

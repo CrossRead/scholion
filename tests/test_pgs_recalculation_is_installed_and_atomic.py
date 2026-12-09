@@ -253,6 +253,8 @@ class Recalculation(unittest.TestCase):
                 for command in commands:
                     if command[1] == 'index':
                         Path(command[-1] + '.tbi').write_text('index ' + output, encoding='utf-8')
+                    elif command[1] == 'query':
+                        Path(command[command.index('-o') + 1]).write_text('10' if output == 'first' else '20', encoding='ascii')
                     elif '-o' in command:
                         Path(command[command.index('-o') + 1]).write_text(output, encoding='utf-8')
                 return {'rc': 0}
@@ -350,6 +352,9 @@ class Recalculation(unittest.TestCase):
     def test_model_file_change_requires_recalculation(self):
         self.assertTrue(self.run_calculation()['ok'])
         stored = json.loads(self.path.read_text(encoding='utf-8'))
+        stamp = self.model.stat()
+        os.utime(self.model, ns=(stamp.st_atime_ns, stamp.st_mtime_ns + 2_000_000_000))
+        self.assertFalse(prs_recompute.recalculation_status(stored)['required'])
         with gzip.open(self.model, 'at', encoding='utf-8') as stream:
             stream.write('1\t1\tG\tA\t0.1\n')
         self.assertEqual('model_changed', prs_recompute.recalculation_status(stored)['reason'])

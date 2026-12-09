@@ -81,6 +81,25 @@ class TestAnExplicitContentCheck(_Table):
             acmg_identity.verify(progress=stop)
         self.assertEqual([p.read_bytes() for p in paths], before)
 
+    def test_new_clinvar_edition_requires_a_scan_in_the_recompute_plan(self):
+        self.current()
+        clinical = self.dir / 'clinvar.vcf.gz'
+        clinical.write_bytes(b'old edition')
+        sidecar = self.dir / acmg_scan.META_NAME
+        meta = json.loads(sidecar.read_text(encoding='utf-8'))
+        meta.update(clinvar_identity=acmg_scan.source_identity(clinical),
+                    clinvar_sha256=hashlib.sha256(clinical.read_bytes()).hexdigest())
+        sidecar.write_text(json.dumps(meta), encoding='utf-8')
+        with mock.patch('scholion.coverage.clinvar_path', return_value=clinical):
+            for content in (b'new edition', b'longer edition'):
+                with self.subTest(content=content):
+                    clinical.write_bytes(content)
+                    state = acmg_identity.state()
+                    self.assertEqual(('scan', 'knowledge_changed'), (state['operation'], state['reason']))
+                    plan = recompute.plan(since='0.7.1', text='')
+                    step = next(s for s in plan['steps'] if s.get('key') == 'scholion acmg-scan')
+                    self.assertEqual(('ready', 'scholion acmg-scan'), (step['state'], step['command']))
+
     def test_a_source_change_during_hashing_is_detected(self):
         personal = self.current()
         def edit(*args):

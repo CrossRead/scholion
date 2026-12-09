@@ -176,7 +176,8 @@ def _system_polygenic(poly: Any, register: str) -> List[str]:
                         scored=poly.get("scored") or 0, high=len(poly.get("high") or [])))
     for r in poly.get("rows") or []:
         line = "   · " + _t("system.polygenic.row", label=r.get("label"),
-                            percentile=(r.get("saved_result") or {}).get("label") or percentile_label(r.get("percentile")),
+                            percentile=((r.get("model_agreement") or {}).get("withheld_label") or
+                                        (r.get("saved_result") or {}).get("label") or percentile_label(r.get("percentile"))),
                             reliable=_t("system.polygenic.reliable" if r.get("reliable")
                                         else "system.polygenic.unreliable"))
         if (r.get("saved_result") or {}).get("note"):
@@ -184,6 +185,8 @@ def _system_polygenic(poly: Any, register: str) -> List[str]:
         for key in ("model_selection_note", "history_note", "model_comparison_note"):
             if r.get(key):
                 line += "\n     " + str(r[key])
+        for item in (*r.get("withdrawn_comparisons", []), *r.get("comparison_blockers", [])):
+            line += "\n     " + item["pgs_id"] + " · " + item["note"]
         if r.get("orientation_note"):
             line += "\n     " + str(r["orientation_note"])
         if r.get("calibration_note"):

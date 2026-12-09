@@ -3,7 +3,7 @@
     "reviewed_on": "2026-10-27",
     "scope": "Claim-specific source and wording review; no automatic clinical eligibility",
     "variant_count": 271,
-    "updated": "2026-11-04",
+    "updated": "2026-12-10",
     "source_tier": "curated_reference"
   },
   "variants": {
@@ -2484,7 +2484,10 @@
         },
         {
           "file": "loci.json",
-          "selector": ["loci", "rs1800497"],
+          "selector": [
+            "loci",
+            "rs1800497"
+          ],
           "digest": "f9086c2be5f0d4b2744e8142b3b3da7e48724694700b9119ffed95a52d1cffc1"
         }
       ],
@@ -11306,6 +11309,78 @@
         }
       ],
       "clinical_eligibility_upgrade": false
+    },
+    "LPL|rs268": {
+      "status": "source_scope_supported",
+      "summary": {
+        "en": "The G allele is associated with higher triglycerides than A in population studies.",
+        "ru": "В популяционных исследованиях аллель G связан с более высокими триглицеридами по сравнению с A."
+      },
+      "limitations": {
+        "en": "The association describes differences between groups. The person’s measurements, sampling conditions and treatment provide the context for interpreting their lipid levels.",
+        "ru": "Ассоциация описывает различия между группами. Уровень липидов человека оценивается по его анализам с учётом условий забора и лечения."
+      },
+      "sources": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC9136713/",
+        "https://academic.oup.com/eurheartj/article/41/24/2288/5817922"
+      ],
+      "reviewed_on": "2026-12-09",
+      "checked_scope": [
+        "primary_study_and_exact_allele",
+        "population_association"
+      ],
+      "bibliography_status": "identifier_present",
+      "source_records": [
+        {
+          "file": "system_gene_panels.json",
+          "selector": [
+            "systems",
+            "lipids",
+            "positions",
+            "rs268"
+          ],
+          "digest": "80b245c8a6cc05cc44246c26b3f74402a3683ddb46f61ffd4cc82b981b1418cf"
+        }
+      ],
+      "clinical_eligibility_upgrade": false,
+      "gene": "LPL",
+      "rsid": "rs268"
+    },
+    "ANGPTL4|rs116843064": {
+      "status": "source_scope_supported",
+      "summary": {
+        "en": "In the studied populations the A allele was associated with lower triglycerides than G and lower odds of coronary artery disease.",
+        "ru": "В изученных популяциях аллель A был связан с более низкими триглицеридами по сравнению с G и меньшими шансами ишемической болезни сердца."
+      },
+      "limitations": {
+        "en": "The studies report group differences in triglycerides and coronary disease. Personal values come from the lipid measurements. The study does not estimate years of life.",
+        "ru": "Исследования описывают групповые различия по триглицеридам и ишемической болезни сердца. Уровень триглицеридов человека определяют его анализы. Продолжительность жизни в этих исследованиях не оценивалась."
+      },
+      "sources": [
+        "https://doi.org/10.1056/NEJMoa1510926",
+        "https://doi.org/10.1056/NEJMoa1507652"
+      ],
+      "reviewed_on": "2026-12-09",
+      "checked_scope": [
+        "primary_study_and_exact_allele",
+        "population_association"
+      ],
+      "bibliography_status": "identifier_present",
+      "source_records": [
+        {
+          "file": "system_gene_panels.json",
+          "selector": [
+            "systems",
+            "lipids",
+            "positions",
+            "rs116843064"
+          ],
+          "digest": "a937a9286e82a461d1103454d5c98f888f176ec09a4ac896deea43be19323f68"
+        }
+      ],
+      "clinical_eligibility_upgrade": false,
+      "gene": "ANGPTL4",
+      "rsid": "rs116843064"
     }
   }
 }

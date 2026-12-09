@@ -83,7 +83,15 @@ def knowledge(meta: dict) -> dict:
     result['local_clinvar_available'] = local is not None
     if local is not None and meta.get('clinvar_identity'):
         try:
-            if not identity_matches(meta['clinvar_identity'], source_identity(local), meta.get('clinvar_sha256')):
+            current = source_identity(local)
+            saved = meta['clinvar_identity']
+            digest = meta.get('clinvar_sha256')
+            if (isinstance(saved, dict) and saved.get('st_size') is not None
+                    and saved['st_size'] != current['st_size']) or (
+                    current.get('sha256') and digest and current['sha256'] != digest):
+                result['status'] = 'update_required'
+                result['reason'] = 'knowledge_changed'
+            elif not identity_matches(saved, current, digest):
                 result['status'] = 'verification_required'
                 result['reason'] = 'clinvar_verification_needed'
         except OSError:

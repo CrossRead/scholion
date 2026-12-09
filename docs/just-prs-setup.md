@@ -61,6 +61,90 @@ unverified fallbacks remain diagnostic values. A verified percentile is a popula
 position, not a probability of disease; model transfer across populations still
 requires care.
 
+## Optional comparison
+
+In Genome, **Risks (PGS)** shows the expanded panel and its calculation plan. Applicable models appear here even before their first calculation. Saved rows show their own evidence level and offer comparisons when available. **PGS research** opens the catalogue search and the history of optional runs.
+
+Open **Compare models** on an eligible score. Previewing checks the active
+profile and lists eligible alternatives without starting just-prs or fetching
+weights. Select one model and confirm. The equivalent CLI steps are
+
+```sh
+scholion prs --compare PGS000061
+scholion prs --compare PGS000061 --alternative PGS000065 --yes
+```
+
+The example requires a supported reference group and a prepared scoring-site
+VCF. A missing input produces an explanation. The preview lists the first
+eligible pair and all other eligible IDs. The confirmed call runs only that
+pair, including when a primary percentile is already available. The saved panel and Radar remain unchanged. Reading missing sites from BAM
+and saving a separate local history each require their own opt-in.
+The two ranks use separate reference distributions. Variant sets, weights
+and reference samples can differ. These ranks cannot be averaged or treated
+as independent confirmation or disease probabilities.
+
+The web endpoint is `POST /api/prs/compare` with `primary`, optional
+`alternative` and boolean `confirm`. MCP and Ouroboros expose the same operation
+through `sch_prs` using `compare` for the primary ID. Omit arguments for the
+existing saved report. Ask for explicit consent before sending `confirm=true`.
+A result with status `incomplete` preserves the explanation for each model.
+It cannot establish agreement. The comparison uses a separate review of
+eligible pairs, since fallback models can differ in endpoint definition.
+
+## Explore a single model
+
+The local search snapshot is dated 2026-11-24. It includes public identifiers,
+trait labels, study populations and terms from the [PGS Catalog](https://www.pgscatalog.org/downloads/).
+Consult the linked score and original publication for author-specific terms
+before use. Scoring files are fetched only after confirmation.
+
+```sh
+scholion prs --search ApoB
+scholion prs --search EFO:0004615 --offset 0 --json
+scholion prs --explore PGS001889
+scholion prs --explore PGS001889 --yes --remember
+scholion prs --history
+```
+
+Search returns up to 25 entries. Only one mapped outcome, supported additive
+weights and zero interaction terms qualify for exploratory preflight. A
+matching model header, assembly, sample, coverage, orientation and usable
+reference are checked at calculation. Missing data can still prevent a rank.
+Use `--bam` only with separate consent for targeted local reading of missing
+sites. A raw variant list alone cannot substitute for called reference sites.
+Use `--remember` for an optional local record in the active work directory.
+Without it, the saved report and run history remain untouched. After a successful
+online calculation, keep the same harmonised model, checked just-prs scale and
+reference files for offline use with `SCHOLION_OFFLINE=1`. Replacing the
+weights or reference invalidates reuse. The local called-allele scorer recomputes
+the sum for each sample. No personal score is cached as a reference parameter.
+
+The same endpoint and tool accept one of `search` (with optional `offset`),
+`explore`, `history=true` or `review_catalog=true`. For calculation send
+`confirm=true` and optional `bam` and `remember`. On a persistent server,
+`background=true` returns a job token. Poll with `job` alone or add `stop=true`
+to request cancellation. Tokens belong to the starting profile and process.
+
+## Review a snapshot
+
+Use `scholion prs --review-catalog --json` on a separately prepared
+`pgs-review` directory under the active work directory. Supply the official
+`scores.csv`, a tab-separated `reference-screen.tsv` (one row per score with
+`pgs_id`, `reference_state`, reference summary fields and `distribution_sha256`
+over the sorted group parameters and quality flags), and a `manifest.json`
+with `released` (ISO date), integer `count`, `scores_sha256` and
+`references_sha256` obtained from trusted inputs. The manifest checks consistency,
+not publisher authenticity. The comparison lists added and missing identifiers,
+changed metadata and changed scale records. It refuses older dates and
+inconsistent files. The reviewed installation stays frozen until a later
+release. No update, model promotion or recalculation happens automatically.
+
+The additional 18 scores use held-out UK Biobank associations from
+[Privé et al.](https://pubmed.ncbi.nlm.nih.gov/34995502/). An internal
+holdout documents association within that cohort. It cannot establish
+independent clinical utility. PGS003103 is available only for an optional
+comparison with PGS000031 in EUR. Both must pass their own quality checks.
+
 ## Recheck after a scoring correction
 
 A UI-only update does not require PGS recalculation. The application proposes a
@@ -153,3 +237,33 @@ A host that exits after each tool call starts confirmed PGS recalculation in a
 separate installed worker. The worker retains the captured container and checks
 its identity before writes; progress and cancellation use the same job files.
 It does not require a source checkout or a persistent chat process.
+
+### Approximate research rank for PGS000319
+
+The research card can compare a partial score with 233 men of European ancestry
+from 1000 Genomes Phase 3. It uses the exact scored rows of the person's GRCh38
+model file, including repeated components and recessive weights. The full model
+percentile still requires every row. The approximate rank stays in the research
+panel and does not contribute to screening.
+
+During an explicit calculation the first run retrieves the public reference
+archive (about 290 MB), cohort labels and three supplementary Ensembl records.
+All users request the same public files. The reference is verified against its
+frozen digest and cached locally. Subsequent masks reuse that cache. The method
+requires a male profile, an established EUR group, reviewed alleles and at least
+95% coverage of both rows and absolute weight.
+
+For each eligible mask Scholion scores the reference twice. Full and masked
+ranks must have Spearman correlation of at least 0.98, with the 95th percentile
+of absolute paired rank shifts at most eight percentile points. At least ten
+reference participants must be within five points of the person's masked rank.
+Their full ranks and all five leave-one-population-out estimates must remain
+in the person's band (at or below P20, between P20 and P80, or at or above P80).
+Each leave-one-out estimate must also stay within five points of the estimate
+for the whole reference. These are engineering criteria for rank stability.
+Clinical prediction of a person's mortality or lifespan has not been validated
+by this check.
+
+Model and reference provenance are available in the
+[PGS Catalog](https://www.pgscatalog.org/score/PGS000319/) and the
+[public Phase 3 reference archive](https://zenodo.org/records/8292725).

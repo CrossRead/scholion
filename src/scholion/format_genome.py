@@ -655,6 +655,8 @@ def acmg_report(r: Dict[str, Any]) -> str:
                    catalogue=knowledge.get("catalogue_version") or "—",
                    rules=knowledge.get("rules_version") or "—",
                    date=knowledge.get("scanned") or "—"), ""]
+    if r.get("clinvar_scope_note"):
+        out.append(r["clinvar_scope_note"])
     rep, car = r.get("reportable") or [], r.get("carriers") or []
     if rep:
         out.append("🔴 " + _t("acmg.reportable", n=len(rep)))
@@ -767,8 +769,48 @@ def _prs_applicability_lines(trait: Dict[str, Any]) -> List[str]:
 def prs_report(r: Dict[str, Any]) -> str:
     """Polygenic risks (PGS): statistics + "above average" + by category."""
     from .pgs_validation import percentile_label
+    if r.get("mode") == "catalog":
+        lines = [r["message"]]
+        for item in r.get("items", []):
+            lines.append(" · ".join(str(item[k] or "—") for k in ("pgs_id", "label", "mapped", "trait_id",
+                          "variants", "training", "evaluation", "terms", "readiness", "source")))
+        if "total" in r:
+            lines.append(f'{r["offset"] + len(r["items"])} / {r["total"]}')
+        for item in r.get("runs", []):
+            lines.append(" · ".join([item["time"], item["population"], item["assembly"],
+                         *[m["pgs_id"] + " " + (m.get("message") or percentile_label(m.get("percentile"))) for m in item["models"]]]))
+        if r.get("job"):
+            lines.append(f'{r["job"]} · {r.get("done", 0)}/{r.get("total", "—")} · {r.get("item", "")}')
+        if r["status"] == "changes":
+            for key in ("before", "after"):
+                lines.append(" · ".join(r[key][k] for k in ("released", "scores_sha256", "references_sha256")))
+            for key in ("added", "removed", "changed", "scales"):
+                lines.append(_t("prs.catalog." + key) + " · " + (", ".join(r[key]) or "—"))
+        return "\n".join([*lines, r["disclaimer"]])
+    if r.get("mode") in ("compare", "explore"):
+        lines = [r["message"]]
+        if r.get("primary"):
+            lines.append(" · ".join(r[key] for key in ("label", "primary", "alternative", "population", "assembly") if r.get(key)))
+            if r.get("bam_required"):
+                lines.append(_t("prs.catalog.bam"))
+            if r["status"] == "preview" and r["options"]:
+                lines.append(_t("prs.compare.options") + " · " + ", ".join(r["options"]))
+        for row in r["models"]:
+            fields = [row["pgs_id"], row.get("message") or percentile_label(row.get("percentile"))]
+            if "weight_mass_coverage" in row and not row.get("blocker_evidence"):
+                fields.append(_t("prs.compare.coverage", used=row["variants_matched"], total=row["variants_total"],
+                                 mass=f'{100 * row["weight_mass_coverage"]:.2f}'))
+            if row.get("reference_panel"):
+                fields.append(str(row["reference_panel"]))
+            if row.get("evidence_note"):
+                fields.append(row["evidence_note"])
+            lines.append(" · ".join(fields))
+        return "\n".join([*lines, r["disclaimer"]])
+    pending = r.get("pending_models") or []
+    pending_lines = ([_t("prs.panel.pending")] +
+                     [f"  {row['label']} · {row['pgs_id']}" for row in pending]) if pending else []
     if not r.get("available"):
-        return r.get("message", _t("prs.not_ready"))
+        return "\n".join([r.get("message", _t("prs.not_ready")), *pending_lines])
     s = r.get("stats", {})
     lines = [_t("prs.title") + " · "
              + _t("prs.reliable", reliable=s.get("reliable"), total=s.get("total")) + " · "
@@ -784,6 +826,10 @@ def prs_report(r: Dict[str, Any]) -> str:
         lines.append("· " + str(w.get("label")) + " — " + str(w.get("note")))
     if r.get("withheld_by_sex"):
         lines.append("")
+    for row in r.get("research_traits", []):
+        estimate = row.get("matched_estimate")
+        if estimate:
+            lines.append(" · ".join(filter(None, [row["label"], row["pgs_id"], estimate.get("label"), estimate["note"]])))
     high = r.get("high", [])
     if high:
         lines.append(_t("prs.above_average"))
@@ -815,14 +861,21 @@ def prs_report(r: Dict[str, Any]) -> str:
             p = t.get("percentile")
             saved = t.get("saved_result") or {}
             missing_label = _t("web.prs.unverified") if t.get("pgs_id") else _t("prs.no_model")
+            missing_label = (t.get("model_agreement") or {}).get("withheld_label") or missing_label
             ps = saved.get("label") or (percentile_label(p) if isinstance(p, (int, float)) else missing_label)
             warn = "" if t.get("reliable") else " ⚠"
             ev = {"clinical": " ✚", "supportive": " ·"}.get(t.get("evidence"), "")
             lines.append(f"  {t['label']}: {ps}{warn}{ev}")
+            if patient_note := (t.get("model_agreement") or {}).get("patient_note"):
+                lines.append("    " + patient_note)
+            if t.get("panel_summary"):
+                lines.append("    " + t["panel_summary"] + " · " + t["pgs_id"])
             if saved.get("note"):
                 lines.append("    " + saved["note"])
             lines.extend("    " + t[key] for key in ("model_selection_note", "history_note", "model_comparison_note")
                          if t.get(key))
+            for item in (*t.get("withdrawn_comparisons", []), *t.get("comparison_blockers", [])):
+                lines.append("    " + item["pgs_id"] + " · " + item["note"])
             if t.get("orientation_note"):
                 lines.append("    " + t["orientation_note"])
             if t.get("reference_note"):
@@ -836,6 +889,7 @@ def prs_report(r: Dict[str, Any]) -> str:
             lines.extend("    " + line for line in _prs_applicability_lines(t))
             lines.append("    ↳ " + _prs_measurement_line(t))
         lines.append("")
+    lines.extend(pending_lines)
     lines.append(f"_{r.get('disclaimer','')}_")
     return "\n".join(lines)
 
@@ -845,6 +899,23 @@ def longevity_report(r: Dict[str, Any]) -> str:
     if not r.get("available"):
         return r.get("message", _t("longevity.not_ready"))
     lines = [_t("longevity.title"), r.get("count_note") or "", r.get("catalogue_note") or "", ""]
+    context = r.get("health_context") or {}
+    if context:
+        lines.append('**' + _t("web.longevity.health_context") + '**')
+        for system in context["systems"]:
+            lines.append(f"- {system['label']} · {', '.join(system['genes'])} · `scholion system {system['key']}`")
+        marker = context.get("triglycerides")
+        if marker:
+            lines.append(f"- {marker['name']} · {marker['date']} · {marker['value']} {marker['unit_display']}")
+            trend = marker.get("trend")
+            if trend and trend.get("pct") is not None:
+                lines.append(f"  {trend['from_date']} → {trend['to_date']} · {trend['pct']:+g}%")
+        else:
+            lines.append(_t("web.longevity.triglycerides_missing"))
+        model = context["polygenic_model"]
+        lines.extend([f"- {model.get('label', model['pgs_id'])} · {model['pgs_id']} · `scholion prs`",
+                      f"  {model.get('evidence_note') or ''}",
+                      f"- {_t('web.longevity.phenoage')} · `scholion phenoage latest`", ""])
     ap = r.get("apoe")
     if ap:
         # The longevity layer writes the key genotype, the early report wrote epsilon.

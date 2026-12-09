@@ -1,9 +1,11 @@
 """Assembly evidence shared by ClinVar readers and the preparation toolkit."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 
@@ -56,6 +58,28 @@ def select_sample(header, requested=''):
     return selected
 
 
+def _file_identity(path):
+    stat = path.stat()
+    return {key: getattr(stat, key) for key in
+            ('st_dev', 'st_ino', 'st_size', 'st_mtime_ns', 'st_ctime_ns')}
+
+
+def _digest(path):
+    result = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            result.update(block)
+    return result.hexdigest()
+
+
+@lru_cache(maxsize=16)
+def _verified_digest(path, identity):
+    digest = _digest(path)
+    if _file_identity(path) != dict(identity):
+        raise OSError('ClinVar file changed during verification')
+    return digest
+
+
 def cached_reference(cache, assembly=None):
     """Resolve one complete generation; retain compatibility with legacy caches."""
     root = Path(cache).expanduser().resolve()
@@ -66,10 +90,18 @@ def cached_reference(cache, assembly=None):
             path = (root / metadata['path']).resolve(strict=True)
             if not path.is_relative_to(root) or assembly and metadata['assembly'] != assembly:
                 return None
-            for suffix, key in (('', 'identity'), ('.tbi', 'index_identity')):
-                current = Path(str(path) + suffix).stat()
-                if any(getattr(current, name) != value for name, value in metadata[key].items()):
+            for suffix, key, checksum in (('', 'identity', 'sha256'),
+                                          ('.tbi', 'index_identity', 'index_sha256')):
+                member = Path(str(path) + suffix).resolve(strict=True)
+                if not member.is_relative_to(root) or not member.is_file():
                     return None
+                current = _file_identity(member)
+                saved = metadata[key]
+                if current != saved:
+                    if current['st_size'] != saved['st_size']:
+                        return None
+                    if _verified_digest(member, tuple(current.items())) != metadata[checksum]:
+                        return None
             return path
         except (OSError, ValueError, KeyError, TypeError):
             return None
@@ -79,7 +111,6 @@ def cached_reference(cache, assembly=None):
 
 def promote_generation(cache_work, cache, work, genome, sample):
     """Commit a complete per-build reference generation, with rollback on failure."""
-    import hashlib
     import os
     import shutil
     import tempfile
@@ -90,19 +121,13 @@ def promote_generation(cache_work, cache, work, genome, sample):
         raise ValueError('Unsupported reference assembly')
     generation = cache / assembly / 'generations' / cache_work.name
     generation.parent.mkdir(parents=True, exist_ok=True)
-    def digest(path):
-        result = hashlib.sha256()
-        with path.open('rb') as stream:
-            for block in iter(lambda: stream.read(1024 * 1024), b''):
-                result.update(block)
-        return result.hexdigest()
     names = (sample + '.clinvar.vcf.gz', sample + '.clinvar.vcf.gz.tbi',
              'clinvar_norm.json', 'clinvar_hits.tsv', 'clinvar_meta.json')
     for path in [cache_work / 'clinvar.vcf.gz', cache_work / 'clinvar.vcf.gz.tbi'] + [work / n for n in names]:
         if not path.is_file():
             raise OSError('Missing staged ClinVar output: ' + path.name)
-    cv_hash = digest(cache_work / 'clinvar.vcf.gz')
-    index_hash = digest(cache_work / 'clinvar.vcf.gz.tbi')
+    cv_hash = _digest(cache_work / 'clinvar.vcf.gz')
+    index_hash = _digest(cache_work / 'clinvar.vcf.gz.tbi')
     existing = cached_reference(cache, assembly)
     previous_pointer = cache / assembly / 'current.json'
     pointer = None
@@ -115,15 +140,12 @@ def promote_generation(cache_work, cache, work, genome, sample):
             shutil.rmtree(cache_work)
     if pointer is None:
         os.replace(cache_work, generation)
-    def witness(path):
-        info = path.stat()
-        return {k: getattr(info, k) for k in ('st_dev', 'st_ino', 'st_size', 'st_mtime_ns', 'st_ctime_ns')}
     pointer = pointer or {'version': 1, 'assembly': assembly,
                'path': str((generation / 'clinvar.vcf.gz').relative_to(cache)),
                'sha256': cv_hash, 'index_sha256': index_hash,
                'file_date': meta['clinvar_date'],
-               'identity': witness(generation / 'clinvar.vcf.gz'),
-               'index_identity': witness(generation / 'clinvar.vcf.gz.tbi')}
+               'identity': _file_identity(generation / 'clinvar.vcf.gz'),
+               'index_identity': _file_identity(generation / 'clinvar.vcf.gz.tbi')}
     meta.update(clinvar_sha256=cv_hash, clinvar_index_sha256=index_hash, reference_generation=pointer['path'])
     (work / 'clinvar_meta.json').write_text(json.dumps(meta, indent=2), encoding='utf-8')
     pairs = [(work / n, genome / n) for n in names]

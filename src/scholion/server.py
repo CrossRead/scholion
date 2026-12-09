@@ -656,6 +656,9 @@ class Handler(BaseHTTPRequestHandler):
         if body is None:
             return None
         try:
+            if u.path == "/api/prs/compare":
+                from .pgs_runs import dispatch
+                return self._json(dispatch(body))
             if u.path not in ('/api/export', '/api/erase', '/api/use'):
                 from . import lifecycle
                 lifecycle.record_current('write', 'web')

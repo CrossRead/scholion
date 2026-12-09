@@ -32,6 +32,13 @@ them would break the grouping rather than the wording.
 from __future__ import annotations
 
 MESSAGES = {
+    "prs.matched.refresh": "PGS000319 can be checked using the rows already scored. The first calculation downloads a public reference dataset (about 290 MB).",
+    "prs.matched.result.one": "about P{rank} across {rows} scored row",
+    "prs.matched.result.few": "about P{rank} across {rows} scored rows",
+    "prs.matched.result.many": "about P{rank} across {rows} scored rows",
+    "prs.matched.reference": "The same rows were scored in men of European ancestry. Reference group size: {n}. The percentile describes rank within this group. It does not estimate an individual probability of death or lifespan.",
+    "prs.matched.unstable": "The rank varies too much on the available rows to report a percentile.",
+    "prs.matched.reference_unavailable": "The verified reference group is unavailable. Retry the calculation when its data are accessible.",
     "system.membership.reason": "Why this gene is in this system",
     'gene_review.title': "Gene review table",
     'gene_review.sheet': "Gene review",
@@ -1254,6 +1261,7 @@ MESSAGES = {
     "acmg.coverage_unknown": "coverage of these genes has never been measured on this genome, so «none found» here means «none found in what was read», and how much was read is unknown. `scholion limits` says what closes that.",
     "acmg.negative_qualified": "⚠ this answer rests on partial reading: of {genes} genes, {weak} are covered below {threshold} % at 10× and {unmeasured} were not measured at all. A negative over a gene that was not read is not a negative about the gene — it is a negative about the file.",
     "acmg.no_reportable": "No actionable findings.",
+    "acmg.no_alt_records": "ClinVar panel records without an alternate allele: {count}. These records were outside the scope of this variant screen.",
     "acmg.carriers": "Carrier status (not significant for you, significant for family "
                      "planning): {n}",
     "acmg.caveat": "An empty result does not mean «there are no genetic risks»: short reads "
@@ -1836,21 +1844,7 @@ A reading is not a diagnosis but material for a conversation with the treating d
                                              "annotate_clinvar.sh). Pathogenic and risk "
                                              "variants the patient carries. If it has never "
                                              "been run, returns not_run.",
-    "tool.sch_prs.description": "The owner's polygenic risks (PGS Catalog, "
-                                "profile/prs_results.json): percentiles across 74 traits (12 "
-                                "categories) — a position in the population, NOT a probability "
-                                "of disease. The models are built on European cohorts. Every "
-                                "trait carries a level of evidence "
-                                "(clinical/supportive/research) — an extreme percentile at the "
-                                "research level is no reason to act. The models are pinned by "
-                                "the registry knowledge/prs_models.json; the field "
-                                "model_changed_from marks a break in the percentile series (a "
-                                "different model is a different scale — do not draw a trend "
-                                "across it). An extreme percentile may carry a validity_note — "
-                                "an audit of the model against the owner's data (coverage, "
-                                "misses, the MHC share, the drivers); reliable=false with a "
-                                "note means the percentile is not to be trusted. «Above "
-                                "average» (P≥80) is a reason to screen, not a diagnosis.",
+    "tool.sch_prs.description": "Read saved polygenic scores (PGS Catalog) with evidence and limitations. A percentile is a population rank, not a probability of disease. Models often use European cohorts. Keep research findings separate from clinical decisions. Preserve model_changed_from and validity_note. Preview an optional comparison with compare, then ask for consent before confirm=true.",
     "tool.sch_longevity.description": "The owner's genetic longevity layer (LongevityMap × "
                                       "VCF, profile/longevity_findings.json): APOE ε status "
                                       "and the well-studied markers (FOXO3 and others) plus "
@@ -4703,7 +4697,10 @@ will go through them later.
     'prs.validation.calibration_inconsistent': 'The percentile does not agree with the recorded score and reference.',
     'prs.validation.reference_identity_missing': 'The reference panel or population is unknown.',
     'prs.validation.reference_population_mismatch': 'The reference population disagrees with the recorded panel.',
+    'prs.validation.reference_orientation_unverified': 'The model score has been calculated. A population rank requires a reference scored with the same verified strand for these variants.',
     'prs.validation.reference_not_checked': 'Reference suitability or its recorded identity is unverified.',
+    'prs.validation.reference_needs_full_reading': 'This scale requires every model position. Some positions could not be read with enough confidence for a personal percentile.',
+    'prs.validation.reference_superseded': 'An updated reference includes every site in this model. Recalculate the score with all sites called to use this reference.',
     'prs.validation.build_unknown': 'The genome or model coordinate build is unknown or unsupported.',
     'prs.validation.build_mismatch': 'Genome and model coordinate builds disagree.',
 }
@@ -4725,7 +4722,7 @@ MESSAGES.update({
     "web.prs.validation": "Calculation details",
     "web.prs.unverified": "Percentile needs verification",
     "web.genome.gene_missing": "Gene not recorded in this annotation",
-    "prs.high_rule": "Includes all verified results at or above P80 with at least 90% of both model positions and absolute weight mass covered. Incomplete results below remain diagnostic and are marked separately.",
+    "prs.high_rule": "P80 means that the model score is higher than that of about 80 in 100 reference individuals. For a quantitative trait it ranks the trait score. Disease probability is not calculated here. Inclusion requires at least 90% coverage of both positions and absolute weight mass. When models have been compared, each checked model must rank the same outcome at P80 or higher. Incomplete results below remain diagnostic and are marked separately.",
     "prs.reading_incomplete": "Incomplete calculation: {positions}% of positions and {weights}% of absolute weight mass covered; both must reach 90%. Not included in the above-average summary.",
     "web.prs.incomplete": "Incomplete calculation",
     "longevity.catalogue_variant": "Studied in longevity literature; allele direction and effect have not been curated. See the primary publications.",
@@ -4753,6 +4750,11 @@ MESSAGES.update({
 
 MESSAGES.update({
     "web.longevity.context_h": "Curated variant context",
+    "web.longevity.health_context": "Related health records",
+    "web.longevity.lipid_genes": "Lipid metabolism and triglycerides",
+    "web.longevity.triglycerides_missing": "No triglyceride measurements in this profile.",
+    "web.longevity.polygenic": "Polygenic score",
+    "web.longevity.phenoage": "PhenoAge from lab results",
     "web.longevity.uncurated_h": "Read positions without a curated variant interpretation"
 })
 
@@ -5792,9 +5794,9 @@ MESSAGES.update({"variant_knowledge.unresolved_gene_assignment": 'The retained r
     'variant_knowledge.missing_sources': 'No source supporting this retained context is recorded.',
 })
 
-MESSAGES["prs.validation.allele_orientation_unresolved"] = "The model source needs strand verification before a population percentile can be reported."
+MESSAGES["prs.validation.allele_orientation_unresolved"] = "Scholion checked the model’s allele coding. The available evidence does not establish a single percentile. No action is needed on your part."
 MESSAGES["prs.orientation.coverage"] = "Unambiguous contributions cover {positions}% of model positions and {weights}% of absolute model weight."
-MESSAGES["prs.orientation.remaining"] = "Rows with an unresolved contribution: {count}. A single value requires confirmation of the strand convention used by the model authors."
+MESSAGES["prs.orientation.remaining"] = "The model source leaves {count} contributions unresolved."
 MESSAGES["prs.orientation.alternatives"] = "At chr{chrom}:{pos}, the studied allele {allele} corresponds to {forward} copies on the forward strand and {reverse} on the reverse strand."
 MESSAGES["prs.orientation.bounds"] = "With the two possible orientations, the measured contribution lies between {low} and {high} score units ({measured} of {total} model rows)."
 MESSAGES["prs.orientation.above"] = "The entire range is above the reference population mean."
@@ -5822,14 +5824,188 @@ MESSAGES.update({
     'gene_information.original': 'Original source text; the primary study has not been independently re-reviewed by this import.',
 })
 MESSAGES["prs.comparison.opposite"] = "Models of this trait give different results for the same genome. Your score falls below the {population} median with {low_id} ({low}) and above it with {high_id} ({high}). Models can use different variants or weights. These ranks show how the result depends on the model chosen."
-MESSAGES["prs.alternative.chosen"] = "Checked percentile from the reviewed alternative {model}. Primary model {primary}: {reason}"
+MESSAGES["prs.alternative.chosen"] = "Scholion uses {model} in this report. For the primary model {primary}: {reason}"
 MESSAGES["prs.alternative.refresh"] = "Reviewed alternatives are available for {count} traits. Recalculate to see which can return a checked percentile on your data. Earlier ranks remain in your history."
 MESSAGES["prs.alternative.total"] = "{count} checked results use reviewed alternatives."
 MESSAGES["prs.history.withheld"] = "Previously displayed: {value} ({model}). The current result is unconfirmed; the reason is shown with this score."
 MESSAGES["prs.history.same_model"] = "Previously displayed: {value} ({model}). The current rank reflects the recalculation and the calls it could verify."
-MESSAGES["prs.history.different_model"] = "Previously displayed: {value} ({model}). Each model has its own scale; read these as separate results."
+MESSAGES["prs.history.different_model"] = "Previously displayed {value} ({model}). The models use separate scales. The difference does not measure a change in your health."
 MESSAGES["ingest.manual_retained"] = "  · {marker} ({date}) — the manual correction was preserved."
 MESSAGES["ingest.same_content_moved"] = "  · {name} — already imported from its previous location."
 MESSAGES["genome_status.alignment"] = "Genotyping from {kind} — {state}"
 MESSAGES["genome_status.alignment_ready"] = "local prerequisites available"
 MESSAGES["update.exit_before_upgrade"] = "Close Scholion and any assistant using this installation. Then run the update in PowerShell with `{command}`."
+
+MESSAGES.update({
+    "prs.compare.unsupported": "The model is absent or requires unsupported mathematics or multiple outcomes.",
+    "prs.compare.bam_unavailable": "Check that BAM, reference and sample match before reading missing positions.",
+    "prs.compare.single": "Confirm an exploratory calculation with just-prs. Only public model files may be downloaded. Your genome stays here.",
+    "prs.compare.scored": "Exploratory rank verified on the selected scale. Clinical usefulness is unconfirmed.",
+    "prs.compare.withheld": "No verified rank for this sample and scale.",
+    "prs.catalog.results": "PGS Catalog · matching scores",
+    "prs.catalog.changes": "Review these differences before updating. The installed snapshot is unchanged.",
+    "prs.catalog.history": "Saved exploratory runs",
+    "prs.catalog.history_error": "Could not read or save the local history.",
+    "prs.catalog.invalid": "Check the request or the staged catalogue files and checksums.",
+    "prs.catalog.rollback": "The proposed catalogue predates the installed snapshot.",
+    "prs.catalog.failed": "Calculation interrupted. Check the active profile and input.",
+    "prs.catalog.running": "Calculating locally…",
+    "prs.catalog.stopped": "Stopped",
+    "prs.catalog.busy": "A calculation is already running. Wait for it to finish.",
+    "prs.catalog.select": "Check inputs and scale",
+    "prs.catalog.unsupported": "For reference only. Calculation unsupported.",
+    "prs.catalog.added": "New models",
+    "prs.catalog.removed": "Missing models",
+    "prs.catalog.changed": "Changed descriptions",
+    "prs.catalog.scales": "Changed reference records",
+    "prs.catalog.bam": "Allow reading missing positions from the matching BAM",
+    "prs.catalog.remember": "Save in separate history for this profile",
+    "prs.panel.explore": "PGS lookup",
+    "prs.panel.pending": "Panel models awaiting calculation",
+    "prs.panel.run": "Review panel calculation",
+    "prs.audit.catalog": "Full catalogue ({on}) · models: {n}",
+    "prs.audit.browse": "Browse all models",
+    "prs.audit.open": "Research catalogue · models: {n}",
+    "prs.audit.summary": "Genome audit on {on}. Models checked: {n}. Complete sums: {full}. Partial sums: {part}. No sum: {none}. These are historical calculation outcomes. A personal percentile also requires a verified reference scale.",
+    "prs.audit.row": "Audit on {on} · {state}",
+    "prs.audit.complete_sum": "Complete model sum",
+    "prs.audit.partial_sum": "Partial model sum",
+    "prs.audit.model_header_differs_from_declared": "Model header disagrees with catalogue",
+    "prs.audit.requires_specialized_genotyping": "Specialized genotyping required",
+    "prs.audit.unsupported_interactions": "Model interactions unsupported",
+    "prs.audit.model_rows_differ_from_declared": "Model row count disagrees with catalogue",
+    "prs.audit.no_usable_calls": "No usable calls",
+    "prs.catalog.title": "Check another model",
+    "prs.catalog.more": "History and catalogue updates",
+    "prs.catalog.details": "Model details and sources",
+    "prs.catalog.matches": "Showing {from}–{to} of {total} matches",
+    "prs.catalog.empty": "No matching models. Try another name or a PGS ID.",
+    "prs.panel.unavailable": "Traits without a confirmed result",
+    "prs.catalog.query": "Enter a trait, condition or PGS ID",
+    "prs.catalog.find": "Search",
+    "prs.catalog.next": "Next page",
+    "prs.catalog.review": "Compare staged update",
+    "prs.catalog.stop": "Stop calculation",
+    "prs.catalog.run": "Calculate selected score",
+    "prs.catalog.training": "Training",
+    "prs.catalog.testing": "Evaluation",
+    "prs.catalog.sites": "Variants",
+    "prs.catalog.saved": "Added to separate history.",
+    "prs.catalog.offline": "Prepared just-prs scale · offline",
+    "tool.sch_prs.param.search": "Search the installed PGS snapshot by trait or identifier.",
+    "tool.sch_prs.param.offset": "Zero-based search offset.",
+    "tool.sch_prs.param.explore": "Preview a single exploratory score by PGS identifier.",
+    "tool.sch_prs.param.bam": "Only with separate permission to read missing sites from BAM.",
+    "tool.sch_prs.param.remember": "Opt in to separate local history.",
+    "tool.sch_prs.param.history": "Read this profile's optional run history.",
+    "tool.sch_prs.param.review_catalog": "Preview staged public catalogue changes.",
+    "tool.sch_prs.param.background": "Start a confirmed run in the background.",
+    "tool.sch_prs.param.job": "Poll a job token returned by this session.",
+    "tool.sch_prs.param.stop": "Cancel the specified job.",
+    "prs.compare.limit": "A percentile is a rank within a reference group. It does not give the probability of disease. Models often use European cohorts and can share data. Do not average the ranks. The saved panel and Radar stay unchanged.",
+    "prs.compare.unavailable": "This primary model is unavailable for this profile.",
+    "prs.compare.no_pair": "No matching reviewed alternative is available for this outcome and population.",
+    "prs.compare.sites_required": "Connect a prepared scoring-site VCF with called reference positions before comparing.",
+    "prs.compare.preview": "Confirm to calculate this pair locally with just-prs. Missing public files may be downloaded by model ID. Your genome stays on this computer.",
+    "prs.compare.compared": "Both ranks passed technical checks. Different variants, weights and reference samples can change the ranks.",
+    "prs.compare.incomplete": "Two verified ranks are required for comparison. Check the notes for each model.",
+    "prs.compare.insufficient": "Reading coverage or reference reliability is insufficient.",
+    "prs.compare.failed_model": "Could not verify the model file, outcome or response from just-prs.",
+    "prs.compare.failed": "Check the local scoring input and just-prs installation. Comparison did not finish.",
+    "prs.compare.coverage": "Called {used}/{total} · weight coverage {mass}%",
+    "prs.compare.options": "Reviewed alternatives",
+    "prs.compare.open": "Compare models",
+    "prs.compare.run": "Calculate this pair",
+    "prs.compare.busy": "Checking the selected models…",
+    "prs.compare.primary": "Primary model",
+    "tool.sch_prs.param.compare": "Primary PGS ID from compare_primary. Omit to read the saved report. Preview first.",
+    "tool.sch_prs.param.alternative": "One reviewed ID from the preview options for the same outcome.",
+    "tool.sch_prs.param.confirm": "Use true only with explicit user consent to run this local comparison and fetch public model files."
+})
+
+MESSAGES["prs.change.now"] = "Current"
+
+MESSAGES["prs.change.before"] = "Previously shown"
+
+MESSAGES["prs.change.why"] = "Model selection"
+
+MESSAGES["prs.change.comparison"] = "Comparison"
+MESSAGES["prs.change.rechecked"] = "Scholion rechecked the calculation. The primary model {model} now has a result for this trait. Use it when reading the current report."
+
+MESSAGES["prs.validation.multiplicative_model"] = "This model multiplies population-normalized effects. A percentile from the additive calculation has been withdrawn."
+MESSAGES["prs.product.withdrawn"] = "Percentile withdrawn"
+MESSAGES["prs.validation.tg_effect_direction_conflict"] = "Scholion has withheld the triglyceride percentile. The direction of effects in this score conflicts with its source study."
+MESSAGES["prs.validation.lpa_score_specification_conflict"] = "Scholion has withheld the lipoprotein(a) percentile. One weight differs from the authors’ table and another scoring row lacks a specific effect allele."
+
+MESSAGES["prs.comparison.aaa_two_high"] = "Reference group: {group}. Two models give a high score and the third gives a low score. These models do not give a single estimate of genetic predisposition to abdominal aortic aneurysm."
+MESSAGES["prs.comparison.aaa_opposing"] = "Reference group: {group}. The models give both high and low scores. These models do not give a single estimate of genetic predisposition to abdominal aortic aneurysm."
+MESSAGES["prs.comparison.no_common_rank"] = "Models disagree"
+MESSAGES["prs.comparison.opposite_tails"] = "The same genome falls in opposite tails of the {population} reference group: {low_id} gives {low} and {high_id} gives {high}. A single rank for this trait cannot be established. Each model retains its own estimate."
+MESSAGES["prs.comparison.different_bands"] = "In the {population} group, {low_id} gives {low} and {high_id} gives {high}. The result category depends on which model is used."
+MESSAGES["prs.comparison.distinct_outcomes"] = "{low_id} ({low}) and {high_id} ({high}) describe the outcome differently. Each estimate is reported separately for {population}."
+
+MESSAGES["prs.comparison.separate_outcomes"] = "Different outcomes"
+
+MESSAGES["prs.validation.alcohol_effect_direction_conflict"] = "The direction of the weights in PGS003376 conflicts with published effects on alcohol consumption. Its directional percentile has been withdrawn."
+
+MESSAGES["prs.validation.ldl_effect_direction_conflict"] = "The direction of the weights in PGS000061 conflicts with the published LDL effects of the same alleles. Its directional percentile has been withdrawn."
+
+MESSAGES['prs.blocker.PGS000010'] = 'The source studies disagree on the frequency of C at rs216172 (0.64 and 0.37).'
+
+MESSAGES['prs.blocker.PGS000035'] = 'The study alleles are known. A population scale covering the same scored sites is still missing.'
+
+MESSAGES['prs.blocker.PGS000040'] = 'The Abraham score uses array-coded alleles on hg18. Its table does not identify the genomic strand for seven palindromic sites.'
+
+MESSAGES['prs.blocker.PGS000059'] = 'The score draws on several studies. For two remaining sites, frequencies close to one half cannot identify the effect allele.'
+
+MESSAGES['prs.blocker.PGS000328'] = 'The Reid table includes proxy markers and omits the oriented alleles and assembly needed to resolve five sites.'
+
+MESSAGES['prs.blocker.PGS000809'] = 'Three multiallelic positions lack a confirmed comparison allele and strand in the source.'
+
+MESSAGES['prs.blocker.PGS000859'] = 'Aly and CKDGen report C at rs8096658. The discovery frequency (0.51) cannot distinguish strands. This matters when building the reference distribution even if a personal C/G call has one copy either way.'
+
+MESSAGES['prs.blocker.PGS001270'] = 'Two score terms require HLA-A*02:01 and HLA-DRB5*01:01 typing. The rs3217319 indel also requires an allele-matched call.'
+
+MESSAGES['prs.blocker.PGS001281'] = 'Three indels require explicit allele-matched calls: rs3832324, rs67841474 and rs34217442. A neighbouring single-base call does not determine the insertion or deletion.'
+
+MESSAGES['prs.blocker.PGS001331'] = 'The model includes HLA-DRB1*01:03 and indels. Their contributions require HLA typing and calls matched to the exact allele sequences.'
+
+MESSAGES['prs.blocker.PGS002235'] = 'The Kolin table uses inconsistent coordinate conventions for rs6427194 and rs17490626, so the coded strand is uncertain.'
+
+MESSAGES['prs.blocker.PGS004905'] = 'For five sites the published allele frequency is missing or too close to the frequency of its complement to resolve the strand.'
+
+MESSAGES['prs.blocker.PGS004916'] = 'At rs386000 the frequency favours the opposite allele. Three other frequencies are inconclusive and the available MVP coefficients lack a sign.'
+
+MESSAGES['prs.blocker.PGS004930'] = 'The genomic reference alone cannot resolve 13 palindromic sites. The effect allele matches REF in 459 of 463 rows, so this is not a universal coding rule.'
+
+MESSAGES['prs.blocker.reading'] = 'Matched {matched} of {total} positions ({weight}% of absolute score weight).'
+
+MESSAGES['prs.blocker.scale'] = 'A verified reference distribution for this score and population is unavailable.'
+
+MESSAGES['prs.blocker.threshold'] = 'Both site and weight coverage must reach 90%.'
+
+MESSAGES['prs.blocker.orientation'] = 'The coding of {count} score rows remains ambiguous.'
+
+MESSAGES["prs.blocker.model_unavailable"] = "The scoring file was unavailable for this comparison."
+
+MESSAGES["prs.blocker.trait_mismatch"] = "The scoring file describes a different outcome."
+
+MESSAGES["prs.blocker.calculation_unavailable"] = "The calculation did not complete."
+
+MESSAGES["prs.validation.reference_coverage_invalid"] = "The published reference site count is incompatible with the model. The percentile is withheld pending calibration."
+MESSAGES["prs.blocker.reference_counts"] = "The reference used {matched} positions for a model with {total}. A checked scale with adequate coverage is required."
+
+MESSAGES["prs.validation.catalogue_orientation"] = "The source and allele orientation could not be reconciled. This model is paused pending review."
+MESSAGES["web.prs.unavailable"] = "Calculation unavailable"
+MESSAGES["web.prs.technical"] = "Model checks and calculation details"
+MESSAGES["web.prs.paused"] = "Models under review"
+MESSAGES["web.prs.not_selected"] = "No model selected"
+MESSAGES["web.prs.reads_short"] = "Too few reliable genotype calls to calculate a result"
+
+MESSAGES["prs.panel.male_waist"] = "Waist circumference score based on the model developed in men."
+
+MESSAGES["prs.panel.relative_above"] = "Genetic susceptibility is above the median of the reference group. The percentile shown belongs to the selected model."
+
+MESSAGES["prs.panel.relative_below"] = "The selected disease score is below the median of the reference group."
+
+MESSAGES["prs.panel.insulin_component"] = "Insulin resistance component"

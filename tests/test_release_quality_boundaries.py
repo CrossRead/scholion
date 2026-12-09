@@ -87,6 +87,20 @@ class SmallContentIdentity(unittest.TestCase):
 
 
 class AlleleSpecificReference(_Files):
+    def test_record_without_alt_is_counted_but_does_not_match_a_personal_variant(self):
+        personal = vcf(self.dir / 'me.vcf.gz', 'GRCh38',
+                       [personal_row('17', '43092919', 'G', 'T')])
+        missing_alt = clinvar_row('17', '43092919', 'G', '.', 'BRCA1')
+        clinical = vcf(self.dir / 'cv.vcf.gz', 'GRCh38',
+                       [missing_alt, clinvar_row('17', '43092919', 'G', 'T', 'BRCA1')],
+                       clinvar=True, sample=False)
+        result = acmg_scan.scan(str(personal), str(clinical), str(self.dir))
+        self.assertEqual(('ok', 1, 1), (result['status'], result['found'], result['clinvar_no_alt_records']))
+        meta = json.loads((self.dir / acmg_scan.META_NAME).read_text(encoding='utf-8'))
+        self.assertEqual(1, meta['clinvar_no_alt_records'])
+        vcf(clinical, 'GRCh38', [missing_alt], clinvar=True, sample=False)
+        self.assertEqual('clinvar_empty', acmg_scan.scan(str(personal), str(clinical), str(self.dir))['status'])
+
     def test_explicit_per_allele_classification_matches_only_carried_allele(self):
         for alts, sig, gt, found in [('A,T', 'Benign,Pathogenic', '0/2', 1),
                                     ('A,T', 'Benign,Pathogenic', '0/1', 0),
@@ -216,6 +230,34 @@ class RefreshTransaction(unittest.TestCase):
 
 
 class CacheGenerations(unittest.TestCase):
+    def test_remounted_reference_and_index_are_verified_by_content(self):
+        from scholion import clinvar_reference as reference
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            build = root / 'GRCh38'
+            build.mkdir()
+            vcf = build / 'clinvar.vcf.gz'
+            index = build / 'clinvar.vcf.gz.tbi'
+            pointer = {'assembly': build.name, 'path': vcf.relative_to(root).as_posix()}
+            for path, key, checksum in ((vcf, 'identity', 'sha256'),
+                                        (index, 'index_identity', 'index_sha256')):
+                path.write_bytes(b'original')
+                pointer[key] = reference._file_identity(path)
+                pointer[key]['st_dev'] += 1
+                pointer[checksum] = hashlib.sha256(b'original').hexdigest()
+            (build / 'current.json').write_text(json.dumps(pointer), encoding='utf-8')
+            with mock.patch.object(reference, '_digest', wraps=reference._digest) as digest:
+                for _ in range(2):
+                    self.assertEqual(vcf, reference.cached_reference(root, build.name))
+                self.assertEqual(2, digest.call_count)
+            for path in (vcf, index):
+                with self.subTest(path=path.name):
+                    replacement = build / 'replacement'
+                    replacement.write_bytes(b'modified')
+                    replacement.replace(path)
+                    self.assertIsNone(reference.cached_reference(root, build.name))
+                    path.write_bytes(b'original')
+
     def test_builds_are_separate_and_failed_promotion_restores_pointers(self):
         from scholion import clinvar_reference as reference
         with tempfile.TemporaryDirectory() as directory:
@@ -268,7 +310,7 @@ class CacheGenerations(unittest.TestCase):
             row = clinvar_row('17', '43092919', 'G', 'A,T', 'BRCA1')
             row[7] += ';CLNALLE=2'
             vcf(path, 'GRCh38', [row], clinvar=True, sample=False)
-            index, _ = acmg_scan._index(str(path), {'BRCA1': {}})
+            index, _, _ = acmg_scan._index(str(path), {'BRCA1': {}})
             self.assertEqual([('17', '43092919', 'G', 'T')], list(index))
 
 

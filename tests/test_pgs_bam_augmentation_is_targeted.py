@@ -38,7 +38,8 @@ class TargetedBAM(unittest.TestCase):
                 '##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Depth">\n'
                 '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSYNTHETIC\n'
                 '1\t1\t.\tA\tG\t50\tPASS\t.\tGT:DP\t0/1:30\n'
-                '1\t2\t.\tA\tG\t.\tPASS\t.\tGT:DP\t./.:0\n', encoding='utf-8')
+                '1\t2\t.\tA\tG\t.\tPASS\t.\tGT:DP\t./.:0\n'
+                '1\t90\t.\tA\tG\t50\tPASS\t.\tGT:DP\t0/1:30\n', encoding='utf-8')
             beds = []
             def run(commands):
                 for argv in commands:
@@ -48,8 +49,8 @@ class TargetedBAM(unittest.TestCase):
             with mock.patch('scholion.gene_region.bam_path', return_value=bam), \
                  mock.patch('scholion.gene_region.reference_path', return_value=reference), \
                  mock.patch.dict(sites._CHR1, {100: 'GRCh38'}):
-                output, preparation = prs_recompute._augment(vcf, {('1', 2)}, 'GRCh38', None, None, run=run)
-            self.assertEqual(['1\t1\t2\n'], beds)
+                output, preparation = prs_recompute._augment(vcf, {('1', 2), ('1', 90)}, 'GRCh38', None, None, run=run)
+            self.assertEqual(['1\t1\t2\n1\t89\t90\n'], beds)
             self.assertEqual('targeted_bam', preparation)
             self.assertTrue(Path(str(output) + '.tbi').is_file())
             source = ScoringVCF(output)
@@ -57,6 +58,7 @@ class TargetedBAM(unittest.TestCase):
                 self.assertEqual(1, dosage('G', 'A', source.get('1', '1'))[0])
                 self.assertEqual(0, dosage('G', 'A', source.get('1', '2'))[0])
                 self.assertIsNone(dosage('G', 'A', source.get('1', '3'))[0])
+                self.assertEqual(1, dosage('G', 'A', source.get('1', '90'))[0])
             finally:
                 source.close()
 

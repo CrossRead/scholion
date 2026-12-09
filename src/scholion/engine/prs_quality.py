@@ -103,11 +103,9 @@ def annotate_measurement(traits: List[Dict[str, Any]]) -> None:
 def _annotate_prs_calibration(tr):
     """Explain the source of a checked percentile or the reason it was withheld."""
     reasons = tr["calibration"]["reasons"]
-    if reasons:
-        tr["calibration_note"] = _t("prs.validation.calibration_only" if tr["build_validation"]["valid"]
-                                    and not {"scoring_unverified", "allele_orientation_unresolved"}.intersection(reasons)
-                                    else "prs.validation.withdrawn") + " " + " ".join(
-            _t("prs.validation." + reason) for reason in reasons)
+    if reasons or (not tr.get("reliable") and tr.get("pgs_id")):
+        from ..pgs_validation import refusal_note
+        tr["calibration_note"] = refusal_note(tr)
     if tr.get("orientation_note"):
         decisions = tr["scoring_validation"]["allele_orientation"].get("decisions") or {}
         for kind in ("model_pair_unresolved", "observed_site_unresolved", "conflicting_reviews"):

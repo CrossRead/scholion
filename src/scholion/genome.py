@@ -3216,6 +3216,8 @@ def acmg_sf_findings() -> Dict[str, Any]:
         hit["finding_trace"].update(policy="acmg-reportability-v1", result=hit.get("reportable"),
                                     rule=witnesses[gene], reference_version=meta.get("version"))
     return {"status": "ok", "version": meta.get("version"), "published": meta.get("published"),
+            "clinvar_scope_note": (_t("acmg.no_alt_records", count=prov["clinvar_no_alt_records"])
+                                   if prov and prov.get("clinvar_no_alt_records") else None),
             "personal_context_counts": personal_counts,
             # What the table says about itself: which builds it was matched in
             # and when. None for a table written before the sidecar existed —

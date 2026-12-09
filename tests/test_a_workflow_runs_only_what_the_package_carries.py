@@ -119,6 +119,21 @@ class TestTheRunnerCountsTypeErrorsBeforeAPublication(unittest.TestCase):
         self.assertIn('"${CI:-}" = "true"', self.step)
 
 
+class TestTheReleaseWheelIsCheckedOnAppleSilicon(unittest.TestCase):
+    def test_pypi_upload_requires_the_native_wheel_check(self):
+        flow = support.ROOT / ".github" / "workflows" / "publish.yml"
+        if not flow.is_file():
+            self.skipTest("this build carries no publishing workflow")
+        text = flow.read_text(encoding="utf-8")
+        check, publish = text.split("\n  publish:\n", 1)
+        _, apple = check.split("\n  apple-silicon:\n", 1)
+        self.assertIn("needs: build", apple)
+        self.assertIn("uses: actions/download-artifact@", apple)
+        self.assertIn("name: dist", apple)
+        self.assertIn("check_apple_silicon_release.py --wheel", apple)
+        self.assertRegex(publish, r"(?m)^    needs: \[[^\n]*\bapple-silicon\b[^\n]*\]$")
+
+
 class TestTheRunnerLintsBeforeAPublication(unittest.TestCase):
     """The same arrangement for the linter: what the public job will check is
     checked here first, with the version and the command the workflow names."""

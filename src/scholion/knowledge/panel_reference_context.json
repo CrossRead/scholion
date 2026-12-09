@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "updated": "2026-11-04",
+    "updated": "2026-12-10",
     "purpose": "Reference gene biology and variant context, separate from personalised conclusions. Gene function does not establish an allele effect. Evidence levels remain those of the curated position; this file grants no analytical permission.",
     "sources": [
       "NCBI Gene / RefSeq gene summaries, retrieved 2026-10-06; bilingual functional paraphrases",
@@ -242,6 +242,20 @@
       "description": {
         "en": "This gene encodes a member of the alkaline phosphatase family of proteins. There are at least four distinct but related alkaline phosphatases: intestinal, placental, placental-like, and liver/bone/kidney (tissue non-specific). The first three are located together on chromosome 2, while the tissue non-specific form is located on chromosome 1.",
         "ru": "Тканенеспецифическая щелочная фосфатаза участвует в процессах минерализации."
+      }
+    },
+    "ANGPTL4": {
+      "source": "https://www.ncbi.nlm.nih.gov/gene/51129",
+      "additional_sources": [
+        "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:16039",
+        "https://www.uniprot.org/uniprotkb/Q9BY76/entry",
+        "https://pubmed.ncbi.nlm.nih.gov/30591589/"
+      ],
+      "checked_on": "2026-12-09",
+      "scope": "gene_function",
+      "description": {
+        "en": "ANGPTL4 helps regulate circulating triglycerides by inhibiting lipoprotein lipase (LPL), the enzyme that breaks them down.",
+        "ru": "ANGPTL4 регулирует уровень триглицеридов в крови, тормозя липопротеинлипазу (LPL) — фермент, который их расщепляет."
       }
     },
     "AOC1": {
@@ -1656,6 +1670,15 @@
         "ru": "FOXO3 — транскрипционный фактор, участвующий в клеточном ответе на стресс."
       },
       "source": "PMID:29733381; DOI:10.1093/nar/gky331"
+    },
+    "LPL": {
+      "source": "https://www.ncbi.nlm.nih.gov/gene/4023",
+      "checked_on": "2026-12-10",
+      "scope": "gene_function",
+      "description": {
+        "en": "Lipoprotein lipase breaks down triglycerides carried in the blood so tissues can take up the released fatty acids.",
+        "ru": "Липопротеинлипаза расщепляет триглицериды, переносимые кровью, чтобы ткани могли использовать высвобождающиеся жирные кислоты."
+      }
     }
   },
   "patient_gene_roles": {
@@ -5355,6 +5378,22 @@
         "en": "The initial association with severe obesity was not reproduced in the replication study. These data do not establish individual GABA levels or behavioural traits.",
         "ru": "Первоначальная связь с тяжёлым ожирением не подтвердилась при независимой проверке. По этим данным нельзя определить личный уровень ГАМК или особенности поведения."
       }
+    },
+    "rs268": {
+      "gene": "LPL",
+      "description": {
+        "en": "Lipoprotein lipase breaks down triglycerides in circulating lipoproteins. This missense variant changes asparagine to serine at position 318.",
+        "ru": "Липопротеинлипаза расщепляет триглицериды в циркулирующих липопротеинах. Этот вариант меняет аспарагин на серин в позиции 318."
+      },
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9136713/; https://academic.oup.com/eurheartj/article/41/24/2288/5817922"
+    },
+    "rs116843064": {
+      "gene": "ANGPTL4",
+      "description": {
+        "en": "ANGPTL4 inhibits lipoprotein lipase, which breaks down triglycerides in circulating lipoproteins. The E40K variant reduces that inhibition.",
+        "ru": "ANGPTL4 тормозит липопротеинлипазу, которая расщепляет триглицериды в циркулирующих липопротеинах. Вариант E40K ослабляет это торможение."
+      },
+      "source": "https://doi.org/10.1056/NEJMoa1510926; https://doi.org/10.1056/NEJMoa1507652"
     }
   }
 }

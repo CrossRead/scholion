@@ -35,7 +35,7 @@
       "ru": "Ни один список ещё не написан. Пустой файл — намеренный, а не заглушка под заполнение из общих знаний: пока врач не напишет строку, честный ответ — что в этой сборке нет курируемой панели для системы; там, где база собрала моногенную половину (см. gencc_gene_disease.json), эта половина печатается с версией, а курируемый слой назван отсутствующим. Черновик панели щитовидной железы в этой схеме существует вне репозитория и ждёт подписи врача; её собственные генотипы ни в одном файле проекта нет."
     },
     "source_tier": "curated_reference",
-    "updated": "2026-10-27",
+    "updated": "2026-12-09",
     "unreadable": "`systems.<key>.unreadable` names a gene or an allele of this system that short-read sequencing cannot read — a gene beside its pseudogene (CYP21A2), a repeat (the AR CAG repeat, UGT1A1*28) — with the reason and a source. The engine prints such a gene as «requires a separate method» and never as read or as clear (owner's decision of 13.09.2026, task 179).",
     "signature": "review records a human comparison of the current sentence with its source, by role and date. Rows without that review carry note_on_review and are shown as open. Revising a sentence removes its former review; the source and evidence level do not imply human endorsement. Personal clinician notes remain in the private profile.",
     "evidence": "`evidence {level, basis, source, assigned, by_rule | judged}` is the judgement of the source a row names, with the letter of the legend in evidence_levels.json (task 199). A conclusion is printed only at A and B. On 17.09.2026 every row got its letter: 32 where the row's own fields decide it (`by_rule`: a CPIC guideline row, a monogenic row GenCC rates Definitive or Strong), 60 by a judgement of the strength of the evidence for the link the row states (`judged` says what it rests on), on the owner's instruction. The letter grades the link, not the sentence: a row whose kind of link concludes nothing still prints no conclusion at A or B.",
@@ -174,6 +174,86 @@
             "ru": "ABCG2 выводит субстраты и влияет на всасывание и распределение розувастатина."
           },
           "note_on_review": "Source-based revision; human review of this wording is open."
+        },
+        {
+          "rsid": "rs268",
+          "gene": "LPL",
+          "hgvs": "NC_000008.11:g.19956018A>G",
+          "protein": "p.Asn318Ser",
+          "transcript": "NM_000237.3",
+          "risk_allele": "G",
+          "mode": "common_variant",
+          "kind": "mechanism",
+          "text": {
+            "het": {
+              "en": "One copy of G. In the studied populations the G allele was associated with higher triglycerides than A.",
+              "ru": "Одна копия G. В изученных популяциях аллель G был связан с более высокими триглицеридами по сравнению с A."
+            },
+            "hom": {
+              "en": "Two copies of G. In the studied populations the G allele was associated with higher triglycerides than A.",
+              "ru": "Две копии G. В изученных популяциях аллель G был связан с более высокими триглицеридами по сравнению с A."
+            }
+          },
+          "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9136713/; https://academic.oup.com/eurheartj/article/41/24/2288/5817922",
+          "submitter": "longevity_2026_12_09",
+          "curated_on": "2026-12-09",
+          "note_on_review": "Population associations checked against the sources. Clinical review is open.",
+          "effect_size": {
+            "en": "Helgadottir et al., Table 1: the G allele was associated with 12% higher triglycerides (95% CI 8.7–15.4%) in the study cohorts.",
+            "ru": "Helgadottir и соавторы, таблица 1: в изученных когортах аллель G связан с более высокими триглицеридами на 12% (95% ДИ 8,7–15,4%)."
+          },
+          "study": "Copenhagen General Population Study; Helgadottir et al.",
+          "evidence": {
+            "level": "B",
+            "basis": "replicated_population_association",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9136713/; https://academic.oup.com/eurheartj/article/41/24/2288/5817922",
+            "assigned": "2026-12-09",
+            "judged": "Directional triglyceride association in independent population studies."
+          },
+          "mechanism": {
+            "en": "Lipoprotein lipase breaks down triglycerides in circulating lipoproteins. This missense variant changes asparagine to serine at position 318.",
+            "ru": "Липопротеинлипаза расщепляет триглицериды в циркулирующих липопротеинах. Этот вариант меняет аспарагин на серин в позиции 318."
+          }
+        },
+        {
+          "rsid": "rs116843064",
+          "gene": "ANGPTL4",
+          "hgvs": "NC_000019.10:g.8364439G>A",
+          "protein": "p.Glu40Lys",
+          "transcript": "NM_139314.3",
+          "risk_allele": "A",
+          "mode": "common_variant",
+          "kind": "mechanism",
+          "text": {
+            "het": {
+              "en": "Your reading contains one A copy. In the studied populations this allele was associated with lower triglycerides than G. Your measurements show your actual triglyceride levels.",
+              "ru": "В вашем чтении одна копия A. В изученных популяциях этот аллель был связан с более низкими триглицеридами по сравнению с G. Ваш уровень триглицеридов показывают анализы."
+            },
+            "hom": {
+              "en": "Your reading contains two A copies. The studies associate A with lower triglycerides than G. The group effect is not doubled for a personal estimate.",
+              "ru": "В вашем чтении две копии A. В исследованиях A связан с более низкими триглицеридами по сравнению с G. Групповую оценку эффекта нельзя удваивать для индивидуального расчёта."
+            }
+          },
+          "source": "https://doi.org/10.1056/NEJMoa1510926; https://doi.org/10.1056/NEJMoa1507652",
+          "submitter": "longevity_2026_12_09",
+          "curated_on": "2026-12-09",
+          "note_on_review": "Population associations checked against the sources. Clinical review is open.",
+          "effect_size": {
+            "en": "In the angiographic cohorts, coronary disease OR per A allele was 0.81 (95% CI 0.70–0.92). The studies also report lower triglycerides.",
+            "ru": "В когортах с ангиографией отношение шансов ИБС на аллель A составило 0,81 (95% ДИ 0,70–0,92). В исследованиях также отмечены более низкие триглицериды."
+          },
+          "study": "Dewey et al. and Stitziel et al., NEJM 2016",
+          "evidence": {
+            "level": "B",
+            "basis": "replicated_population_association",
+            "source": "https://doi.org/10.1056/NEJMoa1510926; https://doi.org/10.1056/NEJMoa1507652",
+            "assigned": "2026-12-09",
+            "judged": "Consistent allele-specific triglyceride and coronary disease associations in human cohorts."
+          },
+          "mechanism": {
+            "en": "ANGPTL4 inhibits lipoprotein lipase, which breaks down triglycerides in circulating lipoproteins. The E40K variant reduces that inhibition.",
+            "ru": "ANGPTL4 тормозит липопротеинлипазу, которая расщепляет триглицериды в циркулирующих липопротеинах. Вариант E40K ослабляет это торможение."
+          }
         },
         {
           "rsid": "rs11591147",

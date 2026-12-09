@@ -184,6 +184,7 @@ def _index(clinvar_vcf: str, genes: Dict[str, Any]):
     """ClinVar P/LP variants in the listed genes → {(chrom,pos,ref,alt): record}."""
     idx: Dict[tuple, Dict[str, str]] = {}
     scanned = 0
+    no_alt_records = 0
     numbers = {}
     with gzip.open(clinvar_vcf, "rt", encoding="utf-8", errors="replace") as fh:
         for line in fh:
@@ -202,6 +203,12 @@ def _index(clinvar_vcf: str, genes: Dict[str, Any]):
             info = f[7]
             hit = {p.split(":")[0] for p in re.split(r"[|,]", _info(info, "GENEINFO")) if p} & genes.keys()
             if not hit:
+                continue
+            # A lone dot is a valid VCF record without an alternate allele.
+            # This screen matches explicit ALT alleles in both files.
+            if f[4] == ".":
+                if _is_plp(_info(info, "CLNSIG")):
+                    no_alt_records += 1
                 continue
             alts = f[4].split(",")
             fields = {key: _info(info, key) for key in ("CLNSIG", "CLNREVSTAT", "CLNDN", "RS", "GENEINFO")}
@@ -235,7 +242,7 @@ def _index(clinvar_vcf: str, genes: Dict[str, Any]):
                     "genes": sorted(allele_genes), "clnsig": values["CLNSIG"],
                     "review": values["CLNREVSTAT"], "clndn": values["CLNDN"],
                     "rsid": ("rs" + values["RS"]) if values["RS"] else ""}
-    return idx, scanned
+    return idx, scanned, no_alt_records
 
 
 def _variant_key(chrom: str, pos: str, ref: str, alt: str) -> tuple:
@@ -539,12 +546,13 @@ def scan(personal_vcf: Optional[str] = None, clinvar_vcf: Optional[str] = None,
     from .acmg_identity import catalogue_digest as _catalogue_digest
     catalogue_before = _catalogue_digest()
     try:
-        idx, cv_scanned = _index(clinvar_vcf, genes)
+        idx, cv_scanned, no_alt_records = _index(clinvar_vcf, genes)
     except ValueError:
         return {"status": "clinvar_allele_ambiguous",
                 "message": _t("acmg_scan.clinvar_allele_ambiguous")}
     if not idx:
         return {"status": "clinvar_empty", "clinvar_scanned": cv_scanned,
+                "clinvar_no_alt_records": no_alt_records,
                 "message": _t("acmg_scan.clinvar_empty")}
 
     rows: List[Dict[str, Any]] = []
@@ -645,6 +653,7 @@ def scan(personal_vcf: Optional[str] = None, clinvar_vcf: Optional[str] = None,
         "scanned": datetime.now().astimezone().isoformat(timespec="seconds"),
         "personal_records": scanned,
         "clinvar_records": cv_scanned,
+        "clinvar_no_alt_records": no_alt_records,
         "found": len(rows),
         "no_calls": no_calls,
         "filtered": filtered,
@@ -665,6 +674,8 @@ def scan(personal_vcf: Optional[str] = None, clinvar_vcf: Optional[str] = None,
         raise
 
     message = _t("acmg_scan.done", found=len(rows), yes=yes, path=str(out))
+    if no_alt_records:
+        message += " " + _t("acmg.no_alt_records", count=no_alt_records)
     if no_calls:
         message += " " + _plural(no_calls, "acmg_scan.no_calls")
     if filtered:
@@ -674,6 +685,7 @@ def scan(personal_vcf: Optional[str] = None, clinvar_vcf: Optional[str] = None,
             "version": (cat.get("_meta") or {}).get("version"),
             "genes": len(genes), "clinvar_variants": len(idx),
             "clinvar_scanned": cv_scanned, "scanned": scanned,
+            "clinvar_no_alt_records": no_alt_records,
             "found": len(rows), "to_discuss": yes,
             "carrier_only": len(rows) - yes - filtered,
             "no_calls": no_calls, "filtered": filtered,

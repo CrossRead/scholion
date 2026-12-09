@@ -71,6 +71,7 @@ PARITY: Dict[str, str] = {
     "GET /api/systems": "system",
     "GET /api/system": "system",
     "GET /api/prs": "prs",
+    "POST /api/prs/compare": "prs",
     "GET /api/longevity": "longevity",
     "GET /api/lipid-genetics": "lipid-genetics",
     # Where each domain of the profile comes from: the same block the

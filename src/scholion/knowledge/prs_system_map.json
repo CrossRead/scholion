@@ -30,7 +30,14 @@
       "myopia": "no radar domain for the eyes",
       "glaucoma": "no radar domain for the eyes",
       "age-related hearing impairment": "no radar domain for hearing",
-      "longevity": "a lifespan endpoint, not an individual body system or a clinical prognosis"
+      "all-cause mortality (male)": "Research-only composite outcome spanning multiple systems.",
+      "all-cause mortality (female)": "Research-only composite outcome spanning multiple systems.",
+      "longevity": "a lifespan endpoint, not an individual body system or a clinical prognosis",
+      "colorectal carcinoma": "No matching radar domain for gut endpoints.",
+      "female breast carcinoma": "No matching radar domain for breast endpoints.",
+      "haemoglobin concentration": "No matching radar domain for blood endpoints.",
+      "haematocrit measurement": "No matching radar domain for blood endpoints.",
+      "forced vital capacity measurement": "No matching radar domain for lung endpoints."
     },
     "schema": "systems: { <radar domain key>: { traits: [trait names — keys of prs_models.json], why_empty?: {en, ru} } } — a system with no pinned model bearing on it lists no traits and says why; a trait appears under one system at most; every pinned trait that appears under no system is named in _meta.why_partial with the reason. `fitness` is absent on purpose: it has no genetic half (radar_domains.json), so nothing may be placed on it.",
     "source_tier": "curated_reference",
@@ -44,7 +51,9 @@
         "total cholesterol",
         "triglyceride measurement",
         "lipoprotein A",
-        "lipoprotein(a) measurement"
+        "lipoprotein(a) measurement",
+        "apolipoprotein B measurement",
+        "HDL cholesterol measurement"
       ]
     },
     "cardio": {
@@ -58,7 +67,10 @@
         "hypertension",
         "systolic blood pressure",
         "ischemic stroke",
-        "venous thromboembolism"
+        "venous thromboembolism",
+        "automated diastolic blood pressure",
+        "corrected QT interval",
+        "mean carotid intima media thickness"
       ]
     },
     "glucose": {
@@ -83,14 +95,17 @@
         "systemic lupus erythematosus",
         "multiple sclerosis",
         "atopic dermatitis",
-        "asthma"
+        "asthma",
+        "rheumatoid arthritis overall",
+        "C-reactive protein measurement"
       ]
     },
     "thyroid": {
       "traits": [
         "hypothyroidism",
         "Graves disease",
-        "thyroid cancer"
+        "thyroid cancer",
+        "hypothyroidism diagnosis"
       ]
     },
     "adrenals": {
@@ -103,7 +118,8 @@
     "gonads": {
       "traits": [
         "testicular germ cell cancer",
-        "prostate cancer"
+        "prostate cancer",
+        "prostate carcinoma diagnosis"
       ]
     },
     "growth": {
@@ -121,7 +137,8 @@
     "liver": {
       "traits": [
         "non-alcoholic fatty liver disease",
-        "gallstones"
+        "gallstones",
+        "gamma glutamyltransferase measurement"
       ]
     },
     "micronutrients": {
@@ -136,7 +153,10 @@
         "chronic kidney disease",
         "gout",
         "urate measurement",
-        "renal cell carcinoma"
+        "renal cell carcinoma",
+        "urinary calculus",
+        "serum creatinine measurement",
+        "cystatin C measurement"
       ]
     }
   }

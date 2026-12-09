@@ -85,6 +85,8 @@ class TestHostList(unittest.TestCase):
     """
 
     EXPECTED = {
+        "zenodo.org",                  # Frozen public reference archive.
+        "1000genomes.s3.amazonaws.com",  # Public reference cohort labels.
         "api.ncbi.nlm.nih.gov",        # Exact public Gene and RefSNP records.
         "eutils.ncbi.nlm.nih.gov",     # Exact public ClinVar and RefSeq records.
         "rest.uniprot.org",           # Reviewed reference annotations, no patient input.

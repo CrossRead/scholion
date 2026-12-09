@@ -41,6 +41,18 @@ class PalindromicOrientation(unittest.TestCase):
                 'allele_orientation':{'status':'verified_forward','scope':'all_scoring_alleles',
                                       'checked_on':'2026-11-15','source':'Synthetic source review'}}
 
+    def test_product_model_rejects_an_additive_percentile_in_new_and_saved_results(self):
+        for fields in ({"pgs_id": "PGS000159"}, {"pgs_id": "PGS999999",
+                        "model_weight_type": "Odds Ratio over expected risk"}):
+            row = calibrated(dict(fields, percentile=41.4))
+            checked = validate(row)
+            self.assertFalse(checked["reliable"])
+            self.assertIsNone(checked["percentile"])
+            self.assertEqual(["multiplicative_model"], checked["calibration"]["reasons"])
+            retain_saved_value(checked)
+            self.assertFalse(checked["saved_result"]["recalculation_required"])
+            self.assertTrue(recalculation_status([row])["source_review_required"])
+
     def test_unknown_orientation_refuses_both_homozygotes_for_both_pairs(self):
         for ref,alt in [('A','T'),('C','G')]:
             for gt in ('0/0','1/1'):
@@ -100,6 +112,20 @@ class PalindromicOrientation(unittest.TestCase):
         retain_saved_value(result)
         self.assertEqual(result['saved_result']['value'],95.0)
         self.assertFalse(result['saved_result']['recalculation_required'])
+
+    def test_source_update_rechecks_primary_behind_a_valid_alternative(self):
+        primary = calibrated({'pgs_id': 'PGS999999', 'percentile': 95.0})
+        primary['scoring_validation']['checked'] = False
+        orientation = primary['scoring_validation']['allele_orientation']
+        orientation['unresolved_rows'] = 1
+        alternate = calibrated({'pgs_id': 'PGS999998', 'term': 'synthetic', 'percentile': 95.0})
+        alternate['scoring_validation']['allele_orientation']['pgs_id'] = alternate['pgs_id']
+        alternate.update(primary_model=primary, model_selection='reviewed_alternative')
+        current = recalculation_status([alternate])
+        self.assertTrue(current['source_review_required'])
+        self.assertFalse(current['required'])
+        orientation['review_signature'] = 'outdated'
+        self.assertEqual(['synthetic'], recalculation_status([alternate])['affected_terms'])
 
     def test_malformed_witness_cannot_hide_the_need_to_recheck_a_saved_score(self):
         witnesses = ['invalid', ['invalid'],

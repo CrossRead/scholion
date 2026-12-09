@@ -53,7 +53,11 @@ class ModelApplicability(unittest.TestCase):
         alternatives = {entry["pgs_id"] for row in pinned.values() for entry in row.get("alternatives", [])}
         self.assertEqual({row["pgs_id"] for row in pinned.values()} | alternatives, set(evidence))
         for model in alternatives:
-            self.assertEqual("evaluation_reported", describe(model, evidence[model], "EUR")["status"])
+            if model in {"PGS018480", "PGS005161"}:
+                self.assertEqual("no_matching_evaluation", describe(model, evidence[model], "EUR")["status"])
+                self.assertEqual("evaluation_reported", describe(model, evidence[model], "EAS")["status"])
+            else:
+                self.assertEqual("evaluation_reported", describe(model, evidence[model], "EUR")["status"])
         for model, record in evidence.items():
             with self.subTest(model=model):
                 self.assertEqual(f"https://www.pgscatalog.org/rest/score/{model}", record["source"])
@@ -83,7 +87,7 @@ class ModelApplicability(unittest.TestCase):
                 self.assertEqual(population, row["model_applicability"]["profile_group"])
 
     def test_model_evidence_uses_current_profile_group_and_preserves_stored_results(self):
-        valid = calibrated({"term": "coronary artery disease", "pgs_id": "PGS000010",
+        valid = calibrated({"term": "coronary artery disease", "pgs_id": "PGS000200",
                             "percentile": 90})
         legacy = {"term": "chronic lymphocytic leukemia", "pgs_id": "PGS000646",
                   "percentile": 99.9, "reliable": True}
@@ -97,13 +101,13 @@ class ModelApplicability(unittest.TestCase):
                 with mock.patch.object(i18n._state, "current", language, create=True):
                     report = engine.prs_findings()
                     rows = {r["pgs_id"]: r for c in report["categories"] for r in c["traits"]}
-                    self.assertEqual(90, rows["PGS000010"]["percentile"])
+                    self.assertEqual(90, rows["PGS000200"]["percentile"])
                     self.assertIsNone(rows["PGS000646"]["percentile"])
                     self.assertEqual(99.9, rows["PGS000646"]["saved_result"]["value"])
                     for row in rows.values():
                         self.assertEqual("unknown_population", row["model_applicability"]["status"])
                         self.assertIn(row["model_applicability"]["label"], fmt.prs_report(report))
-                    self.assertIn("https://www.pgscatalog.org/rest/performance/PPM001331", fmt.prs_report(report))
+                    self.assertIn("https://www.pgscatalog.org/rest/performance/PPM000584", fmt.prs_report(report))
         self.assertEqual(original, profile)
 
     def test_unrecognized_model_ids_do_not_acquire_population_evidence(self):

@@ -310,7 +310,7 @@ def _cache_root() -> Path:
     return Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "just-prs"
 
 
-def _model_build(pgs_id: str, build: str) -> dict:
+def _model_build(pgs_id: str, build: str, *, require_identity: bool = False) -> dict:
     """Read public header metadata only; model weights never enter the profile."""
     import gzip
     if not re.fullmatch(r"PGS\d+", str(pgs_id)) or build not in ("GRCh37", "GRCh38"):
@@ -327,7 +327,10 @@ def _model_build(pgs_id: str, build: str) -> dict:
                     header[key] = value
     except (OSError, EOFError, UnicodeError):
         return {}
+    if require_identity and (header.get("pgs_id") != pgs_id or header.get("HmPOS_build") != build):
+        raise ValueError("Unverified scoring file identity or assembly")
     return {"model_original_build": header.get("genome_build"),
+            "model_weight_type": header.get("weight_type"),
             "model_harmonized_build": header.get("HmPOS_build"),
             "model_format_version": header.get("format_version"),
             "model_trait_id": header.get("trait_efo")}
@@ -348,6 +351,12 @@ def _score_row(m, row: dict, source: ScoringVCF, build: str, population: str) ->
     got.update(_model_build(pid, build))
     got.setdefault("genome_build", build)
     got.setdefault("detected_genome_build", build)
+    got.pop("matched_research", None)
+    if pid == "PGS000319":
+        from .pgs_matched_rank import compute
+        receipt = compute(got, population, model, _cache_root())
+        if receipt:
+            got["matched_research"] = receipt
     calibration = calibration_for(got, population)
     if calibration is None:
         try:
@@ -368,18 +377,18 @@ def _pinned_models() -> dict:
     return _read_knowledge("prs_models.json").get("models") or {}
 
 
-def alternative_models(pin: dict, population: str) -> dict[str, str]:
+def alternative_models(pin: dict, population: str, *, replacements_only: bool = False) -> dict[str, str]:
     """Reviewed model IDs and exact catalogue trait IDs for this population."""
     return {entry["pgs_id"]: entry["trait_id"] for entry in pin.get("alternatives", [])
-            if population in entry["populations"]}
+            if population in entry["populations"] and not (replacements_only and entry.get("comparison_only"))}
 
 
-def _score_alternatives(m, row, source, build, population, alternatives, available, previous):
+def _score_alternatives(m, row, source, build, population, pin, available, previous):
     """Retain the pin when its percentile is usable, otherwise try reviewed models."""
     primary = row["chosen"]
     results = [primary]
     attempted = {}
-    for pid, trait_id in alternatives.items():
+    for pid, trait_id in alternative_models(pin, population).items():
         if pid not in available:
             attempted[pid] = ["model_unavailable"]
             continue
@@ -394,13 +403,17 @@ def _score_alternatives(m, row, source, build, population, alternatives, availab
             attempted[pid] = ["calculation_unavailable"]
             continue
         results.append(result)
-        attempted[pid] = list(result["calibration"]["reasons"])
+        reasons = list(result["calibration"]["reasons"])
+        if not reasons and not result["reliable"] and not result["reading"]["sufficient"]:
+            reasons.append("insufficient_reading")
+        attempted[pid] = reasons
     row["models"] = _models_summary({"rows": results, "n_failed": len(attempted) + 1 - len(results)},
-                                    len(alternatives) + 1)
+                                    len(attempted) + 1)
     row["result"] = {"rows": results}
     row["alternative_attempts"] = attempted
     if not primary["reliable"]:
-        verified = {r["pgs_id"]: r for r in results[1:] if r["reliable"]}
+        replacements = alternative_models(pin, population, replacements_only=True)
+        verified = {r["pgs_id"]: r for r in results[1:] if r["reliable"] and r["pgs_id"] in replacements}
         alternative = verified.get(previous) or next(iter(verified.values()), None)
         if alternative is not None:
             row.update(chosen=alternative, selection="reviewed_alternative", primary_model=primary)
@@ -618,10 +631,15 @@ def _models_summary(rep: dict, requested: int, *, same_trait: bool = True) -> di
             "pgs_ids": [r.get("pgs_id") for r in rows if r.get("pgs_id")],
             "percentiles": [round(p, 1) for p in pct],
             "spread_pp": round(max(pct) - min(pct), 1) if len(pct) >= 2 else None}
-    if same_trait and pct and min(pct) < 50 < max(pct):
+    if same_trait:
+        from .pgs_results import KEEP
+        refused = [r for r in rows if r.get("pgs_id") and r not in checked]
+        if refused:
+            summary["refused_rows"] = [{k: r[k] for k in ("pgs_id", *KEEP) if k in r}
+                                       for r in refused]
+    if same_trait and len(checked) >= 2:
         # The legacy parallel arrays have different lengths for rejected models.
         # Keep each percentile attached to its own ID and validation evidence.
-        from .pgs_results import KEEP
         summary["comparison_rows"] = [{k: r[k] for k in ("pgs_id", *KEEP) if k in r}
                                       for r in checked if r.get("pgs_id")]
     return summary
@@ -744,7 +762,7 @@ def report(vcf_path: str, traits=None, superpopulation=None,
                         alternatives = alternative_models(pin, superpopulation)
                         if alternatives:
                             _score_alternatives(m, row, source, build, superpopulation,
-                                                alternatives, available_alternatives,
+                                                pin, available_alternatives,
                                                 (previous_models or {}).get(t["term"]))
                     out.append(row)
                     continue

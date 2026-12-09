@@ -156,14 +156,14 @@ class StoredResults(unittest.TestCase):
         rows = [{"term": term, "label": term, "pgs_id": "PGS000001", "percentile": 100,
                  "match_rate": 1.0, "weight_mass_coverage": 1.0, "reliable": True}
                 for term in ("chronic lymphocytic leukemia", "systemic lupus erythematosus", "hypothyroidism")]
-        rows.append(calibrated({"term": "coronary artery disease", "label": "CAD", "pgs_id": prs._pinned_models()["coronary artery disease"]["pgs_id"], "percentile": 97.0}))
+        rows.append(calibrated({"term": "type 2 diabetes", "label": "Type 2 diabetes", "pgs_id": prs._pinned_models()["type 2 diabetes"]["pgs_id"], "percentile": 97.0}))
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp); (path / "prs_results.json").write_text(json.dumps({"traits": rows}), encoding="utf-8")
             restore = support.pin_profile(path)
             try:
                 core.reset_cache()
                 got = engine.prs_findings()
-                self.assertEqual(["coronary artery disease"], [r["term"] for r in got["high"]])
+                self.assertEqual(["type 2 diabetes"], [r["term"] for r in got["high"]])
                 text = fmt.prs_report(got)
                 self.assertNotIn("P100", text)
                 self.assertIn("Percentile withheld", text)

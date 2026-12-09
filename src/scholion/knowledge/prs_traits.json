@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "updated": "2026-08-19",
+    "updated": "2026-12-09",
     "purpose": "PORTABLE curated panel of traits for polygenic risks (PGS Catalog through just-prs-mcp). Public names and search terms only — holds NO genotypes. EFO IDs are resolved at request time through search_traits.",
     "design": "Two levels: this panel is precomputed (ready scores in the application), while ANY other trait is computed on request from merged.bam (genotyping the scoring positions on demand). The panel covers the main things; the tail is on request.",
     "caveat": {
@@ -9,7 +9,7 @@
     },
     "genotyping_note": "When genotyping scoring positions on demand, exclude genome-wide models (>~50k variants) so that the union of positions does not blow up; log what was dropped.",
     "default_superpopulation": "EUR",
-    "profile_note": "This trait panel is not personalised and reflects its origin: female-specific cancer traits (e.g. breast, BCAC 313) are not yet included — a known gap, not a per-person choice.",
+    "profile_note": "Sex-specific study outcomes require the corresponding recorded profile sex. A missing value does not imply eligibility.",
     "evidence_tiers": {
       "clinical": {
         "label": {
@@ -1216,19 +1216,19 @@
       },
       "evidence": "research",
       "evidence_note": {
-        "en": "genetics explains a negligible share; the heritability of ageing itself has been revised upwards (~50%, Science 2025), but that yields no individual prognosis",
-        "ru": "генетика объясняет мизерную долю; наследуемость собственно старения пересмотрена вверх (~50%, Science 2025), но индивидуального прогноза это не даёт"
+        "en": "Each genetic score represents a defined study outcome and comparison population.",
+        "ru": "У каждой генетической оценки свой исследовательский исход и своя популяция сравнения."
       },
       "model_evidence": {
         "PGS000906": {
           "evidence": "research",
           "label": {
-            "en": "Exceptional longevity",
-            "ru": "Исключительное долголетие"
+            "en": "Exceptional longevity with preserved cognition",
+            "ru": "Исключительное долголетие с сохранённой когнитивной функцией"
           },
           "evidence_note": {
-            "en": "The study compared long-lived participants with controls. The percentile ranks the genetic score for that comparison. Individual lifespan is outside the model’s scope.",
-            "ru": "В исследовании сравнивали долгожителей с контрольной группой. Процентиль показывает место генетической оценки в рамках этого сравнения. Продолжительность жизни отдельного человека находится за пределами модели."
+            "en": "The 330-variant model compared cognitively healthy centenarians with older controls of European ancestry. A verified percentile places the score in its reference population. Individual lifespan is outside the model’s scope.",
+            "ru": "Модель из 330 вариантов сравнивала когнитивно здоровых людей 100 лет и старше с пожилыми участниками контрольной группы европейского происхождения. Проверенный процентиль показывает положение оценки в референсной популяции. Продолжительность жизни человека лежит за пределами модели."
           },
           "source": "https://www.pgscatalog.org/score/PGS000906/"
         }
@@ -1372,6 +1372,558 @@
             "ru": "Исходное исследование оценивало связь генетических вариантов с апноэ сна без поправки на ИМТ. Вклад генетических факторов массы тела может входить в оценку. Процентиль показывает место оценки в референсной группе."
           },
           "source": "https://www.pgscatalog.org/score/PGS005220/"
+        }
+      }
+    },
+    {
+      "term": "colorectal carcinoma",
+      "label": {
+        "en": "Colorectal cancer",
+        "ru": "Колоректальный рак"
+      },
+      "category": {
+        "en": "Cancer screening",
+        "ru": "Онко-скрининг"
+      },
+      "evidence": "research",
+      "efo_id": "EFO:0005842",
+      "model_evidence": {
+        "PGS001802": {
+          "evidence": "research",
+          "label": {
+            "en": "Colorectal cancer",
+            "ru": "Колоректальный рак"
+          },
+          "evidence_note": {
+            "en": "The association with disease was weak. UK Biobank, UK and Ireland test group. Partial correlation with the study outcome 0.0376 (95% CI 0.0233 to 0.0519). This measures association in a held-out group within one biobank. Clinical benefit and individual probability remain unestablished. PMID 34995502.",
+            "ru": "Связь с заболеванием слабая. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.0376 (95% ДИ от 0.0233 до 0.0519). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001802/"
+        }
+      }
+    },
+    {
+      "term": "female breast carcinoma",
+      "label": {
+        "en": "Breast cancer in women",
+        "ru": "Рак молочной железы у женщин"
+      },
+      "category": {
+        "en": "Cancer screening",
+        "ru": "Онко-скрининг"
+      },
+      "evidence": "research",
+      "efo_id": "MONDO:0004989",
+      "model_evidence": {
+        "PGS001804": {
+          "evidence": "research",
+          "label": {
+            "en": "Breast cancer in women",
+            "ru": "Рак молочной железы у женщин"
+          },
+          "evidence_note": {
+            "en": "UK Biobank, UK and Ireland test group. Partial correlation with the study outcome 0.1101 (95% CI 0.0908 to 0.1292). This measures association in a held-out group within one biobank. Clinical benefit and individual probability remain unestablished. PMID 34995502.",
+            "ru": "В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.1101 (95% ДИ от 0.0908 до 0.1292). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001804/"
+        }
+      },
+      "applies_to_sex": "female"
+    },
+    {
+      "term": "prostate carcinoma diagnosis",
+      "label": {
+        "en": "Prostate cancer",
+        "ru": "Рак предстательной железы"
+      },
+      "category": {
+        "en": "Cancer screening",
+        "ru": "Онко-скрининг"
+      },
+      "evidence": "research",
+      "efo_id": "MONDO:0005159",
+      "model_evidence": {
+        "PGS001805": {
+          "evidence": "research",
+          "label": {
+            "en": "Prostate cancer",
+            "ru": "Рак предстательной железы"
+          },
+          "evidence_note": {
+            "en": "UK Biobank, UK and Ireland test group. Partial correlation with the study outcome 0.1532 (95% CI 0.1323 to 0.1739). This measures association in a held-out group within one biobank. Clinical benefit and individual probability remain unestablished. PMID 34995502.",
+            "ru": "В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.1532 (95% ДИ от 0.1323 до 0.1739). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001805/"
+        }
+      },
+      "applies_to_sex": "male"
+    },
+    {
+      "term": "hypothyroidism diagnosis",
+      "label": {
+        "en": "Hypothyroidism",
+        "ru": "Гипотиреоз"
+      },
+      "category": {
+        "en": "Additional conditions",
+        "ru": "Дополнительные заболевания"
+      },
+      "evidence": "research",
+      "efo_id": "MONDO:0005420",
+      "model_evidence": {
+        "PGS001816": {
+          "evidence": "research",
+          "label": {
+            "en": "Hypothyroidism",
+            "ru": "Гипотиреоз"
+          },
+          "evidence_note": {
+            "en": "UK Biobank, UK and Ireland test group. Partial correlation with the study outcome 0.1192 (95% CI 0.1054 to 0.1329). This measures association in a held-out group within one biobank. Clinical benefit and individual probability remain unestablished. PMID 34995502.",
+            "ru": "В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.1192 (95% ДИ от 0.1054 до 0.1329). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001816/"
+        }
+      }
+    },
+    {
+      "term": "urinary calculus",
+      "label": {
+        "en": "Urinary stones",
+        "ru": "Мочекаменная болезнь"
+      },
+      "category": {
+        "en": "Additional conditions",
+        "ru": "Дополнительные заболевания"
+      },
+      "evidence": "research",
+      "efo_id": "MONDO:0024647",
+      "model_evidence": {
+        "PGS001864": {
+          "evidence": "research",
+          "label": {
+            "en": "Urinary stones",
+            "ru": "Мочекаменная болезнь"
+          },
+          "evidence_note": {
+            "en": "The association with disease was weak. UK Biobank, UK and Ireland test group. Partial correlation with the study outcome 0.0323 (95% CI 0.0184 to 0.0462). This measures association in a held-out group within one biobank. Clinical benefit and individual probability remain unestablished. PMID 34995502.",
+            "ru": "Связь с заболеванием слабая. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.0323 (95% ДИ от 0.0184 до 0.0462). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001864/"
+        }
+      }
+    },
+    {
+      "term": "rheumatoid arthritis overall",
+      "label": {
+        "en": "Rheumatoid arthritis, all forms",
+        "ru": "Ревматоидный артрит без разделения по АЦЦП"
+      },
+      "category": {
+        "en": "Additional conditions",
+        "ru": "Дополнительные заболевания"
+      },
+      "evidence": "research",
+      "efo_id": "MONDO:0008383",
+      "model_evidence": {
+        "PGS001875": {
+          "evidence": "research",
+          "label": {
+            "en": "Rheumatoid arthritis, all forms",
+            "ru": "Ревматоидный артрит без разделения по АЦЦП"
+          },
+          "evidence_note": {
+            "en": "The association with disease was weak. UK Biobank, UK and Ireland test group. Partial correlation with the study outcome 0.0416 (95% CI 0.0272 to 0.056). This measures association in a held-out group within one biobank. Clinical benefit and individual probability remain unestablished. PMID 34995502.",
+            "ru": "Связь с заболеванием слабая. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.0416 (95% ДИ от 0.0272 до 0.056). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001875/"
+        }
+      }
+    },
+    {
+      "term": "apolipoprotein B measurement",
+      "label": {
+        "en": "Apolipoprotein B",
+        "ru": "Аполипопротеин B"
+      },
+      "category": {
+        "en": "Additional measurements",
+        "ru": "Дополнительные показатели"
+      },
+      "evidence": "research",
+      "efo_id": "EFO:0004615",
+      "model_evidence": {
+        "PGS001889": {
+          "evidence": "research",
+          "label": {
+            "en": "Apolipoprotein B",
+            "ru": "Аполипопротеин B"
+          },
+          "evidence_note": {
+            "en": "The score cannot replace a measurement. UK Biobank, UK and Ireland test group. Partial correlation with the study outcome 0.3928 (95% CI 0.3807 to 0.4048). This measures association in a held-out group within one biobank. Clinical benefit and individual probability remain unestablished. PMID 34995502.",
+            "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.3928 (95% ДИ от 0.3807 до 0.4048). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001889/"
+        }
+      }
+    },
+    {
+      "term": "HDL cholesterol measurement",
+      "label": {
+        "en": "HDL cholesterol",
+        "ru": "Холестерин ЛПВП"
+      },
+      "category": {
+        "en": "Additional measurements",
+        "ru": "Дополнительные показатели"
+      },
+      "evidence": "research",
+      "efo_id": "EFO:0004612",
+      "model_evidence": {
+        "PGS001954": {
+          "evidence": "research",
+          "label": {
+            "en": "HDL cholesterol",
+            "ru": "Холестерин ЛПВП"
+          },
+          "evidence_note": {
+            "en": "The score cannot replace a measurement. UK Biobank, UK and Ireland test group. Partial correlation with the study outcome 0.4605 (95% CI 0.4488 to 0.4721). This measures association in a held-out group within one biobank. Clinical benefit and individual probability remain unestablished. PMID 34995502.",
+            "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.4605 (95% ДИ от 0.4488 до 0.4721). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001954/"
+        }
+      }
+    },
+    {
+      "term": "automated diastolic blood pressure",
+      "label": {
+        "en": "Diastolic blood pressure",
+        "ru": "Диастолическое давление"
+      },
+      "category": {
+        "en": "Additional measurements",
+        "ru": "Дополнительные показатели"
+      },
+      "evidence": "research",
+      "efo_id": "EFO:0006336",
+      "model_evidence": {
+        "PGS001900": {
+          "evidence": "research",
+          "label": {
+            "en": "Diastolic blood pressure",
+            "ru": "Диастолическое давление"
+          },
+          "evidence_note": {
+            "en": "The score cannot replace a measurement. UK Biobank, UK and Ireland test group. Partial correlation with the study outcome 0.2491 (95% CI 0.2356 to 0.2625). This measures association in a held-out group within one biobank. Clinical benefit and individual probability remain unestablished. PMID 34995502.",
+            "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.2491 (95% ДИ от 0.2356 до 0.2625). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001900/"
+        }
+      }
+    },
+    {
+      "term": "corrected QT interval",
+      "label": {
+        "en": "Corrected QT interval",
+        "ru": "Корригированный интервал QT"
+      },
+      "category": {
+        "en": "Additional measurements",
+        "ru": "Дополнительные показатели"
+      },
+      "evidence": "research",
+      "efo_id": "EFO:0004682",
+      "model_evidence": {
+        "PGS001906": {
+          "evidence": "research",
+          "label": {
+            "en": "Corrected QT interval",
+            "ru": "Корригированный интервал QT"
+          },
+          "evidence_note": {
+            "en": "The score cannot replace a measurement. UK Biobank, UK and Ireland test group. Partial correlation with the study outcome 0.2353 (95% CI 0.1765 to 0.2925). This measures association in a held-out group within one biobank. Clinical benefit and individual probability remain unestablished. PMID 34995502.",
+            "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.2353 (95% ДИ от 0.1765 до 0.2925). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001906/"
+        }
+      }
+    },
+    {
+      "term": "haemoglobin concentration",
+      "label": {
+        "en": "Haemoglobin",
+        "ru": "Гемоглобин"
+      },
+      "category": {
+        "en": "Additional measurements",
+        "ru": "Дополнительные показатели"
+      },
+      "evidence": "research",
+      "efo_id": "EFO:0004509",
+      "model_evidence": {
+        "PGS001926": {
+          "evidence": "research",
+          "label": {
+            "en": "Haemoglobin",
+            "ru": "Гемоглобин"
+          },
+          "evidence_note": {
+            "en": "The score cannot replace a measurement. UK Biobank, UK and Ireland test group. Partial correlation with the study outcome 0.3431 (95% CI 0.3306 to 0.3555). This measures association in a held-out group within one biobank. Clinical benefit and individual probability remain unestablished. PMID 34995502.",
+            "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.3431 (95% ДИ от 0.3306 до 0.3555). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001926/"
+        }
+      }
+    },
+    {
+      "term": "serum creatinine measurement",
+      "label": {
+        "en": "Creatinine",
+        "ru": "Креатинин крови"
+      },
+      "category": {
+        "en": "Additional measurements",
+        "ru": "Дополнительные показатели"
+      },
+      "evidence": "research",
+      "efo_id": "OBA:2050096",
+      "model_evidence": {
+        "PGS001945": {
+          "evidence": "research",
+          "label": {
+            "en": "Creatinine",
+            "ru": "Креатинин крови"
+          },
+          "evidence_note": {
+            "en": "The score cannot replace a measurement. UK Biobank, UK and Ireland test group. Partial correlation with the study outcome 0.3568 (95% CI 0.3443 to 0.3691). This measures association in a held-out group within one biobank. Clinical benefit and individual probability remain unestablished. PMID 34995502.",
+            "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.3568 (95% ДИ от 0.3443 до 0.3691). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001945/"
+        }
+      }
+    },
+    {
+      "term": "C-reactive protein measurement",
+      "label": {
+        "en": "C-reactive protein",
+        "ru": "С-реактивный белок"
+      },
+      "category": {
+        "en": "Additional measurements",
+        "ru": "Дополнительные показатели"
+      },
+      "evidence": "research",
+      "efo_id": "EFO:0004458",
+      "model_evidence": {
+        "PGS001946": {
+          "evidence": "research",
+          "label": {
+            "en": "C-reactive protein",
+            "ru": "С-реактивный белок"
+          },
+          "evidence_note": {
+            "en": "The score cannot replace a measurement. UK Biobank, UK and Ireland test group. Partial correlation with the study outcome 0.3858 (95% CI 0.3736 to 0.3978). This measures association in a held-out group within one biobank. Clinical benefit and individual probability remain unestablished. PMID 34995502.",
+            "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.3858 (95% ДИ от 0.3736 до 0.3978). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001946/"
+        }
+      }
+    },
+    {
+      "term": "cystatin C measurement",
+      "label": {
+        "en": "Cystatin C",
+        "ru": "Цистатин C"
+      },
+      "category": {
+        "en": "Additional measurements",
+        "ru": "Дополнительные показатели"
+      },
+      "evidence": "research",
+      "efo_id": "EFO:0004617",
+      "model_evidence": {
+        "PGS001947": {
+          "evidence": "research",
+          "label": {
+            "en": "Cystatin C",
+            "ru": "Цистатин C"
+          },
+          "evidence_note": {
+            "en": "The score cannot replace a measurement. UK Biobank, UK and Ireland test group. Partial correlation with the study outcome 0.418 (95% CI 0.4062 to 0.4297). This measures association in a held-out group within one biobank. Clinical benefit and individual probability remain unestablished. PMID 34995502.",
+            "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.418 (95% ДИ от 0.4062 до 0.4297). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001947/"
+        }
+      }
+    },
+    {
+      "term": "mean carotid intima media thickness",
+      "label": {
+        "en": "Mean carotid intima–media thickness",
+        "ru": "Средняя толщина комплекса интима–медиа сонных артерий"
+      },
+      "category": {
+        "en": "Additional measurements",
+        "ru": "Дополнительные показатели"
+      },
+      "evidence": "research",
+      "efo_id": "OBA:2050108",
+      "model_evidence": {
+        "PGS001966": {
+          "evidence": "research",
+          "label": {
+            "en": "Mean carotid intima–media thickness",
+            "ru": "Средняя толщина комплекса интима–медиа сонных артерий"
+          },
+          "evidence_note": {
+            "en": "The score cannot replace a measurement. UK Biobank, UK and Ireland test group. Partial correlation with the study outcome 0.1935 (95% CI 0.1489 to 0.2374). This measures association in a held-out group within one biobank. Clinical benefit and individual probability remain unestablished. PMID 34995502.",
+            "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.1935 (95% ДИ от 0.1489 до 0.2374). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001966/"
+        }
+      }
+    },
+    {
+      "term": "haematocrit measurement",
+      "label": {
+        "en": "Haematocrit",
+        "ru": "Гематокрит"
+      },
+      "category": {
+        "en": "Additional measurements",
+        "ru": "Дополнительные показатели"
+      },
+      "evidence": "research",
+      "efo_id": "EFO:0004348",
+      "model_evidence": {
+        "PGS001925": {
+          "evidence": "research",
+          "label": {
+            "en": "Haematocrit",
+            "ru": "Гематокрит"
+          },
+          "evidence_note": {
+            "en": "The score cannot replace a measurement. UK Biobank, UK and Ireland test group. Partial correlation with the study outcome 0.3256 (95% CI 0.3129 to 0.3381). This measures association in a held-out group within one biobank. Clinical benefit and individual probability remain unestablished. PMID 34995502.",
+            "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.3256 (95% ДИ от 0.3129 до 0.3381). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001925/"
+        }
+      }
+    },
+    {
+      "term": "forced vital capacity measurement",
+      "label": {
+        "en": "Forced vital capacity",
+        "ru": "Форсированная жизненная ёмкость лёгких"
+      },
+      "category": {
+        "en": "Additional measurements",
+        "ru": "Дополнительные показатели"
+      },
+      "evidence": "research",
+      "efo_id": "EFO:0004312",
+      "model_evidence": {
+        "PGS001922": {
+          "evidence": "research",
+          "label": {
+            "en": "Forced vital capacity",
+            "ru": "Форсированная жизненная ёмкость лёгких"
+          },
+          "evidence_note": {
+            "en": "The score cannot replace a measurement. UK Biobank, UK and Ireland test group. Partial correlation with the study outcome 0.3635 (95% CI 0.3496 to 0.3773). This measures association in a held-out group within one biobank. Clinical benefit and individual probability remain unestablished. PMID 34995502.",
+            "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.3635 (95% ДИ от 0.3496 до 0.3773). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001922/"
+        }
+      }
+    },
+    {
+      "term": "gamma glutamyltransferase measurement",
+      "label": {
+        "en": "Gamma-glutamyl transferase",
+        "ru": "Гамма-глутамилтрансфераза"
+      },
+      "category": {
+        "en": "Additional measurements",
+        "ru": "Дополнительные показатели"
+      },
+      "evidence": "research",
+      "efo_id": "EFO:0004532",
+      "model_evidence": {
+        "PGS001964": {
+          "evidence": "research",
+          "label": {
+            "en": "Gamma-glutamyl transferase",
+            "ru": "Гамма-глутамилтрансфераза"
+          },
+          "evidence_note": {
+            "en": "The score cannot replace a measurement. UK Biobank, UK and Ireland test group. Partial correlation with the study outcome 0.4046 (95% CI 0.3926 to 0.4164). This measures association in a held-out group within one biobank. Clinical benefit and individual probability remain unestablished. PMID 34995502.",
+            "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.4046 (95% ДИ от 0.3926 до 0.4164). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001964/"
+        }
+      }
+    },
+    {
+      "label": {
+        "en": "All-cause mortality (women)",
+        "ru": "Смертность от всех причин (женщины)"
+      },
+      "term": "all-cause mortality (female)",
+      "category": {
+        "en": "Longevity and ageing",
+        "ru": "Долголетие/старение"
+      },
+      "applies_to_sex": "female",
+      "evidence": "research",
+      "evidence_note": {
+        "en": "Research association in European UK Biobank participants. A higher score was associated with higher mortality during follow-up. The score does not estimate remaining years of life.",
+        "ru": "В европейской выборке UK Biobank более высокий балл был связан с большей смертностью за время наблюдения. Модель не рассчитывает, сколько лет проживёт человек."
+      },
+      "model_evidence": {
+        "PGS000318": {
+          "label": {
+            "en": "All-cause mortality (women)",
+            "ru": "Смертность от всех причин (женщины)"
+          },
+          "outcome": "EFO_0005056",
+          "source": "https://www.pgscatalog.org/score/PGS000318/",
+          "evidence": "research",
+          "evidence_note": {
+            "en": "Research association in European UK Biobank participants. A higher score was associated with higher mortality during follow-up. The score does not estimate remaining years of life.",
+            "ru": "В европейской выборке UK Biobank более высокий балл был связан с большей смертностью за время наблюдения. Модель не рассчитывает, сколько лет проживёт человек."
+          }
+        }
+      }
+    },
+    {
+      "label": {
+        "en": "All-cause mortality (men)",
+        "ru": "Смертность от всех причин (мужчины)"
+      },
+      "term": "all-cause mortality (male)",
+      "category": {
+        "en": "Longevity and ageing",
+        "ru": "Долголетие/старение"
+      },
+      "applies_to_sex": "male",
+      "evidence": "research",
+      "evidence_note": {
+        "en": "Research association in European UK Biobank participants. A higher score was associated with higher mortality during follow-up. The score does not estimate remaining years of life.",
+        "ru": "В европейской выборке UK Biobank более высокий балл был связан с большей смертностью за время наблюдения. Модель не рассчитывает, сколько лет проживёт человек."
+      },
+      "model_evidence": {
+        "PGS000319": {
+          "label": {
+            "en": "All-cause mortality (men)",
+            "ru": "Смертность от всех причин (мужчины)"
+          },
+          "outcome": "EFO_0005056",
+          "source": "https://www.pgscatalog.org/score/PGS000319/",
+          "evidence": "research",
+          "evidence_note": {
+            "en": "Research association in European UK Biobank participants. A higher score was associated with higher mortality during follow-up. The score does not estimate remaining years of life.",
+            "ru": "В европейской выборке UK Biobank более высокий балл был связан с большей смертностью за время наблюдения. Модель не рассчитывает, сколько лет проживёт человек."
+          }
         }
       }
     }

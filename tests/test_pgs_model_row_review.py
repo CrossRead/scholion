@@ -1,4 +1,5 @@
 """One file, multiple people and builds: row evidence and reference calibration."""
+import base64
 from copy import deepcopy
 import hashlib
 from pathlib import Path
@@ -45,6 +46,17 @@ class RowReview(unittest.TestCase):
         finally:
             source.close()
 
+    def test_reverse_source_effect_with_a_verified_target_strand_other_allele(self):
+        self.model.write_text(self.header.replace("other_allele", "hm_inferOtherAllele")
+                              + "effect_weight\n1\t10\tT\tC\t2\n", encoding="utf-8")
+        proof = self.proof(1, 1, "reverse")
+        self.registry["row_orientation_reviews"] = [proof]
+        self.assertEqual(self.score(pos1=("C", "."))["variants_matched"], 0)
+        proof["inferred_other_on_target_rows"] = [1]
+        zero = self.score(pos1=("C", "."))
+        self.assertEqual((zero["variants_matched"], zero["score"]), (1, 0))
+        self.assertEqual(self.score(gt1="0/1", pos1=("C", "A"))["score"], 2)
+
     def test_per_person_per_row_and_independent_reference(self):
         unknown = self.score()
         self.assertTrue(orientation_unresolved(unknown))
@@ -72,11 +84,58 @@ class RowReview(unittest.TestCase):
             estimation="normal_mean_sd", source="Synthetic reference", validation="Independent genotypes",
             reference_sample_list_sha256="2"*64, reference_called_sites_sha256="3"*64)]
         reviewed["model_original_build"] = "GRCh37"
-        self.assertEqual(calibration_for(reviewed, "EUR")["percentile"], 50)
+        self.assertIsNone(calibration_for(reviewed, "EUR"))
+        source_hash = reviewed["scoring_validation"]["allele_orientation"]["review_signature"]
+        self.registry["references"][0]["orientation_signature"] = source_hash
+        calibration = calibration_for(reviewed, "EUR")
+        self.assertEqual(calibration["percentile"], 50)
+        self.assertEqual(calibration["validation"]["orientation_signature"], source_hash)
+        self.assertIn("reference_orientation_unverified", validate(reviewed)["calibration"]["reasons"])
+        anchored = dict(reviewed, reference_validation=calibration["validation"])
+        self.assertNotIn("reference_orientation_unverified", validate(anchored)["calibration"]["reasons"])
+        stale = dict(anchored, reference_validation=dict(calibration["validation"], orientation_signature="0"*64))
+        self.assertIn("reference_orientation_unverified", validate(stale)["calibration"]["reasons"])
         self.assertIsNone(calibration_for(reviewed, "AFR"))
         self.registry["row_orientation_reviews"].clear()
         self.assertFalse(scoring_verified(reviewed))
         self.assertIsNone(calibration_for(reviewed, "EUR"))
+
+    def test_published_source_conflict_holds_rank_even_for_a_fully_called_profile(self):
+        from scholion.pgs_validation import recalculation_status, retain_saved_value
+        self.registry["row_orientation_reviews"] = [self.proof(1, 2, "forward")]
+        row = dict(self.score(), percentile=95, percentile_reliable=True)
+        self.assertTrue(scoring_verified(row))
+        reason = "tg_effect_direction_conflict"
+        self.registry["source_conflicts"] = {row["pgs_id"]: {"reason": reason}}
+        held = validate(row)
+        self.assertFalse(held["reliable"])
+        self.assertIsNone(held["percentile"])
+        self.assertEqual(held["calibration"]["reasons"][0], reason)
+        self.assertNotIn("diagnostic_percentile", held)
+        held = validate(row, stored=True)
+        self.assertEqual(held["diagnostic_percentile"], 95)
+        retain_saved_value(held)
+        self.assertTrue(held["saved_result"]["withdrawn"])
+        self.assertFalse(held["saved_result"]["recalculation_required"])
+        self.assertFalse(recalculation_status([row])["required"])
+        self.registry["source_conflicts"].clear()
+        self.assertNotIn(reason, validate(row)["calibration"]["reasons"])
+
+    def test_sparse_bitmap_matches_ranges_and_fails_closed_for_invalid_evidence(self):
+        record = self.proof(1, 1, "forward")
+        del record["rows"]
+        bits = bytes([129, 2])
+        record.update(row_bitmap=base64.b64encode(bits).decode(), model_rows=10,
+                      row_bitmap_sha256=hashlib.sha256(bits).hexdigest())
+        def reviewed(**changes):
+            self.registry["row_orientation_reviews"] = [dict(record, **changes), self.proof(8, 8, "reverse")]
+            return ModelOrientation(record["model_sha256"], "GRCh38", record["pgs_id"])
+        self.assertEqual([reviewed().direction(i) for i in (0, 1, 2, 8, 9, 10, 11)],
+                         [None, "forward", None, "conflict", None, "forward", None])
+        for bad in ({"row_bitmap": "!!!!"}, {"model_rows": 9}, {"rows": [[1, 1]]},
+                    {"model_rows": False}, {"row_bitmap_sha256": "0"*64}):
+            self.assertIsNone(reviewed(**bad).direction(1))
+        self.assertEqual(reviewed().direction(10), "forward")
 
     def test_scope_conflicts_and_malformed_ranges(self):
         proof = self.proof(1, 1, "forward")

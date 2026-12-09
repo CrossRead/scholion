@@ -13,8 +13,7 @@ contact:
   - email: "scholion.dev@proton.me"
     name: "Scholion project"
 title: "Scholion"
-version: "0.7.14"
-date-released: 2026-12-07
+version: "0.7.15"
 type: software
 authors:
   - family-names: "Belevtsev"

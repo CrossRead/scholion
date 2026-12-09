@@ -11,7 +11,7 @@ Use the local web application, the command line, or an assistant connected throu
 MCP, a skill or an Ouroboros plugin. They share the same analysis core and selected
 profile. English and Russian interfaces are included.
 
-**Current source version: 0.7.14.** See [published releases](https://github.com/CrossRead/scholion/releases)
+**Current source version: 0.7.15.** See [published releases](https://github.com/CrossRead/scholion/releases)
 and [PyPI](https://pypi.org/project/scholion/) for the version available to install.
 Scholion is not a medical device, does not diagnose and does not change treatment.
 
@@ -31,7 +31,7 @@ for the requirements.
 ## Sixty seconds: try the demo
 
 Start with a fictional person. No genome, medical record or Scholion account is
-required:
+required. On macOS, use Apple Silicon and native arm64 Python.
 
 ```bash
 pip install scholion
@@ -131,7 +131,7 @@ Three different kinds of evidence remain distinct:
   the ACMG secondary-findings layer has its own versioned reporting rules.
 
 Known gene function alone does not establish a personal variant effect. The
-curated system layer contains **221 authored positions**; the broader coordinate
+curated system layer contains **223 authored positions**; the broader coordinate
 reference and literal SNP readings do not inherit an effect allele from it.
 Newly verified SNPs can show the actual reading in GRCh37 or GRCh38 without
 inventing a risk direction. Indels, repeats, unresolved phase and difficult loci
@@ -282,9 +282,10 @@ You can start below the genome layer and add other sources later.
 
 ## Five ways to install
 
-Python 3.10+ is required for the engine. macOS, Linux and Windows are supported;
-external genome tools and host-specific plugin launchers have their own platform
-requirements. The analysis core uses the standard library; the pip package also
+Python 3.10+ is required for the engine. Scholion supports macOS on Apple Silicon
+with native arm64 Python, as well as Linux and Windows. External genome tools
+and host-specific plugin launchers have their own platform requirements.
+The analysis core uses the standard library. The pip package also
 installs `pdfplumber` for PDF extraction and `tzdata` on Windows. `pysam` is an
 optional acceleration for VCF access.
 
@@ -474,6 +475,10 @@ Reference lookups and downloads have narrower, explicit network behaviour:
   `grch37.rest.ensembl.org`. PGS discovery uses `www.pgscatalog.org`; consented
   downloads of pinned public weights use `ftp.ebi.ac.uk`. These requests do not
   send a person's genotype or computed score.
+- The first matched-row PGS000319 calculation downloads a fixed public reference
+  from `zenodo.org`, population labels from `1000genomes.s3.amazonaws.com` and
+  three public genotype records from `rest.ensembl.org`. Every profile requests
+  the same reference files. Scored rows and personal results stay local.
 - Human-started or opt-in periodic reference checks use `rest.uniprot.org`,
   `api.ncbi.nlm.nih.gov`, `eutils.ncbi.nlm.nih.gov`, `storage.googleapis.com`
   (the fixed HGNC snapshot), `thegencc.org` and `www.ebi.ac.uk`. Requests contain

@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 from .. import core
-from ..pgs_applicability import annotate_trait_evidence as _annotate_prs_evidence
-from ..i18n import lang as _lang, t as _t
+from ..pgs_applicability import annotate_trait_evidence as _annotate_prs_evidence, panel_facts as _panel_facts, pending_models
+from ..i18n import lang as _lang, plural as _plural, t as _t
 from ..clinical_claims import guard_fields
 from ._helpers import DISCLAIMER
 
@@ -657,56 +657,6 @@ def apoe() -> Dict[str, Any]:
 # ==========================================================================
 # Polygenic risks (PGS) and the longevity layer (LongevityMap)
 # ==========================================================================
-def _panel_facts(data: Dict[str, Any]) -> Dict[str, Any]:
-    """The panel these numbers were computed against, and whether it is still the
-    one that applies.
-
-    Three separate facts that were being reported as one, wrongly. `stats` used
-    to carry the stored panel beside `ancestry_stated`, and that flag asked the
-    PROFILE whether a panel was known — not the file whether these percentiles
-    had been computed against it. Once the panel began to be determined from the
-    genome, the flag went true for everybody with a genome while the numbers went
-    on being whatever the scoring run had been given, which defaulted to EUR.
-    The interface then said the panel was settled and showed percentiles computed
-    against another one. Nothing could tell.
-
-    So: what the numbers used, where THAT came from, what applies now, and
-    whether the two agree. `ancestry_stated` stays — the contract may not
-    shrink — and now means what it says: the panel behind these numbers was
-    chosen rather than fallen back on. A file written before the source was
-    recorded cannot say, and «cannot say» is not «yes».
-    """
-    meta = data.get("_meta") or {}
-    used = meta.get("superpopulation", "EUR")
-    used_source = meta.get("superpopulation_source")
-    applies = core.ancestry()
-    used_recorded = meta.get("superpopulation") in core.ANCESTRIES
-    matches = bool(applies["value"]) and used_recorded and applies["value"] == used
-    population_note = None
-    if applies["value"]:
-        population_note = _t("prs.population." + applies["source"],
-                             population=applies["value"])
-        if matches:
-            population_note += " " + _t("prs.population.matches", population=used)
-            if not used_source:
-                population_note += " " + _t("prs.population.source_unrecorded")
-    return {
-        "superpopulation": used,
-        "superpopulation_source": used_source,
-        "ancestry_stated": used_source in ("asked", "stated", "genome"),
-        "ancestry_determined": applies["value"],
-        "ancestry_source": applies["source"],
-        "ancestry_date": applies.get("date"),
-        "population_note": population_note,
-        "panel_matches_ancestry": matches,
-        "panel_recorded": used_recorded,
-        # True only when there IS something to disagree with. No determination
-        # is not a disagreement — it is the ordinary state before the genome has
-        # been asked, and it has its own line in `limits`.
-        "panel_out_of_date": bool(applies["value"]) and used_recorded and applies["value"] != used,
-    }
-
-
 def _panel_caveat(data: Dict[str, Any]) -> List[Dict[str, str]]:
     """Said out loud when the panel behind the numbers is not the one that applies.
 
@@ -860,19 +810,45 @@ def prs_findings() -> Dict[str, Any]:
     if closed:
         return closed
     data = core.prs_results()
-    from ..pgs_validation import validate as validate_pgs, retain_saved_value, model_comparison_note, history_note
+    from ..pgs_catalog import overview as catalog_overview
+    from ..pgs_validation import validate as validate_pgs, retain_saved_value, annotate_model_comparisons, history_note, supports_high_rank, refusal_note
     from ..prs_recompute import recalculation_status
-    traits = [validate_pgs(t, expected_ancestry=(data.get("_meta") or {}).get("superpopulation"))
-              for t in data.get("traits", [])] if isinstance(data, dict) else []
+    from ..pgs_validation import panel_input
+    policies = {term: pin["panel_policy"] for term, pin in core._read_knowledge("prs_models.json").get("models", {}).items()
+                if "panel_policy" in pin}
+    group = (data.get("_meta") or {}).get("superpopulation") if isinstance(data, dict) else None
+    sex = core.profile_sex()
+    traits = [validate_pgs(panel_input(row, policies.get(row.get("term"), {}), sex, group),
+                           stored=True, expected_ancestry=group)
+              for row in data.get("traits", [])] if isinstance(data, dict) else []
+    pending = pending_models(traits)
+    def research(row):
+        return policies.get(row.get("term"), {}).get("section") == "research"
+    research_pending = [row for row in pending if research(row)]
+    pending = [row for row in pending if not research(row)]
     if not traits:
-        return {"available": False, "disclaimer": PRS_DISCLAIMER(),
+        return {"available": False, "pending_models": pending, "research_traits": research_pending, "catalogue": catalog_overview(), "disclaimer": PRS_DISCLAIMER(),
                 "message": _t("prs.not_computed")}
     recalculation = recalculation_status(data)
     changed = recalculation.get("reason") in {"input_changed", "population_changed", "model_changed"}
+    from ..pgs_matched_rank import displayed
     for tr in traits:
         affected = recalculation.get("stale_terms", recalculation.get("affected_terms"))
         stale = changed and (affected is None or tr.get("term") in affected)
+        tr.pop("matched_estimate", None)
+        estimate = displayed(tr, group, stale)
+        if estimate:
+            if "rank" in estimate:
+                count = format(estimate["rows"], ",").replace(",", " ") if _lang() == "ru" else format(estimate["rows"], ",")
+                estimate["label"] = _plural(estimate["rows"], "prs.matched.result", rank=estimate["rank"], rows=count)
+                estimate["note"] = _t("prs.matched.reference", n=estimate["samples"])
+            else:
+                estimate["note"] = _t("prs.matched." + estimate["reason"])
+            tr["matched_estimate"] = estimate
         retain_saved_value(tr, stale=stale)
+        tr.pop("model_agreement", None)
+        tr.pop("comparison_blockers", None)
+        tr.pop("withdrawn_comparisons", None)
         tr.pop("model_comparison_note", None)
         tr.pop("model_selection_note", None)
         tr.pop("history_note", None)
@@ -882,14 +858,14 @@ def prs_findings() -> Dict[str, Any]:
         primary = tr.get("primary_model")
         if not stale and tr.get("reliable") and tr.get("model_selection") == "reviewed_alternative" and primary:
             validation = validate_pgs(primary, expected_ancestry=tr.get("reference_panel_ancestry"))
-            reasons = validation["calibration"]["reasons"]
-            reason = _t("prs.validation." + reasons[0]) if reasons else _t("web.prs.unverified")
+            reason = refusal_note(validation)
             tr["model_selection_note"] = _t("prs.alternative.chosen", model=tr["pgs_id"],
                                              primary=primary["pgs_id"], reason=reason)
+        elif (not stale and tr.get("reliable") and tr.get("model_changed_from")
+              and tr.get("model_selection") != "reviewed_alternative" and tr.get("history_note")):
+            tr["model_selection_note"] = _t("prs.change.rechecked", model=tr["pgs_id"])
         if not stale:
-            comparison = model_comparison_note(tr, (data.get("_meta") or {}).get("superpopulation"))
-            if comparison:
-                tr["model_comparison_note"] = comparison
+            annotate_model_comparisons(tr, group, policies.get(tr.get("term")))
     # WHERE THESE NUMBERS CAME FROM, and when. A polygenic score is a stored
     # RESULT: it was computed once from a VCF and lives in the profile afterwards.
     # So the screen could show twelve percentiles a centimetre below a chip
@@ -938,6 +914,12 @@ def prs_findings() -> Dict[str, Any]:
     from ..pgs_applicability import annotate as annotate_applicability
     panel = _panel_facts(data)
     annotate_applicability(traits, panel["ancestry_determined"])
+    from ..pgs_compare import annotate as annotate_comparisons
+    annotate_comparisons(traits)
+    research_traits = [row for row in traits if research(row)] + research_pending
+    for row in research_traits:
+        row["research_only"] = True
+    traits = [row for row in traits if not research(row)]
     cats: Dict[str, List[Dict[str, Any]]] = {}
     order: List[str] = []
     for t in traits:
@@ -948,8 +930,7 @@ def prs_findings() -> Dict[str, Any]:
     def pnum(t):
         p = t.get("percentile")
         return p if isinstance(p, (int, float)) else -1
-    high = sorted([t for t in traits if t.get("reliable") and t.get("outcome_matches_trait") is not False
-                   and pnum(t) >= 80],
+    high = sorted([t for t in traits if supports_high_rank(t)],
                   key=lambda t: -pnum(t))
     for tr in traits:
         _annotate_prs_reading(tr)
@@ -957,14 +938,19 @@ def prs_findings() -> Dict[str, Any]:
     alternatives = sum(t.get("model_selection_note") is not None for t in reliable)
     if recalculation["required"]:
         recalc_note = {
+            "reference_superseded": "prs.validation.reference_superseded",
             "reviewed_alternatives": "prs.alternative.refresh",
             "new_traits": "prs.recalculate.new_traits",
+            "matched_reference": "prs.matched.refresh",
         }.get(recalculation.get("reason"), "prs.recalculate.note")
         recalculation.update(title=_t("prs.recalculate.title"),
                              note=_t(recalc_note, count=recalculation["traits"]),
                              instructions=_t("prs.recalculate.instructions"))
     return {
         "available": True,
+        "pending_models": pending,
+        "research_traits": research_traits,
+        "catalogue": catalog_overview(),
         "categories": [{"category": c, "traits": cats[c]} for c in order],
         "provenance": {
             "computed": _computed, "genome_connected": _connected,
@@ -1008,10 +994,12 @@ def longevity_findings() -> Dict[str, Any]:
     data = data or {}
     known = [dict(k) for k in data.get("known", []) or []]
     reference_book = core._read_knowledge("longevity_directions.json")
+    directions = reference_book.get("directions") or {}
     existing = {row.get("rsid") for row in known}
     reviewed = list(dict.fromkeys([
         *(reference_book.get("_meta", {}).get("reviewed_positions_228") or []),
         *(reference_book.get("_meta", {}).get("source_review_positions") or []),
+        *(rsid for rsid, entry in directions.items() if entry.get("level")),
     ]))
     for rsid in reviewed:
         if rsid in existing:
@@ -1025,7 +1013,7 @@ def longevity_findings() -> Dict[str, Any]:
     # catalogue with both languages in it, and none of it reached the reader.
     _localise_from_catalogue(
         known, [{**v, "rsid": k} for k, v in
-                (core._read_knowledge("longevity_directions.json").get("directions") or {}).items()],
+                directions.items()],
         "rsid", (("label", "label"), ("action", "action"),
                  ("zygosity_note", "zygosity_note"),
                  ("population_caveat", "population_note")))
@@ -1033,7 +1021,7 @@ def longevity_findings() -> Dict[str, Any]:
     # lives in the message catalogue, so it is written once and in both languages.
     # Recomputed from the catalogue where the copies are known: a stored verdict
     # was decided by whatever the catalogue said on the day of the build.
-    _dirs = core._read_knowledge("longevity_directions.json").get("directions") or {}
+    _dirs = directions
     # Legacy verdicts may leave only through the own-basis gate.
     _known_verdicts = {v for d in _dirs.values()
                        for v in (d.get("verdict_by_copies") or {}).values()}
@@ -1092,11 +1080,31 @@ def longevity_findings() -> Dict[str, Any]:
     if apoe_spec and apoe_reading.get("status") == "ok":
         apoe_reading = {**apoe_reading, "level": apoe_spec["level"],
                         "interpretation": {**apoe_spec, "notice": apoe_spec["limitations"], "missing": []}}
+    from .labs import analyze_labs
+    triglycerides = next(iter(analyze_labs(["triglycerides"])["markers"]), None)
+    by_rsid = {row.get("rsid"): row for row in known}
+    triglyceride_rows = [by_rsid[rsid] for rsid in reference_book.get("_meta", {}).get("triglyceride_positions", [])
+                         if rsid in by_rsid]
+    for row in triglyceride_rows:
+        attach_meaning(row, {"triglycerides": triglycerides} if triglycerides else {})
+    model: Dict[str, Any] = {"term": "longevity", "pgs_id": "PGS000906"}
+    _annotate_prs_evidence([model])
     return {
         "available": True,
         "message": None if data else _t("longevity.reference_only"),
         "apoe": apoe_reading if apoe_reading else None,
         "known": known,
+        "health_context": {
+            "triglycerides": triglycerides,
+            "triglyceride_positions": [row["rsid"] for row in triglyceride_rows],
+            "systems": [
+                {"key": "lipids", "label": _t("radar.domain.lipids"),
+                 "genes": [*(row["gene"] for row in triglyceride_rows), "LPA", "PCSK9", "APOE"]},
+                {"key": "cardio", "label": _t("radar.domain.cardio"), "genes": ["LPA", "PCSK9"]},
+            ],
+            "polygenic_model": model,
+            "clinical_estimate": {"key": "phenoage", "system": "clinical_estimates"},
+        },
         "significant_genes": sig_genes,
         "catalogue_note": _t("longevity.catalogue_note"),
         "count_note": _t("longevity.count_note", count=meta.get("genotyped") or 0),

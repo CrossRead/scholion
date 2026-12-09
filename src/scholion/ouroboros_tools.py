@@ -137,7 +137,14 @@ _h_lifestyle = _reported(lambda cgm_report='': engine.lifestyle(cgm_report),
                         lambda r: fmt.lifestyle_report(r))
 
 
-_h_prs = _reported(lambda: engine.prs_findings(), lambda r: fmt.prs_report(r))
+def _prs_data(compare=None, alternative=None, confirm=False, **options):
+    if compare is None and alternative is None and confirm is False and not options:
+        return engine.prs_findings()
+    from scholion.pgs_runs import dispatch
+    return dispatch(dict(options, primary=compare, alternative=alternative, confirm=confirm is True))
+
+
+_h_prs = _reported(_prs_data, lambda r: fmt.prs_report(r))
 _h_longevity = _reported(lambda: engine.longevity_findings(), lambda r: fmt.longevity_report(r))
 _h_goal = _reported(lambda: engine.goal_dashboard(), lambda r: fmt.goal_report(r))
 
@@ -668,7 +675,7 @@ _TOOLS = (
     ("sch_health_metrics", (), [], _h_metrics),
     ("sch_lifestyle", ("cgm_report",), [], _h_lifestyle),
     ("sch_clinvar_findings", (), [], _h_clinvar),
-    ("sch_prs", (), [], _h_prs),
+    ("sch_prs", ("compare", "alternative", "confirm", "search", "offset", "explore", "bam", "remember", "history", "review_catalog", "background", "job", "stop"), [], _h_prs),
     ("sch_longevity", (), [], _h_longevity),
     ("sch_goal", (), [], _h_goal),
     ("sch_phenoage", ("panel",), [], _h_phenoage),
@@ -708,7 +715,7 @@ _TOOLS = (
 
 # The JSON type of every parameter. Kept next to the tools rather than inside the
 # catalogue: a type is a contract with the model's function-calling, not a phrase.
-_PARAM_TYPE = {"cancel": "boolean", "force": "boolean", "archive_preview": "boolean", "refresh": "boolean", "atenolol": "boolean", "late_meal": "boolean", "confirm": "boolean", "stop": "boolean",
+_PARAM_TYPE = {"bam": "boolean", "remember": "boolean", "history": "boolean", "review_catalog": "boolean", "background": "boolean", "cancel": "boolean", "force": "boolean", "archive_preview": "boolean", "refresh": "boolean", "atenolol": "boolean", "late_meal": "boolean", "confirm": "boolean", "stop": "boolean",
                "offset": "integer", "limit": "integer",
                "bed": "boolean", "catalogue": "boolean", "updates": "boolean", "full": "boolean",
                "levels": "boolean", "compact": "boolean", "snapshot": "boolean", "visit_sheet": "boolean", "include_reference": "boolean"}

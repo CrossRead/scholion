@@ -52,8 +52,8 @@ If either new position lacks a usable reading, refresh catalogue readings from
 a compatible alignment to check it. Existing lab results and score history
 remain available.
 
-The research score PGS000319 can rank a result against the study's comparison
-group of European men using the same readable positions for the person's score
+The research score PGS000319 can rank a result against an independent reference
+of European men from 1000 Genomes using the same readable positions for the person's score
 and the reference. Scholion shows that estimate only when the reference matches
 the scored positions and the stability checks pass. The result names the
 number of positions used and is specific to that calculation.

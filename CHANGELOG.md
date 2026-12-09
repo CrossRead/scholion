@@ -133,10 +133,9 @@ after installation to open the local application.
 
 ### What needs recomputing
 
-Updating preserves your clinical records and score history. Use the
-recalculation prompt to add new PGS results, refresh absent catalogue readings,
-or run coverage and an ACMG screen when Scholion identifies outdated inputs.
-No recalculation is needed solely because of the change to macOS support.
+Nothing needs recomputing solely to keep using your existing profile.
+The application will offer a recalculation when it finds outdated inputs.
+Use Genome → PGS to calculate newly available models when you want them.
 
 ## v0.7.14 — 07.12.2026
 

@@ -50,6 +50,7 @@ KEYED = {
 #: lru_cache functions → the parameter that names the file, or «package» for a
 #: function of no arguments that reads only the catalogue every container shares.
 LRU = {
+    "clinvar_reference._verified_digest": "path",  # File path and stat witness for public ClinVar bytes.
     "variant_annotations._load": "path",
     "variant_annotations._metadata": "path",
     "variant_annotations._file_hash": "path",

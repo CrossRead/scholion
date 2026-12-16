@@ -246,12 +246,24 @@ class TestADayAndItsStampAreOnePoint(_Profile):
         self.assertEqual(r.get("date"), "2018-05-22T08:22")
 
     def test_force_and_moved_form_preserve_a_correction(self):
-        from scholion import ingest_labs
+        from scholion import format as fmt, ingest_labs
         (self.forms / "panel.csv").write_text(STAMPED, encoding="utf-8")
         self.ingest()
         self.add("2018-05-22", value=47, ref_low=15, ref_high=150)
         result = ingest_labs.ingest(str(self.forms), force=True)
-        self.assertTrue(result["manual_retained"][0]["disagrees"], result)
+        retained, = result["manual_retained"]
+        self.assertTrue(retained["disagrees"], result)
+        self.assertEqual({"value": 47, "ref_low": 15, "ref_high": 150, "censored": None, "unit": "ug/L"},
+                         retained["comparison"]["kept"])
+        self.assertEqual({"value": 31, "ref_low": 13, "ref_high": 150, "censored": None, "unit": "ug/L"},
+                         retained["comparison"]["incoming"])
+        summary = fmt.ingest_labs_report(result)
+        self.assertIn("47 ug/L", summary)
+        self.assertIn("31 ug/L", summary)
+        safe = json.loads(fmt.agent_import_report(result))
+        self.assertEqual(1, safe["manual_disagreement_count"])
+        self.assertNotIn("manual_retained", safe)
+        self.assertNotIn("31 ug/L", safe["summary"])
         moved = self.forms.with_name("renamed")
         self.forms.rename(moved)
         result = ingest_labs.ingest(str(moved))

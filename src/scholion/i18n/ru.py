@@ -2400,6 +2400,7 @@ python3 src/ingest/draw_checklist.py           бланк следующего �
     "system.target.row": "{name}: {spec} {unit} — задал(а) {set_by} {set_on}; сейчас {value} ({date}), {side} цели",
     "system.target.no_value": "{name}: {spec} {unit} — задал(а) {set_by} {set_on}; ещё не измерялся",
     "system.target.within": "внутри",
+    "system.target.unassessed": "недостаточно данных для оценки достижения",
     "system.next.lab": "сдать",
     "system.next.genome": "что прочитать в геноме",
     "system.next.ask": "спросить врача",
@@ -2490,26 +2491,54 @@ python3 src/ingest/draw_checklist.py           бланк следующего �
     "provenance.alt_form": "в бланках этого месяца {values}; у маркёра задан приоритетный "
                            "метод ({prefer}) — значение с него",
     "provenance.conflict": "бланк(и) дают {values}, в профиле {value}",
-    "provenance.no_form": "бланка на этот маркёр в этом месяце нет",
+    "labs.review_refresh": "Обновите сверку с исходными бланками. До проверки сравнение приостановлено.",
+    "labs.review_unit": "Единицы не совпадают. Сверьте результат и единицы с бланком до сравнения.",
+    "labs.proof_bound": "У результата со знаком возможны разные оценки относительно границы.",
+    "labs.proof_comment_only": "Подпись лаборатории сохранена отдельно. Числовая оценка недоступна.",
+    "labs.proof_separate_scale": "Измерение подтверждено в отдельной шкале. Общие границы к нему не применяются.",
+    "labs.proof_unverified": "Не удалось проверить файл или указанную страницу.",
+    "labs.proof_row": "Бланк найден. Не удалось однозначно связать строку с показателем и датой забора.",
+    "labs.proof_conflict": "В бланке разные результаты или не подтверждена принадлежность страницы. Проверьте оригинал.",
+    "labs.proof_missing_unit": "В строке нет единицы измерения. Сравнение приостановлено.",
+    "labs.proof_contradictory_unit": "Единицы в двух языковых версиях различаются. Сравнение приостановлено.",
+    "labs.proof_unit": "Единицу или шкалу подтвердить не удалось.",
+    "labs.proof_result": "Число или знак не совпадают с сохранённым результатом.",
+    "labs.proof_method": "Метод или материал пробы не совпадает.",
+    "labs.proof_pages": "Результат найден на других страницах.",
+    "labs.proof_different_reference": "Результат подтверждён. Сохранённые границы или категория расходятся с бланком.",
+    "labs.proof_posture": "Результат подтверждён. Для выбора границ нужно знать, был ли забор в покое или после ходьбы.",
+    "labs.proof_time": "Результат подтверждён. Для сравнения нужно время забора.",
+    "labs.proof_group": "Результат подтверждён. Для выбора границ нужно уточнить группу на бланке.",
+    "labs.proof_no_interval": "Результат подтверждён. Однозначно выбрать интервал не удалось.",
+    "labs.proof_category": "Категория по шкале бланка",
+    "labs.proof_comment": "Комментарий лаборатории",
+    "labs.review_file_only": "Бланк найден. Сам результат на указанных страницах подтвердить не удалось. Сравнение приостановлено.",
+    "labs.review_unverified": "Ссылку на бланк проверить не удалось. Сравнение приостановлено.",
+    "labs.review_reference": "Не удалось подтвердить, какой интервал подходит для этого результата. Сравнение с нормой пропущено.",
+    "labs.review_bound": "В бланке указан только предел измерения. По нему нельзя определить, входит ли результат в интервал.",
+    "labs.review_methods": "Методы расчёта различаются или указаны не везде. Общая динамика не показана.",
+    "labs.renal_creatinine": "СКФ по креатинину (CKD-EPI)",
+    "labs.renal_cystatin": "СКФ по цистатину C (CKD-EPI)",
+    "labs.renal_combined": "СКФ по креатинину и цистатину C (CKD-EPI)",
+    "labs.renal_unspecified": "СКФ (CKD-EPI). Вариант формулы не указан.",
+    "provenance.file_only": "файл совпадает, подтвердить само измерение по указанным страницам не удалось",
+    "provenance.no_form": "сверка не смогла привязать результат к бланку",
     "provenance.derived_skipped": "не применимо (условие формулы)",
-    "provenance.derived_mismatch": "в профиле {value}, из компонентов того же месяца следует "
-                                   "{expected} ({expr})",
-    "provenance.derived_nothing": "нечем проверить: нет компонентов {missing}",
-    "provenance.derived_orphan": "производный индекс: в бланках месяца его нет, и пересчитать "
-                                 "нечем — в профиле отсутствуют {missing}",
+    "provenance.derived_mismatch": "в профиле {value}, по сопоставимым компонентам получается {expected} ({expr})",
+    "provenance.derived_nothing": "нет однозначно сопоставимых результатов для {missing}",
+    "provenance.derived_orphan": "индекс не удалось привязать к бланку и найти сопоставимые результаты для {missing}",
     "provenance.derived_orphan_partial": " (есть только {present})",
     "provenance.title": "# Обратная сверка: точка профиля → бланк-источник",
     "provenance.total": "Всего точек: **{n}**",
     "provenance.count_form": "- ✅ подтверждено бланком: {n}",
     "provenance.count_alt_form": "- ✅ второй метод того же забора (приоритетный бланк): {n}",
     "provenance.count_derived_ok": "- ✅ производный индекс сходится с компонентами: {n}",
-    "provenance.count_manual": "- ⚪ бланка нет (ручной ввод / бумажное заключение): {n}",
+    "provenance.count_manual": "- ⚪ осталось привязать к бланку: {n}",
     "provenance.count_conflict": "- 🔴 конфликт с бланком: {n}",
     "provenance.count_derived_bad": "- 🔴 производный индекс не выводится: {n}",
-    "provenance.count_derived_orphan": "- 🔴 производный индекс без основания (ни бланка, ни "
-                                       "компонентов): {n}",
+    "provenance.count_derived_orphan": "- 🔴 индекс требует сверки с бланком и проверки компонентов: {n}",
     "provenance.defects_header": "## 🔴 Дефекты (требуют решения)",
-    "provenance.unverified_header": "## ⚪ Без провенанса ({n}) — не факт, а «требует проверки»",
+    "provenance.unverified_header": "## ⚪ Результаты для сверки с бланками ({n})",
 
     # ── пишущие команды и заметки в каталоге данных ───────────────────
     "store.brief_absent": "справки об образе жизни в профиле нет",
@@ -4501,6 +4530,8 @@ FASTQ, BAM и индексы. Десятки гигабайт — обычное
     'archive.reason.ambiguous_form_header': 'Дата забора или материал в заголовке неоднозначны.',
     'archive.reason.no_text': 'Нет читаемого текста.',
     'archive.reason.archive_requires_pdf': 'Этот предпросмотр принимает только PDF-бланки; выберите отдельную папку архива.',
+    'archive.reason.several_draw_dates': 'В бланке несколько дат или времён забора. Разделите его по заборам.',
+    'archive.reason.unrecognised_rows': 'Не удалось однозначно определить показатель, результат или единицу измерения. Проверьте строки перед импортом.',
     'archive.reason.no_known_marker': 'Не распознано ни одного поддерживаемого лабораторного результата.',
     'archive.reason.conflicting_observations': 'Два бланка противоречат друг другу для одного измерения.',
     'archive.reason.read_error': 'Не удалось прочитать файл без изменений.',
@@ -5725,6 +5756,7 @@ MESSAGES["prs.history.withheld"] = "Ранее отображалось {value} 
 MESSAGES["prs.history.same_model"] = "Ранее отображалось {value} ({model}). Текущий ранг получен после пересчёта по проверенным чтениям."
 MESSAGES["prs.history.different_model"] = "{value} по модели {model}. У каждой модели своя шкала. Разница между ними не показывает изменение вашего здоровья."
 MESSAGES["ingest.manual_retained"] = "  · {marker} ({date}) — ручная правка сохранена."
+MESSAGES["ingest.manual_disagreement"] = "  · {marker} ({date}) — сохранена ручная правка {kept}. Результат из бланка {incoming}."
 MESSAGES["ingest.same_content_moved"] = "  · {name} — этот бланк уже импортирован из прежней папки."
 MESSAGES["genome_status.alignment"] = "Генотипирование из {kind} — {state}"
 MESSAGES["genome_status.alignment_ready"] = "доступны все необходимые локальные файлы и инструменты"
@@ -5903,3 +5935,26 @@ MESSAGES["prs.panel.relative_above"] = "Генетическая предрас�
 MESSAGES["prs.panel.relative_below"] = "По основной модели заболевания генетическая предрасположенность ниже медианы группы сравнения."
 
 MESSAGES["prs.panel.insulin_component"] = "Компонент инсулинорезистентности"
+
+MESSAGES["ingest.incompatible_unit"] = "У {marker} отсутствует или не подходит единица измерения. Проверьте исходную строку и единицу прежних записей перед импортом."
+MESSAGES["archive.reason.incompatible_unit"] = "Для индекса и концентрации нужны разные единицы измерения."
+MESSAGES["archive.reason.profile_conflict"] = "Не удалось сопоставить строки с текущим профилем."
+MESSAGES["ingest.column_state"] = "Результат сверки"
+MESSAGES["ingest.review_identity"] = "{marker}, {date}. Возможное совпадение с прежней записью «{prior}». Сверьте материал и название анализа с бланком. Прежняя запись и её источник сохранены, вторая запись не добавлена."
+MESSAGES["ingest.batch_conflict"] = "{marker}, {date}. В бланках расходятся результаты или интервалы для одного забора. Показатель оставлен без изменений. Сверьте исходные строки."
+MESSAGES["ingest.preview"] = "Проверка перед импортом. Ничего не записано."
+MESSAGES["ingest.apply"] = "Применить проверенные изменения"
+MESSAGES["ingest.force_review"] = "Перепроверить все файлы"
+MESSAGES["ingest.compare"] = "Новых {new} · совпадений {same} · изменений {changed} · сохранённых ручных значений {manual}"
+MESSAGES["ingest.review_other"] = "Другие результаты для проверки — {observations}. Измерения тела — {metrics}."
+MESSAGES["ingest.current"] = "В профиле"
+MESSAGES["ingest.proposed"] = "В бланке"
+MESSAGES["ingest.change.new"] = "Новое"
+MESSAGES["ingest.change.same"] = "Совпадает"
+MESSAGES["ingest.intermediate"] = "Другие результаты в этой партии"
+MESSAGES["ingest.change.changed"] = "Изменение"
+MESSAGES["ingest.change.manual"] = "Сохраним ручное значение"
+MESSAGES["ingest.review_count"] = "Сохранено ручных значений {kept} · расхождений {different} · требуют проверки {review}"
+MESSAGES["ingest.review_failed"] = "Предпросмотр не завершён. Проверьте папку в разделе «Анализы»."
+MESSAGES["tool.sch_ingest_labs.param.dry_run"] = "Сравнить бланки с профилем без записи. Подробности доступны в локальном приложении."
+MESSAGES["tool.sch_ingest_labs.param.approve"] = "Применить проверенное сравнение по его коду с той же папкой и значением force."

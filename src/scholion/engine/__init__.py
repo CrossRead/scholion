@@ -231,7 +231,7 @@ from .prs_quality import (  # noqa: F401 -- the facade re-exports every name
     P90_P10_SD, annotate_measurement, effect_size,
 )
 from .targets import (  # noqa: F401 -- the facade re-exports every name
-    outside_target, target_side, target_view, clinician_targets_view,
+    outside_target, target_reading, target_side, target_view, clinician_targets_view,
 )
 
 from .insight_links import linked_pgs_events  # noqa: F401 -- shared engine facade

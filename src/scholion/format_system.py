@@ -533,10 +533,11 @@ def system_report(r: Dict[str, Any]) -> str:
         cur = row.get("current")
         if cur:
             side = _t("target.side_above" if row.get("side") == "above" else "target.side_below") \
-                if row.get("outside_target") else _t("system.target.within")
+                if row.get("outside_target") else _t("system.target.within" if row.get("outside_target") is False
+                                                     else "system.target.unassessed")
             L.append("   · " + _t("system.target.row", name=row.get("name"), spec=row.get("spec"),
                                   unit=row.get("unit") or "", set_by=row.get("set_by") or "",
-                                  set_on=row.get("set_on") or "", value=cur.get("value"),
+                                  set_on=row.get("set_on") or "", value=str(cur.get("censored") or "") + str(cur.get("value")),
                                   date=cur.get("date") or "—", side=side))
         else:
             L.append("   · " + _t("system.target.no_value", name=row.get("name"), spec=row.get("spec"),

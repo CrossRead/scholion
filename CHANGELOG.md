@@ -40,6 +40,125 @@ lab values, no dates of anyone's tests. This journal records what changed in the
 
 <!-- NEW ENTRIES GO HERE -->
 
+## v0.7.16 — 17.12.2026
+
+### Read multi-page laboratory tables
+
+Some blood test PDFs lost measurements when a name wrapped, columns changed
+order or a completion date appeared between pages. Import now reads the
+result column separately from comments and reference ranges on supported
+forms. Separate assays and results below a measurement limit stay distinct.
+
+### Trace a lab result back to its row
+
+The lab view and source audit distinguish a file match, a verified reading,
+a printed category and a usable comparison. A saved interval could lose
+its lower limit or retain a category from another row. Both limits are now
+checked. A lab comment stays separate when it disagrees with a calculated
+category. A result can be verified even when its comparison remains open.
+
+The reader recognises more bilingual tables, split units, repeated entries
+on separate pages and antibody titres. It checks the original dilution,
+the kidney filtration method and the rounding used in unit conversions.
+Missing or contradictory units still require review.
+
+### Keep thyroid results and manual lab corrections visible
+
+PDF import records a reported T3/rT3 ratio separately from reverse T3, with
+the values and intervals printed for each. When a repeat import differs from a
+manual correction, the local report shows both readings and keeps the manual
+value and its interval.
+
+### Review lab changes before saving
+
+When a result was entered by hand before the first import, a matching date
+could silently replace it. Imports now keep manual values and their stated
+limits. The local comparison shows saved and incoming values, changes and
+entries that need review. The recomputation report counts disagreements.
+Reverse T3 concentrations and ratios with incompatible units are refused.
+
+### Keep conflicting measurements out of the series
+
+An ApoB or TSH result could be missed on a table with split labels or no
+visible borders. These layouts are now supported when the result column
+and units can be verified. When equally preferred reports disagree on the
+same draw, the importer holds that measurement for review, regardless of
+file order. Other draws remain separate. The comparison shows the final
+difference from the profile and identifies intermediate readings.
+
+The audit of calculated indices now checks that their components belong
+to the same draw and panel. If that cannot be established, the audit leaves
+the calculation unverified. Missing source information alone no longer
+labels a measurement as entered by hand.
+
+For a result linked to a local PDF, the audit distinguishes finding the
+original file from verifying the measurement on its cited pages. It checks
+the collection date, test, units, value and limit sign. A printed count
+cannot serve as a score or prevent checks of other rows in that panel.
+This check does not import additional results.
+
+### Check past readings before comparing them
+
+A child’s interval on a neighbouring row could be applied to an adult.
+The lab view now explains when an interval or a cited result cannot be
+verified. Run the source check with the original PDFs available to review
+older entries. The check leaves saved measurements and dates unchanged.
+Readings with different or unspecified CKD-EPI methods no longer share a
+trend. Conflicting results on separate lines of one report require review.
+A borderline antibody category could be mistaken for a normal interval.
+On text reports, a nearby antibody scale could also replace another test's
+own limits. The importer now checks which result the scale belongs to and
+recognises inclusive thresholds printed with an equals sign.
+When a laboratory reports only an upper or lower limit, the result keeps
+its sign and reference interval. If the true value could fall on either
+side of a limit, the lab view leaves the comparison open. A reporting
+limit is no longer treated as an exact value against a treatment target.
+Morning and afternoon cortisol limits are checked against the collection
+time. After correcting birth details or sex, run the source check again
+before using comparisons for previously verified reports.
+
+### Check the specimen, collection time and printed limits
+
+A repeat import could create a second result when the same report identifies
+a serum mineral or 25-OH D3 more precisely. Possible matches stay under
+their existing names with their original sources for review. A whole-blood
+test remains separate from a serum test.
+
+The importer reads one-sided upper limits and explicit default ranges on
+supported forms. It keeps grading scales and conditional ranges separate.
+A suspicious mismatch between the MCHC scale and printed units requires
+review. A wrapped HOMA-IR result can be checked against the printed row
+even when its components come from different panels. The collection time
+no longer picks up the clock from a neighbouring report label. A translated
+PCR result with the same collection timestamp can repeat on the page
+without creating a second draw.
+
+Rechecking an unchanged result could remove its saved page link. Import
+now keeps that link when the path, file checksum and result match.
+
+A single testosterone, cortisol or progesterone result on a plain report
+could appear twice. It now uses the main series unless the report identifies
+an immunoassay. Distinct methods can still be recorded separately.
+Printed categories for H. pylori antibodies and the ratio of polyunsaturated
+to saturated fatty acids remain separate from normal intervals.
+
+### What needs recomputing
+
+**Run `scholion selfcheck` — if you have saved lab results linked to PDF reports.**
+Use `scholion selfcheck --lab-dir FOLDER` with the original reports.
+This refreshes comparisons without changing saved measurements. Repeat
+the check after changing sex or date of birth in the profile.
+
+**By hand — if an import skipped results, reports disagreed or reverse T3 was stored as an index.**
+In Labs, review the original forms and preview a fresh import. From the
+command line, use `scholion ingest-labs FOLDER --force --dry-run`.
+Review the comparison before applying it. Check any existing duplicates
+against the original assay labels. Re-import does not delete older rows.
+For multi-form PDF archives use
+`--archive-preview`. A previously mixed series needs review against the
+original reports before correcting its units. An index cannot be converted to
+a concentration by changing its label.
+
 ## v0.7.15 — 10.12.2026
 
 ### Connect longevity research with your measurements

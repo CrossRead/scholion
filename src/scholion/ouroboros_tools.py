@@ -190,7 +190,8 @@ def _args(ctx: "ToolContext", given: dict) -> dict:
 
 
 def _h_ingest_labs(ctx: "ToolContext", folder: str = "", archive_preview: bool = False,
-                   approve_archive: str = "", force: bool = False, kind: str = "labs", confirm: str = "") -> str:
+                   approve_archive: str = "", force: bool = False, kind: str = "labs", confirm: str = "",
+                   dry_run: bool = False, approve: str = "") -> str:
     import json
     import os
     import subprocess
@@ -205,6 +206,11 @@ def _h_ingest_labs(ctx: "ToolContext", folder: str = "", archive_preview: bool =
         return "⚠️ " + _t("ingest_labs.folder_not_named")
     if kind not in ("labs","studies"):
         return "⚠️ " + _t("ingest.unknown_kind")
+    if (_yes(dry_run) or approve) and (kind != "labs" or archive_preview or approve_archive):
+        return fmt.agent_import_report({"ok": False})
+    if kind == "labs" and (_yes(dry_run) or approve):
+        return fmt.agent_import_report(ingest_labs.ingest(folder, force=_yes(force),
+                                       dry_run=_yes(dry_run), approval=approve))
     if kind == "labs" and (archive_preview or approve_archive):
         from scholion import lab_archive
         return fmt.agent_import_report(lab_archive.run(folder, approval=approve_archive))
@@ -680,7 +686,7 @@ _TOOLS = (
     ("sch_goal", (), [], _h_goal),
     ("sch_phenoage", ("panel",), [], _h_phenoage),
     ("sch_provenance", ("refresh",), [], _h_provenance),
-    ("sch_ingest_labs", ("folder", "archive_preview", "approve_archive", "force", "kind", "confirm"), ["folder"], _h_ingest_labs),
+    ("sch_ingest_labs", ("folder", "archive_preview", "approve_archive", "force", "kind", "confirm", "dry_run", "approve"), ["folder"], _h_ingest_labs),
     ("sch_overview", ("snapshot", "visit_sheet", "include_reference", "period", "agenda_ids", "compact", "visit_systems", "visit_panels", "visit_focus"), [], _h_overview),
     ("sch_insight_snapshot", ("confirm",), [], _h_insight_snapshot),
     ("sch_second_opinion", (), [], _h_second_opinion),
@@ -715,7 +721,7 @@ _TOOLS = (
 
 # The JSON type of every parameter. Kept next to the tools rather than inside the
 # catalogue: a type is a contract with the model's function-calling, not a phrase.
-_PARAM_TYPE = {"bam": "boolean", "remember": "boolean", "history": "boolean", "review_catalog": "boolean", "background": "boolean", "cancel": "boolean", "force": "boolean", "archive_preview": "boolean", "refresh": "boolean", "atenolol": "boolean", "late_meal": "boolean", "confirm": "boolean", "stop": "boolean",
+_PARAM_TYPE = {"bam": "boolean", "remember": "boolean", "history": "boolean", "review_catalog": "boolean", "background": "boolean", "cancel": "boolean", "force": "boolean", "archive_preview": "boolean", "dry_run": "boolean", "refresh": "boolean", "atenolol": "boolean", "late_meal": "boolean", "confirm": "boolean", "stop": "boolean",
                "offset": "integer", "limit": "integer",
                "bed": "boolean", "catalogue": "boolean", "updates": "boolean", "full": "boolean",
                "levels": "boolean", "compact": "boolean", "snapshot": "boolean", "visit_sheet": "boolean", "include_reference": "boolean"}

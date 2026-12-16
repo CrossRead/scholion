@@ -42,6 +42,8 @@ def labs_report(r: Dict[str, Any], *, include_history: bool = False) -> str:
         _ds = m.get("date_source")
         _dmark = (" " + _t("labs.date_source_" + _ds)) if _ds in ("ordered", "filename") else ""
         line = f"{icon} {m['name']}: **{val}** ({m['date']}{_dmark}){ref}"
+        for review in m.get("review_notes") or []:
+            line += "\n   " + review
         for rep in m.get("repeats") or []:
             times = ", ".join(f"{p['at'] or '—'} {p['value']}" for p in rep["points"])
             line += "\n   " + _t("labs.same_day_repeat", day=rep["day"], points=times)
@@ -184,9 +186,10 @@ def targets_report(r: Dict[str, Any]) -> str:
         if not cur:
             line += "\n   " + _t("target.now_none")
         else:
-            now = _t("target.now", value=cur["value"], date=cur["date"])
+            shown = str(cur.get("censored") or "") + str(cur["value"])
+            now = _t("target.now", value=shown, date=cur["date"])
             if cur.get("display_recency") is False:
-                now = _t("target.historical", value=cur["value"], date=cur["date"])
+                now = _t("target.historical", value=shown, date=cur["date"])
             elif "display_recency" in cur and cur["display_recency"] is None:
                 now = _t("labs.date_unknown")
             elif tg.get("outside_target"):
@@ -273,6 +276,8 @@ def reconcile_report(r: Dict[str, Any]) -> str:
         for section in unparsed:
             lines.append(f"   • {section['file']} — {section.get('detail') or section['reason']}")
 
+    for review in r.get("review_identity", []):
+        lines.append("🟠 " + review["detail"])
     miss = r.get("missing", [])
     if miss:
         lines.append("\n🟡 " + _t("reconcile.missing", n=len(miss)))
@@ -307,6 +312,16 @@ def markers_report(r: Dict[str, Any]) -> str:
     return "\n".join(out)
 
 
+def _manual_retention_line(row: Dict[str, Any]) -> str:
+    fields = {"marker": row["marker"], "date": row["date"]}
+    if not row.get("comparison"):
+        return _t("ingest.manual_retained", **fields)
+    for key, reading in row["comparison"].items():
+        value = f"{reading.get('censored') or ''}{reading['value']:g} {reading.get('unit') or ''}".rstrip()
+        fields[key] = value + _fmt_ref(reading)
+    return _t("ingest.manual_disagreement", **fields)
+
+
 def fhir_report(r: Dict[str, Any]) -> str:
     """What the bundle gave, what it did not, and what was deliberately not taken."""
     if not r.get("ok"):
@@ -320,7 +335,7 @@ def fhir_report(r: Dict[str, Any]) -> str:
         L.append(_t("fhir.added", n=len(added)))
     protected = {(p["marker"], p["date"]) for p in r.get("manual_retained", [])}
     for kept in r.get("manual_retained", []):
-        L.append(_t("ingest.manual_retained", marker=kept["marker"], date=kept["date"]))
+        L.append(_manual_retention_line(kept))
     for p in (r.get("points") or []):
         if (p["key"], p["date"]) in protected:
             continue
@@ -472,6 +487,26 @@ def profile_set_report(r: Dict[str, Any]) -> str:
         f"{k} = {v}" for k, v in sorted((r.get("profile") or r.get("updated") or {}).items()))) + "\n"
 
 
+def _lab_comparison(r: Dict[str, Any]) -> List[str]:
+    counts = r.get("change_counts", {})
+    lines = [_t("ingest.compare", **{key: counts.get(key, 0) for key in ("new", "same", "changed", "manual")})]
+    if r.get("would_observe") or r.get("would_process_metrics"):
+        lines.append(_t("ingest.review_other", observations=r.get("would_observe", 0),
+                        metrics=r.get("would_process_metrics", 0)))
+    for row in r.get("changes", []):
+        def show(p):
+            if not p:
+                return "—"
+            return f"{p.get('censored') or ''}{p['value']:g} {row.get('unit_label') or p.get('unit') or ''}" + _fmt_ref(p)
+        lines.append(f"{row['date']} · {row.get('name') or row['marker']} · " + _t("ingest.change." + row["state"])
+                     + " · " + _t("ingest.current") + " " + show(row["current"])
+                     + " · " + _t("ingest.proposed") + " " + show(row["incoming"]))
+        if row.get("intermediate"):
+            lines.append("  ⚠ " + _t("ingest.intermediate") + " · " +
+                         " · ".join(show(p) for p in row["intermediate"]))
+    return lines
+
+
 def ingest_labs_report(r: Dict[str, Any]) -> str:
     """What was read, and — by name — what was not.
 
@@ -483,7 +518,7 @@ def ingest_labs_report(r: Dict[str, Any]) -> str:
     """
     if r.get("preview"):
         import shlex
-        lines = [r.get("message", "")]
+        lines = [r.get("message", ""), *_lab_comparison(r)]
         if r.get("error"):
             lines.append(r["error"])
         for form in r.get("forms", []):
@@ -505,6 +540,12 @@ def ingest_labs_report(r: Dict[str, Any]) -> str:
         return f"⚠️ {r.get('error', '')}"
     L = [_t("ingest.labs_done", files=r.get("files_processed", 0),
             points=r.get("points_added", 0), skipped=r.get("skipped", 0))]
+    if r.get("dry_run"):
+        import shlex
+        L = [_t("ingest.preview"), *_lab_comparison(r)]
+        if r.get("approval_token"):
+            L.append("scholion ingest-labs " + shlex.quote(r["folder"])
+                     + (" --force" if r.get("force") else "") + " --approve " + r["approval_token"])
     if r.get("metrics_added"):
         L.append(_t("fhir.metrics_taken", n=r["metrics_added"]))
     for item in r.get("unrecognised_rows") or []:
@@ -549,8 +590,9 @@ def ingest_labs_report(r: Dict[str, Any]) -> str:
     for rep in (r.get("same_day_replaced") or [])[:10]:
         L.append(_t("ingest.same_day_replaced", marker=rep["marker"], date=rep["date"],
                     replaced=", ".join(rep["replaced"])))
-    for kept in (r.get("manual_retained") or [])[:10]:
-        L.append(_t("ingest.manual_retained", marker=kept["marker"], date=kept["date"]))
+    if not r.get("dry_run"):
+        for kept in (r.get("manual_retained") or [])[:10]:
+            L.append(_manual_retention_line(kept))
     for moved in (r.get("moved_files") or [])[:10]:
         L.append(_t("ingest.same_content_moved", name=moved["file"]))
     if r.get("errors"):
@@ -653,6 +695,14 @@ def agent_import_report(result: Dict[str, Any], *, kind: str = "labs") -> str:
     for key in ("dry_run", "preview"):
         if key in result:
             safe[key] = result[key] is True
+    if "change_counts" in result:
+        safe["change_counts"] = {key: int(result["change_counts"].get(key, 0))
+                                 for key in ("new", "same", "changed", "manual")}
+        safe["summary"] = _t("ingest.preview") + " " + _t("ingest.compare", **safe["change_counts"])
+        alternatives = sum(bool(row.get("intermediate")) for row in result.get("changes", []))
+        if alternatives:
+            safe["intermediate_count"] = alternatives
+            safe["summary"] += " · " + _t("ingest.intermediate") + f" ({alternatives})"
     token = result.get("approval_token")
     if isinstance(token, str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", token):
         safe["approval_token"] = token
@@ -671,6 +721,9 @@ def agent_import_report(result: Dict[str, Any], *, kind: str = "labs") -> str:
     if diagnostics:
         safe["not_ingested"] = diagnostics
     safe["conflicts"] = len(result.get("conflicts") or []) + len(result.get("observation_conflicts") or [])
+    if result.get("manual_retained"):
+        safe["manual_retained_count"] = len(result["manual_retained"])
+        safe["manual_disagreement_count"] = sum(row.get("disagrees") is True for row in result["manual_retained"])
     safe["unrecognised_rows"] = sum(
         row["count"] for row in result.get("unrecognised_rows") or []
         if isinstance(row.get("count"), int) and row["count"] >= 0)

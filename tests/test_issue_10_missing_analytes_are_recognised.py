@@ -183,14 +183,21 @@ class TestMissingPublicAnalytes(TableCase):
                 self.assertTrue(spec["unit_from_form"])
                 for field in ("unit", "loinc", "ref_low", "ref_high", "convert", "units"):
                     self.assertNotIn(field, spec)
-                for label, unit in ((en, "U/mL"), (ru, "Ед/мл")):
+                units = ((en, "U/mL"), (ru, "Ед/мл"))
+                if key == "t3_reverse":
+                    for label, unit in units:
+                        _, rejected = il.parse_report(HEADER + label + " 123.45 " + unit + " 1 - 2", markers)
+                        self.assertNotIn(key, rejected)
+                    units = ((en, "nmol/L"), (ru, "нмоль/л"))
+                for label, unit in units:
                     _, found = il.parse_report(HEADER + label + " 123.45 " + unit + " 1 - 2", markers)
                     self.assertIn(key, found)
                     self.assertEqual(123.45, found[key]["value"])
-                    self.assertEqual("U/mL", found[key]["unit"])
+                    self.assertEqual(units[0][1], found[key]["unit"])
 
     def test_all_values_are_stored_but_unconfirmed_rules_make_no_norm_claim(self):
         text = HEADER + "\n".join(en + " 123.45 U/mL 1 - 2" for key, en, ru in CASES)
+        text = text.replace("reverse t3 123.45 U/mL", "reverse t3 123.45 nmol/L")
         # INR is explicitly dimensionless: no unit is supplied for that row.
         text = text.replace("international normalized ratio 123.45 U/mL", "international normalized ratio 123.45")
         (self.forms / "missing.txt").write_text(text, encoding="utf-8")

@@ -75,6 +75,18 @@ class TestALongerAnalyteIsNotTheShorterOne(unittest.TestCase):
         self.assertEqual(1.4, _parse("Холестерин ЛПВП  1,4  ммоль/л  > 1,0")["hdl"]["value"])
         self.assertEqual(42.0, _parse("Альбумин  42  г/л  35 - 52")["albumin"]["value"])
 
+    def test_t3_rt3_index_has_its_own_result_in_either_row_order(self):
+        index = "Индекс Т3/rT3 6,5 индекс 3,0 - 10,0"
+        reverse = "Т3 реверсивный 0,30 нмоль/л 0,14 - 0,54"
+        for rows in ((index, reverse), (reverse, index),
+                     (index.replace("Т3/rT3", "Т3 / rТ3"), reverse)):
+            with self.subTest(rows=rows):
+                found = _parse("\n".join(rows))
+                self.assertEqual({"t3_rt3_index", "t3_reverse"}, set(found))
+                for key, expected in (("t3_rt3_index", (6.5, 3.0, 10.0)),
+                                      ("t3_reverse", (0.30, 0.14, 0.54))):
+                    self.assertEqual(expected, tuple(found[key][f] for f in ("value", "ref_low", "ref_high")))
+
 
 class TestAlbuminMethodsStaySeparate(unittest.TestCase):
 

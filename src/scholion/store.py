@@ -29,7 +29,9 @@ def _serialized(fn):
     parallel CLI cannot lose each other's changes (core.profile_write_lock)."""
     @_functools.wraps(fn)
     def _w(*a, **k):
-        from . import container
+        from . import container, lab_changes
+        if isinstance(k.get('_data'), lab_changes.Projection):
+            return fn(*a, **k)
         with container.pinned(), core.profile_write_lock():
             result = fn(*a, **k)
             container.gate()
@@ -543,6 +545,22 @@ DATE_SOURCES = {
 DATE_APPROXIMATE = ("ordered", "filename", "issued")
 
 
+def _keep_verified_link(previous, point, path, digest):
+    """Carry only the citation for an unchanged result from the identical file."""
+    witness = previous.get("source_record")
+    if (not path or not digest or not isinstance(witness, dict)
+            or witness.get("path") != path or witness.get("source_sha256") != digest
+            or previous.get("date") != point.get("date")):
+        return
+    record = dict(point.get("source_record") or {})
+    if record.get("path", path) != path or record.get("source_sha256", digest) != digest:
+        return
+    for field in ("path", "source_sha256", "pages"):
+        if field in witness:
+            record.setdefault(field, witness[field])
+    point["source_record"] = record
+
+
 @_serialized
 def add_lab_point(marker: str, date: str, value: float, *, name: Optional[str] = None,
                   unit: Optional[str] = None, ref_low: Optional[float] = None,
@@ -638,6 +656,9 @@ def add_lab_point(marker: str, date: str, value: float, *, name: Optional[str] =
     # third option — storing it as written and hoping — is the one that produced
     # the defect.
     spec = core.lab_markers().get("markers", {}).get(marker) or {}
+    from . import lab_changes
+    if not lab_changes.compatible(marker, unit or "") or (m and not lab_changes.compatible(marker, m.get("unit") or "")):
+        return {"ok": False, "reason": "marker_unit_refused", "error": _t("ingest.incompatible_unit", marker=marker)}
     if spec.get("unit_from_form"):
         for code, entry in core._read_knowledge_raw("units.json").get("units", {}).items():
             if any(core._norm_unit(unit or "") == core._norm_unit(surface)
@@ -700,6 +721,14 @@ def add_lab_point(marker: str, date: str, value: float, *, name: Optional[str] =
         # already declares its unit, and the point joins it.
         return {"ok": False, "error": _t("store.unit_required", marker=marker,
                                          accepted=", ".join(core._accepted_units(spec)))}
+    incoming = {"value": value, "ref_low": ref_low, "ref_high": ref_high,
+                "censored": censored, "unit": m.get("unit") if m else unit}
+    if from_import and reference_context:
+        prior = lab_changes.review_identity(markers, marker, date, incoming, reference_context)
+        if prior:
+            return {"ok": False, "reason": "point_refused",
+                    "error": _t("ingest.review_identity", date=date, marker=core.marker_name({"key": marker}),
+                                prior=core.marker_name({"key": prior}))}
     if not m:
         # The label comes from the dictionary when it knows the marker: what the
         # person typed may be «glucose», «глюкоза» or the bare key, and none of
@@ -726,15 +755,28 @@ def add_lab_point(marker: str, date: str, value: float, *, name: Optional[str] =
     # reason to throw it away.
     gone = _points_this_write_replaces(series, date)
     def manual_correction(point):
-        return point.get("manual_correction") is True or (
-            point.get("date_source") == "manual" and bool(point.get("source_record")))
+        return point.get("manual_correction") is True or point.get("date_source") == "manual"
 
     kept = next((point for point in gone if manual_correction(point)), None)
+    incoming["unit"] = m.get("unit")
+    enrich = False
     if from_import and kept is not None:
+        unit = m.get("unit")
+        saved = lab_changes.reading(kept, unit)
+        # A matching initial entry can acquire a more precise draw time and missing
+        # limits. Never change a stated limit, a censoring sign or a corrected point.
+        enrich = (len(gone) == 1 and not kept.get("manual_correction") and
+                  not kept.get("source_record") and len(date) > len(kept["date"]) and
+                  all(saved[k] == incoming[k] for k in ("value", "censored")) and
+                  all(saved[k] in (None, incoming[k]) for k in ("ref_low", "ref_high")))
+    if isinstance(data, lab_changes.Projection):
+        data.compare(marker, date, kept or (gone[0] if gone else None), incoming, kept is not None, enrich)
+    if from_import and kept is not None and not enrich:
+        disagrees = saved != incoming
         return {"ok": True, "marker": marker, "points": len(series), "date": kept["date"],
-                "manual_retained": True, "disagrees": any((
-                    kept.get("value") != value, kept.get("ref_low") != ref_low,
-                    kept.get("ref_high") != ref_high, kept.get("censored") != censored))}
+                "manual_retained": True, "disagrees": disagrees,
+                **({"comparison": {"kept": {**saved, "unit": unit},
+                                   "incoming": {**incoming, "unit": unit}}} if disagrees else {})}
     corrected_import = not from_import and date_source in (None, "manual") and any(
         manual_correction(point) or point.get("ingest_method") or point.get("source_record")
         or point.get("date_source") in ("form", "ordered", "filename", "issued")
@@ -748,16 +790,22 @@ def add_lab_point(marker: str, date: str, value: float, *, name: Optional[str] =
     mixed = _mixed_resolution(series, date)
     pt: Dict[str, Any] = {"date": date, "value": value,
                           "date_source": date_source or "unrecorded"}
-    if corrected_import:
+    if corrected_import or enrich:
         pt["manual_correction"] = True
     for field in ("reference_table", "reference_grade", "reference_kind", "reference_withheld", "ingest_method", "source",
                   "specimen", "biomaterial", "specimen_source", "sample_id", "draw_id", "form_id", "method", "fasting", "source_record"):
         if reference_context and field in reference_context:
             pt[field] = reference_context[field]
+    record = pt.get("source_record")
+    if from_import and reference_context and record and record.get("pages") and record.get("label"):
+        link = reference_context.get("source") or reference_context.get("ingest_method") or {}
+        digest = reference_context.get("_report_digest") or link.get("sha256")
+        if digest and str(link.get("path", "")).lower().endswith(".pdf"):
+            pt["source_record"] = {**record, "path": link["path"], "source_sha256": digest}
     if subject:
         pt[_subj.FIELD] = subject
-    if censored in ("<", ">"):
-        pt["censored"] = censored
+    if censored in ("<", ">", "<=", ">=", "≤", "≥"):
+        pt["censored"] = core.lab_comparator(censored)
     # The corridor PRINTED ON THIS FORM travels with the point (task 142). It
     # used to live only on the marker, which keeps the FIRST range it met and
     # is not rewritten by later forms: a September draw was then judged by a
@@ -784,6 +832,12 @@ def add_lab_point(marker: str, date: str, value: float, *, name: Optional[str] =
                              "reference_table", "reference_grade", "reference_kind", "reference_withheld", "ingest_method",
                              "specimen", "biomaterial", "specimen_source", "sample_id", "draw_id", "form_id", "method", "fasting", "source_record"):
                 pt.setdefault(field, kept)
+    if (from_import and reference_context and len(gone) == 1 and requested == date
+            and lab_changes.reading(gone[0], m.get("unit")) == incoming):
+        origin = reference_context.get("source") or reference_context.get("ingest_method")
+        if isinstance(origin, dict):
+            _keep_verified_link(gone[0], pt, origin.get("path"),
+                                reference_context.get("_report_digest") or origin.get("sha256"))
     if date_kept_from_old:
         pt["date_source"] = next((old.get("date_source") for old in gone
                                   if str(old.get("date")) == date), None) or pt["date_source"]
@@ -811,9 +865,15 @@ def add_lab_point(marker: str, date: str, value: float, *, name: Optional[str] =
     return out
 
 
+def manual_retention(result: Dict[str, Any]) -> Dict[str, Any]:
+    """The local import report for a preserved manual point."""
+    return {key: result[key] for key in ("marker", "date", "disagrees", "comparison") if key in result}
+
+
 @_serialized
 def add_lab_batch(rows: List[Dict[str, Any]], *, from_forms: bool = False,
                   expected_profile_hash: Optional[str] = None,
+                  _data: Optional[Dict[str, Any]] = None,
                   observations: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
     """Validate a laboratory batch in memory and replace its data file atomically.
 
@@ -824,7 +884,7 @@ def add_lab_batch(rows: List[Dict[str, Any]], *, from_forms: bool = False,
     current_hash = hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else "absent"
     if expected_profile_hash is not None and expected_profile_hash != current_hash:
         return {"ok": False, "written": 0, "error": _t("archive.changed")}
-    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"markers": {}}
+    data = _data if _data is not None else (json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"markers": {}})
     if _subj.erasable(core.profile_dir()) or any(
             s in _subj.NOT_THE_OWNER for s in _subj.subjects_in(data)):
         return {"ok": False, "written": 0, "error": _t("import_csv.personal_profile_required")}
@@ -842,18 +902,19 @@ def add_lab_batch(rows: List[Dict[str, Any]], *, from_forms: bool = False,
             return {"ok": False, "written": 0,
                     "error": _t("import_csv.write_failed", row=row.get("row", row["key"]), detail=result.get("error", ""))}
         if result.get("manual_retained"):
-            protected.append({"marker": row["key"], "date": result["date"], "disagrees": result["disagrees"]})
+            protected.append(manual_retention(result))
     observation_count = 0
     for observation in observations or []:
         if not from_forms:
             return {"ok": False, "written": 0, "error": "observations_require_source_forms"}
         result = _add_lab_observations([observation], observation["date"], source=observation["source"],
-                                      date_source="form", subject="owner", _data=data)
+                                      date_source="form", subject="owner", _data=data,
+                                      source_digest=(observation.get("source_context") or {}).get("sha256"))
         if not result.get("ok") or result.get("conflicts"):
             return {"ok": False, "written": 0, "error": "conflicting_or_invalid_observation"}
         observation_count += len(result["added"])
     written = len(rows) - len(protected)
-    if written or observation_count:
+    if _data is None and (written or observation_count):
         _write_json(path, data)
         core.reset_cache()
     return {"ok": True, "written": written, "observations_added": observation_count,
@@ -1576,7 +1637,7 @@ def connect_genome(path: Optional[str] = None, *, bam: Optional[str] = None,
 
 @_serialized
 def _add_lab_observations(records: List[Dict[str, Any]], date: str, *, source: str,
-                          date_source: str, subject: str,
+                          date_source: str, subject: str, source_digest: Optional[str] = None,
                           _data: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Persist typed form results atomically; never coerce absence into zero."""
     from .lab_observations import equivalent
@@ -1605,6 +1666,8 @@ def _add_lab_observations(records: List[Dict[str, Any]], date: str, *, source: s
                               "other": point})
             continue
         if previous:
+            if equivalent(previous, point) and previous.get("source_row") == point.get("source_row"):
+                _keep_verified_link(previous, point, source, source_digest)
             series.remove(previous)
         series.append(point)
         series.sort(key=lambda pt: pt["date"])

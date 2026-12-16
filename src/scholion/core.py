@@ -1388,6 +1388,12 @@ def unit_table() -> Dict[str, Any]:
     return _read_knowledge("units.json").get("units", {})
 
 
+def lab_comparator(sign: str) -> str:
+    """Keep strict and inclusive bounds distinct across report layouts."""
+    return {"≤": "<=", "≥": ">=", "не более": "<=", "не менее": ">=",
+            "менее": "<", "более": ">"}.get(sign, sign)
+
+
 @memo_in_reading
 def unit_identity(surface: str) -> str:
     """Resolve a recorded label to an unambiguous unit without converting values."""

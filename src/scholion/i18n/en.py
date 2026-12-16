@@ -2451,6 +2451,7 @@ A reading is not a diagnosis but material for a conversation with the treating d
     "system.target.row": "{name}: {spec} {unit} — set by {set_by} on {set_on}; now {value} ({date}), {side} the target",
     "system.target.no_value": "{name}: {spec} {unit} — set by {set_by} on {set_on}; not measured yet",
     "system.target.within": "within",
+    "system.target.unassessed": "insufficient data to compare with",
     "system.next.lab": "to test",
     "system.next.genome": "to read in the genome",
     "system.next.ask": "to ask the clinician",
@@ -2541,28 +2542,54 @@ A reading is not a diagnosis but material for a conversation with the treating d
     "provenance.alt_form": "this month's forms give {values}; the marker has a preferred "
                            "method ({prefer}) — the value comes from it",
     "provenance.conflict": "the form(s) give {values}, the profile holds {value}",
-    "provenance.no_form": "there is no form for this marker in this month",
+    "labs.review_refresh": "Refresh the source check against the original reports. Comparison is paused until then.",
+    "labs.review_unit": "Units differ. Check the reading and units on the report before comparing.",
+    "labs.proof_bound": "The reported limit allows more than one assessment.",
+    "labs.proof_comment_only": "Lab comment retained separately. No numeric assessment.",
+    "labs.proof_separate_scale": "Reading verified on a separate scale. Shared limits do not apply.",
+    "labs.proof_unverified": "The cited file or its page could not be verified.",
+    "labs.proof_row": "Report found. No unique row matched this test and collection date.",
+    "labs.proof_conflict": "Conflicting readings or uncertain page ownership. Check the original.",
+    "labs.proof_missing_unit": "The report does not specify the measurement unit. Comparison paused.",
+    "labs.proof_contradictory_unit": "The two languages give different units. Comparison paused.",
+    "labs.proof_unit": "The unit or scale could not be confirmed.",
+    "labs.proof_result": "The number or its inequality sign differs from the saved result.",
+    "labs.proof_method": "The assay or specimen does not match.",
+    "labs.proof_pages": "The result is on different pages.",
+    "labs.proof_different_reference": "Reading verified. The saved limits or category differ from the report.",
+    "labs.proof_posture": "Reading verified. The collection conditions are needed to select the interval.",
+    "labs.proof_time": "Reading verified. Collection time is required for comparison.",
+    "labs.proof_group": "Reading verified. The applicable group on the report is unknown.",
+    "labs.proof_no_interval": "Reading verified. No single applicable interval was established.",
+    "labs.proof_category": "Category on the report scale",
+    "labs.proof_comment": "Lab comment",
+    "labs.review_file_only": "Report found. The reading could not be verified on the cited pages. Comparison paused.",
+    "labs.review_unverified": "The report link could not be verified. Comparison paused.",
+    "labs.review_reference": "No applicable reference interval could be verified. Range comparison withheld.",
+    "labs.review_bound": "The report gives only a limit. It does not establish whether the result falls inside the interval.",
+    "labs.review_methods": "Calculation methods differ or are missing. No shared trend is shown.",
+    "labs.renal_creatinine": "eGFR by creatinine (CKD-EPI)",
+    "labs.renal_cystatin": "eGFR by cystatin C (CKD-EPI)",
+    "labs.renal_combined": "eGFR by creatinine and cystatin C (CKD-EPI)",
+    "labs.renal_unspecified": "eGFR (CKD-EPI). Equation variant unspecified.",
+    "provenance.file_only": "file matched, measurement could not be verified on the cited pages",
+    "provenance.no_form": "no matching report linked by this check",
     "provenance.derived_skipped": "not applicable (the formula's precondition)",
-    "provenance.derived_mismatch": "the profile holds {value}, the components of the same "
-                                   "month give {expected} ({expr})",
-    "provenance.derived_nothing": "nothing to check against: the components {missing} are absent",
-    "provenance.derived_orphan": "a derived index: this month's forms do not hold it, and "
-                                 "there is nothing to recompute it from — the profile lacks "
-                                 "{missing}",
+    "provenance.derived_mismatch": "the profile holds {value}, compatible components give {expected} ({expr})",
+    "provenance.derived_nothing": "no unique compatible measurements for {missing}",
+    "provenance.derived_orphan": "index not linked to a report and missing compatible measurements for {missing}",
     "provenance.derived_orphan_partial": " (only {present} is present)",
     "provenance.title": "# Reverse check: a profile point → the source form",
     "provenance.total": "Points in total: **{n}**",
     "provenance.count_form": "- ✅ confirmed by a form: {n}",
     "provenance.count_alt_form": "- ✅ a second method from the same draw (the preferred form): {n}",
     "provenance.count_derived_ok": "- ✅ a derived index that agrees with its components: {n}",
-    "provenance.count_manual": "- ⚪ no form (manual entry / a paper conclusion): {n}",
+    "provenance.count_manual": "- ⚪ report link unresolved: {n}",
     "provenance.count_conflict": "- 🔴 conflict with the form: {n}",
     "provenance.count_derived_bad": "- 🔴 a derived index that does not follow: {n}",
-    "provenance.count_derived_orphan": "- 🔴 a derived index with no grounds (neither a form "
-                                       "nor components): {n}",
+    "provenance.count_derived_orphan": "- 🔴 index with unresolved report and incomplete component check: {n}",
     "provenance.defects_header": "## 🔴 Defects (need a decision)",
-    "provenance.unverified_header": "## ⚪ Without provenance ({n}) — not a fact but «needs "
-                                    "checking»",
+    "provenance.unverified_header": "## ⚪ Results awaiting a report link ({n})",
 
     # ── writing commands and the notes left in the data directory ─────
     "store.brief_absent": "this profile carries no lifestyle brief",
@@ -4607,6 +4634,8 @@ will go through them later.
     'archive.reason.ambiguous_form_header': 'Collection headers or specimen are ambiguous.',
     'archive.reason.no_text': 'No readable text.',
     'archive.reason.archive_requires_pdf': 'This preview accepts PDF forms only; choose a separate archive folder.',
+    'archive.reason.several_draw_dates': 'The form contains different collection times. Separate it by draw.',
+    'archive.reason.unrecognised_rows': 'A test, result or unit is ambiguous. Check the rows before importing.',
     'archive.reason.no_known_marker': 'No supported laboratory result was recognised.',
     'archive.reason.conflicting_observations': 'Two forms disagree about the same measurement.',
     'archive.reason.read_error': 'The file could not be read consistently.',
@@ -5831,6 +5860,7 @@ MESSAGES["prs.history.withheld"] = "Previously displayed: {value} ({model}). The
 MESSAGES["prs.history.same_model"] = "Previously displayed: {value} ({model}). The current rank reflects the recalculation and the calls it could verify."
 MESSAGES["prs.history.different_model"] = "Previously displayed {value} ({model}). The models use separate scales. The difference does not measure a change in your health."
 MESSAGES["ingest.manual_retained"] = "  · {marker} ({date}) — the manual correction was preserved."
+MESSAGES["ingest.manual_disagreement"] = "  · {marker} ({date}) — kept manual correction {kept}. The imported result was {incoming}."
 MESSAGES["ingest.same_content_moved"] = "  · {name} — already imported from its previous location."
 MESSAGES["genome_status.alignment"] = "Genotyping from {kind} — {state}"
 MESSAGES["genome_status.alignment_ready"] = "local prerequisites available"
@@ -6009,3 +6039,26 @@ MESSAGES["prs.panel.relative_above"] = "Genetic susceptibility is above the medi
 MESSAGES["prs.panel.relative_below"] = "The selected disease score is below the median of the reference group."
 
 MESSAGES["prs.panel.insulin_component"] = "Insulin resistance component"
+
+MESSAGES["ingest.incompatible_unit"] = "{marker} has a missing or incompatible unit. Check the original row and any previously saved unit before importing."
+MESSAGES["archive.reason.incompatible_unit"] = "An index and a concentration require different units."
+MESSAGES["archive.reason.profile_conflict"] = "The rows could not be matched to the current profile."
+MESSAGES["ingest.column_state"] = "Comparison"
+MESSAGES["ingest.review_identity"] = "{marker}, {date}. This result may already be filed under {prior}. Check the original specimen and test name. The existing result and its source are unchanged. No second result was added."
+MESSAGES["ingest.batch_conflict"] = "{marker}, {date}. Results or reference intervals disagree for this draw. The reading was left unchanged. Check the original reports."
+MESSAGES["ingest.preview"] = "Review before import. Nothing has been saved."
+MESSAGES["ingest.apply"] = "Apply reviewed changes"
+MESSAGES["ingest.force_review"] = "Review all files again"
+MESSAGES["ingest.compare"] = "New {new} · unchanged {same} · changed {changed} · manual entries kept {manual}"
+MESSAGES["ingest.review_other"] = "Other results to review — {observations}. Body measurements — {metrics}."
+MESSAGES["ingest.current"] = "In profile"
+MESSAGES["ingest.proposed"] = "On form"
+MESSAGES["ingest.change.new"] = "New"
+MESSAGES["ingest.change.same"] = "Unchanged"
+MESSAGES["ingest.intermediate"] = "Other readings in this batch"
+MESSAGES["ingest.change.changed"] = "Change"
+MESSAGES["ingest.change.manual"] = "Keep manual entry"
+MESSAGES["ingest.review_count"] = "Manual entries kept {kept} · differences {different} · rows requiring review {review}"
+MESSAGES["ingest.review_failed"] = "Preview could not be completed. Review the folder in Labs."
+MESSAGES["tool.sch_ingest_labs.param.dry_run"] = "Compare laboratory files with the current profile without saving anything. Review details in the local app."
+MESSAGES["tool.sch_ingest_labs.param.approve"] = "Apply the token from a reviewed laboratory comparison using the same folder and force flag."

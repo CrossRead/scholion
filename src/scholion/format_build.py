@@ -365,7 +365,12 @@ def recompute_plan_report(r: Dict[str, Any]) -> str:
             L += ["", note]
         return "\n".join(L)
     L.append("")
-    L += [_recompute_step_line(s) for s in steps]
+    for step in steps:
+        L.append(_recompute_step_line(step))
+        if "lab_preview" in step:
+            preview = step["lab_preview"]
+            L.append(_t("ingest.review_failed") if preview is None else _t("ingest.compare", **{
+                key: preview.get(key, 0) for key in ("new", "same", "changed", "manual")}))
     job = r.get("job") or {}
     if job.get("status") == "running":
         L += ["", _t("recompute.running_now")]
@@ -394,6 +399,9 @@ def recompute_progress_line(job: Dict[str, Any], i: int) -> str:
         parts.append(_t("recompute.progress.elapsed", time=_clock(s["elapsed"])))
     if s.get("left") is not None:
         parts.append(_t("recompute.progress.left", time=_clock(s["left"])))
+    review = (s.get("summary") or {}).get("lab_review")
+    if review:
+        parts.append(_t("ingest.review_count", **review))
     parts.append(_t("recompute.job_step." + str(s.get("state") or "waiting")))
     return " · ".join(parts)
 

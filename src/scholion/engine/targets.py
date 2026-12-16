@@ -24,6 +24,11 @@ from ..i18n import lang as _lang
 # target says whether it is where the treatment is aiming, and the two must not
 # read alike.
 
+def target_reading(row):
+    """A target comparison expects a verified point value, never a reporting limit."""
+    return row.get("value") if row and not row.get("censored") and not row.get("comparison_issue") else None
+
+
 def outside_target(target: Optional[Dict[str, Any]], value: Any) -> Optional[bool]:
     """Whether the latest value stands outside the clinician's target.
 
@@ -96,15 +101,16 @@ def clinician_targets_view() -> Dict[str, Any]:
         current = None
         if m:
             current = {"value": m["value"], "date": m["date"], "flag": m["flag"],
+                       "censored": m.get("censored"),
                        "ref_low": m.get("ref_low"), "ref_high": m.get("ref_high"),
                        "display_recency": m.get("display_recency")}
         rows.append({"marker": key, "name": name,
-                     **target_view(tg, m["value"] if m else None),
+                     **target_view(tg, target_reading(m)),
                      "current": current,
-                     "outside_target": outside_target(tg, m["value"]) if m else None,
+                     "outside_target": outside_target(tg, target_reading(m)),
                      # The question this whole layer exists to ask: inside the
                      # laboratory corridor, outside the frame of treatment.
-                     "in_corridor": (m["flag"] == "ok") if m else None})
+                     "in_corridor": (m["flag"] == "ok") if m and m["flag"] in ("ok", "low", "high") else None})
     to_discuss = [r for r in rows if r["outside_target"] and r["in_corridor"]
                   and (r.get("current") or {}).get("display_recency") is True]
     return {"status": "ok", "count": len(rows),

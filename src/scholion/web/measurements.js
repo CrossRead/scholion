@@ -37,6 +37,7 @@ function measurementGroups(series){return [...new Set(series.map(p=>measurementL
 function bodyMassMetric(ref){return ['weight','bmi'].includes(String(ref||'').split(':').at(-1).toLowerCase());}
 
 function measurementDatasets(c,unified=false){
+  if(c.points?.some(p=>p.comparison_issue||p.trend_withheld))return [{...gline(c.points.map(p=>p.value),CT.series),showLine:false}];
   if(unified)return [{...gline(c.points?.map(p=>p.value)||c.v,CT.series),spanGaps:false}];
   if(!c.points?.some(p=>p.measurement_source))return [gline(c.v,CT.series)];
   return measurementGroups(c.points).map((label,i)=>({...gline(c.points.map(p=>measurementLabel(p)===label?p.value:null),i===0?CT.series:CT.ink2),label,spanGaps:true,borderDash:i?[3,3]:[]}));
@@ -46,7 +47,7 @@ function sparkline(series,win,marks,unified=false){
   if(win!==false) series=windowSeries(series);
   if(!series||series.length<2) return '';
   // A reporting limit is not an exact point to connect on a trend line.
-  if(series.some(p=>p.censored)) return '';
+  if(series.some(p=>p.censored||p.comparison_issue||p.trend_withheld)) return '';
   const w=168,h=40,pad=5;
   const tg=marks&&marks.target;
   const ys=series.map(p=>p.value);
@@ -98,6 +99,7 @@ function markerCard(m){
     <div class="row">${badge(f.cls,t(f.key))}${m.date?`<span class="muted small" title="${esc(m.date)}">${esc(fmtDate(m.date))}</span>`:''}${tr}</div>
     ${m.series&&m.series.length>1?sparkline(m.series,undefined,m.target?{ref_low:m.ref_low,ref_high:m.ref_high,target:m.target}:null):''}
     <div class="meta">${esc(refText(m))}${targetText(m)}${m.genome_link?` · ${ownerNoteHtml(m)}`:''}${m.system?` · ${systemLinkHtml(m.system)}`:''}</div>
+    ${(m.review_notes||[]).map(note=>`<div class="meta c-warning">${esc(note)}</div>`).join('')}
     ${decisionNote(m,false)}
     ${m.display_recency===false?`<div class="meta">${esc(t('labs.historical'))}</div>`:m.display_recency===null?`<div class="meta">${esc(t('labs.date_unknown'))}</div>`:''}
     ${noteHtml(notes,'meta')}

@@ -67,7 +67,8 @@ def point_corridor(k: str, m: Dict[str, Any], point: Dict[str, Any]) -> Dict[str
     # neither is a statement about this draw. An ionised calcium of 1.09
     # read as deeply low against a range recorded months earlier, while the
     # form that carried it printed 1.10–1.35 and called it a hair under.
-    withheld = bool(point.get("reference_withheld"))
+    from .. import lab_review
+    withheld = bool(point.get("reference_withheld") or lab_review.reason(k, m, point))
     if withheld:
         m = {**m, "ref_low": None, "ref_high": None}
     own = {} if withheld else {f: point.get(f) for f in ("ref_low", "ref_high") if point.get(f) is not None}
@@ -131,7 +132,9 @@ def point_corridor(k: str, m: Dict[str, Any], point: Dict[str, Any]) -> Dict[str
             if rule == "banded":
                 age_blocked = age_unbanded = True
             elif isinstance(rule, dict):
-                age = core.profile_age()
+                stamp = str(point.get("date") or "")
+                age = (core.age_from(core.metrics_json().get("profile") or {}, on=stamp)
+                       if len(stamp) >= 10 else core.profile_age())
                 if age is None:
                     age_blocked = age_unknown = True
                 elif not (float(rule.get("min", 0)) <= age <= float(rule.get("max", 200))):
@@ -156,6 +159,8 @@ def point_corridor(k: str, m: Dict[str, Any], point: Dict[str, Any]) -> Dict[str
         # recorded for the marker, or the reference base — three different
         # strengths of claim, and a verdict is only as strong as its ruler.
         "ref_origin": ref_origin,
+        "ref_relation": ((point.get("verification") or {}).get("relation")
+                         or (point.get("source_record") or {}).get("relation")) if own and not _sx else None,
         "ref_sex": (_sx or {}).get("ref_sex"),
         "ref_sex_unknown": bool((_sx and _sx.get("ref_sex_unknown")) or sex_unknown_no_range),
         # «No corridor» and «a corridor exists and is not yours» are different

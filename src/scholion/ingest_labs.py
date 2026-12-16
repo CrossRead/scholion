@@ -22,7 +22,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from . import core, i18n, store
+from . import core, i18n, store, lab_pdf_tables
 from .i18n import t as _t
 from .reference_tables import printed_context
 from .lab_observations import parse_observations
@@ -61,7 +61,7 @@ _TAIL3 = re.compile(r"\d{3}(?:[.,]\d+)?$")
 # «Новорожденные (до 7 дней): 1,20 - 7,80». The lab prints the block under the result row, and
 # the parser took the FIRST row of the block — for an adult male that could be a paediatric or
 # a female range (17-OH-progesterone took «Новорожденные», 17-OH-pregnenolone — «Женщины»).
-_ROW_LABEL = re.compile(r"^\s*(?:взрослые|мужчин|женщин|новорожд|дети|детск|девочк|мальчик|"
+_ROW_LABEL = re.compile(r"^\s*(?:взрослые|мужчин|женщин|новорожд|реб[её]н|дети|детск|девочк|мальчик|"
                         r"подростк|беремен|терапевтическ|шкала|до\s+полудня|после\s+полудня|"
                         r"при\s+ходьбе|в\s+покое|по\s+умолчанию|остальные|прочие|"
                         r"таннер|стадия|\d+\s*-?\s*й?\s*триместр|"
@@ -84,8 +84,8 @@ _ROW_LABEL = re.compile(r"^\s*(?:взрослые|мужчин|женщин|но
 # the word «беременн», so it passed the filter as an ordinary adult row. The
 # profile has no pregnancy status at all, so no trimester row is ever applicable
 # (task 66c).
-_ROW_ALIEN = re.compile(r"новорожд|девочк|мальчик|детск|дети|подростк|беремен|пуповин|"
-                        r"терапевтическ|таннер|триместр|"
+_ROW_ALIEN = re.compile(r"новорожд|реб[её]н|девочк|мальчик|детск|дети|подростк|беремен|пуповин|"
+                        r"терапевтическ|таннер|триместр|pregnan|trimester|gestation|"
                         r"^\s*(?:стадия\s*)?[IVX]{1,4}(?=[\s:.\-–—(]*\d)",
                         re.IGNORECASE | re.MULTILINE)
 _BLOCK_HEAD = re.compile(r"^\s*(?:референс|норм[аы]|reference|значени)", re.IGNORECASE)
@@ -93,8 +93,8 @@ _ROW_FEM = re.compile(r"женщин|девушк", re.IGNORECASE)
 _ROW_BAND = re.compile(r"(\d{1,2})\s*[-–—]\s*(\d{1,2})\s*(?:лет\b|год\w*|г\s*[):]|(?=:))", re.IGNORECASE)
 _ROW_OVER = re.compile(r"старше\s*(\d{1,2})|>\s*(\d{1,2})\s*(?:лет|год\w*)", re.IGNORECASE)
 _ROW_UNDER = re.compile(r"до\s*(\d{1,2})\s*(?:лет|год\w*)\b", re.IGNORECASE)
-_ROW_UPPER = re.compile(r"(?:<|\bдо\b|\bменее\b)\s*(" + _NUM_ANY + r")", re.IGNORECASE)
-_ROW_LOWER = re.compile(r"(?:>|\bболее\b)\s*(" + _NUM_ANY + r")", re.IGNORECASE)
+_ROW_UPPER = re.compile(r"(?:<=?|≤|\bдо\b|\bменее\b)\s*(" + _NUM_ANY + r")", re.IGNORECASE)
+_ROW_LOWER = re.compile(r"(?:>=?|≥|\bболее\b)\s*(" + _NUM_ANY + r")", re.IGNORECASE)
 _AGE_AFTER = re.compile(r"\s*(?:лет|год|года|мес|дн|нед|years?|months?|days?)", re.IGNORECASE)
 # Different labs label the draw date differently: «Дата взятия биоматериала»
 # (Invitro/Medgorod), «Взятие биоматериала: DD.MM.YYYY HH:MM» (DNKOM/Gemotest).
@@ -102,7 +102,8 @@ _AGE_AFTER = re.compile(r"\s*(?:лет|год|года|мес|дн|нед|years?
 # «Дата/время забора: DD.MM.YYYY HH:MM:SS» (one laboratory's forms) joined on 21.09.2026 (task
 # 115): its forms were read, their markers found, and every one dropped for want
 # of a date — seven files, twenty-two values.
-_DATE = re.compile(r"(?:Дата\s+взятия|Взятие\s+биоматериала|Дата\s+забора|Дата\s*/\s*время\s+забора|Забор\s+биоматериала)[^\d]*(\d{2})\.(\d{2})\.(\d{4})", re.IGNORECASE)
+_DATE = re.compile(r"(?:Дата\s+взятия|Взятие\s+биоматериала|Дата\s+забора|Дата\s*/\s*время\s+забора|Забор\s+биоматериала|Date of collection)"
+                   r"(?:(?!выдач|результат|issued|reported|report date)[^\d]){0,90}(\d{2})\.(\d{2})\.(\d{4})", re.IGNORECASE)
 # The CLOCK TIME of the draw, when the form prints one right after the date.
 #
 # Until now a point was stored at month granularity, so two draws on one day
@@ -112,7 +113,7 @@ _DATE = re.compile(r"(?:Дата\s+взятия|Взятие\s+биоматер�
 # person their data disagrees with itself when in fact it is doing exactly what
 # it should. The time is what tells the two apart, so it is read when the form
 # prints it and the point keeps it.
-_TIME_AFTER = re.compile(r"^[^\d\n]{0,12}(\d{1,2})[:.](\d{2})(?!\d|\.\d)")
+_TIME_AFTER = re.compile(r"^[ \t,;]*(?:T|в[ \t]+|at[ \t]+)?(\d{1,2})[:.](\d{2})(?!\d|\.\d)")
 
 # A delimited export has no «Дата взятия» line: it has a date COLUMN, and the
 # date sits at the start of every data row. Only ISO order is accepted here for
@@ -138,7 +139,8 @@ _DATE_FALLBACK = re.compile(r"Регистрация\s+биоматериала[
 # report» exactly as before.
 _EN_LABEL = (r"(?:collected|collection\s+date|date\s+of\s+collection|specimen\s+collected|"
              r"date\s+collected|specimen\s+date|date\s+of\s+service|"
-             r"drawn|draw\s+date|sample\s+date|date\s+drawn|report\s+date|date\s+reported)")
+             r"drawn|draw\s+date|sample\s+date|date\s+drawn)")
+_ISSUED_ISO = re.compile(r"(?:report\s+date|date\s+reported|date\s+issued)[ \t:]+(\d{4}-\d{2}-\d{2})", re.I)
 
 #: Labels that are NEAR the draw and are not it. An American laboratory prints
 #: «Ordered Date» on a lipid panel and never prints the draw at all; four forms
@@ -148,7 +150,7 @@ _EN_LABEL = (r"(?:collected|collection\s+date|date\s+of\s+collection|specimen\s+
 #: form does not claim. So it is read, and the report says which date it is.
 _EN_LABEL_NEAR = r"(?:ordered\s+date|date\s+ordered|received\s+date|date\s+received)"
 
-_DATE_EN = re.compile(_EN_LABEL + r"[^\d]{0,20}(\d{4})-(\d{2})-(\d{2})", re.IGNORECASE)
+_DATE_EN = re.compile(_EN_LABEL + r"(?:(?!issued|report|выдач)[^\d\n]){0,20}(\d{4})-(\d{2})-(\d{2})", re.IGNORECASE)
 
 #: `July 27, 2015` and `27 July 2015` — the form American laboratories print most
 #: often after the slashed one. Unambiguous by construction: the month is spelt,
@@ -304,7 +306,11 @@ def english_date(text: str):
                                m.group(0), conv)
         if iso or amb:
             return iso, amb
-    return columnar_date(text, conv)
+    column, problem = columnar_date(text, conv)
+    issued = _ISSUED_ISO.search(text)
+    if issued and not (column or problem or _DATE.search(text)):
+        return issued[1], None
+    return column, problem
 
 
 def english_date_near(text: str):
@@ -365,7 +371,7 @@ def date_from_filename(name: str):
 # The pattern used to be `лет\)`, and it caught the ADULT range as well: a row like
 # «Дегидроэпиандростерон (ДГЭА) … Взрослые (18-40 лет): 4,60 - 27,00 нмоль/л» was discarded
 # whole, and DHEA was extracted from no LC-MS form. Only genuinely paediatric words remain.
-_PEDI = re.compile(r"девочк|мальчик|детск|подростк|дети\s*\(", re.IGNORECASE)
+_PEDI = re.compile(r"реб[её]н|новорожд|девочк|мальчик|детск|подростк|дети\s*\(", re.IGNORECASE)
 # Numbers belonging to the UNIT, not to the result: «10^9/л», «109/л», «10*12/л»,
 # «10 9/л» — and the same in Latin, «10^9/L», «10*12/L», «10⁹/L», «K/uL», «M/uL».
 # Without the Latin half an English blood count returns 10 as the neutrophil count:
@@ -499,7 +505,7 @@ def _specimen(text: str) -> str:
 # The row a value has been wrapped onto. A leading «<» is a censored result
 # («<0.4 Ед/мл» for Helicobacter pylori IgG), a leading «%» is the unit moved to
 # the start of the row («Ширина распределения RBC по» ⏎ «% 12,5 11,5 - 14,5»).
-_VALUE_LINE = re.compile(r"^\s*(?:[<>]\s*)?(?:%\s*)?(" + _NUM + r")(?![0-9A-Za-zА-Яа-яЁё])\s")
+_VALUE_LINE = re.compile(r"^\s*(?:(?:[<>]=?|[≤≥])\s*)?(?:%\s*)?(" + _NUM + r")(?![0-9A-Za-zА-Яа-яЁё])\s")
 
 
 def _to_float(s: str) -> float:
@@ -535,7 +541,9 @@ def _row_fits(t: str, sex: str, age: Optional[float]) -> bool:
     Unknown age or sex cannot confirm a labelled interval. Unlabelled rows
     remain usable; an unavailable demographic never selects a band by default.
     """
-    if _ROW_ALIEN.search(t) or _local_row_rule(t, "alien"):
+    if (_ROW_ALIEN.search(t) or _local_row_rule(t, "alien")
+            or re.search(r"\b(?:ходьб\w*|поко[ейя]|л[её]жа|стоя)\b", t, re.I)
+            or re.search(r"\d+\s*(?:г\.?|мес\.?)\s*[-–—]\s*\d+\s*(?:г|л|мес)\b", t, re.I)):
         return False
     if sex == "male" and _ROW_FEM.search(t):
         return False
@@ -604,9 +612,9 @@ def _owner(on=None):
         # the same mtime, and «the timestamp did not move» would then mean «the
         # file did not change» — which is how a stale cache survives the test
         # written to catch it.
-        key = (str(mfile), st.st_mtime_ns, st.st_size, on)
+        key = (str(mfile), st.st_mtime_ns, st.st_ctime_ns, st.st_size, on)
     except OSError:
-        key = (str(mfile), None, None, on)
+        key = (str(mfile), None, None, None, on)
     if _OWNER_CACHE.get("_key") == key:
         return _OWNER_CACHE.get("sex"), _OWNER_CACHE.get("age")
     _OWNER_CACHE.clear()
@@ -722,7 +730,7 @@ def _read_pdf_or_raise(path: Path) -> Optional[str]:
     try:
         import pdfplumber
         with pdfplumber.open(str(path)) as pdf:
-            return "\f".join((pg.extract_text() or "") for pg in pdf.pages)
+            return lab_pdf_tables.read(pdf.pages, [pg.extract_text() or "" for pg in pdf.pages])
     except ImportError:
         pass
     except Exception as e:
@@ -804,7 +812,7 @@ def _stool_score(tail: str) -> Optional[float]:
     return None
 
 
-def _parse_stool(text: str, markers: Dict[str, Any]) -> Dict[str, Any]:
+def _parse_stool(text: str, markers: Dict[str, Any], *, audit=False) -> Dict[str, Any]:
     """Parsing of a coprogram and «Исследование кала» → {key: {value, ref_low, ref_high}}.
 
     A form row: «<name> <result> <reference>» in words alone. The name is looked for as a
@@ -845,6 +853,8 @@ def _parse_stool(text: str, markers: Dict[str, Any]) -> Dict[str, Any]:
             mm = re.match(r"\s*(" + _NUM + r")\b", tail)
             val = _to_float(mm.group(1)) if mm else None
         else:
+            if audit and re.match(r"\s*[:*]?\s*[<>≤≥]?\s*\d", tail):
+                continue
             val = _stool_score(tail)
         if val is None:
             continue
@@ -963,16 +973,28 @@ def _local_row_rule(row: str, kind: str) -> bool:
     return False
 
 
-def _fitting_rows(lines, i, o_sex, o_age):
-    """Every row of the reference block below line `i` that applies to this person.
+def import_limits(spec, point):
+    """Keep ambiguous interpretation bands out of both import paths."""
+    lo, hi = point["ref_low"], point["ref_high"]
+    if point.get("reference_withheld"):
+        return None, None
+    if spec.get("ref_locked") and not point.get("reference_table"):
+        # A printed zero-to-cutoff interval can agree with an upper-only
+        # locked limit. Never turn a middle band into the normal interval.
+        if not (lo == 0 and hi is not None and hi == spec.get("ref_high") and spec.get("ref_low") is None):
+            return spec.get("ref_low"), spec.get("ref_high")
+    return lo, hi
+
+
+def _fitting_rows(following, o_sex, o_age):
+    """Every row of the bounded reference block that applies to this person.
 
     Returns a list of (low, high). The caller uses it only when the list holds
     exactly one entry: ambiguity is answered with silence, not with the first
     candidate.
     """
     out = []
-    for j in range(i + 1, min(i + 10, len(lines))):
-        row = lines[j]
+    for row in following:
         if not row.strip():
             continue
         if not _ROW_LABEL.match(row) and not _local_row_rule(row, "label"):
@@ -1117,7 +1139,7 @@ def _form_stamps(text: str) -> List[str]:
     return sorted(stamps)
 
 
-def _single_form_problem(text: str, markers: Dict[str, Any]) -> Optional[str]:
+def _single_form_problem(text: str, markers: Dict[str, Any], *, audit=False) -> Optional[str]:
     """Reasons the single-form reader must not turn an archive into a result."""
     if len(_form_stamps(text)) > 1:
         return "several_draw_dates"
@@ -1130,6 +1152,8 @@ def _single_form_problem(text: str, markers: Dict[str, Any]) -> Optional[str]:
     if any(_CLEAN.search(line) and any(line.strip().lower().startswith(n) for n in blood_names)
            for line in text.splitlines()):
         return "mixed_forms"
+    if audit:
+        return None  # The audit discards counts individually in _parse_stool.
     for key, spec in markers.items():
         if not key.startswith("stool_") or spec.get("numeric") or spec.get("occult"):
             continue
@@ -1141,6 +1165,26 @@ def _single_form_problem(text: str, markers: Dict[str, Any]) -> Optional[str]:
     return None
 
 
+_WRAPPED_HOMA = re.compile(
+    r"^[ \t]*Индекс инсулинорезистентности[ \t]*\r?\n[ \t]*"
+    r"[НH][ОO][МM][АA][-–][IИ][RР][ \t]*\r?\n[ \t]*Ед\.?[ \t]*"
+    r"(?:\r?\n[ \t]*)?(\d+(?:[.,]\d+)?)(?=[ \t]*(?:$|[<>]|\d+[.,]?\d*\s*[-–]))", re.I | re.M)
+
+
+_D3_LABEL = re.compile(r"(?<![\d,])25\s*[-–]?\s*(?:гидрокси|oh|он)\s*[-–]?\s*витамин\s+d3\b", re.I)
+_D3_MIX = re.compile(r"\bd2\b|суммар|общий|total|дигидрокси|1[,\.]25", re.I)
+
+
+def _renal_method(line):
+    cystatin = re.search("цистатин|cystatin", line, re.I)
+    creatinine = re.search("креатинин|creatinine", line, re.I)
+    if cystatin and creatinine:
+        return "CKD-EPI cr-cys"
+    if cystatin or creatinine:
+        return "CKD-EPI cys" if cystatin else "CKD-EPI cr"
+    return "CKD-EPI"
+
+
 def _logical_result_lines(text: str) -> List[str]:
     """Keep wrapped method qualifiers with their own result, never a neighbour.
 
@@ -1148,6 +1192,10 @@ def _logical_result_lines(text: str) -> List[str]:
     Formula names and assay qualifiers are identity, not reference prose.
     Only explicit continuations are joined; arbitrary adjacent rows are not.
     """
+    # Reassemble only a complete labelled index, its unit and its own value.
+    from .lab_cells import join_vitamin_d
+    text = join_vitamin_d(text)
+    text = _WRAPPED_HOMA.sub(r"HOMA-IR \1 U", text)
     lines = text.splitlines()
     out: List[str] = []
     i = 0
@@ -1183,6 +1231,13 @@ def _logical_result_lines(text: str) -> List[str]:
             if lines[i + count].strip().lower() == "кв.м.":
                 line += " " + lines[i + count]
                 count += 1
+        d3 = _D3_LABEL.search(line)
+        if (count == 1 and i + 1 < len(lines) and d3
+                and re.fullmatch(r"\s*(?:\([^()]*\))?\s*", line[d3.end():])
+                and re.match(r"\s*[<>]?\s*\d+(?:[.,]\d+)?\s*(?:нг/мл|нмоль/л|ng/ml|nmol/l)\b",
+                             lines[i + 1], re.I)):
+            line += " " + lines[i + 1]
+            count = 2
         out.append(line)
         i += count
     return out
@@ -1203,6 +1258,13 @@ def _result_specimen(text: str) -> Optional[str]:
     return values[0] if values and len(set(values)) == 1 else None
 
 
+def section_problem(document: dict) -> str:
+    reason = document["problem"]
+    if reason == "invalid_section_date":
+        return _t("ingest_labs.reason_invalid_section_date", date=document["date_hint"])
+    return _t("archive.reason." + reason)
+
+
 def lab_documents(text: str) -> List[Dict[str, Any]]:
     """Independent dated sections of a report, shared by import and audit.
 
@@ -1212,8 +1274,26 @@ def lab_documents(text: str) -> List[Dict[str, Any]]:
     never repaired with the file name or another section's date.
     """
     from datetime import datetime
+    if isinstance(text, lab_pdf_tables.BloodReport):
+        return [{"text": text, "date_hint": text.stamp, "problem": text.problem,
+                 "section": {"index": 0, "title": "Blood", "date": text.stamp}}]
     from .ingest_studies import split_documents
     parts = split_documents(text, allow_single=True)
+    # A translated copy can start with the completion timestamp. It is
+    # never a draw. Rejoin it only when the two collection stamps agree.
+    sections: List[Dict[str, str]] = []
+    for part in parts:
+        if part["what"].casefold().rstrip(" :") == "дата выполнения анализа":
+            part["date"] = ""
+            bilingual_stamps = _form_stamps(part["text"])
+            if (sections and len(bilingual_stamps) == 1 and len(bilingual_stamps[0]) == 16 and
+                    bilingual_stamps == _form_stamps(sections[-1]["text"]) and
+                    re.search(r"\bПЦР\b", sections[-1]["text"], re.I) and
+                    re.search(r"\bPCR\b", part["text"], re.I)):
+                sections[-1]["text"] += part["text"]
+                continue
+        sections.append(part)
+    parts = sections
     dated = [p for p in parts if p.get("date")]
     if not dated or (len(dated) == 1 and not re.search(
             r"анализ|кров|лаборатор|панел|биохим|гормон|иммун|моч|липид|витамин|гемостаз|"
@@ -1229,13 +1309,57 @@ def lab_documents(text: str) -> List[Dict[str, Any]]:
             except ValueError:
                 problem = "invalid_section_date"
         section = {"index": index, "title": part["what"], "date": stamp}
-        out.append({"text": part["text"], "date_hint": stamp,
+        from .lab_cells import section_text
+        out.append({"text": section_text(text, part["text"]), "date_hint": stamp,
                     "section": section, "problem": problem})
     return out
 
 
+def _audit_unit(spec, tail, match, value, *, native=False):
+    """Check the result's own printed unit, before or after its number."""
+    expected = spec.get("unit")
+    if not expected or spec.get("unit_from_form"):
+        return True
+    left = re.search(r"(\S+?)\s*(?:[<>]=?|[≤≥])?\s*$", tail[:match.start()].strip())
+    # Some layouts place the unit after the interval or a group heading.
+    # A second analyte or a bare number cannot bridge this gap.
+    right = re.match(
+        rf"\s*[*↑↓]*\s*(?:(?:повышено|понижено)\s+)?"
+        rf"(?:(?:взрослые|мужчины|женщины|men|women|до полудня|после полудня)"
+        rf"(?:\s*\(\d+\s*[-–—]\s*\d+\s+лет\))?\s*:?\s+)?"
+        rf"(?:(?:{_NUM}\s*[-–—]\s*{_NUM}|[<>≤≥]\s*{_NUM})\s+)?(\S+)", tail[match.end():], re.I)
+    units = {core.unit_identity(m.groups()[-1].strip("*,;()")) for m in (left, right) if m}
+    if "109/л" in units:
+        units.add("10*9/L")
+    known = units.intersection(core.unit_table())
+    if not known:
+        if expected in {"1", "{index}", "{score}", "%{ratio}"}:
+            return True
+        # These panels declare a shared scale in the header. Require the
+        # regular parser's panel match and never ignore a foreign row unit.
+        if native and expected in {"mmol/mol{creat}", "nmol/mmol{creat}", "U"}:
+            scale = re.search(r"(?i)([a-zа-яµ]+/[a-zа-яµ]+)", tail)
+            if not scale:
+                return True
+            return scale[1].casefold() in {
+                "mmol/mol{creat}": {"ммоль/моль", "mmol/mol"},
+                "nmol/mmol{creat}": {"нмоль/ммоль", "nmol/mmol"},
+            }.get(expected, set())
+        return False
+    if len(known) != 1:
+        return False
+    unit = known.pop()
+    result = core.convert_to_canonical(spec, unit, _to_float(match.group(1)))
+    if not result.get("ok"):
+        return False
+    if spec.get("units") and result["value"] != _to_float(match.group(1)):
+        from .lab_cells import rounded
+        return rounded(result["value"]) == value
+    return result["value"] == value
+
+
 def parse_report(text: str, markers: Dict[str, Any], source: str = "",
-                 date_hint: Optional[str] = None) -> Tuple[Optional[str], Dict[str, Any]]:
+                 date_hint: Optional[str] = None, *, unit_issues=None, audit_rows=False, evidence=None, conflicts=None) -> Tuple[Optional[str], Dict[str, Any]]:
     """From the report text: the date (YYYY-MM-DD) and {key: {value, ref_low, ref_high}}.
 
     Accounts for line wrapping in tables: when a marker name is broken
@@ -1247,7 +1371,7 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
         return None, {}
     # The single-form API cannot safely stamp a merged archive with its first date.
     # Refuse rather than misdate data; ingest reports this reason explicitly.
-    if _single_form_problem(text, markers):
+    if _single_form_problem(text, markers, audit=audit_rows):
         return None, {}
     date = None
     m = _DATE.search(text) or _DATE_FALLBACK.search(text)
@@ -1278,6 +1402,10 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
         return None, {}      # a derived report, not a form — it is not a source of data
     if text.count("Генотип") >= 3 and "Единицы" not in text:
         return None, {}      # genotyping, not measurement: there are no numeric results
+    if isinstance(text, lab_pdf_tables.BloodReport):
+        if text.problem or text.stamp != date:
+            return None, {}
+        return date, _checked_units(lab_pdf_tables.measurements(text, markers, source), markers, unit_issues)
     mat = _specimen(text)
     tl = text.lower()
     # For this lab the method/panel is printed NOT in the body of the form but only in the file
@@ -1300,10 +1428,16 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
     markers = {k: v for k, v in markers.items()
                if mat in ([v.get("specimen")] if isinstance(v.get("specimen"), str)
                           else (v.get("specimen") or ["blood"])) and _form_ok(v)}
+    paired_assays = ("testosterone", "cortisol", "progesterone")
+    # Use a method stated for this row, a standalone panel heading or the
+    # file name. A different test mentioning its method is not a panel label.
+    immuno = re.compile(r"\b(?:ихла|ифа|иммунохими\w*|иммуноанализ\w*|иммунотест\w*|immunoassay)\b", re.I)
+    panel_immuno = (immuno.search(Path(source or "").name) or
+                    any(immuno.fullmatch(line.strip()) for line in tl.splitlines()))
     if _STOOL_FORM.search(text) or _OCCULT_FORM.search(text):
         # Word-based stool forms: the general numeric collector finds nothing here
         # (except pH), so this branch parses them whole and returns straight away.
-        return date, _parse_stool(text, markers)
+        return date, _parse_stool(text, markers, audit=audit_rows)
     if _DYSB_FORM.search(text):
         # This form writes its result its own way (powers of ten) — the general collector
         # does not apply and would give garbage («10» out of «10^6»), so the branch returns.
@@ -1332,13 +1466,18 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
                                   *(p.group() for p in periods), *(line for line in left_column if line)]
             continue
         j = i
-        while j and re.match(r"\s*(?:до|после)\s+полудня\s*:", lines[j - 1], re.I):
+        while j and re.match(r"\s*(?:до|после)\s+полудня\s*:?\s*\d", lines[j - 1], re.I):
             j -= 1
         if j != i:
             lines[j:i + 1] = [lines[i], *lines[j:i]]
     found: Dict[str, Any] = {}
 
+    ambiguous: set[str] = set()
+    duplicates: set[str] = set()
+
     def _wrapped_tail(i: int) -> str:
+        if audit_rows:
+            return ""  # A number on a neighbouring row is not a witness.
         for j in (i + 1, i - 1):
             if 0 <= j < len(lines):
                 if _VALUE_LINE.match(lines[j]):
@@ -1452,8 +1591,13 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
                      re.search(r"до нагрузк\w*|натощак|fasting|pre[- ]load", low))
         # 1) for every key — the LONGEST matching name and ALL of its occurrences
         hits = {}
+        d3 = _D3_LABEL.search(ln) if "d3" in low and not _D3_MIX.search(ln) else None
         for key, spec in markers.items():
-            if key in found:
+            if key == "vitamin_d" and (d3 or re.search(r"\bd2\b", low) and not re.search(
+                    r"d2\s*\+\s*d3|d3\s*\+\s*d2|суммар|общий|total", low)):
+                continue
+            if key == "vitamin_d3_25oh" and d3:
+                hits[key] = (len(d3[0]), d3[0], [d3.start()])
                 continue
             if key in {"glucose", "insulin", "glucose_post_load", "insulin_post_load"}:
                 if key.endswith("_post_load") != post_load:
@@ -1475,6 +1619,17 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
                 hits[key] = best
         if not hits:
             continue
+        for base in paired_assays:
+            other = base + "_immuno"
+            if other not in markers or not (base in hits or other in hits):
+                continue
+            method = lines[i + 1].strip() if i + 1 < len(lines) else ""
+            marked = (panel_immuno or immuno.search(ln) or
+                      (method.casefold().startswith("метод") and immuno.search(method)))
+            if marked and other in hits:
+                hits.pop(base, None)
+            else:
+                hits.pop(other, None)
         # 1a) two names joined by «/» or «:» are one printed RATIO, not two values.
         #     «Фенилаланин (Phe)/Тирозин (Tyr)  1,13» used to give tyrosine 1.13 —
         #     a value forty times below its range, read off a line that holds no
@@ -1515,6 +1670,8 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
             if any(x in nxt for x in core.marker_rules(spec, "next_exclude")):
                 continue
             nreq = [r.lower() for r in core.marker_rules(spec, "next_require")]
+            if audit_rows and key == "psa_free" and "свободн" in syn:
+                nreq = []  # The qualifier is part of this exact name.
             if nreq and not any(x in nxt for x in nreq):
                 continue
             req = [r.lower() for r in core.marker_rules(spec, "require")]
@@ -1624,26 +1781,49 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
             # (до 7 дней): 1,20 - 7,80» → descend to «Мужчины (старше 18): < 4,20».
             o_sex, o_age = _owner(on=date or "")
             row_fits = _row_fits(tail[nm.end():], o_sex, o_age)
+            following = []
+            between_results = False
+            for reference_line in lines[i + 1:i + 10]:
+                if any(_occ(reference_line.lower(), name)
+                       for entry in markers.values() for name in core.marker_rules(entry, "names")):
+                    between_results = any(line.strip() for line in following)
+                    break
+                following.append(reference_line)
+            # A detached interval between two values can be printed ABOVE
+            # the second one. A matching demographic alone cannot bind it.
+            detached = (between_results and not _ROW_LABEL.match(rest) and
+                        not any(_BLOCK_HEAD.match(line) for line in following))
+            uncertain_limits = False
             # Descend into the block below when the row's own range belongs to
             # somebody else, AND ALSO when the row printed no range at all — many
             # forms put the value on one line and the whole reference block under
             # it, and that case used to end with no corridor at any cost.
             if (rl is None and rh is None) or not row_fits:
                 rl = rh = None
-                fits = _fitting_rows(lines, i, o_sex, o_age)
+                fits = _fitting_rows(following, o_sex, o_age)
+                uncertain_limits = detached and bool(fits)
                 # «The only applicable row», not «the first row that passed».
                 # Taking the first is how a woman who is not pregnant was measured
                 # against the second-trimester interval: several rows passed a flat
                 # filter and the earliest won. When more than one row fits, the
                 # form is ambiguous to us and the point keeps no range — the
                 # project's own rule, and the one the report quoted back at us.
-                if len(fits) == 1:
+                if len(fits) == 1 and not detached:
                     rl, rh = fits[0]
                     rl = rl * fac if rl is not None else None
                     rh = rh * fac if rh is not None else None
-            if rl is None and rh is None and i + 1 < len(lines):
+            if row_fits and rl is None and rh is None and i + 1 < len(lines):
                 bare = re.fullmatch(r"\s*" + _NUM_ANY + r"\s*[-–—]\s*" + _NUM_ANY + r"\s*", lines[i + 1])
-                if bare:
+                # In numbered amino/organic acid tables the lab may centre
+                # the interval inside the wrapped name of the same assay.
+                if bare and detached and i + 2 < len(lines) and re.match(r"\s*\d+\.\s+", ln):
+                    suffix = {"aa_aaba": "кислота (aaba)", "aa_gaba": "кислота (gaba)",
+                              "oa_2hydroxyisovaleric": "(2-гидроксиизовалериановая кислота)"}.get(key)
+                    if suffix and lines[i + 2].strip().casefold() == suffix:
+                        detached = False
+                if bare and detached:
+                    uncertain_limits = True
+                elif bare:
                     limits = _row_limits(lines[i + 1])
                     rl, rh = (b * fac if b is not None else None for b in limits)
             val = _to_float(nm.group(1)) * fac
@@ -1659,9 +1839,8 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
                     bounds.append(cb["value"] if cb and cb.get("ok") else None)
                 rl, rh = bounds
             if fac != 1.0:
-                val = round(val, 2 if abs(val) >= 1 else 4)
-                rl = round(rl, 2 if abs(rl) >= 1 else 4) if rl is not None else None
-                rh = round(rh, 2 if abs(rh) >= 1 else 4) if rh is not None else None
+                from .lab_cells import rounded
+                val, rl, rh = rounded(val), rounded(rl), rounded(rh)
             cens = None
             # A BOUND PRINTED INSTEAD OF A NUMBER («< 0,09 нмоль/л») used to lose its sign on this
             # path: `_VALUE_LINE` strips a leading «<» and the general collector never looked for
@@ -1673,12 +1852,12 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
             # was ready for this all along (`_flag_value` takes `censored`); only the reading was
             # missing. The sign is taken from the text IMMEDIATELY BEFORE the value, so a «<» that
             # belongs to a reference column further along the row cannot be mistaken for it.
-            mpre = re.search(r"(<|>|\u2264|\u2265)\s*$|\b(не\s+более|не\s+менее|менее|более)\s*$",
+            mpre = re.search(r"([<>]=?|[≤≥])\s*$|\b(не\s+более|не\s+менее|менее|более)\s*$",
                              tail[:nm.start()], re.IGNORECASE)
             if mpre:
                 w = (mpre.group(1) or mpre.group(2) or "").lower().replace("\u00a0", " ")
                 w = " ".join(w.split())
-                cens = "<" if w in ("<", "\u2264", "менее", "не более") else ">"
+                cens = core.lab_comparator(w)
             if spec.get("titer"):
                 # A serological titre is printed as «< 1:10», not as a number. An ordinary parse
                 # takes «1» out of «1:10» — a meaningless number (the numerator of the dilution,
@@ -1690,19 +1869,69 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
                     pre = (tm.group(1) or "").lower()
                     cens = "<" if pre.startswith(("<", "менее")) else (
                         ">" if pre.startswith((">", "более")) else None)
+            renal_method = _renal_method(ln) if key == "egfr_ckdepi" else None
+            if key in {"pdw", "hbs_ab", "cortisol_saliva", "rheumatoid_factor"}:
+                row_units = {core.unit_identity(u) for u in re.findall(
+                    r"(?<!\w)(?:м?МЕ/мл|Ед/мл|m?IU/mL|U/mL|нмоль/л|нг/мл|nmol/L|ng/mL|фл|fL)(?!\w)|%",
+                    tail, re.I)}
+                if len(row_units) > 1:
+                    if unit_issues is not None:
+                        unit_issues.append(key)
+                    ambiguous.add(key)
+                    continue
+            if not audit_rows and key in found:
+                if spec.get("unit_from_form"):
+                    from .lab_changes import compatible
+                    if not compatible(key, _printed_unit(tail, nm.end())):
+                        continue
+                prior = found[key]
+                if (prior["value"] != val or prior.get("censored") != cens
+                        or prior.get("method") != renal_method
+                        or (spec.get("unit_from_form") and prior.get("unit") != _printed_unit(tail, nm.end()))):
+                    duplicates.add(key)
+                elif (prior.get("ref_low"), prior.get("ref_high")) != (rl, rh):
+                    prior.update(ref_low=None, ref_high=None, reference_withheld=True)
+                continue
+            if audit_rows:
+                split_units = (len(pos) == 2 and sum(any(u in seg.lower() for u in req) for seg in segs) == 1
+                               and spec.get("unit") in {"%", "10*9/L"})
+                exact = ((len(pos) == 1 or split_units) and tail in segs and
+                         _audit_unit(spec, tail, nm, val, native=evidence is not None))
+                if (not exact or key in found
+                        or (key == "psa_free" and "/" in tail.split(str(nm.group(1)), 1)[0])):
+                    ambiguous.add(key)
+                    continue
+                if evidence is not None:
+                    evidence[key] = ln
             found[key] = {"value": val,
                           "ref_low": rl, "ref_high": rh}
+            if renal_method:
+                found[key]["method"] = renal_method
             if spec.get("unit_from_form"):
-                found[key]["unit"] = _printed_unit(tail, nm.end())
-            following = []
-            for reference_line in lines[i + 1:i + 10]:
-                if any(_occ(reference_line.lower(), name)
-                       for entry in markers.values() for name in core.marker_rules(entry, "names")):
-                    break
-                following.append(reference_line)
-            context = printed_context(rest, following, date or "", _to_float(nm.group(1)), censored=cens)
-            if context.get("reference_kind") == "conditional" and sp:
-                context = {}
+                from .lab_changes import compatible
+                printed = _printed_unit(tail, nm.end())
+                if not compatible(key, printed):
+                    del found[key]
+                    if unit_issues is not None:
+                        unit_issues.append(key)
+                    continue
+                found[key]["unit"] = printed
+                if key == "vitamin_d3_25oh":
+                    if printed not in ("ng/mL", "nmol/L"):
+                        del found[key]
+                        if unit_issues is not None:
+                            unit_issues.append(key)
+                        continue
+                    found[key]["source_record"] = {"unit": printed, "assay": "25-OH D3"}
+            context = printed_context(rest, following, date or "", _to_float(nm.group(1)),
+                                      censored=cens, text_key=key)
+            if not context and row_fits and not sp and (rl is None) != (rh is None):
+                match = (_ROW_UPPER if rh is not None else _ROW_LOWER).search(rest)
+                if match and match[0][0] in "<>≤≥" and not _AGE_AFTER.match(rest, match.end()):
+                    op = match[0][:match.start(1) - match.start()].strip()
+                    found[key].setdefault("source_record", {})["relation"] = core.lab_comparator(op)
+            if uncertain_limits and not context:
+                found[key]["reference_withheld"] = True
             if context:
                 selected = context.pop("selected_range", None)
                 if selected and from_unit:
@@ -1713,13 +1942,21 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
                     tuple(b * fac if b is not None else None for b in selected) if selected else (None, None))
                 if not selected:
                     found[key]["reference_withheld"] = True
+            if key == "aldosterone" and re.search(
+                    r"ходьб|поко[йея]|л[её]жа|стоя\b|реб[её]н|новорожд", " ".join(
+                        [*lines[max(0, i - 5):i], rest, *following]), re.I):
+                found[key].update(ref_low=None, ref_high=None, reference_withheld=True)
+            if (found[key]["ref_low"] is None and found[key]["ref_high"] is None and
+                    (not row_fits or any(_ROW_ALIEN.search(line) or _ROW_LABEL.match(line)
+                                         for line in (rest.strip(), *following)))):
+                found[key]["reference_withheld"] = True
             if cens:
                 found[key]["censored"] = cens
     # Some wrapped immunoassays print the unit before the result on its own
     # row. References beginning with < or > are not result candidates.
     for key, spec in markers.items():
         unit = spec.get("standalone_result_unit")
-        if not unit or not any(name.casefold() in text.casefold()
+        if audit_rows or not unit or not any(name.casefold() in text.casefold()
                                for name in core.marker_rules(spec, "names")):
             continue
         pattern = re.compile(r"^\s*(?:" + re.escape(unit).replace(r"\/", r"\s*/\s*") +
@@ -1729,6 +1966,14 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
         if len(values) == 1:
             found[key] = {"value": values.pop(), "unit": unit,
                           "ref_low": None, "ref_high": None}
+    for key in ambiguous:
+        found.pop(key, None)
+    from .lab_cells import supplement
+    supplement(text, date, markers, found, duplicates, _result_specimen(text), audit_rows)
+    if conflicts is not None:
+        conflicts.update(duplicates)
+    for key in duplicates:
+        found.pop(key, None)
     from hashlib import sha256
     for value in found.values():
         value['form_id'] = sha256(text.encode('utf-8')).hexdigest()
@@ -1736,7 +1981,22 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
     if specimen:
         for value in found.values():
             value.update(specimen=specimen, specimen_source='form_header')
-    return date, found
+    return date, _checked_units(found, markers, unit_issues)
+
+
+def _checked_units(found, markers, issues):
+    # Both the value and the printed interval have already been converted.
+    # A tenfold mismatch of the entire scale requires the original report.
+    point = found.get("mchc")
+    if point:
+        spec = markers["mchc"]
+        floor = spec.get("ref_low")
+        values = [point.get(k) for k in ("value", "ref_low", "ref_high")]
+        if floor and all(v is not None and 0 < v < floor / 2 for v in values):
+            del found["mchc"]
+            if issues is not None:
+                issues.append("mchc")
+    return found
 
 
 def _printed_unit(tail: str, end: int) -> str:
@@ -1784,6 +2044,8 @@ def _unrecognised_labels(text: str, limit: int = 12):
     turns into a proposed dictionary entry, and on its own it already replaces
     «19 files went past in silence» with a list a person can read.
     """
+    if isinstance(text, lab_pdf_tables.BloodReport):
+        return text.unknown[:limit]
     markers = core.lab_markers().get("markers", {})
     specimen = _specimen(text)
     known = []
@@ -1929,10 +2191,11 @@ def _number(raw: str):
     raw = re.sub(r"\s+[HL]$", "", str(raw).strip(), flags=re.I)
     # A lone comma before three digits can be a decimal or a thousands
     # separator. With no locale declared, neither interpretation is safe.
-    if re.fullmatch(r"[<>]?\s*[+-]?\d{1,3},\d{3}", raw):
+    raw = re.sub(r"^(?:[<>]=?|[≤≥])\s*", "", raw)
+    if re.fullmatch(r"[+-]?\d{1,3},\d{3}", raw):
         return None
     try:
-        value = float(raw.replace(",", ".").lstrip("<> "))
+        value = float(raw.replace(",", "."))
         return value if math.isfinite(value) else None
     except (TypeError, ValueError):
         return None
@@ -1990,15 +2253,16 @@ def parse_table(text: str, markers: dict, source: str = "") -> dict:
             continue
         low = high = None
         if "range" in cols and len(row) > cols["range"]:
-            m = _RANGE_TEXT.search(row[cols["range"]] or "")
+            interval = row[cols["range"]] or ""
+            m = None if _ROW_ALIEN.search(interval) else _RANGE_TEXT.search(interval)
             if m:
                 low, high = _number(m.group(1)), _number(m.group(2))
         unit = (row[cols["unit"]].strip().strip('"') if "unit" in cols and len(row) > cols["unit"]
                 else None) or label_unit
+        comparator = re.match(r"[<>]=?|[≤≥]", row[cols["value"]].strip())
         points.append({"key": key, "label": label, "date": stamp, "value": value,
                        "unit": unit or None, "ref_low": low, "ref_high": high,
-                       "censored": (row[cols["value"]].strip()[:1]
-                                    if row[cols["value"]].strip().startswith(("<", ">")) else None)})
+                       "censored": core.lab_comparator(comparator[0]) if comparator else None})
     seen, unique = set(), []
     for row in unrecognised:
         mark = (row["label"], row["unit"])
@@ -2029,8 +2293,7 @@ def _carry_store_flags(out: Dict[str, Any], key: str, date: str, r: Dict[str, An
         out.setdefault("same_day_replaced", []).append(
             {"marker": key, "date": r.get("date") or date, "replaced": r["replaced"]})
     if r.get("manual_retained"):
-        out.setdefault("manual_retained", []).append(
-            {"marker": key, "date": r["date"], "disagrees": r["disagrees"]})
+        out.setdefault("manual_retained", []).append(store.manual_retention(r))
 
 
 def _inputs(folder: str) -> Dict[str, Any]:
@@ -2091,14 +2354,175 @@ def _seen_ingest_points(files: List[Path], manifest: Dict[str, float]) -> Dict[t
             if (not isinstance(stamp, str) or store.date_resolution(stamp) is None
                     or isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value)):
                 continue
-            observation = (value, Path(origin["path"]).name, priority, stamp)
+            observation = (value, Path(origin["path"]).name, priority, stamp,
+                           {**pt, "unit": marker.get("unit")})
             seen[(key, stamp)] = observation
             seen.setdefault((key, stamp[:10]), observation)
     return seen
 
 
 def ingest(folder: str, force: bool = False,
-           progress: Optional[Callable[[int, int, Optional[str]], None]] = None) -> Dict[str, Any]:
+           progress: Optional[Callable[[int, int, Optional[str]], None]] = None, *,
+           dry_run: bool = False, approval: str = "") -> Dict[str, Any]:
+    """The preview and the ordinary import follow the same parsing and storage rules."""
+    from . import container, lab_changes
+    if not dry_run and not approval:
+        return _walk(folder, force, progress)
+    from contextlib import nullcontext
+    with container.pinned(), core.profile_write_lock() if approval else nullcontext():
+        inputs = _inputs(folder)
+        if not inputs["ok"]:
+            return inputs
+        changed = {"ok": False, "error": _t("archive.changed"), "points_added": 0}
+        try:
+            token = lab_changes.fingerprint(folder, inputs["files"], force)
+            if approval:
+                if dry_run or token != approval:
+                    return changed
+                return _walk(folder, force, progress)
+            projection = lab_changes.Projection()
+            result = _walk(folder, force, progress, projection)
+            end = _inputs(folder)
+            if not end["ok"] or lab_changes.fingerprint(folder, end["files"], force) != token:
+                return changed
+        except (OSError, ValueError):
+            return changed
+        return {**result, **projection.report(), "dry_run": True, "folder": str(folder), "force": force,
+                "approval_token": token if result.get("ok") and not result.get("errors") else None,
+                "would_add": result.get("points_added", 0), "would_observe": result.get("observations_added", 0),
+                "would_process_metrics": result.get("metrics_added", 0),
+                "points_added": 0, "observations_added": 0, "metrics_added": 0}
+
+
+class _DrawBatch:
+    """Resolve competing scalar results before writing a single one of them.
+
+    Keep distinct timed draws. An undated time is only reconciled with a unique
+    finer stamp. The only allowed tie-breaker is an explicit method preference.
+    """
+    def __init__(self, out, projection, previous):
+        self.out, self.projection = out, projection
+        self.groups: dict[tuple, list[dict]] = {}
+        self.retry: set[str] = set()
+        self.entries: list[tuple[str, dict]] = []
+        for (key, date), saved in previous.items():
+            value, source, priority, stamp, fields = saved
+            if date == stamp:
+                self.groups[(key, stamp)] = [dict(value=value, source=source, priority=priority,
+                                                  stamp=stamp, fields=fields, path=None)]
+
+    def entry(self, path, **details):
+        row = dict(file=Path(path).name, markers=[], **details)
+        self.entries.append((path, row))
+        return row
+
+    def stage(self, path, mt, entry, key, date, value, *, priority=1, **fields):
+        context = dict(fields.get("reference_context") or {})
+        context.setdefault("ingest_method", {"path": path, "mtime": mt, "priority": priority})
+        fields["reference_context"] = context
+        self.groups.setdefault((key, date), []).append(dict(
+            source=entry["file"], path=path, entry=entry, stamp=date, value=value,
+            priority=priority, fields=fields))
+        return {"ok": True, "pending": True}
+
+    def ambiguous(self, path, key, stamp):
+        self.groups.setdefault((key, stamp), []).append(dict(
+            source=Path(path).name, path=path, stamp=stamp, ambiguous=True))
+
+    def reject(self, key, row):
+        if row["path"] is None:
+            return
+        self.retry.add(row["path"])
+        self.out["not_ingested"].append({"file": row["source"], "marker": key,
+            "date": row["stamp"], "reason": "point_refused",
+            "detail": _t("ingest.batch_conflict", marker=core.marker_name({"key": key}), date=row["stamp"])})
+
+    def finish(self):
+        periods: dict[tuple, set[str]] = {}
+        for key, stamp in self.groups:
+            for size in (7, 10):
+                if len(stamp) > size:
+                    periods.setdefault((key, stamp[:size]), set()).add(stamp)
+        for group, children in sorted(periods.items()):
+            if group not in self.groups:
+                continue
+            key, date = group
+            most_precise = max(children, key=len)
+            coarse = self.groups.pop(group)
+            if all(most_precise.startswith(child) for child in children):
+                self.groups[key, most_precise].extend(coarse)
+            else:
+                for row in coarse:
+                    self.reject(key, row)
+        first: dict[tuple, dict] = {}
+        for (key, date), candidates in self.groups.items():
+            if not any(row["path"] is not None for row in candidates):
+                continue
+            if any(row.get("ambiguous") for row in candidates):
+                for row in candidates:
+                    self.reject(key, row)
+                continue
+            priority = max(row["priority"] for row in candidates)
+            top = [row for row in candidates if row["priority"] == priority]
+            winner = max(top, key=lambda row: len(row["stamp"]))
+            spec = core.lab_markers()["markers"].get(key, {})
+            def identity(row):
+                fields = row["fields"]
+                unit = fields.get("unit") or ""
+                values = [row["value"], fields.get("ref_low"), fields.get("ref_high")]
+                converted = [core.convert_to_canonical(spec, unit, v) if v is not None else None
+                             for v in values]
+                if all(c is None or c.get("ok") for c in converted):
+                    unit = spec.get("unit") or unit
+                    values = [c["value"] if c is not None else None for c in converted]
+                return (core.unit_identity(unit), fields.get("censored") or None,
+                        (fields.get("reference_context") or {}).get("method"), *values)
+            target = identity(winner)
+            if any(identity(other) != target for other in top):
+                for row in candidates:
+                    self.reject(key, row)
+                continue
+            for other in candidates:
+                if other["priority"] < priority and identity(other) != target:
+                    self.out["conflicts"].append({"marker": key, "date": date, "kept": winner["value"],
+                        "kept_from": winner["source"], "other": other["value"], "other_from": other["source"]})
+            path = winner["path"]
+            if path is None:
+                continue
+            day = date[:10]
+            event = {"at": date, "value": winner["value"], "from": winner["source"]}
+            earlier = first.setdefault((key, day), event)
+            if earlier != event:
+                self.out["repeats"].append({"marker": key, "day": day, "first": earlier, "second": event})
+            try:
+                fields = dict(winner["fields"])
+                result = store.add_lab_point(key, date, winner["value"], _data=self.projection,
+                                             date_source=fields.pop("date_source"),
+                                             from_import=True, subject="owner", **fields)
+            except Exception as exc:
+                self.out["errors"].append(winner["source"])
+                result = {"ok": False, "reason": "error", "error": str(exc)}
+            if not result.get("ok"):
+                self.retry.add(path)
+                self.out["not_ingested"].append({"file": winner["source"], "marker": key,
+                    "reason": result.get("reason") or "point_refused", "detail": result.get("error")})
+                continue
+            _carry_store_flags(self.out, key, date, result)
+            if not result.get("manual_retained"):
+                self.out["points_added"] += 1
+                winner["entry"]["markers"].append(key)
+        processed = set()
+        for path, entry in self.entries:
+            if entry["markers"] or entry.get("observations") or entry.get("metrics"):
+                if entry.get("kind") == "table":
+                    entry["markers"] = sorted(set(entry["markers"]))
+                self.out["per_file"].append(entry)
+                processed.add(path)
+        self.out["files_processed"] = len(processed)
+
+
+
+def _walk(folder, force, progress, projection=None):
     """Walk the folder of results and update labs.json with new markers. Incremental."""
     inputs = _inputs(folder)
     if not inputs["ok"]:
@@ -2108,7 +2532,7 @@ def ingest(folder: str, force: bool = False,
     existing = {k: m.get("name") for k, m in core.labs().get("markers", {}).items()}
     # After the LAST refusal: adopting the manifest from the cache is a write
     # into the profile, and a refused call writes nothing.
-    moved = _manifest_moved("labs")
+    moved = _manifest_moved("labs") if projection is None else None
     manifest = _load_manifest()
     manifest_before = dict(manifest)
     content = {k: v for k, v in core.read_ingest_content("labs").items() if k in manifest}
@@ -2133,16 +2557,26 @@ def ingest(folder: str, force: bool = False,
            # The one run that carried the list of already-read files over from
            # the cache says so (task 133); every other run says None.
            "manifest_moved": moved}
-    # (key, month) -> (value, file). One and the same marker for one date occurs in several
-    # forms (different orders from one draw, duplicates in subfolders). The last processed
-    # file used to win — silently and non-deterministically. Now the FIRST one in sort order
-    # wins, and the discrepancy goes into out["conflicts"] and into the report.
-    seen_pt: Dict[tuple, tuple] = {} if force else _seen_ingest_points(files, manifest)
+    batch = _DrawBatch(out, projection, {} if force else _seen_ingest_points(files, manifest))
+
+    def finish():
+        batch.finish()
+        for source in batch.retry:
+            manifest.pop(source, None)
+            content.pop(source, None)
+        if projection is None:
+            _save_manifest(manifest, manifest_before, content)
+        core.reset_cache()
+
     for n_file, f in enumerate(files):
         if progress is not None:
             # Outside the per-file `try`: a stop requested here ends the run
             # before anything is written, never as «this file failed».
-            progress(n_file, len(files), f.name)
+            try:
+                progress(n_file, len(files), f.name)
+            except Exception:
+                finish()
+                raise
         try:
             mt = f.stat().st_mtime
         except Exception as e:
@@ -2157,7 +2591,7 @@ def ingest(folder: str, force: bool = False,
             continue
         rk, known = core.manifest_lookup(manifest, f)
         try:
-            digest = content[rk] if known == mt and rk in content else _content_hash(f)
+            digest = content[rk] if not force and known == mt and rk in content else _content_hash(f)
         except OSError:
             digest = None
         prior = paths_by_hash.get(digest) if digest else None
@@ -2194,20 +2628,17 @@ def ingest(folder: str, force: bool = False,
         try:
             if f.suffix.lower() == ".json":
                 from . import ingest_fhir
-                result = ingest_fhir.ingest(str(f))
+                from functools import partial
+                entry = batch.entry(rk, kind="fhir")
+                result = ingest_fhir.ingest(str(f), projection=projection,
+                                            stage=partial(batch.stage, rk, mt, entry))
                 if not result.get("ok"):
                     out["not_ingested"].append({"file": f.name, "reason": "fhir_not_read",
                                                 "detail": result.get("error")})
                     continue
-                added = result.get("added") or []
-                added_metrics = result.get("added_metrics") or []
-                out["points_added"] += len(added)
-                out["metrics_added"] = out.get("metrics_added", 0) + len(added_metrics)
-                if added or added_metrics:
-                    out["files_processed"] += 1
-                    out["per_file"].append({"file": f.name, "kind": "fhir",
-                                            "markers": added, "metrics": added_metrics,
-                                            "draw_dates": sorted({p["date"] for p in result["points"] + result["metrics"]})})
+                entry["metrics"] = result.get("added_metrics") or []
+                entry["draw_dates"] = sorted({p["date"] for p in result["points"] + result["metrics"]})
+                out["metrics_added"] = out.get("metrics_added", 0) + len(entry["metrics"])
                 for row in result.get("skipped") or []:
                     out["not_ingested"].append({"file": f.name, "reason": row["reason"],
                                                 "detail": _t("fhir.reason." + row["reason"]),
@@ -2234,10 +2665,12 @@ def ingest(folder: str, force: bool = False,
             if f.suffix.lower() != ".pdf" and text.strip():
                 table = parse_table(text, markers, source=str(f))
                 if table.get("ok"):
-                    added_here = []
+                    entry = batch.entry(rk, kind="table", rows=table["rows"],
+                                        dates=sorted({p["date"][:10] for p in table["points"]})[:1]
+                                        + (["…"] if len({p["date"][:10] for p in table["points"]}) > 1 else []))
                     for pt in table["points"]:
                         spec = markers[pt["key"]]
-                        r = store.add_lab_point(pt["key"], pt["date"], pt["value"],
+                        batch.stage(rk, mt, entry, pt["key"], pt["date"], pt["value"],
                                                 name=existing.get(pt["key"])
                                                 or core.marker_display(spec, i18n.lang()) or pt["label"],
                                                 unit=pt["unit"] or spec.get("unit"),
@@ -2246,23 +2679,8 @@ def ingest(folder: str, force: bool = False,
                                                 censored=pt.get("censored"),
                                                 # A delimited export dates every ROW,
                                                 # and that column is the draw.
-                                                date_source="form", subject="owner", from_import=True)
-                        if r.get("ok"):
-                            if not r.get("manual_retained"):
-                                added_here.append(pt["key"])
-                            _carry_store_flags(out, pt["key"], pt["date"], r)
-                        else:
-                            out["not_ingested"].append({"file": f.name, "reason": r.get("reason") or "point_refused",
-                                                        "marker": pt["key"], "detail": r.get("error")})
+                                                date_source="form")
                     manifest[rk] = mt
-                    if added_here:
-                        out["files_processed"] += 1
-                        out["points_added"] += len(added_here)
-                        out["per_file"].append({"file": f.name, "kind": "table",
-                                                "rows": table["rows"],
-                                                "dates": sorted({p["date"][:10] for p in table["points"]})[:1]
-                                                + (["…"] if len({p["date"][:10] for p in table["points"]}) > 1 else []),
-                                                "markers": sorted(set(added_here))})
                     if table["unrecognised"]:
                         out["not_ingested"].append(
                             {"file": f.name, "reason": "table_labels_unknown",
@@ -2295,7 +2713,6 @@ def ingest(folder: str, force: bool = False,
                 manifest[rk]=mt
                 continue
             initial_hint = hint
-            processed_before = out["files_processed"]
             refused_before = len(out["not_ingested"])
             for document in lab_documents(text):
                 if progress is not None:
@@ -2309,7 +2726,7 @@ def ingest(folder: str, force: bool = False,
                 if document.get("problem"):
                     out["not_ingested"].append({"file": f.name, **section_context, "reason": document["problem"],
                                                 "section": document["section"],
-                                                "detail": _t("ingest_labs.reason_invalid_section_date", date=document["date_hint"])})
+                                                "detail": section_problem(document)})
                     continue
                 dates = _form_stamps(text)
                 if len(dates) > 1:
@@ -2319,6 +2736,10 @@ def ingest(folder: str, force: bool = False,
                                       first=dates[0], last=dates[-1])})
                     continue
                 en_date, ambiguous = english_date(text)
+                if en_date and not dates and not hint and not _DATE_EN.search(text):
+                    issued = _ISSUED_ISO.search(text)
+                    if issued and issued[1] == en_date:
+                        date_src = "issued"
                 if ambiguous:
                     # A date IS on the page and cannot be read. Saying «no date on this
                     # form» here would be untrue, and «no date» is the sentence that
@@ -2366,7 +2787,17 @@ def ingest(folder: str, force: bool = False,
                          "detail": _t("ingest_labs.reason_no_date") if text.strip()
                                    else _t("ingest_labs.reason_no_text")})
                     continue
-                date, found = parse_report(text, markers, source=str(f), date_hint=hint)
+                unit_issues: list[str] = []
+                conflicts: set[str] = set()
+                date, found = parse_report(text, markers, source=str(f), date_hint=hint,
+                                           unit_issues=unit_issues, conflicts=conflicts)
+                conflicts.update(getattr(text, "conflicting_markers", ()))
+                if date:
+                    for key in sorted(conflicts):
+                        batch.ambiguous(rk, key, date)
+                for marker in unit_issues:
+                    out["not_ingested"].append({"file": f.name, "reason": "point_refused", "marker": marker,
+                                                "detail": _t("ingest.incompatible_unit", marker=marker)})
                 observations = parse_observations(text)
                 problem = _single_form_problem(text, markers)
                 if problem:
@@ -2380,6 +2811,9 @@ def ingest(folder: str, force: bool = False,
                     out["unrecognised_rows"].append({"file": f.name, **section_context, "count": len(unknown), "rows": unknown})
                 ftl = text.lower()
                 if not date or not (found or observations):
+                    if date and conflicts:
+                        # The batch already reports these recognised rows as conflicting.
+                        continue
                     # Name the lines that were not recognised, not just the file. This is
                     # what a dictionary proposal (task 80) will be built from: the labels
                     # and units of the rows nobody could place, and nothing else — never
@@ -2391,9 +2825,8 @@ def ingest(folder: str, force: bool = False,
                                    else _t("ingest_labs.reason_no_marker"),
                          "unrecognised": [] if not date else _unrecognised_labels(text)})
                     continue
-                added = []
-                observed = store._add_lab_observations(observations, date, source=rk,
-                                                      date_source=date_src, subject="owner") if observations else {}
+                observed = store._add_lab_observations(observations, date, source=rk, source_digest=digest,
+                                                      date_source=date_src, subject="owner", _data=projection) if observations else {}
                 if observed and not observed.get("ok"):
                     raise ValueError(observed.get("reason", "observation_refused"))
                 observed_keys = observed.get("added", [])
@@ -2405,87 +2838,21 @@ def ingest(folder: str, force: bool = False,
                 # a discrepancy with the first.
                 stamp = date
                 day = date[:10]
+                entry = batch.entry(rk, date=day[:7], draw_date=date, observations=observed_keys,
+                                    **section_context)
                 for key, v in found.items():
                     spec = markers[key]
-                    if spec.get("ref_locked") and not v.get("reference_table"):
-                        # Qualitative panels print in the «Норма» column not a range but a scale of
-                        # interpretation: «<15 - не обнаружено; 15-25 сомнительно; >25 - обнаружено».
-                        # The parser sees the range 15-25 there and takes the «grey zone» for the
-                        # reference — a negative result then reads as «below normal».
-                        # ref_locked=true: the reference comes only from the dictionary, form ignored.
-                        rl, rh = spec.get("ref_low"), spec.get("ref_high")
-                    else:
-                        # Only what the FORM printed. The dictionary corridor used to be copied in
-                        # here when the form printed none, and the point then carried it as its own:
-                        # the corridor reader took it for the form's range and skipped every check
-                        # it makes before lending the reference base — whose sex the corridor was
-                        # transcribed from, which age band it belongs to. A woman's point was
-                        # judged by a man's ceiling with nothing on screen saying so. A point with
-                        # no printed range now stays without one, and the base is lent — or
-                        # withheld, with its reason — by the one place that knows the rules.
-                        rl, rh = v["ref_low"], v["ref_high"]
+                    rl, rh = import_limits(spec, v)
                     # display_name — the printed name of the marker, used when names[] holds only
                     # lower-case search substrings (e.g. the dysbacteriosis panel).
                     name = (existing.get(key) or core.marker_display(spec, i18n.lang())
                             or (core.marker_rules(spec, "names") or [key])[0].capitalize())
                     prio = 2 if any(x.lower() in ftl for x in core.marker_rules(spec, "prefer_form")) else 1
-                    # A REPEAT is not a conflict. Two stamps on one day are two measurements —
-                    # blood drawn before a procedure or a dose and again after it — and both
-                    # belong in the series. A conflict is two readings claiming to be THE SAME
-                    # measurement: the same stamp, a different number.
-                    same_day = seen_pt.get((key, day))
-                    mixed_stamp = (same_day is not None and same_day[3] != stamp
-                                   and (len(same_day[3]) <= 10 or len(stamp) <= 10))
-                    if same_day is not None and same_day[3] != stamp and not mixed_stamp:
-                        out.setdefault("repeats", []).append(
-                            {"marker": key, "day": day,
-                             "first": {"at": same_day[3], "value": same_day[0], "from": same_day[1]},
-                             "second": {"at": stamp, "value": v["value"], "from": f.name}})
-                    prev = seen_pt.get((key, stamp))
-                    if prev is None and mixed_stamp:
-                        prev = same_day
-                    if prev is not None:
-                        if prev[0] == v["value"]:
-                            continue
-                        if prio <= prev[2]:           # an equal or higher-priority method is recorded
-                            out["conflicts"].append({"marker": key, "date": stamp,
-                                                     "kept": prev[0], "kept_from": prev[1],
-                                                     "other": v["value"], "other_from": f.name})
-                            continue
-                        out["conflicts"].append({"marker": key, "date": stamp,   # new method prevails
-                                                 "kept": v["value"], "kept_from": f.name,
-                                                 "other": prev[0], "other_from": prev[1]})
-                    r = store.add_lab_point(key, stamp, v["value"], name=name, unit=v.get("unit") or spec.get("unit"),
-                                            ref_low=rl, ref_high=rh, direction=spec.get("direction"),
-                                            censored=v.get("censored"),
-                                            date_source=date_src, subject="owner", from_import=True, reference_context={**v,
-                                                "ingest_method": {"path": rk, "mtime": mt, "priority": prio,
-                                                **({"section": document["section"]} if document.get("section") else {})}})
-                    if r.get("ok"):
-                        if r.get("manual_retained"):
-                            _carry_store_flags(out, key, stamp, r)
-                            continue
-                        seen_pt[(key, stamp)] = (v["value"], f.name, prio, stamp)
-                        if same_day is None or mixed_stamp:
-                            seen_pt[(key, day)] = (v["value"], f.name, prio, stamp)
-                        added.append(key)
-                        _carry_store_flags(out, key, stamp, r)
-                    else:
-                        out["not_ingested"].append({"file": f.name, **section_context, "reason": r.get("reason") or "point_refused",
-                                                    "marker": key, "detail": r.get("error")})
-                if added or observed_keys:
-                    out["files_processed"] += 1
-                    out["points_added"] += len(added)
-                    # `date` stays the month for the readers that already parse it; the
-                    # full stamp is `draw_date`. `ym` was the month variable, and when the
-                    # point started keeping its full stamp the assignment went and this
-                    # reference stayed: every ingest that actually added a point raised
-                    # NameError, and no test noticed because none of them ran a successful
-                    # ingest end to end. `test_ingest_reads_a_table.py` now does.
-                    out["per_file"].append({"file": f.name, **section_context, "date": day[:7],
-                                            "draw_date": date, "markers": added, "observations": observed_keys,
-                                            **({"section": document["section"]} if document.get("section") else {})})
-            out["files_processed"] = processed_before + int(out["files_processed"] > processed_before)
+                    batch.stage(rk, mt, entry, key, stamp, v["value"], priority=prio, name=name,
+                                unit=v.get("unit") or spec.get("unit"), ref_low=rl, ref_high=rh,
+                                direction=spec.get("direction"), censored=v.get("censored"),
+                                date_source=date_src, reference_context={**v, "_report_digest": digest,
+                                    "ingest_method": {"path": rk, "mtime": mt, "priority": prio, **section_context}})
             if not any(r.get("reason") in {"invalid_section_date", "error", "point_refused"}
                        for r in out["not_ingested"][refused_before:]):
                 manifest[rk] = mt
@@ -2500,12 +2867,10 @@ def ingest(folder: str, force: bool = False,
                               text=str(e) or "-")})
             out.setdefault("errors", []).append(f.name)
         finally:
-            # A host may kill this invocation before the whole folder finishes.
-            # Every completed file is checkpointed; failed files stay retryable.
+            # A source cannot be marked complete before other files for the
+            # same draw have been checked and the accepted points saved.
             if digest and manifest.get(rk) == mt:
                 content[rk] = digest
                 paths_by_hash[digest] = rk
-            _save_manifest(manifest, manifest_before, content)
-    _save_manifest(manifest, manifest_before, content)
-    core.reset_cache()
+    finish()
     return out

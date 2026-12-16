@@ -863,10 +863,15 @@ class Handler(BaseHTTPRequestHandler):
                 if not folder:
                     return self._json({"ok": False, "error": _t("server.no_labs_folder")})
                 from . import ingest_labs
+                if ("approve" in body and not body.get("approve")) or (
+                        (body.get("dry_run") or body.get("approve")) and
+                        (body.get("archive_preview") or body.get("approve_archive"))):
+                    return self._json({"ok": False, "error": _t("archive.changed")})
                 if body.get("archive_preview") or body.get("approve_archive"):
                     from . import lab_archive
                     return self._json(lab_archive.run(folder, approval=body.get("approve_archive") or ""))
-                return self._json(ingest_labs.ingest(folder, force=bool(body.get("force"))))
+                return self._json(ingest_labs.ingest(folder, force=bool(body.get("force")),
+                                  dry_run=bool(body.get("dry_run")), approval=body.get("approve") or ""))
             if u.path == "/api/assistant/context":
                 # POST, not GET: the reply contains personal data, and a method that
                 # changes or hands out state must not be callable by an image on a foreign

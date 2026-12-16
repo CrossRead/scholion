@@ -213,8 +213,8 @@ function systemCardHtml(r){
   const tg=r.target||{};
   b=(tg.rows||[]).map(x=>{
     if(!x.current) return `<div class="row-l">· ${esc(t('system.target.no_value',{name:x.name,spec:x.spec,unit:x.unit||'',set_by:x.set_by||'',set_on:x.set_on||''}))}</div>`;
-    const side=x.outside_target?t(x.side==='above'?'target.side_above':'target.side_below'):t('system.target.within');
-    return `<div class="row-l">· ${esc(t('system.target.row',{name:x.name,spec:x.spec,unit:x.unit||'',set_by:x.set_by||'',set_on:x.set_on||'',value:x.current.value,date:x.current.date||'—',side:side}))}</div>`;
+    const side=x.outside_target?t(x.side==='above'?'target.side_above':'target.side_below'):t(x.outside_target===false?'system.target.within':'system.target.unassessed');
+    return `<div class="row-l">· ${esc(t('system.target.row',{name:x.name,spec:x.spec,unit:x.unit||'',set_by:x.set_by||'',set_on:x.set_on||'',value:(x.current.censored||'')+String(x.current.value),date:x.current.date||'—',side:side}))}</div>`;
   }).join('');
   if(tg.empty_reason) b+=`<div class="row-l muted">${esc(tg.empty_reason)}</div>`;
   layer(5,'system.layer.target',b);

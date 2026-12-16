@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 from .. import core
 from ..threshold_basis import compare_threshold, guard_threshold, upper_bound_known
 from ..test_proposals import guard_test_proposal
-from .targets import outside_target, target_view  # the target beside the corridor (task 170)
+from .targets import outside_target, target_reading, target_view
 from ..i18n import t as _t, lang
 from ._helpers import _OPS, _recent_or_unknown, _lab_display_recency, _active_names_by_class, DISCLAIMER
 from .corridor import point_corridor, flags_comparable
@@ -74,13 +74,27 @@ def _flag_value(m: Dict[str, Any], value: float, censored: Optional[str] = None)
     value == ref_low. Likewise "more than 10^8" with an upper bound of 10^8 is strictly above.
     """
     lo, hi = m.get("ref_low"), m.get("ref_high")
-    if censored == "<" and lo is not None and value <= lo:
-        return "low"
-    if censored == ">" and hi is not None and value >= hi:
+    strict_low = m.get("ref_relation") == ">"
+    strict_high = m.get("ref_relation") == "<"
+    # Offer a verdict only if it holds for every possible result on the
+    # reported side. Keep the actual limits even for a neutral verdict.
+    if censored in ("<", "<=", "≤"):
+        if lo is not None and (value < lo or (value == lo and (censored == "<" or strict_low))):
+            return "low"
+        if lo is None and hi is not None and (value < hi or (value == hi and (not strict_high or censored == "<"))):
+            return "ok"
+        return "norange"
+    if censored in (">", ">=", "≥"):
+        if hi is not None and (value > hi or (value == hi and (censored == ">" or strict_high))):
+            return "high"
+        if hi is None and lo is not None and (value > lo or (value == lo and (not strict_low or censored == ">"))):
+            return "ok"
+        return "norange"
+    if censored:
+        return "norange"
+    if hi is not None and (value > hi or (strict_high and value == hi)):
         return "high"
-    if hi is not None and value > hi:
-        return "high"
-    if lo is not None and value < lo:
+    if lo is not None and (value < lo or (strict_low and value == lo)):
         return "low"
     if lo is None and hi is None:
         # No corridor at all — and «ok» here would be a claim, not an absence of
@@ -413,7 +427,7 @@ def _trend(series: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     intervention, and it is the arrow a reader believes. The pair is reported
     separately, as a pair, by `same_day_repeats`.
     """
-    if len(series) < 2:
+    if len(series) < 2 or any(p.get("comparison_issue") or p.get("trend_withheld") for p in series):
         return None
     s = sorted(series, key=lambda p: p["date"])
     last = s[-1]
@@ -488,13 +502,15 @@ def analyze_labs(markers: Optional[List[str]] = None) -> Dict[str, Any]:
         m = data.get(k)
         if not m or not m.get("series"):
             continue
+        from .. import lab_review
+        m = lab_review.project(k, m)
         latest = _latest(m["series"])
         assert latest is not None  # the nonempty-series precondition above holds
         # Which corridor this point is judged by, and why — the form that carried
         # it, the marker's recorded range, or the reference base — is one
         # question with its own module (`corridor`); this only places the answer.
         c = point_corridor(k, m, latest)
-        m = {**m, "ref_low": c["ref_low"], "ref_high": c["ref_high"]}
+        m = {**m, "ref_low": c["ref_low"], "ref_high": c["ref_high"], "ref_relation": c.get("ref_relation")}
         rulers = flags_comparable(m["series"])
         _reps = same_day_repeats(m["series"])
         # A marker read by a locally PROPOSED rule keeps its value and loses its
@@ -504,6 +520,8 @@ def analyze_labs(markers: Optional[List[str]] = None) -> Dict[str, Any]:
         _spec = core.lab_markers().get("markers", {}).get(k) or {}
         proposed_rule = _spec.get("status") == "proposed"
         flag = _flag_value(m, latest["value"], latest.get("censored"))
+        if flag == "norange" and latest.get("censored") and (c["ref_low"] is not None or c["ref_high"] is not None):
+            m["review_notes"].append(_t("labs.review_bound"))
         if proposed_rule:
             flag = "unconfirmed_rule"
         # for "higher_better" (HDL, testosterone, vitamin D, omega-3) the low flag = worse
@@ -525,6 +543,8 @@ def analyze_labs(markers: Optional[List[str]] = None) -> Dict[str, Any]:
             # LDL or the direct one. A qualification nobody renders qualifies
             # nothing.
             "method_notes": _method_notes(k, _spec),
+            "review_notes": m["review_notes"],
+            "comparison_issue": latest.get("comparison_issue"),
             "value": latest["value"], "date": latest["date"], "censored": latest.get("censored"),
             # Task 100. Where this point's DATE came from. Carried beside the
             # date rather than left in the file, because a field the report never
@@ -552,11 +572,12 @@ def analyze_labs(markers: Optional[List[str]] = None) -> Dict[str, Any]:
             # was withheld, the one nearer reason — every refusal flag the
             # renderers read, computed in `corridor.point_corridor`.
             "ref_reference_base": c["ref_reference_base"],
-            "ref_origin": c["ref_origin"],
+            "ref_origin": c["ref_origin"], "ref_relation": c.get("ref_relation"),
             "reference_table": (latest or {}).get("reference_table"),
             "reference_grade": (latest or {}).get("reference_grade"),
             "reference_withheld": (latest or {}).get("reference_withheld", False),
-            "flags_comparable": rulers["flags_comparable"],
+            "flags_comparable": rulers["flags_comparable"] and not any(
+                p.get("comparison_issue") or p.get("trend_withheld") for p in m["series"]),
             "corridor_note": rulers["corridor_note"],
             "ref_sex": c["ref_sex"],
             "ref_sex_unknown": c["ref_sex_unknown"],
@@ -568,7 +589,7 @@ def analyze_labs(markers: Optional[List[str]] = None) -> Dict[str, Any]:
             "ref_age_unbanded": c["ref_age_unbanded"],
             "near_limit": None,   # set below, after the personal shift has been assessed
             "personal_move": None,
-            "decisions": _decision_limits(k, latest["value"], active_classes,
+            "decisions": [] if latest.get("comparison_issue") else _decision_limits(k, latest["value"], active_classes,
                                           reference_high=c["ref_high"], censored=latest.get("censored")),
             "trend": _trend(m["series"]),
             "series": sorted(m["series"], key=lambda p: p["date"]),
@@ -594,9 +615,9 @@ def analyze_labs(markers: Optional[List[str]] = None) -> Dict[str, Any]:
     # diagnosis, and standing outside it is a question for the appointment.
     _targets = core.clinician_targets_by_marker()
     for r in results:
-        _tg = _targets.get(r["key"])
-        r["target"] = target_view(_tg, r["value"]) if _tg else None
-        r["outside_target"] = outside_target(_tg, r["value"]) if _tg else None
+        _tg = None if r.get("comparison_issue") else _targets.get(r["key"])
+        r["target"] = target_view(_tg, target_reading(r)) if _tg else None
+        r["outside_target"] = outside_target(_tg, target_reading(r)) if _tg else None
 
     # "At the edge" is set only if the marker is MOVING towards that bound relative to its
     # own history. Otherwise the flag catches markers that have stood there all their life:
@@ -610,6 +631,8 @@ def analyze_labs(markers: Optional[List[str]] = None) -> Dict[str, Any]:
                 cens = p.get("censored")
         nl = _near_limit(r, latest_v, r["flag"], cens)
         if not nl:
+            continue
+        if any(p.get("comparison_issue") or p.get("trend_withheld") for p in r["series"]):
             continue
         mv = _personal_move(raw.get("series", []))
         r["personal_move"] = mv

@@ -130,6 +130,190 @@ def _close(a: float, b: float) -> bool:
     return abs(a - b) <= max(0.05, abs(b) * 0.02)
 
 
+def _audit_text(text):
+    """Normalise explicit spellings only for replay of an existing citation."""
+    text = text.replace("10⁹/л", "10^9/л")
+    from .lab_cells import join_vitamin_d
+    text = join_vitamin_d(text)
+    # Micro-IU per millilitre and milli-IU per litre have the same scale.
+    text = re.sub(r"(?im)^(пролактин\b[^\n]*?\s)мкме/мл(?!\w)", r"\1мМЕ/л", text)
+    # Rejoin a complete name, never a free-standing number.
+    return re.sub(r"(?i)([aаα]-аминомасляная)[ \t]*\r?\n[ \t]*(кислота\s*\(aaba)", r"\1 \2", text)
+
+
+def _stool_continuation(pages, page):
+    """Carry a section heading, never another page's measurements."""
+    first = pages[0]
+    form = ingest_labs._STOOL_FORM.search(first)
+    if not form or page == 1:
+        return ""
+    tables = ingest_labs.lab_pdf_tables
+    orders = set(tables._ORDER.findall(first))
+    names = tables._PATIENT.findall(first.lower())
+    if (len(orders) != 1 or len(names) != 1 or len(ingest_labs._form_stamps("\n".join(pages))) != 1
+            or not ingest_labs._form_stamps(first)):
+        return ""
+    surname, given, family = names[0]
+    for part in pages[1:page]:
+        identities = tables._PATIENT.findall(part.lower())
+        if len(identities) != 1 or set(tables._ORDER.findall(part)) != orders:
+            return ""
+        last, g, f = identities[0]
+        if (surname != last or not given.startswith(g) or not family.startswith(f)
+                or re.search(r"Биоматериал:\s*(?!\s|кал\b|фекал)", part, re.I)):
+            return ""
+    headers = [line for line in first.splitlines() if ingest_labs._DATE.search(line)]
+    sections = [pattern.search(line) for part in pages[:page - 1] for line in part.splitlines()
+                for pattern in (ingest_labs._SEC_MACRO, ingest_labs._SEC_MICRO)]
+    last_section = next((match[0] for match in reversed(sections) if match), "")
+    return "\n".join([*headers, form[0], "Биоматериал: кал", last_section, ""])
+
+
+def _page_readings(text, path, markers, page):
+    """One labelled section on the cited page, with no neighbour-row inference."""
+    pages = str(text).split("\f")
+    page_text = _stool_continuation(pages, page) + pages[page - 1]
+    result: dict = {}
+    seen = set()
+    for part in ingest_labs.lab_documents(_audit_text(page_text)):
+        if part.get("problem"):
+            continue
+        stamp, values = ingest_labs.parse_report(
+            part["text"], markers, source=str(path), audit_rows=True,
+            date_hint=part.get("date_hint") or getattr(text, "stamp", None))
+        for key, reading in values.items():
+            ident = (stamp, key)
+            if ident in seen:
+                result.pop(ident, None)
+                continue
+            seen.add(ident)
+            result[ident] = (reading, part.get("section"))
+    return result
+
+
+def _native_readings(text, path, markers):
+    """Replay the full form with its own section, method and collection date."""
+    result: dict = {}
+    seen = set()
+    for part in ingest_labs.lab_documents(text):
+        if part.get("problem"):
+            continue
+        evidence: dict = {}
+        stamp, values = ingest_labs.parse_report(
+            part["text"], markers, source=str(path), date_hint=part.get("date_hint"), audit_rows=True, evidence=evidence)
+        for key, reading in values.items():
+            ident = (stamp, key)
+            if ident in seen:
+                result.pop(ident, None)
+                continue
+            seen.add(ident)
+            if (reading.get("source_record") or {}).get("pages"):
+                pages = reading["source_record"]["pages"]
+            else:
+                line = evidence.get(key)
+                if not line:
+                    continue
+                pages = [n for n, body in enumerate(text.split("\f"), 1)
+                         if line.strip() in (row.strip() for row in body.splitlines())]
+                if len(pages) != 1:
+                    continue
+            result[ident] = (reading, part.get("section"), pages)
+    return result
+
+
+def _same_scale(spec, recorded, expected):
+    if core.unit_identity(recorded or "") == core.unit_identity(expected or ""):
+        return True
+    if not recorded or not expected or spec.get("unit") != expected:
+        return False
+    conversion = core.resolve_unit(spec, recorded)
+    return (conversion.get("ok") and conversion.get("factor") == 1
+            and conversion.get("offset") == 0 and conversion.get("canonical") == expected)
+
+
+class CitedForms:
+    """Verify existing PDF citations only. No fallback results enter the importer."""
+
+    def __init__(self, lab_dir, markers):
+        self.root = Path(lab_dir).expanduser() if lab_dir else _default_lab_dir()
+        self.markers = markers
+        self.files: dict = {}
+        self.pages: dict = {}
+
+    def _read(self, path, digest):
+        if ingest_labs._content_hash(path) != digest:
+            return None, {}
+        text = ingest_labs._read_pdf(path)
+        if not text or ingest_labs._content_hash(path) != digest:
+            return None, {}
+        return text, _native_readings(text, path, self.markers)
+
+    def check(self, key, point, unit):
+        record = point.get("source_record")
+        if not isinstance(record, dict) or not ("source_sha256" in record or "path" in record):
+            return None
+        raw, digest, pages = (record.get(k) for k in ("path", "source_sha256", "pages"))
+        if not (self.root and isinstance(raw, str) and isinstance(digest, str)
+                and re.fullmatch("[a-f0-9]{64}", digest) and isinstance(pages, list) and pages
+                and all(type(p) is int and p > 0 for p in pages)):
+            return {}
+        try:
+            root = self.root.resolve()
+            path = (root / raw).resolve()
+            if (not path.is_relative_to(root) or path.suffix.casefold() != ".pdf"
+                    or not path.is_file() or not core.patient_source_allowed("labs_docs", path)):
+                return {}
+            identity = (path, digest)
+            if identity not in self.files:
+                self.files[identity] = self._read(path, digest)
+            text, primary = self.files[identity]
+        except (OSError, RuntimeError, ValueError):
+            return {}
+        if not text or max(pages) > text.count("\f") + 1:
+            return {}
+        from . import lab_cells
+        link = {"file": _rel(path, root), "pages": pages,
+                "failure": lab_cells.refusal(text, key, pages[0])}
+        if getattr(text, "problem", "") or key in getattr(text, "conflicting_markers", ()):
+            return link
+        stamp = point["date"]
+        if (stamp, key) in primary:
+            reading, section, matched = primary[stamp, key]
+            if set(matched) != set(pages):
+                return {**link, "failure": "pages"}
+        else:
+            if len(pages) != 1:
+                return link
+            position = (identity, pages[0])
+            if position not in self.pages:
+                self.pages[position] = _page_readings(text, path, self.markers, pages[0])
+            reading, section = self.pages[position].get((stamp, key), ({}, None))
+            if not reading:
+                reading = lab_cells.legacy_cell(text, key, pages[0], stamp, record)
+            if not reading:
+                return link
+        from .lab_review import scale
+        expected = reading.get("unit") or self.markers.get(key, {}).get("unit")
+        observed = reading.get("source_record") or {}
+        if reading.get("value") != point["value"] or reading.get("censored") != point.get("censored"):
+            return {**link, "failure": "result"}
+        if not _same_scale(self.markers.get(key, {}), scale(key, unit), scale(key, expected)):
+            return {**link, "failure": "unit"}
+        if ((record.get("assay") and record["assay"] not in (observed.get("assay"), observed.get("analyte")))
+                or (key == "egfr_ckdepi" and point.get("method") and point["method"] != reading.get("method"))
+                or (point.get("specimen") and reading.get("specimen")
+                    and point["specimen"] != reading["specimen"])):
+            return {**link, "failure": "method"}
+        del link["failure"]
+        return {**link, "value": reading["value"], "draw_date": stamp, "section": section or "",
+                "printed_comment": observed.get("comment") or reading.get("printed_comment"),
+                "legacy_scale": reading.get("legacy_scale"),
+                "cells": observed, "reference_table": reading.get("reference_table"),
+                "reference_kind": reading.get("reference_kind"),
+                **{k: reading.get(k) for k in ("ref_low", "ref_high", "reference_withheld", "reference_grade", "method")},
+                "form": _form_of(link["file"], text.lower())}
+
+
 def reconcile(lab_dir: Optional[str] = None, ocr: bool = False) -> Dict[str, Any]:
     root = Path(lab_dir).expanduser() if lab_dir else _default_lab_dir()
     if root and not core.patient_source_allowed("labs_docs", root):
@@ -164,6 +348,7 @@ def reconcile(lab_dir: Optional[str] = None, ocr: bool = False) -> Dict[str, Any
     missing: List[Dict[str, Any]] = []
     mismatch: List[Dict[str, Any]] = []
     alt_method: List[Dict[str, Any]] = []
+    review_identity: List[Dict[str, Any]] = []
     covered = 0
     observation_covered = 0
     observation_coverage: Dict[str, Any] = {}
@@ -196,7 +381,7 @@ def reconcile(lab_dir: Optional[str] = None, ocr: bool = False) -> Dict[str, Any
             if document.get("problem"):
                 unparsed_sections.append({"file": _rel(f, root), "reason": document["problem"],
                                           "section": document["section"],
-                                          "detail": _t("ingest_labs.reason_invalid_section_date", date=document["date_hint"])})
+                                          "detail": ingest_labs.section_problem(document)})
                 continue
             if not (document.get("date_hint") or ingest_labs._DATE.search(text) or ingest_labs._DATE_FALLBACK.search(text)
                     or ingest_labs.english_date(text)[0]):
@@ -243,12 +428,22 @@ def reconcile(lab_dir: Optional[str] = None, ocr: bool = False) -> Dict[str, Any
                 # ALL sources for a (marker, month), not just the first: otherwise the reverse check
                 # falsely complains about the second method of the same draw (LC-MS vs immunoassay).
                 src = {"file": _rel(f, root), "draw_date": date, "value": val,
+                       **({"censored": v["censored"]} if v.get("censored") else {}),
                        "form": _form_of(_rel(f, root), low),
                        **({"section": document["section"]} if document.get("section") else {})}
                 if src not in slot["sources"]:
                     slot["sources"].append(src)
                 same = [pv for pd, pv in prof.get(key, []) if same_draw(pd, date or ym)]
                 close = [pv for pv in same if _close(val, pv)]
+                if not same and v.get("source_record"):
+                    from . import lab_changes
+                    prior = lab_changes.review_identity(labs, key, date, lab_changes.reading(
+                        v, v.get("unit") or markers[key].get("unit")), {**v, "source": {"path": str(f.resolve())}})
+                    if prior:
+                        review_identity.append({"marker": key, "prior": prior, "date": date, "file": _rel(f, root),
+                            "reason": "review_identity", "detail": _t("ingest.review_identity", date=date,
+                                marker=core.marker_name({"key": key}), prior=core.marker_name({"key": prior}))})
+                        continue
                 if key not in prof:
                     missing.append({"marker": key, "date": ym, "draw_date": date, "value": val,
                                     "unit": markers[key].get("unit"), "file": _rel(f, root),
@@ -282,12 +477,14 @@ def reconcile(lab_dir: Optional[str] = None, ocr: bool = False) -> Dict[str, Any
     # the write went somewhere else entirely, into the source tree or into an
     # unpacked package. For an ordinary setup the two paths are the same folder,
     # so nothing moves; they differ exactly where it matters.
+    from . import lab_review
+    checks = lab_review.index(CitedForms(str(root), markers), labs)
     cov_path = core.profile_dir() / "labs_coverage.json"
     try:
         core.write_json(cov_path,
             {"_meta": {"generated_by": "scholion reconcile", "lab_dir": str(root),
                        "note": _t("reconcile.coverage_note")},
-             "coverage": coverage, "observations": observation_coverage}, indent=1)
+             "coverage": coverage, "observations": observation_coverage, "comparison_checks": checks}, indent=1)
         cov_written = str(cov_path)
     except Exception as e:
         cov_written = _t("reconcile.coverage_not_written", error=e)
@@ -306,6 +503,7 @@ def reconcile(lab_dir: Optional[str] = None, ocr: bool = False) -> Dict[str, Any
     return {"ok": True, "lab_dir": str(root),
             "files_total": len(files), "files_non_lab": non_lab,
             "unreadable": unreadable, "unparsed_sections": unparsed_sections, "missing": miss_u, "mismatch": mismatch, "alt_method": alt_method,
+            "review_identity": review_identity,
             "observation_covered": observation_covered, "covered_points": covered, "markers_seen": sorted(seen_markers),
             "coverage_path": cov_written, "disclaimer": core.labs().get("_meta", {}).get("note", "")[:0]}
 
@@ -379,6 +577,8 @@ def selfcheck_summary(res: Dict[str, Any]) -> str:
         lines.append(_t("selfcheck.unparsed_sections", n=len(unparsed)))
         for section in unparsed[:12]:
             lines.append(f"   🔴 {section['file']} — {section.get('detail') or section['reason']}")
+    for review in res.get("review_identity", []):
+        lines.append(review["detail"])
     lines.append(_t("selfcheck.counters", files=res.get("files_total"),
                     covered=res.get("covered_points"), missing=len(miss), mismatch=len(mm)))
     return "\n".join(lines)

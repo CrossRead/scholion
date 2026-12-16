@@ -4,7 +4,7 @@
     "note": "labels.<lang> holds everything that is a language: names — lower-case substrings to look for in a row of the form; exclude — if one occurs, the row is skipped; require / next_require / form_require and their negatives — the same, scoped to the segment after the name, to the next row, and to the form as a whole; display — the name shown on screen. A language absent from a marker falls back to one that is present.\nLanguage-independent, and deliberately outside labels: unit (a UCUM code — the label for it comes from knowledge/units.json in the output language), units ({unit surface form: multiplier to the canonical unit} — at once a gate and a conversion, populated only where a conversion is genuinely needed), specimen (blood/serum/plasma/urine/stool/saliva), the reference bounds, direction, plausible, loinc.",
     "updated": "2026-10-15",
     "generated": "2026-07-26: the dictionary was expanded from 57 to 193 markers after the actual names on 176 forms.",
-    "markers": 478,
+    "markers": 556,
     "recognition_proposals": "Entries marked proposed recognise names and preserve values without a norm claim until a person confirms the exact rule for their profile. unit_from_form takes an adjacent unit from the existing unit-label table, with no default or conversion; a later different unit is refused rather than mixed into a series. unitless is explicit for INR. No reference interval or standard identifier is supplied by a proposal.",
     "schema": 2,
     "languages": [
@@ -13251,6 +13251,955 @@
         "scope": "Term identity, specimen and measurement property; not a clinical threshold"
       },
       "reference_scope": "Blood-specific reported concentration; do not substitute for a serum/plasma measurement or borrow its interval."
+    },
+    "aslo": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Antistreptolysin O"
+        },
+        "ru": {
+          "display": "Антистрептолизин-О (АСЛО)"
+        }
+      }
+    },
+    "t3_rt3_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Total T3 to reverse T3 ratio",
+          "names": ["total t3 to reverse t3 ratio", "t3/rt3 ratio", "t3 / rt3 ratio"]
+        },
+        "ru": {
+          "display": "Индекс Т3/rT3",
+          "names": ["индекс т3/rт3", "индекс т3 / rт3", "индекс т3/рт3"]
+        }
+      }
+    },
+    "vitamin_d3_25oh": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "25-hydroxyvitamin D3"
+        },
+        "ru": {
+          "display": "25-гидрокси-витамин D3"
+        }
+      }
+    },
+    "blasts_mic": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Blasts (microscopy)"
+        },
+        "ru": {
+          "display": "Бласты(микроскопия) (НезрКл%)"
+        }
+      }
+    },
+    "promyelocytes_mic": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Promyelocytes (microscopy)"
+        },
+        "ru": {
+          "display": "Промиелоциты(микроскопия) (Промиелоциты)"
+        }
+      }
+    },
+    "mono_mic": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Monocytes (microscopy)"
+        },
+        "ru": {
+          "display": "Моноциты(микроскопия) (Моноц%)"
+        }
+      }
+    },
+    "lymph_mic": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Lymphocytes (microscopy)"
+        },
+        "ru": {
+          "display": "Лимфоциты(микроскопия) (Лимфоц%)"
+        }
+      }
+    },
+    "eos_mic": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Eosinophils (microscopy)"
+        },
+        "ru": {
+          "display": "Эозинофилы(микроскопия) (Эозиноф%)"
+        }
+      }
+    },
+    "baso_mic": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Basophils (microscopy)"
+        },
+        "ru": {
+          "display": "Базофилы (микроскопия) (Базоф%)"
+        }
+      }
+    },
+    "plasma_cells_mic": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Plasma cells (microscopy)"
+        },
+        "ru": {
+          "display": "Плазматические клетки(микроскопия) (ПлазКл%)"
+        }
+      }
+    },
+    "atypical_lymph_mic": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Atypical lymphocytes (microscopy)"
+        },
+        "ru": {
+          "display": "Атипичные лимфоциты(микроскопия) (АтипЛим%)"
+        }
+      }
+    },
+    "vaspin": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Vaspin"
+        },
+        "ru": {
+          "display": "Определение Васпина (Vaspin) в крови человека"
+        }
+      }
+    },
+    "ganglioside_igm_igg": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Ganglioside antibodies, IgM and IgG"
+        },
+        "ru": {
+          "display": "Определение определение антител классов IgM, IgG к ганглиозидам"
+        }
+      }
+    },
+    "ebv_igg_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "EBV IgG positivity index"
+        },
+        "ru": {
+          "display": "Вирус Эпштейна-Барра (мононуклеоз), антитела IgG"
+        }
+      }
+    },
+    "ebv_vca_igm_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "EBV capsid antigen IgM positivity index"
+        },
+        "ru": {
+          "display": "Вирус Эпштейн-Барра (IgМ к капсидному а/г)"
+        }
+      }
+    },
+    "ebv_na_igg_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "EBV nuclear antigen IgG positivity index"
+        },
+        "ru": {
+          "display": "Вирус Эпштейн-Барра (IgG к ядерному а/г)"
+        }
+      }
+    },
+    "hsv1_igg_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "HSV-1 IgG positivity index"
+        },
+        "ru": {
+          "display": "Вирус простого герпеса 1тип, антитела IgG"
+        }
+      }
+    },
+    "hsv1_igm_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "HSV-1 IgM positivity index"
+        },
+        "ru": {
+          "display": "Вирус простого герпеса 1тип, антитела IgM"
+        }
+      }
+    },
+    "hsv2_igg_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "HSV-2 IgG positivity index"
+        },
+        "ru": {
+          "display": "Вирус простого герпеса 2 тип, антитела IgG"
+        }
+      }
+    },
+    "hsv2_igm_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "HSV-2 IgM positivity index"
+        },
+        "ru": {
+          "display": "Вирус простого герпеса 2 тип, антитела IgМ"
+        }
+      }
+    },
+    "hpylori_iga": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "H. pylori IgA"
+        },
+        "ru": {
+          "display": "Хеликобактер пилори, антитела IgA"
+        }
+      }
+    },
+    "hpylori_igg_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "H. pylori IgG positivity index"
+        },
+        "ru": {
+          "display": "Хеликобактер пилори, антитела IgG"
+        }
+      }
+    },
+    "toxocara_igg_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Toxocara IgG positivity index"
+        },
+        "ru": {
+          "display": "Токсокара, антитела IgG"
+        }
+      }
+    },
+    "trichinella_igg_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Trichinella IgG positivity index"
+        },
+        "ru": {
+          "display": "Трихинелла, антитела IgG"
+        }
+      }
+    },
+    "ascaris_igg_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Ascaris IgG positivity index"
+        },
+        "ru": {
+          "display": "Аскарида, антитела IgG"
+        }
+      }
+    },
+    "cmv_igm_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "CMV IgM positivity index"
+        },
+        "ru": {
+          "display": "Цитомегаловирус, антитела IgM"
+        }
+      }
+    },
+    "ebv_ea_igg_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "EBV early antigen IgG positivity index"
+        },
+        "ru": {
+          "display": "Вирус Эпштейн-Барра (IgG к ранним белкам)"
+        }
+      }
+    },
+    "opisthorchis_igg_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Opisthorchis IgG positivity index"
+        },
+        "ru": {
+          "display": "Описторхис, антитела IgG"
+        }
+      }
+    },
+    "cmv_igg_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "CMV IgG positivity index"
+        },
+        "ru": {
+          "display": "Цитомегаловирус, антитела IgG"
+        }
+      }
+    },
+    "giardia_igg_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Giardia IgG positivity index"
+        },
+        "ru": {
+          "display": "Лямблия, антитела IgG"
+        }
+      }
+    },
+    "giardia_igm_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Giardia IgM positivity index"
+        },
+        "ru": {
+          "display": "Лямблия, антитела IgМ"
+        }
+      }
+    },
+    "opisthorchis_igm_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Opisthorchis IgM positivity index"
+        },
+        "ru": {
+          "display": "Описторхис, антитела IgM"
+        }
+      }
+    },
+    "trichinella_igm_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Trichinella IgM positivity index"
+        },
+        "ru": {
+          "display": "Трихинелла, антитела IgM"
+        }
+      }
+    },
+    "tb_igg_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "M. tuberculosis IgG positivity index"
+        },
+        "ru": {
+          "display": "Микобактерии туберкулеза IgG"
+        }
+      }
+    },
+    "hpylori_igm_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "H. pylori IgM positivity index"
+        },
+        "ru": {
+          "display": "Хеликобактер пилори, антитела IgM"
+        }
+      }
+    },
+    "ebv_vca_igg_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "EBV capsid antigen IgG positivity index"
+        },
+        "ru": {
+          "display": "Вирус Эпштейн-Барра (IgG к капсидному а/г)"
+        }
+      }
+    },
+    "ebv_na_igm": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "EBV nuclear antigen IgM"
+        },
+        "ru": {
+          "display": "Вирус Эпштейн-Барра (IgM к ядерному а/г)"
+        }
+      }
+    },
+    "ebv_ea_igm_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "EBV early antigen IgM positivity index"
+        },
+        "ru": {
+          "display": "Вирус Эпштейн-Барра (IgM к ранним белкам)"
+        }
+      }
+    },
+    "rankl": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "RANK ligand"
+        },
+        "ru": {
+          "display": "Лиганд рецептора-активатора ядерного фактора каппа-В (RANkL)"
+        }
+      }
+    },
+    "rank": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "RANK receptor"
+        },
+        "ru": {
+          "display": "Активатор рецептора ядерного фактора каппа -В(RANk)"
+        }
+      }
+    },
+    "iron_serum_mass": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Iron (serum element panel)"
+        },
+        "ru": {
+          "display": "Железо (Fe) (сыворотка, элементный анализ)"
+        }
+      }
+    },
+    "calcium_serum_mass": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Calcium (serum element panel)"
+        },
+        "ru": {
+          "display": "Кальций (Ca) (сыворотка, элементный анализ)"
+        }
+      }
+    },
+    "magnesium_serum_mass": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Magnesium (serum element panel)"
+        },
+        "ru": {
+          "display": "Магний (Mg) (сыворотка, элементный анализ)"
+        }
+      }
+    },
+    "zinc_serum_mass": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Zinc (serum element panel)"
+        },
+        "ru": {
+          "display": "Цинк (Zn) (сыворотка, элементный анализ)"
+        }
+      }
+    },
+    "viscosity_shear_1": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Whole blood viscosity at shear rate 1"
+        },
+        "ru": {
+          "display": "Вязкость цельной крови (скорость сдвига 1)"
+        }
+      }
+    },
+    "viscosity_shear_5": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Whole blood viscosity at shear rate 5"
+        },
+        "ru": {
+          "display": "Вязкость цельной крови (скорость сдвига 5)"
+        }
+      }
+    },
+    "viscosity_shear_30": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Whole blood viscosity at shear rate 30"
+        },
+        "ru": {
+          "display": "Вязкость цельной крови (скорость сдвига 30)"
+        }
+      }
+    },
+    "viscosity_shear_200": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Whole blood viscosity at shear rate 200"
+        },
+        "ru": {
+          "display": "Вязкость цельной крови (скорость сдвига 200)"
+        }
+      }
+    },
+    "plasma_viscosity": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Plasma viscosity"
+        },
+        "ru": {
+          "display": "Вязкость плазмы"
+        }
+      }
+    },
+    "relative_low": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Relative blood shear index (low shear)"
+        },
+        "ru": {
+          "display": "Относительный индекс низкого сдвига крови"
+        }
+      },
+      "unitless": true
+    },
+    "relative_mid": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Relative blood shear index (mid shear)"
+        },
+        "ru": {
+          "display": "Относительный индекс среднего сдвига крови"
+        }
+      },
+      "unitless": true
+    },
+    "relative_high": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Relative blood shear index (high shear)"
+        },
+        "ru": {
+          "display": "Относительный индекс высокого сдвига крови"
+        }
+      },
+      "unitless": true
+    },
+    "esr_k": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "ESR equation coefficient K"
+        },
+        "ru": {
+          "display": "Значение К уравнения СОЭ"
+        }
+      },
+      "unitless": true
+    },
+    "resistance_low": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Flow resistance (low shear)"
+        },
+        "ru": {
+          "display": "Низкое сопротивление сдвиговому потоку"
+        }
+      }
+    },
+    "resistance_mid": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Flow resistance (mid shear)"
+        },
+        "ru": {
+          "display": "Среднее сопротивление сдвиговому потоку"
+        }
+      }
+    },
+    "resistance_high": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Flow resistance (high shear)"
+        },
+        "ru": {
+          "display": "Высокое сопротивление сдвиговому потоку"
+        }
+      }
+    },
+    "rbc_aggregation_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Red cell aggregation index"
+        },
+        "ru": {
+          "display": "Индекс агрегации эритроцитов"
+        }
+      },
+      "unitless": true
+    },
+    "rbc_aggregation_coefficient": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Red cell aggregation coefficient"
+        },
+        "ru": {
+          "display": "Коэффициент агрегации эритроцитов"
+        }
+      },
+      "unitless": true
+    },
+    "rbc_electrophoresis_index": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Red cell electrophoresis index"
+        },
+        "ru": {
+          "display": "Индекс электрофореза эритроцитов"
+        }
+      },
+      "unitless": true
+    },
+    "reduced_low": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Reduced blood viscosity (low shear)"
+        },
+        "ru": {
+          "display": "Цельн. кровь низкого сдвига и пониженной вязкостью"
+        }
+      }
+    },
+    "reduced_mid": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Reduced blood viscosity (mid shear)"
+        },
+        "ru": {
+          "display": "Цельн. кровь среднего сдвига и пониженной вязкостью"
+        }
+      }
+    },
+    "reduced_high": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Reduced blood viscosity (high shear)"
+        },
+        "ru": {
+          "display": "Цельн. кровь высокого сдвига и пониженной вязкостью"
+        }
+      }
+    },
+    "rbc_deformation_tk": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Red cell deformation index TK"
+        },
+        "ru": {
+          "display": "Индекс деформации эритроцитов ТК"
+        }
+      },
+      "unitless": true
+    },
+    "rbc_rigidity": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Red cell rigidity index"
+        },
+        "ru": {
+          "display": "Индекс жесткости эритроцитов"
+        }
+      },
+      "unitless": true
+    },
+    "casson_viscosity": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Casson viscosity"
+        },
+        "ru": {
+          "display": "Вязкость по Кассону"
+        }
+      }
+    },
+    "yield_stress": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Blood yield stress"
+        },
+        "ru": {
+          "display": "Предел текучести"
+        }
+      }
+    },
+    "rbc_relative_viscosity": {
+      "status": "proposed",
+      "input_kind": "blood_table",
+      "unit_from_form": true,
+      "specimen": "blood",
+      "labels": {
+        "en": {
+          "display": "Relative red cell viscosity"
+        },
+        "ru": {
+          "display": "Взаимная вязкость эритроцитов"
+        }
+      }
     }
   }
 }

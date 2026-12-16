@@ -33,8 +33,8 @@ class TestABoundPrintedInsteadOfANumberKeepsItsSign(unittest.TestCase):
                          "results then reads as a level that later rose")
 
     def test_the_spelled_out_forms_carry_the_same_sign(self):
-        for word, sign in (("менее", "<"), ("не более", "<"), ("более", ">"), ("не менее", ">"),
-                           ("≤", "<"), ("≥", ">"), (">", ">")):
+        for word, sign in (("менее", "<"), ("не более", "<="), ("более", ">"), ("не менее", ">="),
+                           ("≤", "<="), ("≥", ">="), (">", ">")):
             with self.subTest(word=word):
                 found = _parse(f"Эстрадиол                 {word} 0,09      0,07 - 0,2      нмоль/л\n")
                 self.assertEqual(sign, found["estradiol"].get("censored"), word)

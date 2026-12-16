@@ -229,6 +229,8 @@ def _add_ingest_commands(sub, common) -> None:
     ig.add_argument("folder", help="the folder with the laboratory PDFs")
     ig.add_argument("--force", action="store_true", help="reprocess every file (ignore the manifest)")
     archive = ig.add_mutually_exclusive_group()
+    archive.add_argument("--dry-run", action="store_true", help="compare laboratory files with the profile without writing")
+    archive.add_argument("--approve", default=None, metavar="TOKEN", help="apply the matching laboratory preview")
     archive.add_argument("--archive-preview", action="store_true",
                          help="preview self-contained forms in a PDF archive without writing")
     archive.add_argument("--approve-archive", default="", metavar="TOKEN",
@@ -1535,6 +1537,11 @@ def _cmd_recompute(args) -> Any:
         render = fmt.recompute_run_report
     else:
         res, render = _rc.plan(since=args.since), fmt.recompute_plan_report
+        for step in res.get("steps", []):
+            if step.get("key") == "scholion ingest-labs" and step.get("state") == "ready":
+                from . import ingest_labs
+                review = ingest_labs.ingest(step["folder"], force=bool(step.get("force")), dry_run=True)
+                step["lab_preview"] = review.get("change_counts") if not review.get("errors") else None
     return res, render
 
 
@@ -1617,11 +1624,14 @@ def _cmd_lipid_genetics(args) -> Any:
 
 def _cmd_ingest_labs(args) -> Any:
     from . import ingest_labs
+    if getattr(args, "approve", None) == "":
+        return {"ok": False, "error": _t("archive.changed")}, fmt.ingest_labs_report
     if getattr(args, "archive_preview", False) or getattr(args, "approve_archive", ""):
         from . import lab_archive
         res = lab_archive.run(args.folder, approval=getattr(args, "approve_archive", ""))
     else:
-        res = ingest_labs.ingest(args.folder, force=args.force)
+        res = ingest_labs.ingest(args.folder, force=args.force, dry_run=getattr(args, "dry_run", False),
+                                 approval=getattr(args, "approve", "") or "")
     render = fmt.ingest_labs_report
     return res, render
 
@@ -1866,7 +1876,7 @@ def _dispatch(p, args) -> int:
     from . import container as _container
     _container.gate()
     print(output)
-    if args.cmd == "ingest-labs" and res.get("errors"):
+    if args.cmd == "ingest-labs" and (res.get("errors") or (args.approve is not None and not res.get("ok"))):
         # A file that raised inside the reader is named in the report and the
         # rest of the folder was still processed — but a partial result is not
         # a clean one, and a script that chains on this command must be able to

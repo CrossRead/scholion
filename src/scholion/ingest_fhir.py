@@ -306,7 +306,7 @@ def _body_metrics() -> Dict[str, Any]:
             if isinstance(v, dict)}
 
 
-def ingest(path: str, dry_run: bool = False) -> Dict[str, Any]:
+def ingest(path: str, dry_run: bool = False, *, projection=None, stage=None) -> Dict[str, Any]:
     """Read the bundle and write its laboratory points into the profile."""
     res = plan(Path(path).expanduser())
     if not res.get("ok"):
@@ -319,14 +319,17 @@ def ingest(path: str, dry_run: bool = False) -> Dict[str, Any]:
     for p in res["points"]:
         # `effectiveDateTime` on an Observation is when the specimen was taken —
         # the draw itself, not a stand-in for it.
-        r = store.add_lab_point(p["key"], p["date"], p["value"], name=p["label"],
+        from functools import partial
+        write_point = stage or partial(store.add_lab_point, subject="owner", from_import=True, _data=projection)
+        r = write_point(p["key"], p["date"], p["value"], name=p["label"],
                                 unit=p["unit"], ref_low=p["ref_low"], ref_high=p["ref_high"],
                                 date_source="issued" if p["source_record"]["date_role"] == "issued" else "form",
-                                subject="owner", from_import=True, reference_context={**p.get("context", {}),
+                                reference_context={**p.get("context", {}),
                                     "source_record": p["source_record"]})
+        if r.get("pending"):
+            continue
         if r.get("manual_retained"):
-            res.setdefault("manual_retained", []).append(
-                {"marker": p["key"], "date": r["date"], "disagrees": r["disagrees"]})
+            res.setdefault("manual_retained", []).append(store.manual_retention(r))
         elif r.get("ok"):
             added.append(p["key"])
         else:
@@ -339,6 +342,9 @@ def ingest(path: str, dry_run: bool = False) -> Dict[str, Any]:
     # somebody else's business either.
     added_metrics = []
     for m in res.get("metrics") or []:
+        if projection is not None:
+            added_metrics.append(m["metric"])
+            continue
         r = store.add_metric_point(m["metric"], m["date"], m["value"],
                                    name=m["label"], unit=m["unit"], subject="owner",
                                    source_context={"source_record": m["source_record"], "labels": m.get("labels")})

@@ -959,7 +959,7 @@ def _target_layer(dom: Dict[str, Any], by_key: Dict[str, Any]) -> Dict[str, Any]
     `outside_target` because the question this layer exists to ask is the
     conjunction: normal by the laboratory, not where the treatment is aiming.
     """
-    from .targets import outside_target, target_view
+    from .targets import outside_target, target_reading, target_view
     targets = core.clinician_targets_by_marker()
     rows = []
     for k in dom["markers"]:
@@ -969,12 +969,13 @@ def _target_layer(dom: Dict[str, Any], by_key: Dict[str, Any]) -> Dict[str, Any]
         m = by_key.get(k)
         value = m.get("value") if m else None
         rows.append({"marker": k, "name": (m or {}).get("name") or _marker_name(k),
-                     **target_view(tg, value), "spec": _target_spec(tg),
+                     **target_view(tg, target_reading(m)), "spec": _target_spec(tg),
                      "current": ({"value": value, "unit": m.get("unit"), "date": m.get("date"),
+                                  "censored": m.get("censored"),
                                   "flag": m.get("flag"), "ref_low": m.get("ref_low"),
                                   "ref_high": m.get("ref_high")} if m else None),
-                     "outside_target": outside_target(tg, value) if m else None,
-                     "in_corridor": (m.get("flag") == "ok") if m else None})
+                     "outside_target": outside_target(tg, target_reading(m)),
+                     "in_corridor": (m.get("flag") == "ok") if m and m.get("flag") in ("ok", "low", "high") else None})
     why = None if rows else ("no_lab_half" if dom["source"] != "labs" else "no_target_set")
     return {"status": "ok" if rows else "empty", "rows": rows, "empty_why": why,
             "empty_reason": _t("system.why." + why) if why else None,

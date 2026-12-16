@@ -91,7 +91,7 @@ def _lab_events(rows: list[dict], today: date) -> list[dict]:
                     and row.get("flags_comparable") is not False):
                 previous = pair[0]
                 corridor = point_corridor(key, row, previous)
-                previous_flag = _flag_value({**row, **corridor}, previous["value"])
+                previous_flag = _flag_value({**row, **corridor}, previous["value"], previous.get("censored"))
                 if previous_flag == row["flag"]:
                     kind = "repeated_abnormal"
                     used = [_fact(key, p, row) for p in pair]

@@ -384,6 +384,8 @@ def _marker_health_at(key: str, point: Optional[Dict[str, Any]]) -> Optional[int
     raw = core.labs().get("markers", {}).get(key)
     if not raw or not point:
         return None
+    from .corridor import point_corridor
+    raw = point_corridor(key, raw, point)
     flag = _flag_value(raw, point["value"], point.get("censored"))
     return _marker_health({"flag": flag, "value": point["value"], "censored": point.get("censored"),
                            "ref_low": raw.get("ref_low"), "ref_high": raw.get("ref_high")})

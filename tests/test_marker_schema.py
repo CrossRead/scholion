@@ -60,7 +60,14 @@ class TestTheSchemaIsWhatTheReadersAssume(unittest.TestCase):
         that dropped names on the floor shows up as a jump in this count.
         """
         nameless = [k for k, spec in MARKERS.items() if not core.marker_rules(spec, "names")
-                    and spec.get("input_kind") != "coded_observation"]
+                    and spec.get("input_kind") not in ("coded_observation", "blood_table")]
+        rules = json.loads((K / "lab_blood_tables.json").read_text(encoding="utf-8"))["markers"]
+        self.assertFalse(set(rules) - set(MARKERS))
+        for key, spec in MARKERS.items():
+            if spec.get("input_kind") == "blood_table":
+                self.assertTrue(rules.get(key), key)
+                self.assertTrue(all(label and (unit or spec.get("unitless"))
+                                    for label, unit in rules[key]["aliases"]), key)
         for key, spec in MARKERS.items():
             if spec.get("input_kind") == "coded_observation":
                 mapping = core.lab_test_meta()["tests"][key]

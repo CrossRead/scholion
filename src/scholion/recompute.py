@@ -532,7 +532,13 @@ def _summary(res: Any) -> Dict[str, Any]:
     keep = ("files_seen", "files_processed", "errors", "positions", "chromosomes", "metrics",
             "status", "reason", "error", "message", "rows", "path", "backup",
             "reliable", "preparation", "missing_before")
-    return {k: res[k] for k in keep if k in res and not isinstance(res[k], (dict,))}
+    summary = {k: res[k] for k in keep if k in res and not isinstance(res[k], dict)}
+    if "points_added" in res:
+        manual = res.get("manual_retained") or []
+        summary["lab_review"] = {"kept": len(manual), "different": sum(bool(r.get("disagrees")) for r in manual),
+                                 "review": len(res.get("not_ingested") or []) + len(res.get("conflicts") or [])
+                                 + sum(r["count"] for r in res.get("unrecognised_rows") or [])}
+    return summary
 
 
 def run(confirm: bool = False, since: Optional[str] = None, text: Optional[str] = None,

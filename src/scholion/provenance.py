@@ -19,8 +19,8 @@ Verdict classes for each point:
                 (the components are not in the profile) — the point hangs in the air;
   conflict    — 🔴 a report for this marker/month exists, the value differs, and there
                 is no «second method» explanation;
-  manual      — there is no report for this marker in this month at all: manual entry, a
-                paper conclusion, an external lab. Not an error, but NOT a fact from a report.
+  manual      — legacy key for an unresolved report link. The index cannot establish
+                how the result entered the profile.
 
 Writes nothing to labs.json. Run with:
   python -m scholion provenance [--refresh] [--marker KEY] [--json]
@@ -145,25 +145,60 @@ def _load_coverage(refresh: bool, lab_dir: Optional[str]) -> Dict[str, Any]:
     return json.loads(p.read_text(encoding="utf-8")).get("coverage", {})
 
 
+def _sources(cov, key, date):
+    slot = cov.get(key, {}).get(str(date)[:7]) or {}
+    return [s for s in slot.get("sources") or ([slot] if slot else [])
+            if not s.get("draw_date") or _rec_same_draw(str(s["draw_date"]), str(date))]
+
+
+def _components(labs, cov, key, point, needs, citations):
+    """Resolve a single compatible draw, independently of series iteration order."""
+    stamp = str(point["date"])
+    chosen = {key: point}
+    for name in needs:
+        rows = [p for p in labs.get(name, {}).get("series", [])
+                if p.get("date") and _rec_same_draw(str(p["date"]), stamp)
+                and isinstance(p.get("value"), (float, int))]
+        if len(rows) == 1:
+            chosen[name] = rows[0]
+    points = list(chosen.values())
+    finest = max((str(p["date"]) for p in points), key=len)
+    if any(p.get("censored") or not finest.startswith(str(p["date"])) for p in points):
+        return {}
+    for field in ("subject", "sample_id", "draw_id", "form_id"):
+        if len({p[field] for p in points if p.get(field)}) > 1:
+            return {}
+    # A shared clock time alone cannot join two panels. When both sides
+    # have indexed witnesses, require a common document and section.
+    common = None
+    for name, row in chosen.items():
+        citation = citations.check(name, row, labs[name].get("unit"))
+        if citation is not None and "value" not in citation:
+            return {}
+        sources = [citation] if citation else _sources(cov, name, finest)
+        witnesses = {(s["file"], str(s.get("section", ""))) for s in sources
+                     if s.get("file") and s.get("value") is not None
+                     and _close(float(s["value"]), float(row["value"]))}
+        if witnesses:
+            common = witnesses if common is None else common & witnesses
+            if not common:
+                return {}
+    return {n: float(chosen[n]["value"]) for n in needs if n in chosen}
+
+
 def audit(refresh: bool = False, lab_dir: Optional[str] = None,
           marker: Optional[str] = None) -> Dict[str, Any]:
     labs = core.labs().get("markers", {})
     if not labs:
         return {"ok": False, "error": _t("provenance.no_labs")}
     cov = _load_coverage(refresh, lab_dir)
-    if not cov:
+    from .reconcile import CitedForms
+    if not cov and not any(isinstance(p.get("source_record"), dict) and p["source_record"].get("source_sha256")
+                           for series in labs.values() for p in series.get("series", [])):
         return {"ok": False, "error": _t("provenance.no_coverage")}
     dictionary = core.lab_markers().get("markers", {})
 
-    # the profile as {draw day: {marker: value}} for the derived indices. By DAY, not
-    # by the stored string: a point stamped with the clock time and its companion
-    # stamped with the day are one draw, and keyed by the string they never met.
-    by_month: Dict[str, Dict[str, float]] = {}
-    for k, m in labs.items():
-        for pt in m.get("series", []):
-            if "date" in pt and isinstance(pt.get("value"), (int, float)):
-                by_month.setdefault(str(pt["date"])[:10], {})[k] = float(pt["value"])
-
+    citations = CitedForms(lab_dir, dictionary)
     points: List[Dict[str, Any]] = []
     for k, m in sorted(labs.items()):
         if marker and k != marker:
@@ -178,12 +213,20 @@ def audit(refresh: bool = False, lab_dir: Optional[str] = None,
             # The coverage is kept by month; a point may carry the day or the clock
             # time. Look the month up, then keep only the sources of THIS draw —
             # every stamped point used to miss its month slot and read as «manual».
-            slot = cov.get(k, {}).get(str(ym)[:7])
-            srcs = (slot or {}).get("sources") or ([slot] if slot else [])
-            srcs = [s for s in srcs if not s.get("draw_date")
-                    or _rec_same_draw(str(s["draw_date"]), str(ym))]
-            hit = next((s for s in srcs if s.get("value") is not None
-                        and _close(float(s["value"]), float(val))), None)
+            srcs = _sources(cov, k, ym)
+            citation = citations.check(k, pt, m.get("unit"))
+            if citation is not None:
+                from .lab_cells import review, explain
+                rec["verification"] = review(k, pt, citation)["verification"]
+                rec["source_check"] = ("measurement" if "value" in citation else
+                                       "file_only" if citation else "unverified")
+                # A stale index or a nearby rounded value cannot validate a citation.
+                hit = citation if "value" in citation else None
+                srcs = [s for s in srcs if s.get("value") != val]
+            else:
+                hit = next((s for s in srcs if s.get("value") is not None
+                            and s.get("censored") == pt.get("censored")
+                            and _close(float(s["value"]), float(val))), None)
             if hit:
                 rec["verdict"] = "form"
                 rec["detail"] = hit.get("file", "")
@@ -199,19 +242,21 @@ def audit(refresh: bool = False, lab_dir: Optional[str] = None,
                     rec["detail"] = _t("provenance.conflict", values=other, value=val)
             else:
                 rec["verdict"] = "manual"
-                rec["detail"] = _t("provenance.no_form")
+                rec["detail"] = _t("provenance.file_only" if citation else "provenance.no_form")
 
             # derived indices are checked ALWAYS — even if the value is printed in a report:
             # a printed index is not an independent measurement (see Step 0.6 item 11).
             d = DERIVED.get(k)
             if d:
-                have = by_month.get(str(ym)[:10], {})
-                comp = {n: have[n] for n in d["needs"] if n in have}
+                comp = _components(labs, cov, k, pt, d["needs"], citations)
                 if len(comp) == len(d["needs"]):
-                    if d.get("skip_if") and d["skip_if"](comp):
+                    try:
+                        exp = None if d.get("skip_if") and d["skip_if"](comp) else d["fn"](comp)
+                    except ZeroDivisionError:
+                        exp = None
+                    if exp is None:
                         rec["derived"] = _t("provenance.derived_skipped")
                     else:
-                        exp = d["fn"](comp)
                         okd = _close(float(val), exp, d["tol"])
                         rec["derived"] = (f"{_t(d['expr'])} = {exp:.2f} "
                                           f"({', '.join(f'{n}={comp[n]}' for n in d['needs'])})")
@@ -223,17 +268,19 @@ def audit(refresh: bool = False, lab_dir: Optional[str] = None,
                             rec["detail"] = _t("provenance.derived_mismatch", value=val,
                                                expected=f"{exp:.2f}", expr=_t(d["expr"]))
                 else:
-                    miss = [n for n in d["needs"] if n not in have]
+                    miss = [n for n in d["needs"] if n not in comp]
                     rec["derived"] = _t("provenance.derived_nothing", missing=', '.join(miss))
                     # A derived index that is in no report at all and that cannot be
                     # recomputed hangs in the air. This is not «manual entry», it is a
                     # point with no grounds whatsoever: a separate, stricter class.
-                    if rec["verdict"] == "manual":
+                    if rec["verdict"] == "manual" and not citation:
                         rec["verdict"] = "derived_orphan"
-                        present = [n for n in d["needs"] if n in have]
+                        present = [n for n in d["needs"] if n in comp]
                         rec["detail"] = (_t("provenance.derived_orphan", missing=', '.join(miss))
                                          + (_t("provenance.derived_orphan_partial",
                                                present=', '.join(present)) if present else ""))
+            if citation is not None and rec["verification"]["reason"]:
+                rec["detail"] += " · " + explain(rec["verification"])
             points.append(rec)
 
     order = ["derived_bad", "derived_orphan", "conflict", "manual", "alt_form", "derived_ok", "form"]
@@ -267,7 +314,8 @@ def format_report(res: Dict[str, Any]) -> str:
         out.append(_t("provenance.unverified_header", n=len(res["unverified"])))
         by_m: Dict[str, List[str]] = {}
         for p in res["unverified"]:
-            by_m.setdefault(p["marker"], []).append(p["date"])
+            note = f" ({p['detail']})" if p.get("source_check") == "file_only" else ""
+            by_m.setdefault(p["marker"], []).append(p["date"] + note)
         for k in sorted(by_m):
             out.append(f"- {k}: {', '.join(sorted(by_m[k]))}")
     return "\n".join(out)

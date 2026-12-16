@@ -1705,6 +1705,28 @@ function refText(m){
 }
 
 // ---------------- Labs ----------------
+function labComparison(r){
+  const counts={new:0,same:0,changed:0,manual:0,...r.change_counts};
+  const reading=(p,label)=>p?[String(p.censored||'')+fmtNum(p.value),label||p.unit,refText(p)?'['+refText(p)+']':''].filter(Boolean).join(' '):'—';
+  const columns=['web.table.date','web.table.marker','ingest.current','ingest.proposed','ingest.column_state'];
+  const lines=(r.changes||[]).map(row=>`<tr><td>${esc(row.date)}</td><th scope="row">${esc(row.name||row.marker)}</th>
+    <td>${esc(reading(row.current,row.unit_label))}</td><td>${esc(reading(row.incoming,row.unit_label))}</td>
+    <td>${esc(t('ingest.change.'+row.state))}${row.intermediate?.length?`<div>⚠ ${esc(t('ingest.intermediate'))} · ${row.intermediate.map(p=>esc(reading(p,row.unit_label))).join(' · ')}</div>`:''}</td></tr>`).join('');
+  return `<p><b>${esc(t('ingest.compare',counts))}</b></p>${lines?`<details${counts.manual||counts.changed||r.changes.some(row=>row.intermediate?.length)?' open':''}><summary>${esc(t('ingest.current'))} / ${esc(t('ingest.proposed'))}</summary>
+    <div class="tblwrap"><table class="cr-table cr-table--compact"><thead><tr>${columns.map(key=>`<th scope="col">${esc(t(key))}</th>`).join('')}</tr></thead><tbody>${lines}</tbody></table></div></details>`:''}`
+    + (r.would_observe||r.would_process_metrics?`<p>${esc(t('ingest.review_other',{observations:r.would_observe,metrics:r.would_process_metrics}))}</p>`:'');
+}
+function labImportManualRows(result){
+  return (result.manual_retained||[]).map(row=>{
+    const reading=p=>{
+      const bounds=refText(p);
+      return `${p.censored||''}${fmtNum(p.value)} ${p.unit||''}`.trim()+(bounds?` [${bounds}]`:'');
+    };
+    return `<li>${esc(row.comparison?t('ingest.manual_disagreement',{
+      marker:row.marker,date:row.date,kept:reading(row.comparison.kept),incoming:reading(row.comparison.incoming)
+    }):t('ingest.manual_retained',row))}</li>`;
+  }).join('');
+}
 // Where a marker is going, in one span. It used to live inside `markerCard`, which
 // meant the same marker said less about itself on «Second opinion» than on
 // «Overview» — the movement that made it worth flagging was visible on one tab and
@@ -1914,6 +1936,7 @@ async function viewLabs(root){
     ${(d.observations||[]).length?`<details class="cr-card"><summary>${esc(t('labs.observations'))} · ${d.observations.length}</summary><p>${esc(t('labs.observations_note'))}</p>${d.observations.map(o=>`<details><summary>${esc(o.name)} [${esc(t(({urine:'labs.specimen_urine',respiratory_swab:'labs.specimen_respiratory_swab'})[o.specimen]||'labs.specimen_unknown'))}; ${esc(t(({PCR:'labs.method_pcr',urinalysis:'labs.method_urinalysis'})[o.method]||'labs.method_urinalysis'))}]: <b>${esc(o.result_text)}</b> ${esc(o.unit||'')} · ${esc(o.date)}</summary>${o.series.map(p=>`<p>${esc(p.date)} · ${esc(p.result_text)} ${esc(p.unit||'')} · ${esc(t('labs.printed_reference'))}: ${esc(p.reference_text||'—')}<br><small>${esc(p.source||'')}</small></p>`).join('')}</details>`).join('')}</details>`:''}
     <div class="toolbar">
       <button class="cr-btn act" id="ingest-run">${esc(t('web.labs.reingest'))}</button>
+      <button class="cr-btn cr-btn--ghost ghost" id="ingest-force-review">${esc(t('ingest.force_review'))}</button>
       <button class="cr-btn cr-btn--ghost ghost" id="archive-preview">${esc(t('archive.preview'))}</button>
       <button class="cr-btn cr-btn--ghost ghost" id="pick-docs">${esc(t('web.labs.pick_docs'))}</button>
       <button class="cr-btn cr-btn--ghost ghost" id="toggle-add">+ ${esc(t('web.labs.add_manually'))}</button>
@@ -1943,18 +1966,29 @@ async function viewLabs(root){
   $('#pick-docs',root).onclick=()=>openSourceFolder('labs_docs', $('#pick-docs',root));
   $('#archive-preview',root).onclick=()=>previewLabArchive($('#ingest-res',root));
   // ingest PDF -> labs.json
-  $('#ingest-run',root).onclick=async()=>{
+  $('#ingest-run',root).onclick=()=>reviewLabFiles(false);
+  $('#ingest-force-review',root).onclick=()=>reviewLabFiles(true);
+  async function reviewLabFiles(force,approve=''){
     const box=$('#ingest-res',root);
     showLoader(box);
-    const r=await post('/api/ingest-labs',{});
+    const r=await post('/api/ingest-labs',approve?{force,approve}:{force,dry_run:true});
     if(!r.ok){box.innerHTML=errorHtml(r.error||t('web.common.error'));return;}
     const files=(r.per_file||[]).map(f=>`<li>${esc(f.file)}${f.section?.title?' · '+esc(f.section.title):''} <span class="muted">(${esc(f.draw_dates?f.draw_dates.map(fmtDate).join(', '):fmtDate(f.draw_date||f.date))}): ${esc(plural(f.markers.length,'count.markers'))}${f.metrics?.length?' · '+esc(t('fhir.metrics_taken',{n:f.metrics.length})):''}</span></li>`).join('');
     const refused=(r.not_ingested||[]).map(f=>`<li>${esc(f.file)}${f.section?.title?' · '+esc(f.section.title):''} — ${esc(f.detail||f.reason)}</li>`).join('');
-    const conflicts=(r.conflicts||[]).map(c=>`<li>${esc(t('ingest.conflict',c))}</li>`).join('')+(r.observation_conflicts||[]).map(c=>`<li>${esc(t('ingest.observation_conflict',{key:c.marker,date:c.date}))}</li>`).join('');
+    const conflicts=(r.conflicts||[]).map(c=>`<li>${esc(t('ingest.conflict',c))}</li>`).join('')+(r.observation_conflicts||[]).map(c=>`<li>${esc(t('ingest.observation_conflict',{key:c.marker,date:c.date}))}</li>`).join('')+(r.dry_run?'':labImportManualRows(r));
     const errors=(r.errors||[]).map(f=>`<li>${esc(t('web.common.error_prefix'))}${esc(f)}</li>`).join('');
     const unknown=(r.unrecognised_rows||[]).map(f=>`<li>${esc(t('ingest.unrecognised_rows',{file:f.file,n:f.count}))}<ul>${f.rows.map(row=>`<li>${esc(row.label)} [${esc(row.unit||'')}]</li>`).join('')}</ul></li>`).join('');
     const report=`<div class="cr-card card"><b>${esc(t('web.labs.ingest_files',{n:r.files_processed}))}</b>${esc(t('web.labs.ingest_points',{points:r.points_added,skipped:r.skipped}))} ${r.observations_added?esc(t('ingest.observations_added',{n:r.observations_added})):''} ${r.metrics_added?esc(t('fhir.metrics_taken',{n:r.metrics_added})):''}
       ${files?`<ul class="meta">${files}</ul>`:`<div class="meta">${esc(t('web.labs.ingest_nothing_new'))}</div>`}${refused||unknown||conflicts||errors?`<ul>${refused}${unknown}${conflicts}${errors}</ul>`:''}</div>`;
+    if(r.dry_run){
+      const issues=[refused,unknown,conflicts,errors].join('');
+      box.innerHTML=`<article class="cr-card card"><b>${esc(t('ingest.preview'))}</b>${labComparison(r)}
+        ${issues?`<ul>${issues}</ul>`:''}
+        ${r.approval_token&&(r.would_add||r.would_observe||r.would_process_metrics)?`<button id="review-apply" class="cr-btn act">${esc(t('ingest.apply'))}</button>`:''}</article>`;
+      const apply=$('#review-apply',box);
+      if(apply)apply.onclick=()=>{apply.disabled=true;return reviewLabFiles(force,r.approval_token);};
+      return;
+    }
     box.innerHTML=report;
     toast(r.points_added>0?t('web.labs.points_added',{n:r.points_added}):r.observations_added?t('ingest.observations_added',{n:r.observations_added}):t('web.labs.no_new_data'));
     if((r.points_added+r.observations_added)>0){_sources=null; await viewLabs($('#view')); const target=$('#ingest-res');if(target)target.innerHTML=report;}
@@ -1965,15 +1999,20 @@ async function previewLabArchive(box, approval=''){
   showLoader(box);
   const r=await post('/api/ingest-labs',approval?{approve_archive:approval}:{archive_preview:true});
   if(!r.preview){
-    box.innerHTML=r.ok?`<div class="cr-card card">${esc(t('web.labs.points_added',{n:r.points_added}))}</div>`:errorHtml(r.error||t('web.common.failed'));
-    if(r.ok&&(r.points_added+(r.observations_added||0))>0){_sources=null;await viewLabs($('#view'));}
+    const manual=labImportManualRows(r);
+    const report=r.ok?`<div class="cr-card card">${esc(t('web.labs.points_added',{n:r.points_added}))}${manual?`<ul>${manual}</ul>`:''}</div>`:errorHtml(r.error||t('web.common.failed'));
+    box.innerHTML=report;
+    if(r.ok&&(r.points_added+(r.observations_added||0))>0){
+      _sources=null;await viewLabs($('#view'));
+      const target=$('#ingest-res');if(target)target.innerHTML=report;
+    }
     return;
   }
   const forms=(r.forms||[]).map(f=>`<article class="cr-card card"><b>${esc(f.file)}</b> · ${esc(f.date)} · ${esc(t('archive.specimen.'+f.specimen))}
     <div class="meta">${esc(t('archive.pages',{pages:f.pages.join(', ')}))}</div>
     <ul>${f.readings.map(p=>`<li>${esc(p.name)}: ${esc(p.censored||'')}${esc(String(p.value))} ${esc(p.unit||'')}</li>`).join('')}${(f.observations||[]).map(p=>`<li>${esc(p.label)}: ${esc(p.result_text)} ${esc(p.unit||'')} · ${esc(p.reference_text||'—')}</li>`).join('')}</ul></article>`).join('');
   const refused=(r.not_ingested||[]).map(f=>`<li>${esc(f.file)}: ${esc(t('archive.reason.'+f.reason))}</li>`).join('');
-  box.innerHTML=`<p>${esc(r.message||r.error||'')}</p>${r.error?errorHtml(r.error):''}${forms}${refused?`<ul>${refused}</ul>`:''}
+  box.innerHTML=`<p>${esc(r.message||r.error||'')}</p>${r.error?errorHtml(r.error):''}${labComparison(r)}${forms}${refused?`<ul>${refused}</ul>`:''}
     ${r.approval_token?`<button class="cr-btn act" id="archive-apply">${esc(t('archive.apply'))}</button>`:''}`;
   const button=$('#archive-apply',box);
   if(button)button.onclick=()=>{button.disabled=true;previewLabArchive(box,r.approval_token);};
@@ -2019,8 +2058,9 @@ async function renderTargets(box, cat){
   const d=await api('/api/targets');
   const rows=(d.targets||[]).map(tg=>{
     const cur=tg.current;
-    let now=cur?t('web.target.now',{value:cur.value,date:cur.date}):t('web.target.now_none');
-    if(cur&&cur.display_recency===false){now=t('target.historical',{value:cur.value,date:fmtDate(cur.date)});}
+    const reading=cur?(cur.censored||'')+String(cur.value):'';
+    let now=cur?t('web.target.now',{value:reading,date:cur.date}):t('web.target.now_none');
+    if(cur&&cur.display_recency===false){now=t('target.historical',{value:reading,date:fmtDate(cur.date)});}
     else if(cur&&cur.display_recency===null){now=t('labs.date_unknown');}
     else if(cur&&tg.outside_target){
       const side=t(tg.side==='above'?'web.target.side_above':'web.target.side_below');
@@ -5364,6 +5404,7 @@ function rcJob(j){
     const pct=s.total?Math.min(100,Math.round(100*(s.done||0)/s.total)):(s.state==='done'?100:0);
     const parts=[t('recompute.progress.step',{i:i+1,n:steps.length,command:s.command})];
     if(s.total) parts.push(s.total>1000?t('recompute.progress.percent',{pct}):t('recompute.progress.items',{done:s.done||0,total:s.total}));
+    if(s.summary?.lab_review)parts.push(t('ingest.review_count',s.summary.lab_review));
     if(s.item) parts.push(s.item);
     if(s.elapsed!=null) parts.push(t('recompute.progress.elapsed',{time:rcClock(s.elapsed)}));
     if(s.left!=null) parts.push(t('recompute.progress.left',{time:rcClock(s.left)}));
@@ -5413,6 +5454,19 @@ function renderRecompute(){
     h+=`<div class="row">${p.ready?`<button class="cr-btn act" id="rc-start">${esc(t('web.recompute.start'))}</button>`:''}<button class="cr-btn cr-btn--ghost ghost" id="rc-close">${esc(t('web.recompute.close'))}</button></div><div id="rc-out" class="why"></div>`;
   }
   box.hidden=false; box.innerHTML=h;
+  const labs=steps.find(s=>s.key==='scholion ingest-labs'&&s.state==='ready');
+  if(labs&&!running){
+    const preview=document.createElement('button');
+    preview.className='cr-btn cr-btn--ghost ghost';
+    preview.textContent=t('ingest.force_review');
+    const result=document.createElement('div');
+    box.append(preview,result);
+    preview.onclick=async()=>{
+      showLoader(result);
+      const review=await viewPost(result)('/api/ingest-labs',{force:!!labs.force,dry_run:true});
+      result.innerHTML=review.ok?labComparison(review):errorHtml(review.error||t('ingest.review_failed'));
+    };
+  }
   const st=$('#rc-start'); if(st) st.onclick=async()=>{
     if(!await confirmAction(t('web.recompute.confirm',{steps:plural(p.ready,'count.steps')}))) return;
     if(profile!==_profileIdentity||!st.isConnected)return;

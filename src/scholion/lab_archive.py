@@ -84,9 +84,16 @@ def split_forms(text: str) -> Dict[str, Any]:
             offset = start + len(part)
             page_number = text[:max(start, 0)].count("\f") + 1
             if document.get("problem"):
-                return {"ok": False, "reason": "ambiguous_form_header", "page": page_number}
+                reason = document["problem"]
+                return {"ok": False, "reason": "ambiguous_form_header" if reason == "invalid_section_date" else reason,
+                        "page": page_number}
             stamp = document.get("date_hint")
-            _, values = reader.parse_report(part, markers, date_hint=stamp)
+            conflicts: set[str] = set()
+            _, values = reader.parse_report(part, markers, date_hint=stamp, conflicts=conflicts)
+            if conflicts or getattr(part, "conflicting_markers", None):
+                return {"ok": False, "reason": "conflicting_observations", "page": page_number}
+            if isinstance(part, reader.lab_pdf_tables.BloodReport) and part.unknown:
+                return {"ok": False, "reason": "unrecognised_rows", "rows": part.unknown}
             typed = reader.parse_observations(part)
             if not (values or typed):
                 if document.get("date_hint"):
@@ -180,7 +187,16 @@ def preview(folder: str) -> Dict[str, Any]:
                 refused.append({"file": path.name, **split})
                 continue
             for form in split["forms"]:
-                _, values = reader.parse_report(form["text"], markers, source=str(path), date_hint=form["date"])
+                unit_issues: list[str] = []
+                conflicts: set[str] = set()
+                _, values = reader.parse_report(form["text"], markers, source=str(path),
+                                                date_hint=form["date"], unit_issues=unit_issues, conflicts=conflicts)
+                for marker in sorted(conflicts):
+                    refused.append({"file": path.name, "pages": form["pages"],
+                                    "reason": "conflicting_observations", "marker": marker})
+                for marker in unit_issues:
+                    refused.append({"file": path.name, "pages": form["pages"],
+                                    "reason": "incompatible_unit", "marker": marker})
                 typed = reader.parse_observations(form["text"])
                 if not (values or typed):
                     refused.append({"file": path.name, "pages": form["pages"], "reason": "no_known_marker"})
@@ -192,16 +208,17 @@ def preview(folder: str) -> Dict[str, Any]:
                     observation = {"value": value["value"], "unit": value.get("unit") or spec.get("unit"),
                                    "censored": value.get("censored"), "ref_low": value["ref_low"],
                                    "ref_high": value["ref_high"]}
+                    if value.get("method"):
+                        observation["method"] = value["method"]
                     if fingerprint in seen and seen[fingerprint] != observation:
                         refused.append({"file": path.name, "pages": form["pages"],
                                         "reason": "conflicting_observations", "marker": key})
                     seen[fingerprint] = observation
                     context = {**value, "source": {"path": str(path.resolve()), "sha256": before,
-                               "pages": form["pages"], "specimen": form["specimen"], "draw_date": form["date"],
+                               "pages": value.get("source_record", {}).get("pages", form["pages"]),
+                               "specimen": form["specimen"], "draw_date": form["date"],
                                **({"section": form["section"]} if form.get("section") else {})}}
-                    rl, rh = value["ref_low"], value["ref_high"]
-                    if spec.get("ref_locked") and not value.get("reference_table"):
-                        rl, rh = spec.get("ref_low"), spec.get("ref_high")
+                    rl, rh = reader.import_limits(spec, value)
                     rows.append({"key": key, "date": form["date"], **observation, "ref_low": rl,
                                  "ref_high": rh, "name": core.marker_display(spec, i18n.lang()),
                                  "direction": spec.get("direction"), "reference_context": context})
@@ -223,11 +240,22 @@ def preview(folder: str) -> Dict[str, Any]:
             refused.append({"file": path.name, "reason": "read_error", "detail": str(exc)})
     destination = store._path("labs.json").resolve()
     destination_hash = _digest(destination)
+    from .lab_changes import Projection
+    projection = Projection()
+    # Never present a hypothetical winner for a rejected archive. Its source
+    # forms remain available to review, and no changes can be approved.
+    comparison = {}
+    if not refused and (rows or observations):
+        comparison = store.add_lab_batch(rows, from_forms=True, expected_profile_hash=destination_hash,
+                                         observations=observations, _data=projection)
+    if comparison and not comparison.get("ok"):
+        refused.append({"file": "—", "reason": "profile_conflict"})
     payload = {"profile": str(core.profile_dir().resolve()), "destination": str(destination),
                "destination_sha256": destination_hash, "sources": sources, "rows": rows, "observations": observations}
     token = hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     return {"ok": True, "status": "refused" if refused else "preview", "preview": True,
-            "forms": forms, "not_ingested": refused, "points_added": 0,
+            **projection.report(), "forms": forms, "not_ingested": refused,
+            **({"error": comparison["error"]} if comparison.get("error") else {}), "points_added": 0,
             "approval_token": None if refused or not (rows or observations) else token,
             "message": t("archive.preview_note"), "folder": str(Path(folder).expanduser().resolve()), "_payload": payload}
 

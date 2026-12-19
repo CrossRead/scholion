@@ -646,3 +646,152 @@ class TestCompleteness(TableCase):
         self.assertEqual(result["source_row"].count(end), 1)
         self.assertEqual(result["source_row"].count("SARS"), 1)
         self.assertFalse(lab_observations.parse_observations(start + "\f" + end))
+
+    def test_registration_date_is_disclosed_and_never_ranks_a_report_by_itself(self):
+        from scholion.lab_pdf_tables import PageText
+        stamp = "2021-01-02"
+        header = ("Заявка №: 987\nФ.И.О.: Тестов Иван Петрович\nДата рождения: 01.02.1990\n"
+                  "Регистрация биоматериала: 02.01.2021\nБиоматериал: Сыворотка\n")
+        path = self.forms / "order.pdf"
+        for body, expected in [(header, "registration"), (header.split("\n", 2)[-1], None),
+                               (header + "Фамилия И.О.: Тестов А.П.", None)]:
+            path.write_bytes(body.encode())
+            inventory = lab_completeness.Inventory([path], {})
+            inventory.source(path, ingest_labs._content_hash(path))
+            inventory.inspect(path, body)
+            self.assertFalse(inventory.headers)
+            doc = inventory.docs[str(path)]
+            self.assertEqual(doc.get("date_basis"), expected)
+            notes = list(lab_completeness.review_lines({"completeness": {"documents": [doc]}}))
+            self.assertEqual(len(notes), int(expected is not None))
+        for day in ("01.01.2021", "32.01.2021"):
+            self.assertIsNone(lab_completeness._issued("Дата выдачи анализа: " + day, stamp))
+        printed = PageText("Дата выдачи анализа: 03.01.2021")
+        printed.created_at = "D:20210103999999+03'00'"
+        self.assertEqual(lab_completeness._issued(printed, stamp), ("2021-01-03", ""))
+
+    def test_section_proof_requires_the_saved_page_value_and_material(self):
+        path = self.forms / "section.pdf"
+        path.write_bytes(b"fixture")
+        digest = ingest_labs._content_hash(path)
+        date = "2023-02-14"
+        saved = {"date": date, "value": 4, "specimen": "blood", "source_record": {
+            "source_sha256": digest, "path": str(path), "pages": [2]}}
+        profile = {"markers": {"m": {"unit": "g/L", "series": [saved]}}}
+        with patch.object(core, "labs", return_value=profile):
+            scan = lab_completeness.Inventory([path], {"m": {"unit": "g/L"}})
+        scan.source(path, digest)
+        row = {"value": 4, "unit": "g/L", "method": "A"}
+        section = {"date": date, "title": "Анализ крови клинический"}
+        with patch.object(reconcile, "_native_readings", return_value={(date, "m"): (row, "", [2])}):
+            scan.inspect(path, "ЭПИКРИЗ")
+        self.assertTrue(scan._specimen_match(digest, "m", date, row, section))
+        for change in ({"value": 5}, {"method": "B"}, {"censored": "<"}, {"unit": "mg/L"}):
+            self.assertFalse(scan._specimen_match(digest, "m", date, {**row, **change}, section))
+        for change in ({"title": "Анализ мочи"}, {"date": "2023-02-15"}):
+            self.assertFalse(scan._specimen_match(digest, "m", date, row, {**section, **change}))
+        saved["source_record"]["pages"] = [3]
+        self.assertFalse(scan._specimen_match(digest, "m", date, row, section))
+        scan.evidence.clear()
+        path.unlink()
+        scan.inspect(path, "ЭПИКРИЗ")
+        self.assertFalse(scan.evidence)
+
+    def test_legacy_units_are_verified_only_on_the_matching_scale(self):
+        date = "2020-03-04T08:15"
+        def read(text, key, old, unit):
+            return lab_cells.legacy_cell(text, key, 1, date, {"previous_key": old, "unit": unit})
+        label = "Антитела к поверхностному антигену вируса гепатита В, anti-HBsAg"
+        text = lab_cells.CellText(DRAW)
+        cell = lab_cells.Row(label, "3", "мМЕ/мл", "< 10 (не обнаружены)", 1)
+        text.cells = [cell]
+        point = read(text, "hbs_ab_miu_ml", "hbs_ab", "мМЕ/мл")
+        self.assertEqual(point["reference_grade"], "не обнаружены")
+        self.assertEqual(point["source_record"]["reference"], cell.reference)
+        self.assertIsNone(read(text, "hbs_ab_miu_ml", "hbs_ab", "МЕ/мл"))
+        text.cells.append(cell)
+        self.assertIsNone(read(text, "hbs_ab_miu_ml", "hbs_ab", "мМЕ/мл"))
+        text.cells = [lab_cells.Row("Ширина распространения тромбоцитов по объему (PDW) %",
+                                    "14", "", "11 - 19", 1, section="Анализ крови клинический")]
+        with patch.object(ingest_labs, "lab_documents", return_value=[{"text": text, "date_hint": date}]):
+            point = read(text, "pdw_percent", "pdw", "%")
+            self.assertEqual((point["value"], point["ref_low"], point["ref_high"]), (14, 11, 19))
+        raw = DRAW.replace("Сыворотка крови", "Кал") + "Копрограмма\nЛейкоциты 7 отсутствуют\n"
+        count = read(raw, "stool_leukocytes_unscaled", "stool_leukocytes", "")
+        self.assertTrue(count["reference_withheld"])
+        self.assertEqual(count["value"], 7)
+        self.assertIsNone(read(raw, "stool_leukocytes_unscaled", "stool_leukocytes", "{score}"))
+
+    def test_bilingual_swab_suffix_demands_same_order_and_consistent_results(self):
+        from scholion.lab_pdf_tables import _swab_suffix
+        start = DRAW + "Ф.И.О.: Тестов Иван Петрович\nДата рождения: 01.02.1990\n"
+        swab = start.replace("Сыворотка крови", "Мазок из зева и носа")
+        en = ("Surname/ Forename: Testov Ivan\nRequest form №: 501\nDate of birth: 01.02.1990\n"
+              "Date of collection: 04.03.2020 08:15\nSample type: Nasopharyngeal swab for COVID-19\n"
+              "Testing on Coronavirus SARS CoV2, COVID -19 negative negative")
+        panel = swab + "Тест не обнаружено не обнаружено"
+        negative = {"key": "pcr_sars_cov_2", "code": "not_detected", "specimen": "respiratory_swab"}
+        with patch.object(lab_observations, "parse_observations", return_value=[negative]):
+            self.assertTrue(_swab_suffix([start, swab, en, panel]))
+            for wrong in (en.replace("Testov", "Testova"), en.replace("501", "502"),
+                          en.replace("08:15", "08:16"), en.replace("negative", "positive")):
+                self.assertFalse(_swab_suffix([start, swab, wrong, panel]))
+            for wrong in (panel.replace("501", "502"), panel.replace("не обнаружено", "обнаружено")):
+                self.assertFalse(_swab_suffix([start, swab, en, wrong]))
+        with patch.object(lab_observations, "parse_observations", return_value=[{**negative, "code": "detected"}]):
+            self.assertFalse(_swab_suffix([start, swab, en, panel]))
+
+    def test_pcr_label_needs_both_a_unique_line_and_one_result(self):
+        heading = "Коронавирус SARS-CoV-2 ПЦР\n"
+        line = "не обнаружено не обнаружено\n"
+        cell = lab_cells.Row("РНК коронавирус SARS-CoV-2, COVID-19", "не обнаружено", "", "", 1)
+        obs = {"label": "ПЦР", "key": "pcr_sars_cov_2", "result_text": cell.result}
+        def links(raw, *observations):
+            text = lab_cells.CellText(raw)
+            text.cells = [cell]
+            self.assertFalse(lab_completeness.outside_panel(text))
+            return lab_completeness._links(text, {}, observations, "2024-01-02", "stub.pdf", {})
+        self.assertEqual(links(heading + line, obs), {cell: obs["key"]})
+        for body in (heading, line, heading * 2 + line, heading + line * 2):
+            self.assertEqual(links(body, obs), {})
+        other = {**obs, "label": "РНК коронавирус", "key": "pcr_other"}
+        self.assertEqual(links(heading + line, obs, other), {})
+
+    def test_competing_rows_are_displayed_in_issue_order_without_drop(self):
+        path = self.forms / "original.pdf"
+        text = lab_cells.CellText("Result")
+        text.cells = []
+        text.conflict_rows = {"m": [{"label": "M", "result": value, "reference": "1 - 4",
+                                     "unit": "g/L", "pages": [page]} for value, page in (("2", 1), ("3", 2))]}
+        scan = lab_completeness.Inventory([path], {})
+        scan.section(path, {"text": text}, "2024-01-02", conflicts={"m"})
+        doc, = scan.finish()["documents"]
+        row, = doc["sections"][0]["rows"]
+        self.assertEqual(row["pages"], [1, 2])
+        self.assertEqual([item["result"] for item in row["candidates"]], ["2", "3"])
+        row["report_order"] = {"preferred": True, "basis": "issued", "created": "", "issued": "2024-01-04"}
+        note, = lab_completeness.review_lines({"completeness": {"documents": [doc]}})
+        self.assertIn("2024-01-04", note)
+        self.assertIn("2 g/L 1 - 4 / 3 g/L 1 - 4", note)
+
+    def test_discharge_heading_has_no_missing_measurement(self):
+        path = self.forms / "header.pdf"
+        scan = lab_completeness.Inventory([path], {})
+        heading = "ЭПИКРИЗ №321\nТестов Иван\n(Д.Р.: 01.02.1990)\nОБСЛЕДОВАНИЕ"
+        scan.section(path, {"text": heading, "section": {"index": 0}})
+        doc, = scan.finish()["documents"]
+        self.assertEqual(doc["sections"][0]["rows"][0]["reason"], "document_header")
+        self.assertEqual(doc["counts"]["context"], 1)
+
+    def test_graph_scale_matches_the_printed_analyte_and_both_limits(self):
+        from scholion import lab_pdf_tables
+        page = Mock(images=[])
+        page.extract_words.return_value = []
+        page.extract_tables.return_value = []
+        text = "Показатель Результат\n25-OH-витамин D3 (ВЭЖХ-МС)\n31,2 нг/мл\n(холекальциферол)\n30 100"
+        with patch.object(lab_columns, "graphic_limits", return_value=(30, 100)):
+            verified = lab_pdf_tables.read([page], [text])
+            self.assertEqual(verified.graphics[0][:4], ("vitamin_d3_25oh", 31.2, (30, 100), 1))
+            for bad in (text.replace("30 100", "20 100"), text.replace("30 100", "30 120"),
+                        text.replace("(холекальциферол)", "(25-гидроксикальциферол), ВЭЖХ-МС/МС")):
+                self.assertFalse(lab_pdf_tables.read([page], [bad]).graphics)

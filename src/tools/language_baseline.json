@@ -118,7 +118,7 @@
     "tests/test_ingest_reads_a_table.py": 1,
     "tests/test_issue_10_missing_analytes_are_recognised.py": 38,
     "tests/test_lab_cells.py": 119,
-    "tests/test_lab_completeness.py": 111,
+    "tests/test_lab_completeness.py": 141,
     "tests/test_lab_dir_boundary.py": 3,
     "tests/test_lab_import_comparison.py": 148,
     "tests/test_lab_import_integrity.py": 10,

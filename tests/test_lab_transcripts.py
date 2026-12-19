@@ -112,7 +112,8 @@ class TestReportTables(TableCase):
         _, text = flow()
         p = self.forms / "example.pdf"
         p.write_bytes(b"example")
-        with patch.object(ingest_labs, "_read_any", return_value=text):
+        with patch.object(ingest_labs, "_read_any", return_value=text), \
+                patch.object(ingest_labs, "_ensure_extractor", return_value="fixture"):
             preview = lab_archive.run(str(self.forms))
             self.assertEqual(preview["would_transcribe"], 5)
             self.assertTrue(preview["approval_token"])

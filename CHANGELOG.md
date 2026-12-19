@@ -40,6 +40,78 @@ lab values, no dates of anyone's tests. This journal records what changed in the
 
 <!-- NEW ENTRIES GO HERE -->
 
+## v0.7.17 — 17.12.2026
+
+### Check which laboratory rows reached your profile
+
+Lab import and selfcheck separate matches, unresolved rows and incomplete pages.
+A warning can refer to an existing observation or a whole table. Review the
+source before adding a result. A file match alone cannot confirm a measurement.
+
+The reader now checks column positions in supported amino acid and blood count
+tables. It also recovers additional serology, urine and qualitative results
+when the specimen, units and table layout identify them. Repeated copies of a
+result are counted separately from distinct missing readings.
+
+The preview distinguishes labels, page headings and chart legends from
+unresolved results. It checks signed antibody results against their own printed
+categories. Additional layouts cover amino acid ratios, serum lithium and
+decimal urine specific gravity. A printed comment and an applicable reference
+range are shown separately. If a necessary unit or collection date is missing,
+check the original report before adding a measurement.
+
+Selfcheck can now verify the unitless atherogenic index in bilingual lipid
+tables. When a report has different ranges by collection time or posture,
+the lab history can show each comparison separately without choosing a
+range for you. Free PSA can point to the percentage printed for the same
+draw. The history also explains missing or conflicting units, duplicate
+results that disagree, and limits given only as comments or thresholds.
+
+On supported blood counts, the reader keeps microscope percentages separate
+from the main differential, including tables continued on a second page.
+It checks the order, patient identity and collection date before linking the
+pages. A report issue date or a method approval date cannot supply a missing
+draw date. Two conflicting cells are listed together under the same conflict.
+
+Selfcheck can link a separate comment sheet for tetanus and diphtheria
+antibodies when the cited reports agree on the person, order, specimen and
+collection time. If a signed result spans several printed categories, the
+lab history lists the possibilities and keeps the original sign.
+
+For conflicting readings from the same person, order and draw, the review
+shows the latest issued report first. On the same issue date a PDF creation
+time can order the documents for review. It cannot certify a correction.
+If one page gives different results for the same test and sample in matching
+units, import selects the first printed value and warns of a possible report
+error. The history keeps the alternatives with their printed ranges and pauses
+comparison until the discrepancy is clarified. Review the original report
+before changing a saved result. Run selfcheck to see warnings for linked
+results already in your history.
+
+For conflicting qualitative stool results from the same person, order and
+timed draw, import keeps the most recently issued report. A unique PDF
+creation time with a matching offset can break a tie on the same day. Both
+readings remain visible. A later export does not certify a correction.
+
+### Read report tables without guessing a collection date or unit
+
+Lab history now keeps supported lymphocyte immunophenotyping and microbial
+marker tables separately, with the original page numbers. A discrepancy
+between a printed total and the sum of its rows is shown alongside the report.
+A lactate result without a unit and a blood count result with an inconsistent
+MCHC scale keep their printed numbers. These separate records do not enter
+trends, scores or automatic comparisons.
+
+Selfcheck can also recover missing
+specimen details from a verified page of the original report without
+rewriting the saved measurement.
+
+### What needs recomputing
+
+**Run `scholion selfcheck` — if you have previously imported lab reports.**
+Use the original lab folder and preview a forced reimport
+to inspect newly supported rows. Updating alone does not rewrite your history.
+
 ## v0.7.16 — 17.12.2026
 
 ### Read multi-page laboratory tables

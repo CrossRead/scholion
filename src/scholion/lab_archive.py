@@ -14,7 +14,7 @@ from contextlib import nullcontext
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import core, i18n, ingest_labs as reader, store
+from . import core, i18n, ingest_labs as reader, lab_cells, lab_transcripts, store
 from .i18n import t
 
 _PAGE = re.compile(r"(?:Page|Страница)\s*(\d+)\s*(?:of|из|/)\s*(\d+)", re.I)
@@ -92,10 +92,16 @@ def split_forms(text: str) -> Dict[str, Any]:
             _, values = reader.parse_report(part, markers, date_hint=stamp, conflicts=conflicts)
             if conflicts or getattr(part, "conflicting_markers", None):
                 return {"ok": False, "reason": "conflicting_observations", "page": page_number}
-            if isinstance(part, reader.lab_pdf_tables.BloodReport) and part.unknown:
-                return {"ok": False, "reason": "unrecognised_rows", "rows": part.unknown}
             typed = reader.parse_observations(part)
-            if not (values or typed):
+            transcript = lab_transcripts.unitless_lactate(part)
+            if isinstance(part, reader.lab_pdf_tables.BloodReport):
+                unresolved = reader.unresolved_rows(part, typed)
+                if transcript:
+                    unresolved = [r for r in unresolved if r != {
+                        "label": transcript.label, "unit": "", "page": transcript.page}]
+                if unresolved:
+                    return {"ok": False, "reason": "unrecognised_rows", "rows": unresolved}
+            if not (values or typed or transcript):
                 if document.get("date_hint"):
                     return {"ok": False, "reason": "no_known_marker", "page": page_number}
                 continue
@@ -157,6 +163,8 @@ def split_forms(text: str) -> Dict[str, Any]:
     last = forms[-1]["pagination"]
     if last and last[0] != last[1]:
         return {"ok": False, "reason": "incomplete_form", "page": len(pages)}
+    if len(forms) == 1 and isinstance(text, lab_cells.CellText):
+        forms[0]["text"] = text
     return {"ok": True, "forms": forms}
 
 
@@ -172,13 +180,18 @@ def preview(folder: str) -> Dict[str, Any]:
     sources: Dict[str, str] = {}
     markers = core.lab_markers().get("markers", {})
     seen: Dict[tuple, Dict[str, Any]] = {}
+    from .lab_completeness import Inventory
+    inventory = Inventory(inputs["files"], markers)
     for path in inputs["files"]:
         try:
             before = _digest(path)
             text = reader._read_any(path) or ""
             if _digest(path) != before:
                 raise ValueError("source_changed_during_read")
+            inventory.source(path, before)
             sources[str(path.resolve())] = before
+            if inventory.inspect(path, text):
+                continue
             if path.suffix.lower() != ".pdf":
                 refused.append({"file": path.name, "reason": "archive_requires_pdf"})
                 continue
@@ -194,11 +207,17 @@ def preview(folder: str) -> Dict[str, Any]:
                 for marker in sorted(conflicts):
                     refused.append({"file": path.name, "pages": form["pages"],
                                     "reason": "conflicting_observations", "marker": marker})
-                for marker in unit_issues:
-                    refused.append({"file": path.name, "pages": form["pages"],
-                                    "reason": "incompatible_unit", "marker": marker})
                 typed = reader.parse_observations(form["text"])
-                if not (values or typed):
+                inventory.section(path, form, form["date"], values, typed,
+                                  reader.unresolved_rows(form["text"], typed), conflicts, unit_issues)
+                table = inventory.docs[str(path)]["sections"][-1].get("source_table", {})
+                for marker in unit_issues:
+                    if marker != table.get("kind"):
+                        refused.append({"file": path.name, "pages": form["pages"],
+                                        "reason": "incompatible_unit", "marker": marker})
+                if lab_transcripts.unitless_lactate(form["text"]) and table.get("kind") != "lactate":
+                    refused.append({"file": path.name, "pages": form["pages"], "reason": "unrecognised_rows"})
+                if not (values or typed or table):
                     refused.append({"file": path.name, "pages": form["pages"], "reason": "no_known_marker"})
                     continue
                 keys, readings = [], []
@@ -245,18 +264,20 @@ def preview(folder: str) -> Dict[str, Any]:
     # Never present a hypothetical winner for a rejected archive. Its source
     # forms remain available to review, and no changes can be approved.
     comparison = {}
-    if not refused and (rows or observations):
+    if not refused and (rows or observations or inventory.tables):
         comparison = store.add_lab_batch(rows, from_forms=True, expected_profile_hash=destination_hash,
-                                         observations=observations, _data=projection)
+                                         observations=observations, source_tables=inventory.tables, _data=projection)
     if comparison and not comparison.get("ok"):
         refused.append({"file": "—", "reason": "profile_conflict"})
     payload = {"profile": str(core.profile_dir().resolve()), "destination": str(destination),
-               "destination_sha256": destination_hash, "sources": sources, "rows": rows, "observations": observations}
+               "destination_sha256": destination_hash, "sources": sources, "rows": rows, "observations": observations,
+               "source_tables": inventory.tables}
     token = hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     return {"ok": True, "status": "refused" if refused else "preview", "preview": True,
-            **projection.report(), "forms": forms, "not_ingested": refused,
+            "completeness": inventory.finish(), **projection.report(), "forms": forms, "not_ingested": refused,
             **({"error": comparison["error"]} if comparison.get("error") else {}), "points_added": 0,
-            "approval_token": None if refused or not (rows or observations) else token,
+            "would_transcribe": comparison.get("source_rows_added", 0),
+            "approval_token": None if refused or not (rows or observations or inventory.tables) else token,
             "message": t("archive.preview_note"), "folder": str(Path(folder).expanduser().resolve()), "_payload": payload}
 
 
@@ -276,7 +297,8 @@ def run(folder: str, approval: str = "") -> Dict[str, Any]:
         except OSError:
             return {**plan, "ok": False, "error": t("archive.changed"), "points_added": 0}
         result = store.add_lab_batch(payload["rows"], from_forms=True,
-                                     expected_profile_hash=payload["destination_sha256"], observations=payload["observations"])
+                                     expected_profile_hash=payload["destination_sha256"], observations=payload["observations"],
+                                     source_tables=payload["source_tables"])
         return {**plan, **result, "preview": False, "status": "applied" if result["ok"] else "refused",
                 "points_added": result.get("written", 0), "approval_token": None,
                 "files_processed": len(payload["sources"]) if result["ok"] else 0,

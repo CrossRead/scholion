@@ -26,7 +26,7 @@ import unittest
 
 import support
 
-from scholion import core
+from scholion import core, lab_columns
 
 K = support.ROOT / "src" / "scholion" / "knowledge"
 DICT = json.loads((K / "lab_markers.json").read_text(encoding="utf-8"))
@@ -60,7 +60,15 @@ class TestTheSchemaIsWhatTheReadersAssume(unittest.TestCase):
         that dropped names on the floor shows up as a jump in this count.
         """
         nameless = [k for k, spec in MARKERS.items() if not core.marker_rules(spec, "names")
-                    and spec.get("input_kind") not in ("coded_observation", "blood_table")]
+                    and spec.get("input_kind") not in ("coded_observation", "blood_table", "result_column")]
+        column_rules = lab_columns._CELL | lab_columns._ASSAY_CELLS
+        columns = set(lab_columns._AMINO.values()) | set(column_rules.values())
+        self.assertFalse(columns - set(MARKERS))
+        self.assertTrue(all(label and unit for label, unit in column_rules))
+        self.assertTrue(all(lab_columns._AMINO))
+        for key, spec in MARKERS.items():
+            if spec.get("input_kind") == "result_column":
+                self.assertIn(key, columns)
         rules = json.loads((K / "lab_blood_tables.json").read_text(encoding="utf-8"))["markers"]
         self.assertFalse(set(rules) - set(MARKERS))
         for key, spec in MARKERS.items():

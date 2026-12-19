@@ -112,6 +112,169 @@ class TestCellEvidence(TableCase):
         rows = list(cells.grids([two], 1))
         self.assertEqual([(r.result, r.unit) for r in rows], [("5", "109/л"), ("14", "%")])
 
+    def test_index_requires_a_named_physical_lipid_cell_in_one_section(self):
+        from scholion import lab_completeness
+        prefix = cells.LIPID_INDEX.removesuffix(" index")
+        body = f"{prefix} 6,3 2 - 4 повышенный\nindex"
+        table = [["Липидограмма", "Результат", "Нормы", "Представление"],
+                 [prefix + "\nindex", "6,3", "2 - 4", "повышенный"]]
+        text = cells.CellText(body)
+        text.cells = list(cells.grids([table], 1))
+        for section in (body.removesuffix("\nindex"), body.replace("6,3", "6,35")):
+            self.assertFalse(cells.section_text(text, section).cells)
+        part = cells.section_text(text, body)
+        result = {}
+        cells.supplement(part, self.date, self.markers, result, set(), None, True)
+        point = result["atherogenic_index"]
+        self.assertEqual((point["value"], point["ref_low"], point["ref_high"]), (6.3, 2, 4))
+        self.assertEqual(point["source_record"]["comment"], "повышенный")
+        for value, expected in (("6,3", "identified_result"), ("6,2", "missing_unit")):
+            self.assertEqual(lab_completeness._hint_reason(
+                text, {"label": prefix + " " + value}, result, []), expected)
+        table[0][0] = "Other"
+        text.cells = list(cells.grids([table], 1))
+        self.assertFalse(cells.section_text(text, body).cells)
+
+    def test_number_match_cannot_supply_a_missing_unit(self):
+        label = "Эозинофилы абс/eosinophils abs."
+        table = [["Лейкоцитная формула", "Результат", "Норма", "Представление"],
+                 [label, "0,6", "0 - 1", ""]]
+        text = cells.CellText(DRAW + label + " 0,6 0 - 1")
+        text.cells = []
+        text.unscaled = list(cells.unscaled_rows([table], 1))
+        stored = {"value": 0.6, "date": self.date}
+        with mock.patch.object(ingest_labs, "lab_documents", return_value=[
+                {"date_hint": self.date, "text": text}]):
+            self.assertTrue(cells.unscaled_witness(text, "eos_abs", 1, stored))
+            for change in ({"value": .62}, {"censored": "<"}, {"date": "2018-05-01"}):
+                self.assertFalse(cells.unscaled_witness(text, "eos_abs", 1, {**stored, **change}))
+            self.assertFalse(cells.unscaled_witness(text, "baso_abs", 1, stored))
+        result = cells.review("eos_abs", stored, {"failure": "missing_unit", "unscaled_match": True})
+        self.assertEqual(result["reason"], "file_only")
+        self.assertTrue(result["verification"]["row"])
+        self.assertFalse(result["verification"]["measurement"])
+
+    def test_alternatives_never_select_a_range(self):
+        day = "2018-02-01"
+        for key, ref, value, sign, expected in [
+                ("cortisol", "Утро 1-7\nВечер 2-4", 3, None, ["ok", "ok"]),
+                ("cortisone", "Утро 1-7\nВечер 2-4\nРебёнок до 7 дней 4-9", 5, None, ["ok", "high"]),
+                ("cortisol", "Утро 1-7\nВечер 2-4\nНочь 3-5", 3, None, []),
+                ("aldosterone", "при ходьбе: 1 - 4\nв покое: 2 - 3", 3, "<", ["norange", "norange"]),
+                ("aldosterone", "Взрослые - ходьба,\n1-5\nВзрослые - покой, до 3\nВзрослые, до 6",
+                 2, "<", ["norange", "ok", "ok"])]:
+            point = {"date": day, "value": value, "censored": sign}
+            checked = {"value": value, "reference_withheld": True, "cells": {"unit": "нмоль/л", "reference": ref}}
+            for born in ("1970-03-01", "2000-03-01", None):
+                with mock.patch.object(core, "metrics_json", return_value={"profile": {"birth_date": born}}):
+                    result = cells.review(key, point, checked)
+                self.assertEqual(result["reason"], "reference")
+                self.assertNotIn("bounds", result)
+                proof = result["verification"]
+                self.assertFalse(proof["assessment"])
+                self.assertEqual([x["status"] for x in proof.get("alternatives", [])],
+                                 expected if born == "1970-03-01" else [])
+                self.assertTrue(cells.explain(proof))
+
+    def test_conflicting_cells_remain_unassessed_and_visible_only_on_cited_page(self):
+        table = [HEADER, ["Креатинин", "81", "мкмоль/л", "50 - 90"],
+                 ["Креатинин", "83", "мкмоль/л", "48 - 89"]]
+        text = report((DRAW, [table]))
+        checked = self.check(text, "creatinine", 81, "umol/L")
+        proof = cells.review("creatinine", {}, checked)["verification"]
+        self.assertEqual(proof["reason"], "multiple_results")
+        self.assertEqual(proof["candidates"], ["81 мкмоль/л", "83 мкмоль/л"])
+        self.assertFalse(proof["measurement"])
+        self.assertFalse(proof["assessment"])
+        message = cells.explain(proof)
+        self.assertIn("83", message)
+        self.assertIn("50 - 90", message)
+        self.assertIn("48 - 89", message)
+        self.assertTrue(proof["row"])
+        self.assertNotIn("ordered_results", self.check(text, "creatinine", 83, "umol/L"))
+        self.date = "2021-01-03"
+        self.assertNotIn("candidates", self.check(text, "creatinine", 81, "umol/L"))
+
+    def test_related_ratio_must_be_printed_at_the_same_draw(self):
+        key = (self.date, "psa_free_pct")
+        text = DRAW + "Индекс свободного ПСА 22,4 % > 14,00"
+        for value, page, expected in ((22.4, 1, True), (22.5, 1, False), (22.4, 2, False)):
+            primary = {key: ({"value": value}, None, [page])}
+            context = cells.source_context(text, 1, self.date, "psa_free", {}, primary)
+            self.assertEqual("ratio_pct" in context, expected)
+            self.assertFalse(cells.source_context(text, 1, "2018-02-01", "psa_free", {}, primary))
+            ref = ("референсные значения не предоставляются,\nклинической интерпретации подлежит "
+                   "отношение\nПСА свободный/ПСА общий")
+            result = cells.review("psa_free", {}, {"value": .4, "reference_withheld": True,
+                                                   "cells": {"reference": ref}, **context})
+            self.assertEqual(result["verification"]["reason"], "ratio")
+            self.assertEqual("22.4" in cells.explain(result["verification"]), expected)
+            self.assertNotIn("bounds", result)
+
+    def test_qualifiers_remain_descriptive(self):
+        for key, ref, unit, reason in [
+                ("igf1", "Рекомендуемый диапазон:\n100-170 нг/мл", "нг/мл", "recommended"),
+                ("ldl", "3,1 пограничный уровень", "ммоль/л", "unsigned"),
+                ("crp_hs", "<2 Низкий риск", "мг/л", "threshold"),
+                ("psa_free_pct", "< 20% неблагоприятный\nпрогноз.", "%", "threshold"),
+                ("tetanus_igg", "см. комментарий", "МЕ/мл", "note"),
+                ("stool_leukocytes_unscaled", "отсутствуют", "", "qualitative"),
+                ("cortisol_saliva_nmol_l", "смотри график", "нмоль/л", "chart")]:
+            checked = {"value": 4, "reference_withheld": True, "cells": {"unit": unit, "reference": ref}}
+            result = cells.review(key, {}, checked)
+            self.assertEqual(result["verification"]["reason"], reason)
+            self.assertTrue(cells.explain(result["verification"]))
+            self.assertEqual(result["reason"], "reference")
+            self.assertNotIn("bounds", result)
+            self.assertEqual(cells.review(key, {"ref_high": 12}, checked)["verification"]["reason"],
+                             "different_reference")
+
+    def test_scale_from_another_sheet_is_bound_to_the_same_specimen(self):
+        from scholion import lab_comments
+        header = (DRAW.replace("Сыворотка крови", "Кровь (сыворотка)") + "Ф.И.О.: Тестов Иван Петрович\n")
+        title = "Антитела к возбудителю столбняка (Clostridium tetani)"
+        note = ("Комментарии к пробе:\n" + title + ":\n"
+                "<0.02 МЕ/мл Иммунитет отсутствует\n"
+                ">0.02-0.1 МЕ/мл Иммунитет под сомнением\n"
+                "0.11-0.5 МЕ/мл Имеется кратковременный иммунитет\n"
+                "0.51-1.0 МЕ/мл Имеется иммунитет, рекомендация\n"
+                "1.01-4.0 МЕ/мл Имеется долговременный иммунитет\n"
+                ">4.0 МЕ/мл Имеется долговременный иммунитет\n")
+        def verify(other, value=.66):
+            return lab_comments.companion("tetanus_igg", self.date, header,
+                                          {"value": value}, [("abc", other)])
+        self.assertEqual(verify(header + note)["reference_grade"], "Имеется иммунитет")
+        self.assertFalse(verify(header + note, .08))
+        self.assertFalse(verify(header + note, .505))
+        for token in ("Тестов", "501", "08:15", "сыворотка", "0.51", title, "Комментарии к пробе"):
+            self.assertFalse(verify((header + note).replace(token, "x")))
+        repeat = note.partition("\n")[2].replace("мл Иммунитет отсутствует", "мл- Иммунитет отсутствует")
+        self.assertTrue(verify(header + note + repeat))
+        self.assertFalse(verify(header + note + repeat.replace("0.51", "0.52")))
+        self.assertFalse(verify(header + note + repeat.replace("0.51", "0.48")))
+        self.assertFalse(verify(header + note + "\f" + header))
+
+    def test_censored_companion_does_not_assign_a_single_category(self):
+        from scholion import lab_comments
+        header = DRAW.replace("Сыворотка крови", "Кровь (сыворотка)") + "Ф.И.О.: Тестов Иван Петрович\n"
+        note = ("Комментарии к пробе:\nАнтитела к дифтерийной палочке, Corynebacterium diphtheriae ME/мл :\n"
+                "<0,03 МЕ/мл - нет протективного уровня антител.\n"
+                "0,03 - 0,09 МЕ/мл - недостаточный уровень протективных антител.\n"
+                "0,1 - 2,0 МЕ/мл - протективный уровень антител.\n"
+                ">2,0 МЕ/мл - высокий уровень протективных антител.\n")
+        key = "diphtheriae_ab_iu_ml"
+        pt = {"value": .3, "censored": ">"}
+        extra = lab_comments.companion(key, self.date, header, pt, [("abc", header + note)])
+        self.assertNotIn("reference_grade", extra)
+        self.assertEqual(len(extra["possible_categories"]), 2)
+        result = cells.review(key, pt, {**pt, **extra, "cells": {"reference": "см. комментарий"}})
+        self.assertEqual(result["reason"], "reference")
+        self.assertIn("высокий", cells.explain(result["verification"]))
+        with mock.patch.object(lab_comments, "sources", return_value=[]):
+            previous = lab_review.token(key, "[IU]/mL", pt)
+        with mock.patch.object(lab_comments, "sources", return_value=[("other.pdf", "abc")]):
+            self.assertNotEqual(previous, lab_review.token(key, "[IU]/mL", pt))
+
     def test_same_analyte_must_match_on_both_pages(self):
         body = "Органические кислоты в моче\nммоль/моль креатинина ммоль/моль креатинина\n"
         text = body + "1. Метилянтарная кислота 4,2 1 - 5\f" + body + "2. Метилянтарная кислота 4,2 1 - 5"

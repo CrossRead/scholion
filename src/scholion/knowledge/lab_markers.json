@@ -2,9 +2,9 @@
   "_meta": {
     "purpose": "PUBLIC dictionary for recognising lab markers in the text of a report (per-language name substrings → the labs.json key, units, references). Feeds the auto-ingest of a folder of lab PDFs. Holds no patient data, portable.",
     "note": "labels.<lang> holds everything that is a language: names — lower-case substrings to look for in a row of the form; exclude — if one occurs, the row is skipped; require / next_require / form_require and their negatives — the same, scoped to the segment after the name, to the next row, and to the form as a whole; display — the name shown on screen. A language absent from a marker falls back to one that is present.\nLanguage-independent, and deliberately outside labels: unit (a UCUM code — the label for it comes from knowledge/units.json in the output language), units ({unit surface form: multiplier to the canonical unit} — at once a gate and a conversion, populated only where a conversion is genuinely needed), specimen (blood/serum/plasma/urine/stool/saliva), the reference bounds, direction, plausible, loinc.",
-    "updated": "2026-10-15",
+    "updated": "2026-12-17",
     "generated": "2026-07-26: the dictionary was expanded from 57 to 193 markers after the actual names on 176 forms.",
-    "markers": 556,
+    "markers": 586,
     "recognition_proposals": "Entries marked proposed recognise names and preserve values without a norm claim until a person confirms the exact rule for their profile. unit_from_form takes an adjacent unit from the existing unit-label table, with no default or conversion; a later different unit is refused rather than mixed into a series. unitless is explicit for INR. No reference interval or standard identifier is supplied by a proposal.",
     "schema": 2,
     "languages": [
@@ -19,6 +19,463 @@
     "method": "The assay a series belongs to, for an element that laboratories measure two ways: `icp` (elemental analysis, ICP / ICP-MS, mass per litre) or `biochemistry` (clinical chemistry, molar). A series belongs to a method, not to a substance: a unit conversion is legitimate within a method and not across methods, so the ICP row of such an element accepts no molar unit and the two rows are separate keys. Declared, not inferred — `src/tools/check_method_mixing.py` reads it and refuses an element that mixes."
   },
   "markers": {
+    "chlamydia_trachomatis_igg_titer": {
+      "input_kind": "result_column",
+      "unit": "{titer}",
+      "titer": true,
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Chlamydia trachomatis IgG, титр"
+        },
+        "en": {
+          "display": "Chlamydia trachomatis IgG titer"
+        }
+      }
+    },
+    "cmv_igm_au": {
+      "input_kind": "result_column",
+      "unit_from_form": true,
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "CMV IgM"
+        },
+        "en": {
+          "display": "CMV IgM"
+        }
+      }
+    },
+    "cmv_igg_ru": {
+      "input_kind": "result_column",
+      "unit_from_form": true,
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "CMV IgG"
+        },
+        "en": {
+          "display": "CMV IgG"
+        }
+      }
+    },
+    "candida_igg_au": {
+      "input_kind": "result_column",
+      "unit_from_form": true,
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Candida IgG"
+        },
+        "en": {
+          "display": "Candida IgG"
+        }
+      }
+    },
+    "aspergillus_igg_au": {
+      "input_kind": "result_column",
+      "unit_from_form": true,
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Aspergillus IgG"
+        },
+        "en": {
+          "display": "Aspergillus IgG"
+        }
+      }
+    },
+    "hsv12_igg_au": {
+      "input_kind": "result_column",
+      "unit_from_form": true,
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "HSV 1/2 IgG"
+        },
+        "en": {
+          "display": "HSV 1/2 IgG"
+        }
+      }
+    },
+    "hsv12_igm_au": {
+      "input_kind": "result_column",
+      "unit_from_form": true,
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "HSV 1/2 IgM"
+        },
+        "en": {
+          "display": "HSV 1/2 IgM"
+        }
+      }
+    },
+    "ebv_vca_igg_au": {
+      "input_kind": "result_column",
+      "unit_from_form": true,
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "EBV VCA IgG (УЕ)"
+        },
+        "en": {
+          "display": "EBV VCA IgG (arbitrary units)"
+        }
+      }
+    },
+    "ebv_vca_igg_avidity": {
+      "input_kind": "result_column",
+      "unit_from_form": true,
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Авидность EBV VCA IgG"
+        },
+        "en": {
+          "display": "EBV VCA IgG avidity"
+        }
+      }
+    },
+    "pertussis_igg_u_ml": {
+      "input_kind": "result_column",
+      "unit_from_form": true,
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Антитела к возбудителю коклюша IgG"
+        },
+        "en": {
+          "display": "Bordetella pertussis IgG"
+        }
+      }
+    },
+    "diphtheriae_ab_iu_ml": {
+      "input_kind": "result_column",
+      "unit_from_form": true,
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Антитела к дифтерийной палочке"
+        },
+        "en": {
+          "display": "Corynebacterium diphtheriae antibodies"
+        }
+      }
+    },
+    "anti_ccp_iu_ml": {
+      "input_kind": "result_column",
+      "unit_from_form": true,
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Антитела к циклическому цитруллин-содержащему пептиду (МЕ/мл)"
+        },
+        "en": {
+          "display": "Anti-CCP (IU/mL)"
+        }
+      }
+    },
+    "ebv_vca_igm_au": {
+      "input_kind": "result_column",
+      "unit_from_form": true,
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "EBV VCA IgM"
+        },
+        "en": {
+          "display": "EBV VCA IgM"
+        }
+      }
+    },
+    "candida_igg_coi": {
+      "input_kind": "result_column",
+      "unit_from_form": true,
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Candida IgG (COI)"
+        },
+        "en": {
+          "display": "Candida IgG (COI)"
+        }
+      }
+    },
+    "aspergillus_igg_coi": {
+      "input_kind": "result_column",
+      "unit_from_form": true,
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Aspergillus IgG (COI)"
+        },
+        "en": {
+          "display": "Aspergillus IgG (COI)"
+        }
+      }
+    },
+    "chlamydia_pneumoniae_igg_od": {
+      "input_kind": "result_column",
+      "unit_from_form": true,
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "C. pneumoniae IgG (OD)"
+        },
+        "en": {
+          "display": "C. pneumoniae IgG (OD)"
+        }
+      }
+    },
+    "aa_methylhistidine_1": {
+      "input_kind": "result_column",
+      "unit": "umol/L",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "1-Метилгистидин"
+        },
+        "en": {
+          "display": "1-Methylhistidine"
+        }
+      }
+    },
+    "aa_methylhistidine_3": {
+      "input_kind": "result_column",
+      "unit": "umol/L",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "3-Метилгистидин"
+        },
+        "en": {
+          "display": "3-Methylhistidine"
+        }
+      }
+    },
+    "aa_adenosylhomocysteine": {
+      "input_kind": "result_column",
+      "unit": "umol/L",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Аденозилгомоцистеин"
+        },
+        "en": {
+          "display": "Adenosylhomocysteine"
+        }
+      }
+    },
+    "aa_alloisoleucine": {
+      "input_kind": "result_column",
+      "unit": "umol/L",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Алло-изолейцин"
+        },
+        "en": {
+          "display": "Alloisoleucine"
+        }
+      }
+    },
+    "aa_anserine": {
+      "input_kind": "result_column",
+      "unit": "umol/L",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Ансерин"
+        },
+        "en": {
+          "display": "Anserine"
+        }
+      }
+    },
+    "aa_argininosuccinate": {
+      "input_kind": "result_column",
+      "unit": "umol/L",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Аргининосукцинат"
+        },
+        "en": {
+          "display": "Argininosuccinate"
+        }
+      }
+    },
+    "aa_acetyltyrosine": {
+      "input_kind": "result_column",
+      "unit": "umol/L",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Ацетилтирозин"
+        },
+        "en": {
+          "display": "Acetyltyrosine"
+        }
+      }
+    },
+    "aa_hydroxylysine": {
+      "input_kind": "result_column",
+      "unit": "umol/L",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Гидроксилизин"
+        },
+        "en": {
+          "display": "Hydroxylysine"
+        }
+      }
+    },
+    "aa_homocystine": {
+      "input_kind": "result_column",
+      "unit": "umol/L",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Гомоцистин"
+        },
+        "en": {
+          "display": "Homocystine"
+        }
+      }
+    },
+    "aa_homocitrulline": {
+      "input_kind": "result_column",
+      "unit": "umol/L",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Гомоцитруллин"
+        },
+        "en": {
+          "display": "Homocitrulline"
+        }
+      }
+    },
+    "aa_carnosine": {
+      "input_kind": "result_column",
+      "unit": "umol/L",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Карнозин"
+        },
+        "en": {
+          "display": "Carnosine"
+        }
+      }
+    },
+    "aa_saccharopine": {
+      "input_kind": "result_column",
+      "unit": "umol/L",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Сахаропин"
+        },
+        "en": {
+          "display": "Saccharopine"
+        }
+      }
+    },
+    "aa_phosphoserine": {
+      "input_kind": "result_column",
+      "unit": "umol/L",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Фосфосерин"
+        },
+        "en": {
+          "display": "Phosphoserine"
+        }
+      }
+    },
+    "aa_phosphoethanolamine": {
+      "input_kind": "result_column",
+      "unit": "umol/L",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Фосфоэтаноламин"
+        },
+        "en": {
+          "display": "Phosphoethanolamine"
+        }
+      }
+    },
+    "aa_cysteine_sulfate": {
+      "input_kind": "result_column",
+      "unit": "umol/L",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Цистеинсульфат"
+        },
+        "en": {
+          "display": "Cysteine sulfate"
+        }
+      }
+    },
+    "aa_ethanolamine": {
+      "input_kind": "result_column",
+      "unit": "umol/L",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Этаноламин"
+        },
+        "en": {
+          "display": "Ethanolamine"
+        }
+      }
+    },
+    "lpa_mass": {
+      "input_kind": "result_column",
+      "unit": "mg/dL",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Липопротеин (а), масса"
+        },
+        "en": {
+          "display": "Lipoprotein(a), mass"
+        }
+      }
+    },
+    "estradiol_saliva_pg": {
+      "input_kind": "result_column",
+      "specimen": "saliva",
+      "unit": "pg/mL",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Эстрадиол в слюне"
+        },
+        "en": {
+          "display": "Salivary estradiol"
+        }
+      }
+    },
+    "cmv_igg_avidity": {
+      "input_kind": "result_column",
+      "unit": "%",
+      "status": "proposed",
+      "labels": {
+        "ru": {
+          "display": "Авидность IgG к ЦМВ"
+        },
+        "en": {
+          "display": "CMV IgG avidity"
+        }
+      }
+    },
     "crp": {
       "status": "proposed",
       "unit_from_form": true,
@@ -9284,6 +9741,11 @@
     },
     "prolactin": {
       "unit": "m[IU]/L",
+      "convert_note": "For the same prolactin assay, 1 micro-IU per mL equals 1 milli-IU per L. Moving from micro to milli divides the number by 1000 and moving from mL to L multiplies it by 1000. This factor does not cover mass units.",
+      "convert": {
+        "u[IU]/mL": 1.0,
+        "мкМЕ/мл": 1.0
+      },
       "ref_low": 86,
       "ref_high": 322,
       "direction": "lower_better",

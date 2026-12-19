@@ -11,7 +11,7 @@ from datetime import datetime
 from hashlib import sha256
 from typing import Any
 
-from . import core, lab_cells
+from . import core, lab_cells, lab_columns
 from .lab_cells import Row
 from .reference_tables import printed_context
 
@@ -32,6 +32,11 @@ _RHEO = re.compile(rf"(.+?) ([<>]?\s*{_NUMBER}) (?:повышено |пониж�
 _ASSAYS = {"cortisol", "estradiol", "progesterone", "testosterone"}
 
 
+class PageText(str):
+    """Text from the native extractor before any document or section splitting."""
+    page_count: int
+
+
 class BloodReport(str):
     """Text with transient PDF cells. Never serialize the raw page into a point."""
     rows: list[Row]
@@ -39,6 +44,7 @@ class BloodReport(str):
     problem: str
     unknown: list[dict]
     conflicting_markers: set[str]
+    conflict_rows: dict[str, list[dict]]
 
 
 def _clean(s):
@@ -215,18 +221,109 @@ def _borderless_panel(pg, page, assay):
         yield Row("Показатель", "", "", "", page)
 
 
+def _translated_identity(first, second):
+    """Require independent identity, order, birth and collection agreement."""
+    patients = _PATIENT.findall(first.casefold())
+    names = re.findall(r"(?im)^Surname/ Forename: ([a-z-]+) ([a-z-]+) *$", second.casefold())
+    if len(patients) != 1 or len(names) != 1 or _PATIENT.search(second) or _ORDER.search(second):
+        return False
+    translit = dict(zip("абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
+                         "a b v g d e e zh z i i k l m n o p r s t u f kh ts ch sh shch - y - e iu ia".split()))
+    if tuple("".join(translit.get(c, c) for c in part) for part in patients[0][:2]) != names[0]:
+        return False
+    for ru, en in ((_ORDER, r"Request form №: *(\d+)"),
+                   (re.compile(r"Дата рождения: *(\d\d\.\d\d\.\d{4})"), r"Date of birth: *(\d\d\.\d\d\.\d{4})"),
+                   (_DRAW, r"Date of collection: *(\d\d\.\d\d\.\d{4}) +(\d\d:\d\d)")):
+        expected = ru.findall(first)
+        if len(expected) != 1 or re.findall(en, second) != expected:
+            return False
+    return True
+
+
+def _translated_antibody(first, second, rows):
+    if (not _translated_identity(first, second) or
+            re.findall(r"(?m)^Sample type: (.+)$", second) != ["Blood serum"] or len(rows) != 1):
+        return False
+    row = rows[0]
+    if (row.specimen != "сыворотка" or row.unit != "BAU/ml" or not re.fullmatch(_NUMBER, row.result)
+            or not row.label.startswith("Суммарные антитела IgM/IgG к рецептор-связывающему домену (RBD)")
+            or "SARS-CoV-2, количественное определение (Roche, Германия)" not in row.label
+            or not all(second.count(x) == 1 for x in ("Total IgM / IgG antibodies to the receptor",
+                       "binding domain (RBD) of the protein S of", "the SARS-CoV-2 coronavirus, quantitative",
+                       "determination (Roche, Germany)"))):
+        return False
+    values = re.findall(r"(?m)^([<>≤≥= ]*" + _NUMBER + r") BAU/ml$", second)
+    return (len(values) == 1 and values[0].replace(",", ".") == row.result.replace(",", ".")
+            and _antibody_scale(row.reference, second))
+
+
+def _antibody_scale(reference, translation):
+    ru = re.fullmatch(r"< *(" + _NUMBER + r") BAU/ml Отрицательный по анти-SARS-CoV-2-S антителам "
+                      r"> *(" + _NUMBER + r") BAU/ml Положительный по анти-SARS-CoV-2-S антителам",
+                      _clean(reference))
+    en = re.findall(r"(?m)^([<>]) *(" + _NUMBER + r") BAU / ml ", translation)
+    return bool(ru and ru[1] == ru[2] and en == [(s, ru[1].replace(",", ".")) for s in "<>"]
+                and "Negative for anti-SARS-CoV-2-S" in translation
+                and "Anti-SARS-CoV-2-S antibody\npositive" in translation.replace("determination (Roche, Germany)\n", ""))
+
+
+def _swab_suffix(texts):
+    """Keep a signed blood report and its trailing PCR pages in separate readers."""
+    from .lab_observations import parse_observations
+    if len(texts) < 4:
+        return False
+    swab, translation, panel = texts[-3:]
+    if not (_MATERIAL.search(texts[0]) and all(
+            re.findall(r"Биоматериал: (Мазок из зева и носа)", x) == ["Мазок из зева и носа"]
+            and x.count("Биоматериал:") == 1 for x in (swab, panel))):
+        return False
+    if not (_translated_identity(swab, translation)
+            and re.findall(r"(?m)^Sample type: (.+)$", translation) == ["Nasopharyngeal swab for COVID-19"]
+            and translation.count("Testing on Coronavirus SARS CoV2, COVID -19 negative negative") == 1):
+        return False
+    for pattern in (_DRAW, _ORDER, _PATIENT, re.compile(r"Дата рождения: *(\d\d\.\d\d\.\d{4})")):
+        expected = pattern.findall(texts[0])
+        if len(expected) != 1 or any(pattern.findall(page) != expected for page in (swab, panel)):
+            return False
+    for data in (swab, translation):
+        obs = parse_observations(data)
+        if len(obs) != 1 or (obs[0]["key"], obs[0]["code"]) != ("pcr_sars_cov_2", "not_detected"):
+            return False
+    samples = parse_observations(panel)
+    return bool(samples and panel.count("не обнаружено не обнаружено") == len(samples)
+                and panel.count("обнаружено") == 2 * len(samples)
+                and all(o["specimen"] == "respiratory_swab" and o["code"] == "not_detected" for o in samples))
+
+
 def read(pages, texts) -> str:
     raw = "\f".join(texts)
     if not (_ORDER.search(raw) and _DRAW.search(raw) and _MATERIAL.search(raw)
             and re.search(r"(?:Показатель|Элемент)\s+(?:Результат|Ед\. изм\.)", raw)):
-        if not re.search(r"Показатель\s+Результат|Результат\s+Норм[аы]\s+Представление", raw):
+        if not re.search(r"Анализ мочи общий|Антинуклеарные антитела, иммуноблот|Показатель\s+Результат|Результат\s+Норм[аы]\s+Представление", raw):
             return raw
         extended = lab_cells.CellText(raw)
         extended.cells = []
+        extended.unscaled = []
+        extended.graphics = []
         for n, pg in enumerate(pages, 1):
+            for match in re.finditer(
+                    r"(?m)^(25-OH-витамин D3 \(ВЭЖХ-МС\)|Витамин 25-ОН D)\n(\d+(?:[,.]\d+)?) нг/мл\n"
+                    r"(\(холекальциферол\)|\(25-гидроксикальциферол\), ВЭЖХ-МС/МС)\n(\d+) (\d+)$", texts[n-1]):
+                key = "vitamin_d3_25oh" if "D3" in match[1] else "vitamin_d"
+                if ("D3" in match[1]) != ("холекальциферол" in match[3]) or not hasattr(pg, "images"):
+                    continue
+                value = float(match[2].replace(",", "."))
+                ticks = lab_columns.graphic_limits(pg, key, value)
+                if ticks == (float(match[4]), float(match[5])):
+                    extended.graphics.append((key, value, ticks, n, match[0]))
             tables = pg.extract_tables()
+            extended.unscaled.extend(lab_cells.unscaled_rows(tables, n))
             extended.cells.extend(_cells(tables, n, ""))
             extended.cells.extend(lab_cells.grids(tables, n))
+            for cell in lab_columns.physical_rows(tables, n, texts[n-1]):
+                if cell.section == "macroscopic":
+                    extended.cells = [r for r in extended.cells if r != replace(cell, section="", specimen="")]
+                extended.cells.append(cell)
         return extended
     report = BloodReport(raw)
     report.conflicting_markers = set()
@@ -236,7 +333,12 @@ def read(pages, texts) -> str:
     identities = set()
     previous_header = None
     previous_assay = ""
+    swabs = _swab_suffix(texts)
     for page, (pg, text) in enumerate(zip(pages, texts), 1):
+        if swabs and page > len(texts) - 3:
+            # PCR observations are read from the original text. Never assign
+            # blood material or the preceding grid to the swab panel.
+            continue
         orders = set(_ORDER.findall(text))
         draws = _DRAW.findall(text)
         patients = _PATIENT.findall(text.casefold())
@@ -269,6 +371,11 @@ def read(pages, texts) -> str:
             if len(identities) > 1:
                 report.problem = "ambiguous_form_boundary"
                 break
+        elif (not orders and page > 1 and not patients and "Биоматериал:" not in text
+              and _translated_antibody(texts[page-2], text, [r for r in report.rows if r.page == page-1])):
+            report.rows[-1] = replace(report.rows[-1], section="translated_rbd")
+            report.rows.append(replace(report.rows[-1], page=page))
+            continue
         elif not order or orders != {order} or "Биоматериал:" in text:
             if order and not orders and text.strip().startswith("Дата выполнения анализа") and not re.search(
                     r"Показатель|\d+,\d+|Биоматериал", text):
@@ -297,6 +404,9 @@ def read(pages, texts) -> str:
         previous_assay = assay
         rows = list(_cells(tables, page, assay))
         rows.extend(lab_cells.grids(tables, page))
+        rows = lab_columns.count_units(pg, rows)
+        if not rows:
+            rows = lab_columns.amino_rows(pg, page, specimen, raw)
         if not rows:
             rows = list(_unruled(text, page))
             if rows and not _column_agrees(pg, rows):
@@ -313,15 +423,16 @@ def read(pages, texts) -> str:
                                                 r.unit == "мкмоль/" for a in additions)]
             rows.extend(a for a in additions if not any(r.label == a.label and r.result == a.result and
                                                           r.unit == a.unit for r in rows))
+        rows.extend(lab_columns.ratios(text, page))
         rows.extend(_printed_indices(text, page))
         if not rows and "Показатель" in text and re.search(r"\d+,\d+", text):
             report.unknown.append({"label": "Показатель", "unit": "", "page": page})
-        report.rows.extend(replace(row, specimen=specimen) for row in rows)
+        report.rows.extend(replace(lab_columns.complete_label(row, text), specimen=specimen) for row in rows)
     return report
 
 
 def _point(row: Row, spec: dict, date: str, codes: dict[str, str], key="") -> dict[str, Any] | None:
-    titer = key in ("anti_reticulin_iga", "anti_reticulin_igg")
+    titer = key in ("anti_reticulin_iga", "anti_reticulin_igg", "chlamydia_trachomatis_igg_titer")
     text = row.result
     if titer:
         if not re.fullmatch(r"(?:[<>]=?|[≤≥])?\s*1:[1-9]\d*", text):
@@ -335,12 +446,18 @@ def _point(row: Row, spec: dict, date: str, codes: dict[str, str], key="") -> di
     # may transform quantities, including both ends of a printed interval.
     spelling = {"отн.ед.": "U", "сек.": "s", "индексзначения": "{index}"}.get(unit, row.unit)
     spelling = lab_cells.spelling(key, spelling)
+    if key in ("thyroid_ippk", "thyroid_iti") and row.unit == "индекс":
+        spelling = "{index}"
+    if key in ("creatinine_clearance_cg", "egfr_mdrd") and row.unit == "мл/мин/1.73 кв.м.":
+        spelling = "mL/min/{1.73_m2}"
     canonical = bool(spec.get("unit"))
     if canonical and not core.resolve_unit(spec, spelling).get("ok"):
         return None
 
     def number(s):
         raw = float(s.replace(" ", "").replace(",", "."))
+        if key == "urine_density" and row.section == "urinalysis" and row.label == "Относительная плотность":
+            return round(raw * 1000, 3)
         if not canonical:
             return raw
         converted = core.convert_to_canonical(spec, spelling, raw)["value"]
@@ -359,6 +476,8 @@ def _point(row: Row, spec: dict, date: str, codes: dict[str, str], key="") -> di
         data["unit"] = codes.get(_norm(spelling), spelling)
     data["source_record"]["material"] = row.specimen
     material = {"сыворотка": "serum", "плазма": "plasma", "кровь цельная": "whole_blood"}.get(row.specimen)
+    if row.section == "urinalysis":
+        material = "urine"
     if material:
         data.update(specimen=material, specimen_source="form_header")
     if key == "vitamin_d3_25oh":
@@ -399,9 +518,38 @@ def _point(row: Row, spec: dict, date: str, codes: dict[str, str], key="") -> di
             re.fullmatch(r"повышено|понижено|очень высокий уровень|высокий уровень|пограничный уровень|"
                          r"оптимальная концентрация|недостаточность|дефицит", row.comment, re.I)):
         data["printed_comment"] = row.comment
+    if row.section == "translated_rbd":
+        bands = re.sub(r" BAU/ml (Отрицательный|Положительный) по\s+анти-SARS-CoV-2-S антителам",
+                       r" \1", row.reference)
+        data.update(ref_low=None, ref_high=None, reference_withheld=True)
+        data.update(lab_columns.assay_scale(bands, value, result[1]))
+    if key in (set(lab_columns._ASSAY_CELLS.values()) - {"anti_ccp_iu_ml"}) or key == "cmv_igg_avidity":
+        data.update(ref_low=None, ref_high=None, reference_withheld=True)
+        for field in ("reference_grade", "reference_table", "reference_kind"):
+            data.pop(field, None)
+        data.update(lab_columns.assay_scale(row.reference, value, data.get("censored"), titer))
     if ref and re.search(r"реб[её]н|новорожд|ходьб|поко[йея]", ref, re.I):
         data.update(ref_low=None, ref_high=None, reference_withheld=True)
     return data
+
+
+def select_first(point, rows):
+    """Preserve print order only for comparable, independently parsed cells of one draw."""
+    if len(rows) < 2:
+        return False
+    first = rows[0]
+    same = ("label", "unit", "draw_date", "material", "assay", "table", "pages")
+    if (not first.get("unit") or not first.get("draw_date") or not first.get("label") or not first.get("material")
+            or len(first.get("pages", ())) != 1
+            or any(any(r.get(k) != first.get(k) for k in same) for r in rows[1:])
+            or len({r["result"] for r in rows}) < 2):
+        return False
+    choices = [{k: row[k] for k in ("result", "unit", "pages", "reference")} for row in rows]
+    point["source_record"] = {**first, "ordered_results": choices}
+    point.update(ref_low=None, ref_high=None, reference_withheld=True)
+    for k in ("reference_grade", "reference_table", "reference_kind"):
+        point.pop(k, None)
+    return True
 
 
 def measurements(report: BloodReport, markers: dict, origin="") -> dict[str, Any]:
@@ -417,11 +565,20 @@ def measurements(report: BloodReport, markers: dict, origin="") -> dict[str, Any
              for label in [code, *entry.get("label", {}).values()] if label}
     conflicts: set[str] = set()
     report.conflicting_markers = conflicts
+    report.conflict_rows = {}
+    disputed: dict = {}
+    ms_d3_pages = {i for i, body in enumerate(report.split("\f"), 1)
+                   if body.count("25-гидрокси-витамин D3") == 1
+                   and re.search(r"(?m)^Микронутриенты \(метод ЖХ-МС/МС\)\n25-гидрокси-витамин D3 ", body)}
     for row in report.rows:
+        if not row.assay and row.label == "25-гидрокси-витамин D3" and row.page in ms_d3_pages:
+            row = replace(row, assay="ms")
         if not row.assay and re.search(r"\(Ответ (?:ИХЛА|Иммунохимия)\)", str(origin), re.I):
             row = replace(row, assay="immuno")
-        options = index.get((_norm(row.label), _norm(row.unit)), [])
-        special = lab_cells._PAIRS.get((row.label, row.unit))
+        options = index.get((_norm(row.label), _norm(row.unit)), []) if row.section != lab_columns._PANEL else []
+        special = lab_columns.marker(row) or lab_cells._PAIRS.get((row.label, row.unit))
+        if row.section == "blood_microscopy" and row.assay == "microscopy" and row.unit == "%":
+            special = lab_cells._MICROSCOPY.get(row.label)
         if special:
             options = [special]
         embedded = lab_cells.embedded(row)
@@ -440,6 +597,7 @@ def measurements(report: BloodReport, markers: dict, origin="") -> dict[str, Any
         point = _point(row, markers[key], report.stamp, codes, key) if key else None
         if key and point:
             if key in conflicts:
+                report.conflict_rows[key].append(point["source_record"])
                 continue
             if key not in found:
                 found[key] = point
@@ -455,11 +613,16 @@ def measurements(report: BloodReport, markers: dict, origin="") -> dict[str, Any
                     previous.pop("reference_grade", None)
                 continue
             conflicts.add(key)
-            del found[key]
+            report.conflict_rows[key] = [previous["source_record"], point["source_record"]]
+            disputed[key] = found.pop(key)
             continue
         issue = {"label": row.label[:120], "unit": row.unit[:32], "page": row.page}
         if issue not in report.unknown:
             report.unknown.append(issue)
+    for key, first in disputed.items():
+        if select_first(first, report.conflict_rows[key]):
+            found[key] = first
+            conflicts.discard(key)
     form_id = sha256(report.encode("utf-8")).hexdigest()
     for measurement in found.values():
         measurement["form_id"] = form_id

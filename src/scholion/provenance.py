@@ -279,6 +279,9 @@ def audit(refresh: bool = False, lab_dir: Optional[str] = None,
                         rec["detail"] = (_t("provenance.derived_orphan", missing=', '.join(miss))
                                          + (_t("provenance.derived_orphan_partial",
                                                present=', '.join(present)) if present else ""))
+            if citation and citation.get("ordered_results"):
+                rec["verdict"] = "conflict"
+                rec["detail"] = citation["file"]
             if citation is not None and rec["verification"]["reason"]:
                 rec["detail"] += " · " + explain(rec["verification"])
             points.append(rec)

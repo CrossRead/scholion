@@ -1933,6 +1933,7 @@ async function viewLabs(root){
   // The folder by its name; the whole path is in the tooltip, not in the text.
   const folder=docs?String(docs).split(/[\\/]/).filter(Boolean).pop():'';
   root.innerHTML = `${pageHead(t('web.tab.labs'),t('web.page.labs.q'),facts)}${treatmentHtml(meds.treatment)}
+    ${labSourceTables(d.source_tables)}
     ${(d.observations||[]).length?`<details class="cr-card"><summary>${esc(t('labs.observations'))} · ${d.observations.length}</summary><p>${esc(t('labs.observations_note'))}</p>${d.observations.map(o=>`<details><summary>${esc(o.name)} [${esc(t(({urine:'labs.specimen_urine',respiratory_swab:'labs.specimen_respiratory_swab'})[o.specimen]||'labs.specimen_unknown'))}; ${esc(t(({PCR:'labs.method_pcr',urinalysis:'labs.method_urinalysis'})[o.method]||'labs.method_urinalysis'))}]: <b>${esc(o.result_text)}</b> ${esc(o.unit||'')} · ${esc(o.date)}</summary>${o.series.map(p=>`<p>${esc(p.date)} · ${esc(p.result_text)} ${esc(p.unit||'')} · ${esc(t('labs.printed_reference'))}: ${esc(p.reference_text||'—')}<br><small>${esc(p.source||'')}</small></p>`).join('')}</details>`).join('')}</details>`:''}
     <div class="toolbar">
       <button class="cr-btn act" id="ingest-run">${esc(t('web.labs.reingest'))}</button>
@@ -1977,32 +1978,96 @@ async function viewLabs(root){
     const refused=(r.not_ingested||[]).map(f=>`<li>${esc(f.file)}${f.section?.title?' · '+esc(f.section.title):''} — ${esc(f.detail||f.reason)}</li>`).join('');
     const conflicts=(r.conflicts||[]).map(c=>`<li>${esc(t('ingest.conflict',c))}</li>`).join('')+(r.observation_conflicts||[]).map(c=>`<li>${esc(t('ingest.observation_conflict',{key:c.marker,date:c.date}))}</li>`).join('')+(r.dry_run?'':labImportManualRows(r));
     const errors=(r.errors||[]).map(f=>`<li>${esc(t('web.common.error_prefix'))}${esc(f)}</li>`).join('');
+    const inventory=labInventory(r.completeness);
     const unknown=(r.unrecognised_rows||[]).map(f=>`<li>${esc(t('ingest.unrecognised_rows',{file:f.file,n:f.count}))}<ul>${f.rows.map(row=>`<li>${esc(row.label)} [${esc(row.unit||'')}]</li>`).join('')}</ul></li>`).join('');
-    const report=`<div class="cr-card card"><b>${esc(t('web.labs.ingest_files',{n:r.files_processed}))}</b>${esc(t('web.labs.ingest_points',{points:r.points_added,skipped:r.skipped}))} ${r.observations_added?esc(t('ingest.observations_added',{n:r.observations_added})):''} ${r.metrics_added?esc(t('fhir.metrics_taken',{n:r.metrics_added})):''}
+    const report=`<div class="cr-card card">${inventory}<b>${esc(t('web.labs.ingest_files',{n:r.files_processed}))}</b>${esc(t('web.labs.ingest_points',{points:r.points_added,skipped:r.skipped}))} ${r.observations_added?esc(t('ingest.observations_added',{n:r.observations_added})):''} ${r.metrics_added?esc(t('fhir.metrics_taken',{n:r.metrics_added})):''}
       ${files?`<ul class="meta">${files}</ul>`:`<div class="meta">${esc(t('web.labs.ingest_nothing_new'))}</div>`}${refused||unknown||conflicts||errors?`<ul>${refused}${unknown}${conflicts}${errors}</ul>`:''}</div>`;
     if(r.dry_run){
       const issues=[refused,unknown,conflicts,errors].join('');
-      box.innerHTML=`<article class="cr-card card"><b>${esc(t('ingest.preview'))}</b>${labComparison(r)}
+      box.innerHTML=`<article class="cr-card card"><b>${esc(t('ingest.preview'))}</b>${inventory}${labComparison(r)}
         ${issues?`<ul>${issues}</ul>`:''}
-        ${r.approval_token&&(r.would_add||r.would_observe||r.would_process_metrics)?`<button id="review-apply" class="cr-btn act">${esc(t('ingest.apply'))}</button>`:''}</article>`;
+        ${r.approval_token&&(r.would_add||r.would_observe||r.would_transcribe||r.would_process_metrics)?`<button id="review-apply" class="cr-btn act">${esc(t('ingest.apply'))}</button>`:''}</article>`;
       const apply=$('#review-apply',box);
       if(apply)apply.onclick=()=>{apply.disabled=true;return reviewLabFiles(force,r.approval_token);};
       return;
     }
     box.innerHTML=report;
-    toast(r.points_added>0?t('web.labs.points_added',{n:r.points_added}):r.observations_added?t('ingest.observations_added',{n:r.observations_added}):t('web.labs.no_new_data'));
-    if((r.points_added+r.observations_added)>0){_sources=null; await viewLabs($('#view')); const target=$('#ingest-res');if(target)target.innerHTML=report;}
+    toast(r.source_rows_added?t('labs.table.added',{n:r.source_rows_added}):r.points_added>0?t('web.labs.points_added',{n:r.points_added}):r.observations_added?t('ingest.observations_added',{n:r.observations_added}):t('web.labs.no_new_data'));
+    if((r.points_added+r.observations_added+(r.source_rows_added||0))>0){_sources=null; await viewLabs($('#view')); const target=$('#ingest-res');if(target)target.innerHTML=report;}
   };
 }
+function labSourceTables(tables){
+  if(!tables?.length)return '';
+  const count=tables.reduce((n,x)=>n+x.rows.length,0);
+  const items=tables.map(table=>{
+    const balance=table.rows.some(row=>row.balance);
+    const reference=table.rows.some(row=>row.reference_text);
+    let group='';
+    const rows=table.rows.map(row=>{
+      const section=group===row.group?'':row.group;
+      group=row.group;
+      const title=section==='phenotype'?t('labs.table.phenotype'):section;
+      const fields=[row.label,[row.result_text,row.unit].filter(Boolean).join(' ')];
+      if(reference)fields.push(row.reference_text||'—');
+      if(balance)fields.push(row.balance||'—');
+      fields.push(row.pages.join(', '));
+      return (title?'<tr><th colspan="'+fields.length+'">'+esc(title)+'</th></tr>':'')+
+        '<tr>'+fields.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>';
+    }).join('');
+    const heads=['label','result_text',...(reference?['reference_text']:[]),...(balance?['balance']:[])].map(k=>t('labs.table.'+k));
+    heads.push(t('archive.pages',{pages:''}));
+    return '<details><summary>'+esc([table.title,table.date,table.rows.length].filter(Boolean).join(' · '))+'</summary>'+
+      '<p class="c-warning">'+esc(table.note)+'</p><p class="meta">'+esc(table.file)+'</p>'+
+      '<div style="overflow:auto"><table><thead><tr>'+heads.map(h=>'<th>'+esc(h)+'</th>').join('')+
+      '</tr></thead><tbody>'+rows+'</tbody></table></div></details>';
+  }).join('');
+  return '<details class="cr-card"><summary>'+esc(t('labs.table.title'))+' · '+count+'</summary>'+
+    '<p class="meta">'+esc(t('labs.table.restricted'))+'</p>'+items+'</details>';
+}
+  function labInventory(data){
+    if(!data?.counts)return '';
+    const summary=esc(t('labs.inventory',data.counts));
+    const warnings=new Set();
+    const describe=c=>[c.result,c.unit,c.reference?'('+c.reference+')':''].filter(Boolean).join(' ');
+    const preferred=doc=>(doc.sections||[]).some(s=>(s.rows||[]).some(r=>r.report_order?.preferred));
+    const details=[...(data.documents||[])].sort((a,b)=>Number(preferred(b))-Number(preferred(a))).map(doc=>{
+      for(const s of doc.sections||[]){
+        const table=s.source_table;
+        if(table)warnings.add([table.title,s.date,table.count,table.note].filter(Boolean).join(' · '));
+      }
+      const rows=(doc.sections||[]).flatMap(s=>(s.rows||[]).filter(row=>
+        row.kind!=='transcript'&&['review','page','absent','conflict'].includes(row.state)).map(row=>{
+          const position=(row.pages||[]).length?t('archive.pages',{pages:row.pages.join(', ')}):'';
+          const reason=['missing_unit','unverified_draw'].includes(row.reason)?row.reason:row.state;
+          const item=[s.date,position,row.marker||row.label,row.cell?'#'+row.cell:'',t('labs.inventory.'+reason)].filter(Boolean);
+          if(row.ordered_results?.length>1){
+            const [first,...rest]=row.ordered_results;
+            warnings.add([s.date,row.label||row.marker,t('labs.first_result',{first:describe(first),others:rest.map(describe).join(' / ')})].join(' · '));
+          }
+          const order=row.report_order;
+          if(order)item.push(t('labs.inventory.'+(order.preferred?'latest_'+order.basis:'earlier')),order.created||order.issued);
+          if(row.printed_row)item.push(row.printed_row);
+          if(row.candidates)item.push(row.candidates.map(c=>[c.result,c.unit,c.reference].filter(Boolean).join(' ')).join(' / '));
+          return '<li>'+esc(item.join(' · '))+'</li>';
+        }));
+      if(doc.date_basis==='registration')rows.unshift('<li>'+esc(t('labs.inventory.registration'))+'</li>');
+      if(!rows.length&&doc.status==='inventoried')return '';
+      const issue=doc.status==='unassessed'?' · '+esc(t('labs.inventory.unassessed')):'';
+      return `<details><summary>${esc(doc.file)} · ${esc(doc.path_id.slice(0,8))}${issue}</summary><ul>${rows.join('')}</ul></details>`;
+    }).join('');
+    const alerts=[...warnings].map(msg=>`<p role="alert" class="c-warning">${esc(msg)}</p>`).join('');
+    return alerts+`<p class="meta">${summary}</p>`+(details?`<details><summary>${esc(t('labs.inventory.details'))}</summary>${details}</details>`:'');
+  }
+
 async function previewLabArchive(box, approval=''){
   const post=viewPost(box);
   showLoader(box);
   const r=await post('/api/ingest-labs',approval?{approve_archive:approval}:{archive_preview:true});
   if(!r.preview){
     const manual=labImportManualRows(r);
-    const report=r.ok?`<div class="cr-card card">${esc(t('web.labs.points_added',{n:r.points_added}))}${manual?`<ul>${manual}</ul>`:''}</div>`:errorHtml(r.error||t('web.common.failed'));
+    const report=r.ok?`<div class="cr-card card">${esc(t('web.labs.points_added',{n:r.points_added}))}${labInventory(r.completeness)}${manual?`<ul>${manual}</ul>`:''}</div>`:errorHtml(r.error||t('web.common.failed'));
     box.innerHTML=report;
-    if(r.ok&&(r.points_added+(r.observations_added||0))>0){
+    if(r.ok&&(r.points_added+(r.observations_added||0)+(r.source_rows_added||0))>0){
       _sources=null;await viewLabs($('#view'));
       const target=$('#ingest-res');if(target)target.innerHTML=report;
     }
@@ -2012,7 +2077,7 @@ async function previewLabArchive(box, approval=''){
     <div class="meta">${esc(t('archive.pages',{pages:f.pages.join(', ')}))}</div>
     <ul>${f.readings.map(p=>`<li>${esc(p.name)}: ${esc(p.censored||'')}${esc(String(p.value))} ${esc(p.unit||'')}</li>`).join('')}${(f.observations||[]).map(p=>`<li>${esc(p.label)}: ${esc(p.result_text)} ${esc(p.unit||'')} · ${esc(p.reference_text||'—')}</li>`).join('')}</ul></article>`).join('');
   const refused=(r.not_ingested||[]).map(f=>`<li>${esc(f.file)}: ${esc(t('archive.reason.'+f.reason))}</li>`).join('');
-  box.innerHTML=`<p>${esc(r.message||r.error||'')}</p>${r.error?errorHtml(r.error):''}${labComparison(r)}${forms}${refused?`<ul>${refused}</ul>`:''}
+  box.innerHTML=`<p>${esc(r.message||r.error||'')}</p>${r.error?errorHtml(r.error):''}${labInventory(r.completeness)}${labComparison(r)}${forms}${refused?`<ul>${refused}</ul>`:''}
     ${r.approval_token?`<button class="cr-btn act" id="archive-apply">${esc(t('archive.apply'))}</button>`:''}`;
   const button=$('#archive-apply',box);
   if(button)button.onclick=()=>{button.disabled=true;previewLabArchive(box,r.approval_token);};

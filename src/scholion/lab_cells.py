@@ -24,6 +24,8 @@ class Row:
 class CellText(str):
     """Keep the original text for non-lab readers and all unrecognised assays."""
     cells: list[Row]
+    unscaled: list[Row]
+    graphics: list[tuple]
 
 
 def join_vitamin_d(text):
@@ -41,9 +43,13 @@ def clean(text):
     return " ".join((text or "").split())
 
 
-# These table labels contain their own units. Match the complete bilingual
+# This index has no physical unit. U is the catalogue's index scale.
+LIPID_INDEX = "Коэффициент атерогенности/Atherogenicity index"
+
+# Other table labels contain their own units. Match the complete bilingual
 # label, including the translated unit. A conflicting translation is not a match.
 _EMBEDDED = {
+    LIPID_INDEX: ("atherogenic_index", "U"),
     "Лейкоциты (WBC) 10е9/l": ("wbc", "10*9/L"),
     "Эритроциты (RBC) 10е12/l": ("rbc", "10*12/L"),
     "Тромбоциты (PLT) 10е9/l": ("platelets", "10*9/L"),
@@ -71,7 +77,56 @@ _EMBEDDED = {
 
 
 def embedded(row):
+    if row.label == LIPID_INDEX and row.section != "Липидограмма":
+        return None
     return _EMBEDDED.get(row.label) if row.section and not row.unit else None
+
+
+_UNSCALED = {
+    "Эозинофилы абс/eosinophils abs.": "eos_abs",
+    "Базофилы абс/basophils abs.": "baso_abs",
+    "Лимфоциты абс/lymphocytes abs.": "lymph_abs",
+    "Моноциты абс/monocytes abs.": "mono_abs",
+    "Нейтрофилы абс/neutrophils abs.": "neut_abs",
+    "Холестерин ЛПНП, ммоль/л /LDL cholesterol, mmol /dL": "ldl",
+}
+
+
+def unscaled_rows(tables, page):
+    """Audit-only evidence. Never feed unscaled rows to measurements()."""
+    for table in tables:
+        if not table:
+            continue
+        header = list(map(clean, table[0]))
+        if header[1:] not in (["Результат", "Норма", "Представление"], ["Результат", "Нормы", "Представление"]):
+            continue
+        for line in table[1:]:
+            if len(line) != 4:
+                continue
+            label, value, ref, comment = map(clean, line)
+            key = _UNSCALED.get(label.replace("/ ", "/"))
+            if key and header[0] == ("Липидограмма" if key == "ldl" else "Лейкоцитная формула"):
+                yield Row(label, value, "", ref, page, section=header[0], comment=comment)
+
+
+def unscaled_witness(text, key, page, point):
+    from . import ingest_labs
+    rows = [r for r in getattr(text, "unscaled", ()) if r.page == page
+            and _UNSCALED.get(r.label.replace("/ ", "/")) == key]
+    if len(rows) != 1 or point.get("censored"):
+        return False
+    row = rows[0]
+    if not re.fullmatch(_DECIMAL, row.result) or _number(row.result) != point["value"]:
+        return False
+    # Whitespace at the boundary between the two languages may be lost.
+    prefix = row.label.removesuffix(" mmol / dL")
+    rendered = clean(" ".join((row.result, row.reference, row.comment)))
+    pattern = ("(?m)^" + re.escape(prefix) + (" *" if key == "ldl" else " +")
+               + re.escape(rendered) + (r"\nmmol / dL" if key == "ldl" else "") + "$")
+    if len(re.findall(pattern, text)) != 1 or not re.search(pattern, text.split("\f")[page - 1]):
+        return False
+    return any(not doc.get("problem") and doc.get("date_hint") == point["date"]
+               and re.search(pattern, doc["text"]) for doc in ingest_labs.lab_documents(text))
 
 
 def grids(tables, page):
@@ -191,7 +246,7 @@ def reference_lines(reference, date):
     return parts
 
 
-URINE = {"oa_methylsuccinic", "urine_creatinine", "urine_microalbumin", "microalbumin_creatinine_ratio", "est_2ohe_sum"}
+URINE = {"urine_density", "urine_ph", "oa_methylsuccinic", "urine_creatinine", "urine_microalbumin", "microalbumin_creatinine_ratio", "est_2ohe_sum"}
 _PAIRS = {
     ("Метилянтарная кислота", "mmol/mol{creat}"): "oa_methylsuccinic",
     ("ТТГ", "uIU/ml"): "tsh",
@@ -250,8 +305,19 @@ def section_text(text, section):
     lines = set(section.splitlines())
     pages = text.split("\f")
     part.cells = []
+    part.graphics = [g for g in getattr(text, "graphics", ()) if g[-1] in section and text.count(g[-1]) == 1]
     for row in text.cells:
         if not embedded(row):
+            continue
+        if row.label == LIPID_INDEX:
+            # Only attach a wrapped cell to a single dated section. Require
+            # both the complete label and the original result on this page.
+            prefix = re.escape(LIPID_INDEX.removesuffix(" index"))
+            printed = re.escape(clean(" ".join((row.result, row.reference, row.comment))))
+            pattern = rf"(?m)^{prefix}( index)? +{printed}(?(1)$|\nindex$)"
+            if (len(re.findall(pattern, text)) == 1 and re.search(pattern, section)
+                    and re.search(pattern, pages[row.page - 1])):
+                part.cells.append(row)
             continue
         label = row.label.split(",")[0].split(" hemoglobin")[0]
         if any(line in lines and line.startswith(label) and row.result in line for line in pages[row.page - 1].splitlines()):
@@ -259,27 +325,41 @@ def section_text(text, section):
     return part
 
 
-def supplement(text, date, markers, found, duplicates, specimen, audit):
+def supplement(text, date, markers, found, duplicates, specimen, audit, *, extra=()):
     """Use physical cells for supported layouts. Never override a conflicting text reading."""
     from . import lab_pdf_tables as pdf
     if not date:
         return
+    from . import lab_columns
+    graphics = getattr(text, "graphics", ())
+    for key, value, ticks, page, raw in graphics:
+        point = found.get(key)
+        if (not point or point.get("value") != value or point.get("censored")
+                or (point.get("source_record") or {}).get("ordered_results")
+                or any(point.get(k) is not None for k in ("ref_low", "ref_high", "reference_grade", "reference_table"))
+                or sum(other[0] == key for other in graphics) != 1):
+            continue
+        point.update(ref_low=ticks[0], ref_high=ticks[1], reference_withheld=False)
+        point.setdefault("source_record", {}).update(reference=raw.splitlines()[-1], pages=[page],
+                                                    unit="нг/мл", reference_basis="graphic")
     rows = list(getattr(text, "cells", ()))
+    rows.extend(lab_columns.extra_lines(text, specimen))
     if specimen == "urine" and "Метилянтарная кислота" in text:
         rows.extend(repeated_metabolite(text))
-    if not rows:
+    if not rows and not extra:
         return
     report = pdf.BloodReport(text)
     report.problem, report.stamp, report.unknown = "", date, []
-    report.rows = [pdf.replace(row, specimen=specimen or "") for row in rows
-                   if embedded(row) or (row.label, row.unit) in _PAIRS]
+    report.rows = [pdf.replace(row, specimen="urine" if row.section == "urinalysis" else row.specimen or specimen or "") for row in rows
+                   if lab_columns.marker(row) or embedded(row) or (row.label, row.unit) in _PAIRS]
+    report.rows.extend(extra)
     structured = pdf.measurements(report, markers)
     duplicates.update(report.conflicting_markers)
     for key, point in structured.items():
         old = found.get(key)
         if old and any(old.get(k) != point.get(k) for k in ("value", "censored", "method")):
             duplicates.add(key)
-        else:
+        elif not old or not (old.get("source_record") or {}).get("ordered_results"):
             found[key] = point
 
 
@@ -405,22 +485,36 @@ def legacy_cell(text, key, page, stamp, record):
             if labs._STOOL_FORM.search(text) and (labs._form_stamps(body) == [stamp] or
                                                   _stool_continuation(text.split("\f"), page)):
                 matches = re.findall(r"(?m)^Лейкоциты +(\d+) +отсутствуют *$", body)
+                reference = "отсутствуют"
         elif labs._form_stamps(body) == [stamp]:
             prefix = r"Кортизол в слюне\n" if key == "cortisol_saliva_nmol_l" else ""
             matches = re.findall(r"(?m)^" + prefix + label + r" +(" + _NUMBER + ") +" + unit +
                                  r"(?: +(?:смотри график|< *" + _NUMBER + r"))? *$", body)
+            if prefix and re.search(r"(?m)^" + prefix + label + r" +" + _NUMBER + " +" + unit +
+                                    r" +смотри график *$", body):
+                reference = "смотри график"
     if len(matches) != 1 or not re.fullmatch(_NUMBER, matches[0]):
         return None
     if key == "rheumatoid_factor_u_ml":
         reference = next((line.split(unit)[-1].strip() for line in body.splitlines() if
                           line.startswith("Ревматоидный фактор (РФ) ") and unit in line), "")
+    original_reference = reference
     if key == "hbs_ab_miu_ml":
         reference = re.sub(r"\s*\(не обнаружены\)$", "", reference)
     row = Row(label, matches[0], unit, reference, page)
     from .lab_pdf_tables import _point
     point = _point(row, {}, stamp, {})
     if point:
-        point.update(unit=unit, reference_withheld=True, legacy_scale=True)
+        point["unit"] = unit
+        if key == "pdw_percent" and re.fullmatch(r"\d+(?:[.,]\d+)? *- *\d+(?:[.,]\d+)?", reference):
+            return point
+        if key == "rheumatoid_factor_u_ml" and re.fullmatch(r"< *" + _NUMBER, reference):
+            return point
+        point.update(reference_withheld=True, legacy_scale=True)
+        if (key == "hbs_ab_miu_ml" and re.fullmatch(r"< *" + _NUMBER + r" *\(не обнаружены\)", original_reference)
+                and point.get("ref_high") is not None and point["value"] < point["ref_high"]):
+            point["source_record"]["reference"] = original_reference
+            point.update(legacy_scale=False, reference_grade="не обнаружены", reference_kind="scale")
     return point
 
 
@@ -440,6 +534,218 @@ def _grade(value):
     return clean(value).strip(" ,").casefold()
 
 
+def _cea_range(reference, draw, smoking):
+    """Only a dated lifelong non-smoking history covers an earlier collection."""
+    from datetime import date, datetime
+    if isinstance(smoking, dict) and smoking.get("status") == "never":
+        confirmed = smoking.get("as_of")
+    elif isinstance(smoking, str):
+        match = re.fullmatch(r"никогда не курил(?:а)? \(подтверждено владельцем (\d\d\.\d\d\.\d{4})\)",
+                             smoking.strip(), re.I)
+        if not match:
+            return None
+        try:
+            confirmed = datetime.strptime(match[1], "%d.%m.%Y").date().isoformat()
+        except ValueError:
+            return None
+    else:
+        return None
+    try:
+        if date.fromisoformat(draw[:10]) > date.fromisoformat(confirmed):
+            return None
+    except (TypeError, ValueError):
+        return None
+    number = r"(\d+(?:[.,]\d+)?)"
+    pair = rf"{number}\s*[-–]\s*{number}"
+    groups = re.fullmatch(rf"Курящие +{pair}; *Некурящие +{pair}", clean(reference), re.I)
+    if not groups:
+        return None
+    a, b, low, high = (float(x.replace(",", ".")) for x in groups.groups())
+    return (low, high) if a < b and low < high else None
+
+
+_DECIMAL = r"\d+(?:[.,]\d+)?"
+
+_MICROSCOPY = {"Эозинофилы": "eos_mic", "Базофилы": "baso_mic",
+               "Моноциты": "mono_mic", "Лимфоциты": "lymph_mic"}
+
+
+def microscopy_lines(text, date):
+    """Keep the microscope differential separate from the analyser on this draw.
+
+    The grid can span two pages. Require a single order, matching identity,
+    a section heading and the uninterrupted sequence of differential rows.
+    """
+    from . import ingest_labs, lab_pdf_tables as pdf
+    title = "Микроскопическое исследование"
+    if not date or text.count(title) != 1 or "ОБЩИЙ АНАЛИЗ КРОВИ" not in text:
+        return {}
+    pages = text.split("\f")
+    first = pages[0]
+    orders = pdf._ORDER.findall(first)
+    identities = pdf._PATIENT.findall(first.lower())
+    if (len(pages) > 2 or len(orders) != 1 or len(identities) != 1
+            or ingest_labs._form_stamps(first) != [date] or ingest_labs._form_stamps(text) != [date]
+            or "Биоматериал: Кровь с ЭДТА" not in first or text.count("Биоматериал:") != 1
+            or title not in first):
+        return {}
+    body = first.split(title + "\n")
+    if len(body) != 2:
+        return {}
+    lines = [(1, ln) for ln in body[1].strip().splitlines()]
+    if len(pages) == 2:
+        if lines and lines[-1][1] == "Стр. 1":
+            lines.pop()
+        surname, given, family = identities[0]
+        continued = pages[1].strip().splitlines()
+        if (len(continued) < 3 or pdf._ORDER.findall(pages[1]) != orders or not pdf._ORDER.search(continued[0])
+                or continued[1].casefold() != f"фамилия и.о.: {surname} {given[0]}. {family[0]}."):
+            return {}
+        lines += [(2, ln) for ln in continued[2:]]
+    allowed = {"Миелоциты", "Метамиелоциты", "Палочкоядерные нейтрофилы", "Сегментоядерные нейтрофилы"}
+    rows = {}
+    for page, ln in lines:
+        match = re.fullmatch(rf"(.+?) +({_DECIMAL}) +% +({_DECIMAL} *[-–] *{_DECIMAL})", ln)
+        if not match:
+            break
+        label, number, ref = match.groups()
+        if label in allowed:
+            continue
+        if label not in _MICROSCOPY or text.splitlines().count(ln) != 1 or _number(number) > 100:
+            return {}
+        rows[ln] = Row(label, number, "%", ref, page, "microscopy", "blood", "blood_microscopy")
+    if len(rows) != len(_MICROSCOPY) or {r.label for r in rows.values()} != set(_MICROSCOPY):
+        return {}
+    return rows
+
+
+def _number(text):
+    return float(text.replace(",", "."))
+
+
+def source_context(text, page, stamp, key, reading, primary):
+    """Attach explanatory evidence to an already verified draw, never import from it."""
+    from . import ingest_labs
+    body = text.split("\f")[page - 1]
+    if ingest_labs._form_stamps(text) != [stamp] or ingest_labs._form_stamps(body) != [stamp]:
+        return {}
+    if key == "psa_free":
+        related = primary.get((stamp, "psa_free_pct"))
+        if (not related or related[2] != [page] or "psa_free_pct" in getattr(text, "conflicting_markers", ())
+                or related[0].get("censored")):
+            return {}
+        ratios = re.findall(rf"(?m)^Индекс свободного ПСА +({_DECIMAL}) +%(?: +> *{_DECIMAL})? *$", body)
+        if len(ratios) == 1 and _number(ratios[0]) == related[0].get("value"):
+            return {"ratio_pct": related[0]["value"]}
+    if key == "tetanus_igg":
+        values = re.findall(r"(?m)^Антитела к возбудителю столбняка \(Clostridium tetani\) +"
+                            rf"({_DECIMAL}) +МЕ/мл +см\. комментарий *$", body)
+        if len(values) == 1 and not reading.get("censored") and _number(values[0]) == reading["value"]:
+            return {"reference": "см. комментарий"}
+    if key == "aldosterone":
+        rows = re.findall(rf"(?m)^Альдостерон +([<>≤≥]?) *({_DECIMAL}) +Взрослые +нмоль/л *\n"
+                          rf"(при ходьбе: {_DECIMAL} *- *{_DECIMAL}\nв покое: {_DECIMAL} *- *{_DECIMAL}) *$", body)
+        if (len(rows) == 1 and (rows[0][0] or None) == reading.get("censored")
+                and _number(rows[0][1]) == reading["value"]):
+            return {"reference": rows[0][2], "unit": "нмоль/л"}
+    return {}
+
+
+def _conditions(key, point, value, cells):
+    """Compare the printed alternatives independently. No condition is selected."""
+    from .engine.labs import _flag_value
+    stamp = point.get("date", "")
+    profile = core.metrics_json().get("profile") or {}
+    age = core.age_from(profile, on=stamp)
+    if (age is None or age < 18 or (age == 18 and not profile.get("birth_date"))
+            or cells.get("unit") != "нмоль/л" or cells.get("other_references")):
+        return []
+    ref = cells.get("reference") or ""
+    pair = rf"({_DECIMAL}) *[-–] *({_DECIMAL})"
+    # Allow only paediatric rows following the adult block, never another
+    # time window, patient group or unlabeled alternative.
+    adult, *children = re.split(r"\n(?=Реб[её]нок )", ref)
+    child_age = r"Реб[её]нок (?:до |от )?\d+ *(?:г|мес|нед)?(?: *(?:до|[-–]) *\d+)? *(?:дн\.|дней|мес|г|л),?[ \n]"
+    if any(not re.fullmatch(child_age + pair, line) for line in children):
+        return []
+    if key == "aldosterone":
+        names = ("walking", "rest")
+        match = re.fullmatch(rf"при ходьбе: {pair}\nв покое: {pair}", adult)
+        if not match:
+            match = re.fullmatch(rf"Взрослые - ходьба,\n{pair}\nВзрослые - покой, до ({_DECIMAL})"
+                                 rf"(?:\nВзрослые, до ({_DECIMAL}))?", adult)
+    else:
+        names = ("morning", "evening")
+        match = re.fullmatch(rf"Утро {pair}\nВечер {pair}", adult)
+    if not match:
+        return []
+    nums = [_number(x) for x in match.groups() if x is not None]
+    options = []
+    pairs: list[tuple[str, float | None, float]] = [(names[0], nums[0], nums[1])]
+    if "до " in adult:
+        pairs.append((names[1], None, nums[2]))
+        if len(nums) == 4:
+            pairs.append(("adult", None, nums[3]))
+    else:
+        pairs.append((names[1], nums[2], nums[3]))
+    for name, low, high in pairs:
+        if low is not None and low >= high:
+            return []
+        status = _flag_value({"ref_low": low, "ref_high": high}, value, point.get("censored"))
+        if low is None and value == high and point.get("censored") not in ("<", ">"):
+            status = "norange"
+        options.append({"condition": name, "low": low, "high": high, "status": status})
+    return options
+
+
+def _describe(key, point, checked, proof):
+    """Keep instructions, recommendations and predicates out of normal ranges."""
+    cells = checked.get("cells") or {}
+    ref = clean(cells.get("reference"))
+    if cells.get("other_references"):
+        return
+    if proof["reason"] in ("time", "posture"):
+        conditions = _conditions(key, point, checked["value"], cells)
+        if conditions:
+            proof.update(reference="conditional", alternatives=conditions)
+    elif key == "psa_free" and re.fullmatch(
+            r"референсные значения не предоставляю(?:тся,)? клинической интерпретации подлежит "
+            r"отно(?:шение)? ПСА свободный/ПСА общий", ref):
+        proof.update(reference="ratio", reason="ratio")
+        if "ratio_pct" in checked:
+            proof["ratio_pct"] = checked["ratio_pct"]
+    elif ref == "см. комментарий" and checked.get("possible_categories"):
+        proof.update(reference="conditional", reason="possible_categories",
+                     possible_categories=checked["possible_categories"])
+    elif ref == "см. комментарий":
+        proof.update(reference="note", reason="note")
+    elif ref == "смотри график":
+        proof.update(reference="chart", reason="chart")
+    elif key == "stool_leukocytes_unscaled" and ref == "отсутствуют":
+        proof.update(reference="qualitative", reason="qualitative")
+    elif key == "igf1" and cells.get("unit") == "нг/мл" and re.fullmatch(
+            rf"Рекомендуемый диапазон: {_DECIMAL} *[-–] *{_DECIMAL} нг/мл", ref):
+        proof.update(reference="recommended", reason="recommended")
+    elif key == "ldl" and re.fullmatch(rf"{_DECIMAL} пограничный уровень", ref):
+        proof.update(reference="unsigned", reason="unsigned")
+    elif key == "psa_free_pct" and cells.get("unit") == "%" and re.fullmatch(
+            rf"< *{_DECIMAL}% неблагоприятный прогноз\.", ref):
+        proof.update(reference="threshold", reason="threshold")
+    elif key == "crp_hs" and cells.get("unit") == "мг/л" and re.fullmatch(
+            rf"< *{_DECIMAL} Низкий риск", ref):
+        proof.update(reference="threshold", reason="threshold")
+
+
+def selection_notice(choices):
+    """Give each printed result its own unit and limits in every presentation."""
+    from .i18n import t
+    def describe(choice):
+        ref = choice.get("reference")
+        return f'{choice["result"]} {choice["unit"]}' + (f" ({ref})" if ref else "")
+    return t("labs.first_result", first=describe(choices[0]),
+             others=" / ".join(describe(c) for c in choices[1:]))
+
+
 def review(key, point, checked):
     """Report each stage separately. A verified scale does not license a numeric flag."""
     measured = "value" in checked
@@ -450,14 +756,29 @@ def review(key, point, checked):
                "reason": failure, "pages": checked.get("pages", [])}
     result = {"method": checked.get("method"), "verification": details, "reason": None}
     if not measured:
+        if checked and checked.get("unscaled_match"):
+            details.update(row=True, number_matches=True)
+        if checked and checked.get("candidates") and failure == "conflict":
+            details.update(reason="multiple_results", candidates=checked["candidates"])
+            if checked.get("ordered_results"):
+                details.update(row=True, ordered_results=checked["ordered_results"])
         result["reason"] = "file_only" if checked else "unverified"
         return result
     stored = point.get("source_record") or {}
     printed = checked.get("printed_comment")
+    if checked.get("comment_sources"):
+        details["comment_sources"] = checked["comment_sources"]
     grade = checked.get("reference_grade")
     sides = ("ref_low", "ref_high")
     old = tuple(point.get(k) for k in sides)
     new = tuple(checked.get(k) for k in sides)
+    cohort = None
+    if key == "cea" and cells.get("reference") and not grade and new == (None, None):
+        profile = core.metrics_json().get("profile") or {}
+        cohort = _cea_range(cells["reference"], point.get("date"), profile.get("smoking"))
+        if cohort:
+            new = cohort
+            details["basis"] = "dated_never_smoker"
     relation = cells.get("relation")
     if printed:
         details["printed_comment"] = printed
@@ -470,25 +791,42 @@ def review(key, point, checked):
     if grade:
         details["category"] = grade
     mismatch = any(a is not None and a != b for a, b in zip(old, new))
+    def category(label):
+        # Earlier flattened rows could append the unit and the assay qualifier.
+        if (key == "crp_hs" and grade and cells.get("unit") == "мг/л"
+                and cells.get("reference") == stored.get("reference")
+                and label == grade + " мг/л ультрачувствительный"):
+            return _grade(grade)
+        return _grade(label)
+
     if point.get("reference_table") and checked.get("reference_table"):
         def signature(table):
-            return [(row.get("relation"), row.get("ref_low"), row.get("ref_high"), _grade(row.get("label")))
+            return [(row.get("relation"), row.get("ref_low"), row.get("ref_high"), category(row.get("label")))
                     for row in table if isinstance(row, dict)]
-        if signature(point["reference_table"]) != signature(checked["reference_table"]):
+        # A partial legacy parse carries no category decision. Rebuild only
+        # from identical source text after the citation itself was verified.
+        restored = (grade and not point.get("reference_grade") and old == (None, None)
+                    and cells.get("reference") and stored.get("reference") == cells["reference"]
+                    and cells.get("label") == stored.get("label") and cells.get("unit") == stored.get("unit"))
+        if not restored and signature(point["reference_table"]) != signature(checked["reference_table"]):
             mismatch = True
     if stored.get("relation") and stored["relation"] != relation:
         mismatch = True
-    if point.get("reference_grade") and _grade(point["reference_grade"]) != _grade(grade):
+    if (point.get("reference_grade") and category(point["reference_grade"]) != _grade(grade)
+            and not (grade and printed and printed == point["reference_grade"] and not point.get("reference_table")
+                     and old == (None, None) and checked.get("reference_table"))):
         mismatch = True
     if checked.get("legacy_scale") and not mismatch:
         details.update(reference="separate_scale", reason="separate_scale")
-    elif key == "cea" and re.search(r"некурящ", cells.get("reference", ""), re.I):
+    elif key == "cea" and not cohort and re.search(r"некурящ", cells.get("reference", ""), re.I):
         details["reason"] = "group"
     elif mismatch and printed and _grade(printed) == _grade(point.get("reference_grade")) and old == (None, None):
         details.update(reference="comment", reason="comment_only")
     elif mismatch:
         details["reason"] = "different_reference"
-    elif checked.get("reference_withheld") or point.get("reference_withheld"):
+    elif not cohort and (checked.get("reference_withheld") or (point.get("reference_withheld") and not (
+            new != (None, None) and (cells.get("reference_basis") == "graphic" or
+                                     key in ("pdw_percent", "rheumatoid_factor_u_ml"))))):
         if grade:
             details.update(reference="category", reason="category")
             result["grade"] = grade
@@ -505,9 +843,11 @@ def review(key, point, checked):
             from .engine.labs import _flag_value
             if _flag_value({"ref_relation": relation, **dict(zip(sides, new))}, checked["value"], point["censored"]) == "norange":
                 details.update(assessment=False, reason="bound")
-        if old != new:
+        if old != new or (point.get("reference_withheld") and new != (None, None)):
             result["bounds"] = list(new)
         return result
+    if details["reason"] in ("no_interval", "time", "posture", "separate_scale", "comment_only"):
+        _describe(key, point, checked, details)
     result["reason"] = "reference"
     return result
 
@@ -515,6 +855,34 @@ def review(key, point, checked):
 def explain(proof):
     from .i18n import t
     text = t("labs.proof_" + proof["reason"])
+    if proof["reason"] == "possible_categories":
+        text += " " + " / ".join("«" + label + "»" for label in proof["possible_categories"])
+    if proof.get("comment_sources") and proof["reason"] in ("possible_categories", "category"):
+        text = t("labs.proof_companion") + " " + text
+    if proof.get("number_matches"):
+        text = t("labs.proof_number_matches") + " " + text
+    if proof["reason"] == "competing_reports":
+        for report in proof["reports"]:
+            label = "latest_" + report["basis"] if report["preferred"] else "earlier"
+            text += " · " + " ".join((t("labs.inventory." + label), report["created"] or report["issued"],
+                                     report["printed"]))
+    if proof["reason"] == "multiple_results" and proof.get("ordered_results"):
+        return selection_notice(proof["ordered_results"])
+    if proof["reason"] == "multiple_results":
+        text += " " + " / ".join(proof["candidates"])
+    if proof["reason"] in ("posture", "time"):
+        def display(value):
+            return str(value).removesuffix(".0")
+
+        for item in proof.get("alternatives", ()):
+            limits = (display(item["low"]) + "–" + display(item["high"]) if item["low"] is not None
+                      else t("labs.proof_up_to", high=display(item["high"])))
+            text += " · " + t("labs.proof_" + item["condition"]) + " " + limits + " — " + t(
+                "labs.proof_compare_" + item["status"])
+    if proof["reason"] == "ratio" and "ratio_pct" in proof:
+        text += " " + t("labs.proof_ratio_value", value=str(proof["ratio_pct"]).removesuffix(".0"))
+    if proof["reason"] in ("recommended", "unsigned", "threshold"):
+        text += " «" + clean(proof["printed_reference"]) + "»"
     if proof.get("category"):
         text += " · " + proof["category"]
     if proof.get("printed_comment") and _grade(proof["printed_comment"]) != _grade(proof.get("category")):

@@ -248,6 +248,23 @@ class CitedForms:
             return None, {}
         return text, _native_readings(text, path, self.markers)
 
+    def _comment_files(self, root, stamp):
+        from . import lab_comments
+        for raw, digest in lab_comments.sources(stamp):
+            try:
+                path = (root / raw).resolve()
+                if (not path.is_relative_to(root) or path.suffix.casefold() != ".pdf"
+                        or not path.is_file() or not core.patient_source_allowed("labs_docs", path)):
+                    continue
+                identity = (path, digest)
+                if identity not in self.files:
+                    self.files[identity] = self._read(path, digest)
+                text, _ = self.files[identity]
+                if text:
+                    yield digest, text
+            except (OSError, RuntimeError, ValueError):
+                continue
+
     def check(self, key, point, unit):
         record = point.get("source_record")
         if not isinstance(record, dict) or not ("source_sha256" in record or "path" in record):
@@ -274,7 +291,17 @@ class CitedForms:
         from . import lab_cells
         link = {"file": _rel(path, root), "pages": pages,
                 "failure": lab_cells.refusal(text, key, pages[0])}
-        if getattr(text, "problem", "") or key in getattr(text, "conflicting_markers", ()):
+        if getattr(text, "problem", ""):
+            return link
+        if key in getattr(text, "conflicting_markers", ()):
+            rows = getattr(text, "conflict_rows", {}).get(key, [])
+            if (rows and len(pages) == 1 and all(r["draw_date"] == point["date"] and r["pages"] == pages
+                                                and r["unit"] and r["unit"] == rows[0]["unit"]
+                                                and r["material"] == rows[0]["material"]
+                                                and r.get("assay") == rows[0].get("assay") for r in rows)):
+                candidates = list(dict.fromkeys(r["result"] + " " + r["unit"] for r in rows))
+                if len(candidates) > 1:
+                    link["candidates"] = candidates
             return link
         stamp = point["date"]
         if (stamp, key) in primary:
@@ -291,6 +318,9 @@ class CitedForms:
             if not reading:
                 reading = lab_cells.legacy_cell(text, key, pages[0], stamp, record)
             if not reading:
+                if link["failure"] in ("missing_unit", "contradictory_unit") and lab_cells.unscaled_witness(
+                        text, key, pages[0], point):
+                    link["unscaled_match"] = True
                 return link
         from .lab_review import scale
         expected = reading.get("unit") or self.markers.get(key, {}).get("unit")
@@ -304,7 +334,27 @@ class CitedForms:
                 or (point.get("specimen") and reading.get("specimen")
                     and point["specimen"] != reading["specimen"])):
             return {**link, "failure": "method"}
+        if observed.get("ordered_results"):
+            # The first number is a transcription choice, not a resolved disagreement.
+            choices = observed["ordered_results"]
+            return {**link, "failure": "conflict", "ordered_results": choices,
+                    "candidates": [r["result"] + " " + r["unit"] for r in choices]}
         del link["failure"]
+        if len(pages) == 1 and key in ("psa_free", "tetanus_igg", "aldosterone"):
+            context = lab_cells.source_context(text, pages[0], stamp, key, reading, primary)
+            if "ratio_pct" in context:
+                link["ratio_pct"] = context["ratio_pct"]
+            elif not observed.get("reference"):
+                observed = {**context, **observed}
+        if (key in ("tetanus_igg", "diphtheriae_ab_iu_ml") and observed.get("reference") == "см. комментарий"
+                and not any(reading.get(field) is not None for field in
+                            ("ref_low", "ref_high", "reference_table", "reference_grade"))):
+            from . import lab_comments
+            extra = lab_comments.companion(key, stamp, text, reading, self._comment_files(root, stamp))
+            reading = {**reading, **extra}
+            for name in ("comment_sources", "possible_categories"):
+                if name in extra:
+                    link[name] = extra[name]
         return {**link, "value": reading["value"], "draw_date": stamp, "section": section or "",
                 "printed_comment": observed.get("comment") or reading.get("printed_comment"),
                 "legacy_scale": reading.get("legacy_scale"),
@@ -355,12 +405,20 @@ def reconcile(lab_dir: Optional[str] = None, ocr: bool = False) -> Dict[str, Any
     coverage: Dict[str, Dict[str, Dict[str, str]]] = {}
     seen_markers: set = set()
 
+    from .lab_completeness import Inventory, ranked_conflicts
+    inventory = Inventory(files, markers)
     for f in files:
+        try:
+            inventory.source(f, ingest_labs._content_hash(f))
+        except OSError:
+            pass
         try:
             size = f.stat().st_size
         except Exception:
             size = 0
         text = ingest_labs._read_pdf(f)
+        if text and inventory.inspect(f, text):
+            continue
         if text is None:
             text = ""
         if len(text.strip()) < _MIN_TEXT:
@@ -372,19 +430,26 @@ def reconcile(lab_dir: Optional[str] = None, ocr: bool = False) -> Dict[str, Any
                 continue
         from .cgm_pdf import recognizes as _is_cgm_report
         if _is_cgm_report(text):
+            inventory.secondary(f, "cgm_report")
             non_lab += 1
             continue
         non_lab_before = non_lab
         file_has_lab = False
         for document in ingest_labs.lab_documents(text):
             text = document["text"]
+            if ingest_labs.derived_summary(text):
+                inventory.secondary(f)
+                non_lab += 1
+                continue
             if document.get("problem"):
+                inventory.section(f, document)
                 unparsed_sections.append({"file": _rel(f, root), "reason": document["problem"],
                                           "section": document["section"],
                                           "detail": ingest_labs.section_problem(document)})
                 continue
             if not (document.get("date_hint") or ingest_labs._DATE.search(text) or ingest_labs._DATE_FALLBACK.search(text)
                     or ingest_labs.english_date(text)[0]):
+                inventory.section(f, document, reason="no_draw")
                 non_lab += 1
                 continue
             low = text.lower()
@@ -395,8 +460,14 @@ def reconcile(lab_dir: Optional[str] = None, ocr: bool = False) -> Dict[str, Any
             # both reconciliations (in reconcile they fell neither into covered nor into missing;
             # in the provenance they hung as «manual»). The rejection is not needed: a purely
             # genetic report yields no marker at all and is cut off by the `not found` check below.
-            date, found = ingest_labs.parse_report(text, markers, source=str(f), date_hint=document.get("date_hint"))
+            conflicts: set[str] = set()
+            units: list[str] = []
+            date, found = ingest_labs.parse_report(text, markers, source=str(f), date_hint=document.get("date_hint"),
+                                                    conflicts=conflicts, unit_issues=units)
+            conflicts.update(getattr(text, "conflicting_markers", ()))
             observations = parse_observations(text)
+            unknown = ingest_labs.unresolved_rows(text, observations)
+            inventory.section(f, document, date, found, observations, unknown, conflicts, units)
             ym = _ym(date)
             if ym:
                 saved = core.labs().get("observations", {})
@@ -478,7 +549,8 @@ def reconcile(lab_dir: Optional[str] = None, ocr: bool = False) -> Dict[str, Any
     # unpacked package. For an ordinary setup the two paths are the same folder,
     # so nothing moves; they differ exactly where it matters.
     from . import lab_review
-    checks = lab_review.index(CitedForms(str(root), markers), labs)
+    inventory_result = inventory.finish()
+    checks = lab_review.index(CitedForms(str(root), markers), labs, ranked_conflicts(inventory_result))
     cov_path = core.profile_dir() / "labs_coverage.json"
     try:
         core.write_json(cov_path,
@@ -501,7 +573,7 @@ def reconcile(lab_dir: Optional[str] = None, ocr: bool = False) -> Dict[str, Any
     alt_method.sort(key=lambda r: (r["marker"], r["date"]))
 
     return {"ok": True, "lab_dir": str(root),
-            "files_total": len(files), "files_non_lab": non_lab,
+            "completeness": inventory_result, "files_total": len(files), "files_non_lab": non_lab,
             "unreadable": unreadable, "unparsed_sections": unparsed_sections, "missing": miss_u, "mismatch": mismatch, "alt_method": alt_method,
             "review_identity": review_identity,
             "observation_covered": observation_covered, "covered_points": covered, "markers_seen": sorted(seen_markers),
@@ -571,12 +643,15 @@ def selfcheck_summary(res: Dict[str, Any]) -> str:
         for u in un[:12]:
             lines.append(f"   🔴 {u['file']} — {u['reason']}")
         lines.append(_t("selfcheck.unreadable_hint"))
-    elif not unparsed:
+    elif not unparsed and not res.get("completeness"):
         lines.append(_t("selfcheck.ok"))
     if unparsed:
         lines.append(_t("selfcheck.unparsed_sections", n=len(unparsed)))
         for section in unparsed[:12]:
             lines.append(f"   🔴 {section['file']} — {section.get('detail') or section['reason']}")
+    if res.get("completeness"):
+        from .lab_completeness import summary
+        lines.append(summary(res))
     for review in res.get("review_identity", []):
         lines.append(review["detail"])
     lines.append(_t("selfcheck.counters", files=res.get("files_total"),

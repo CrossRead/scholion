@@ -111,6 +111,54 @@ class TestStrictTableInput(unittest.TestCase):
 
 
 class TestAmbiguousInput(TableCase):
+    def test_first_row_is_visible_with_its_alternatives_and_no_flag(self):
+        from scholion import format_labs, ingest_labs, lab_review
+        label, unit = core._read_knowledge_raw("lab_blood_tables.json")["markers"]["creatinine"]["aliases"][0]
+        rows = [[label, "93", unit, "52 - 110"], [label, "81", unit, "54 - 108"]]
+        header = DRAW + "Ф.И.О.: Тестов Иван Петрович\nДата рождения: 01.01.1980\nДата выдачи анализа: "
+        docs = [report((header+"05.03.2020\n", [[HEADER, rows[1]]])),
+                report((header+"06.03.2020\n", [[HEADER, *rows]]))]
+        for name in ("a.pdf", "b.pdf"):
+            (self.forms / name).write_bytes(name.encode())
+        with patch.object(ingest_labs, "_ensure_extractor", return_value="fixture"), \
+                patch.object(ingest_labs, "_read_any", side_effect=lambda path: docs[int(path.name == "b.pdf")]):
+            plan = ingest_labs.ingest(str(self.forms), force=True, dry_run=True)
+            self.assertTrue(plan["approval_token"])
+            self.assertFalse((self.profile / "labs.json").exists())
+            for preview in (plan, {**plan, "preview": True}):
+                message = format_labs.ingest_labs_report(preview)
+                self.assertIn("52 - 110", message)
+                self.assertIn("54 - 108", message)
+            result = ingest_labs.ingest(str(self.forms), force=True, approval=plan["approval_token"])
+            self.assertEqual(result["points_added"], 1)
+            again = ingest_labs.ingest(str(self.forms), force=True, dry_run=True)
+            self.assertEqual([x["state"] for x in again["changes"]], ["same"])
+            self.run_ingest()
+        marker = core.labs()["markers"]["creatinine"]
+        point, = marker["series"]
+        self.assertEqual(point["value"], 93)
+        choices = point["source_record"]["ordered_results"]
+        self.assertEqual([x["result"] for x in choices], ["93", "81"])
+        projected = lab_review.project("creatinine", marker)
+        note, = projected["review_notes"]
+        self.assertIn("93", note)
+        self.assertIn("81", note)
+        self.assertEqual(projected["series"][0]["comparison_issue"], "conflict")
+        self.assertIsNone(projected["series"][0]["ref_high"])
+
+    def test_order_is_print_order_and_never_resolves_different_units(self):
+        from scholion import ingest_labs
+        markers = core.lab_markers()["markers"]
+        for audit in (True, False):
+            for first, last in ((81, 93), (93, 81)):
+                raw = DRAW + f"Креатинин <{first} мкмоль/л\nКреатинин {last} мкмоль/л"
+                _, results = ingest_labs.parse_report(raw, markers, audit_rows=audit)
+                point = results["creatinine"]
+                self.assertEqual((point["value"], point["censored"]), (first, "<"))
+                self.assertEqual(point["source_record"]["ordered_results"][0]["result"], f"<{first}")
+                _, mixed = ingest_labs.parse_report(raw.replace("мкмоль/л", "мг/дл", 1), markers, audit_rows=audit)
+                self.assertNotIn("ordered_results", mixed.get("creatinine", {}).get("source_record", {}))
+
     def test_conflict_inside_one_file_is_not_overruled_by_another(self):
         from scholion import ingest_labs
         # TableCase pins SCHOLION_CACHE_DIR to this isolated test directory.

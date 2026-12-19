@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional  # noqa: F401
 
 from .i18n import plural as _plural, t as _t  # noqa: F401
+from . import lab_completeness
 from .format_primitives import _FLAG_ICON, _decision_suffix, _fmt_ref, _mark_icon, _near_suffix
 
 
@@ -111,6 +112,16 @@ def labs_report(r: Dict[str, Any], *, include_history: bool = False) -> str:
             line += " · " + _t("labs.date_unknown")
         line += _target_suffix(m)
         lines.append(line)
+    for table in r.get("source_tables", []):
+        lines += ["", f"**{table['title']}** · {table['file']} · {table['date'] or '—'}", table["note"]]
+        for row in table["rows"]:
+            values = [row["group"], row["label"], row["result_text"], row["unit"]]
+            if row["reference_text"]:
+                values.append(_t("labs.table.reference_text") + " " + row["reference_text"])
+            if row["balance"]:
+                values.append(_t("labs.table.balance") + " " + row["balance"])
+            values.append(_t("archive.pages", pages=", ".join(map(str, row["pages"]))))
+            lines.append("- " + " · ".join(filter(None, values)))
     if r.get("observations"):
         lines += ["", _t("labs.observations"), _t("labs.observations_note")]
         for observation in r["observations"]:
@@ -258,6 +269,9 @@ def reconcile_report(r: Dict[str, Any]) -> str:
              + _t("reconcile.markers_seen", n=len(r["markers_seen"])),
              ""]
 
+    if r.get("completeness"):
+        lines.append(lab_completeness.summary(r))
+        lines.extend(lab_completeness.review_lines(r))
     if r.get("observation_covered"):
         lines.append(_t("ingest.observations_added", n=r["observation_covered"]))
     unread = r.get("unreadable", [])
@@ -285,7 +299,8 @@ def reconcile_report(r: Dict[str, Any]) -> str:
             u = f" {m['unit']}" if m.get("unit") else ""
             lines.append(f"   • {m['marker']} {m['date']} = {m['value']}{u}  ← {m['file']} ({m['reason']})")
     else:
-        lines.append("\n" + (_t("reconcile.completeness_unknown") if unparsed else "🟢 " + _t("reconcile.no_missing")))
+        incomplete = unparsed or unread or r.get("mismatch") or r.get("review_identity") or lab_completeness.unresolved(r)
+        lines.append("\n" + (_t("reconcile.completeness_unknown") if incomplete else "🟢 " + _t("reconcile.no_missing")))
 
     mm = r.get("mismatch", [])
     if mm:
@@ -518,7 +533,7 @@ def ingest_labs_report(r: Dict[str, Any]) -> str:
     """
     if r.get("preview"):
         import shlex
-        lines = [r.get("message", ""), *_lab_comparison(r)]
+        lines = [r.get("message", ""), lab_completeness.summary(r), *lab_completeness.review_lines(r), *_lab_comparison(r)]
         if r.get("error"):
             lines.append(r["error"])
         for form in r.get("forms", []):
@@ -546,8 +561,14 @@ def ingest_labs_report(r: Dict[str, Any]) -> str:
         if r.get("approval_token"):
             L.append("scholion ingest-labs " + shlex.quote(r["folder"])
                      + (" --force" if r.get("force") else "") + " --approve " + r["approval_token"])
+    if r.get("source_rows_added") or r.get("would_transcribe"):
+        L.append(_t("labs.table.preview" if r.get("dry_run") else "labs.table.added",
+                    n=r.get("source_rows_added") or r.get("would_transcribe")))
     if r.get("metrics_added"):
         L.append(_t("fhir.metrics_taken", n=r["metrics_added"]))
+    if r.get("completeness"):
+        L.append(lab_completeness.summary(r))
+        L.extend(lab_completeness.review_lines(r))
     for item in r.get("unrecognised_rows") or []:
         L.append(_t("ingest.unrecognised_rows", file=item["file"], n=item["count"]))
         L.extend(f"    · {row['label']} [{row.get('unit') or ''}]" for row in item["rows"])
@@ -681,7 +702,7 @@ def agent_import_report(result: Dict[str, Any], *, kind: str = "labs") -> str:
 
     counts = ("files_seen", "files_processed", "points_added", "metrics_added",
               "observations_added", "skipped", "skipped_unchanged", "added", "updated",
-              "would_add", "would_update", "total", "alarming")
+              "would_add", "would_update", "total", "alarming", "would_transcribe", "source_rows_added")
     safe: Dict[str, Any] = {"ok": result.get("ok") is True, "kind": kind,
             "source_details": "local_report", "untrusted_source_text_omitted": True}
     for key in counts:
@@ -703,6 +724,16 @@ def agent_import_report(result: Dict[str, Any], *, kind: str = "labs") -> str:
         if alternatives:
             safe["intermediate_count"] = alternatives
             safe["summary"] += " · " + _t("ingest.intermediate") + f" ({alternatives})"
+    if result.get("completeness"):
+        counts_by_state = result["completeness"].get("counts", {})
+        safe["completeness"] = {"counts": {k: v for k, v in counts_by_state.items()
+            if k in (*lab_completeness.STATES, "repeats", "unassessed", "unique_absent") and type(v) is int and v >= 0}}
+        safe["summary"] += " " + lab_completeness.summary(safe)
+        if any(row.get("ordered_results") for doc in result["completeness"].get("documents", ())
+               for section in doc.get("sections", ()) for row in section.get("rows", ())):
+            safe["summary"] += " " + _t("labs.first_result_review")
+    if safe.get("would_transcribe") or safe.get("source_rows_added"):
+        safe["summary"] += " " + _t("labs.table.title") + " · " + str(safe.get("source_rows_added") or safe["would_transcribe"])
     token = result.get("approval_token")
     if isinstance(token, str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", token):
         safe["approval_token"] = token

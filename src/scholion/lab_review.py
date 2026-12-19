@@ -14,15 +14,19 @@ _RENAL = {"CKD-EPI cr": "creatinine", "CKD-EPI cys": "cystatin", "CKD-EPI cr-cys
 def token(key, unit, point):
     """Tie an audit to this exact reading, including its link, sign and printed limits."""
     profile = core.metrics_json().get("profile") or {}
-    fields = ["cells-v2", key, unit, core.profile_sex_of(profile.get("sex")), profile.get("birth_year"),
+    fields = ["cells-v3", key, unit, profile.get("smoking") if key == "cea" else None,
+               core.profile_sex_of(profile.get("sex")), profile.get("birth_year"),
               profile.get("birth_date"), core.age_from(profile, on=point.get("date") or ""),
               *(point.get(f) for f in ("date", "value", "censored", "method", "specimen", "ref_low", "ref_high",
                                        "reference_withheld", "reference_kind", "reference_grade", "reference_table",
                                        "source_record"))]
+    if key in ("tetanus_igg", "diphtheriae_ab_iu_ml"):
+        from . import lab_comments
+        fields.append(lab_comments.sources(point.get("date")))
     return hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
 
 
-def index(citations, labs):
+def index(citations, labs, disputes=None):
     results = {}
     for key, marker in labs.items():
         unit = marker.get("unit")
@@ -32,7 +36,15 @@ def index(citations, labs):
             checked = citations.check(key, point, unit)
             if checked is None:
                 continue
-            results[token(key, unit, point)] = lab_cells.review(key, point, checked)
+            result = lab_cells.review(key, point, checked)
+            options = (disputes or {}).get((key, point["date"]), ())
+            digest = (point.get("source_record") or {}).get("source_sha256")
+            if (result["verification"]["measurement"] and
+                    any(r["source_sha256"] == digest for r in options)):
+                # A verified transcription can still disagree with another issued report.
+                result["reason"] = "conflict"
+                result["verification"].update(assessment=False, reason="competing_reports", reports=options)
+            results[token(key, unit, point)] = result
     return results
 
 
@@ -56,6 +68,8 @@ def _gate(key, marker, point, result=None):
     if isinstance(record, dict) and record.get("source_sha256"):
         path = core.profile_dir() / "labs_coverage.json"
         result.update(core._read_json(path).get("comparison_checks", {}).get(token(key, unit, point), {}))
+    if isinstance(record, dict) and (record.get("ordered_results") or record.get("competing_reports")):
+        return "conflict", None
     if key == "pdw" and unit and core.unit_identity(unit) != "fL":
         return "unit", None
     if isinstance(record, dict) and record.get("unit") and unit:
@@ -83,7 +97,7 @@ def _gate(key, marker, point, result=None):
                 or (not result and (record or point.get("ingest_method") or point.get("date_source") == "form")
                     and not record.get("reference"))):
             return "reference", None
-    if point.get("reference_withheld") and not (point.get("reference_grade") or result.get("grade")):
+    if point.get("reference_withheld") and "bounds" not in result and not (point.get("reference_grade") or result.get("grade")):
         return "reference", None
     return None, result.get("method")
 
@@ -117,9 +131,18 @@ def project(key, marker):
                 point.update(reference_grade=result["grade"], reference_table=result.get("table"),
                              reference_withheld=True, ref_low=None, ref_high=None)
             if not issue and "bounds" in result:
+                point["reference_withheld"] = False
                 point.update(zip(("ref_low", "ref_high"), result["bounds"]))
             if proof.get("reason"):
                 notes.append(f'{original.get("date", "")} · ' + lab_cells.explain(proof))
+        record = original.get("source_record")
+        choices = record.get("ordered_results") if isinstance(record, dict) else None
+        versions = record.get("competing_reports") if isinstance(record, dict) else None
+        if versions and not result.get("verification", {}).get("reports"):
+            notice = lab_cells.explain({"reason": "competing_reports", "reports": versions})
+            notes.append(f'{original.get("date", "")} · ' + notice)
+        if choices and not result.get("verification", {}).get("ordered_results"):
+            notes.append(f'{original.get("date", "")} · ' + lab_cells.selection_notice(choices))
         if key == "egfr_ckdepi":
             method = observed_method or original.get("method")
             method = method if method in _RENAL else "CKD-EPI"
@@ -129,7 +152,7 @@ def project(key, marker):
         if issue:
             point = {**point, "comparison_issue": issue, "reference_withheld": True,
                      "ref_low": None, "ref_high": None, "reference_grade": None}
-            if not result:
+            if not result and not ((choices or versions) and issue == "conflict"):
                 notes.append(f'{point.get("date", "")} · ' + t("labs.review_" + issue))
         points.append(_Projected(point) if result or key == "egfr_ckdepi" else point)
     if len(methods) > 1 or ("CKD-EPI" in methods and len(points) > 1):

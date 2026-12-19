@@ -195,6 +195,368 @@
     }
   ],
   "markers": {
+    "blot_dsdna": {
+      "status": "proposed",
+      "specimen": "unknown",
+      "method": "immunoblot",
+      "labels": {
+        "en": {
+          "display": "dsDNA (immunoblot)"
+        },
+        "ru": {
+          "display": "dsDNA (иммуноблот)"
+        }
+      }
+    },
+    "blot_nucleosomes": {
+      "status": "proposed",
+      "specimen": "unknown",
+      "method": "immunoblot",
+      "labels": {
+        "en": {
+          "display": "Nucleosomes (immunoblot)"
+        },
+        "ru": {
+          "display": "Nucleosomes (иммуноблот)"
+        }
+      }
+    },
+    "blot_histones": {
+      "status": "proposed",
+      "specimen": "unknown",
+      "method": "immunoblot",
+      "labels": {
+        "en": {
+          "display": "Histones (immunoblot)"
+        },
+        "ru": {
+          "display": "Histones (иммуноблот)"
+        }
+      }
+    },
+    "blot_sm": {
+      "status": "proposed",
+      "specimen": "unknown",
+      "method": "immunoblot",
+      "labels": {
+        "en": {
+          "display": "Sm (immunoblot)"
+        },
+        "ru": {
+          "display": "Sm (иммуноблот)"
+        }
+      }
+    },
+    "blot_cenpb": {
+      "status": "proposed",
+      "specimen": "unknown",
+      "method": "immunoblot",
+      "labels": {
+        "en": {
+          "display": "CENP-B (immunoblot)"
+        },
+        "ru": {
+          "display": "CENP-B (иммуноблот)"
+        }
+      }
+    },
+    "blot_scl70": {
+      "status": "proposed",
+      "specimen": "unknown",
+      "method": "immunoblot",
+      "labels": {
+        "en": {
+          "display": "Scl-70 (immunoblot)"
+        },
+        "ru": {
+          "display": "Scl-70 (иммуноблот)"
+        }
+      }
+    },
+    "blot_rpp": {
+      "status": "proposed",
+      "specimen": "unknown",
+      "method": "immunoblot",
+      "labels": {
+        "en": {
+          "display": "RPP (immunoblot)"
+        },
+        "ru": {
+          "display": "RPP (иммуноблот)"
+        }
+      }
+    },
+    "blot_ama_m2": {
+      "status": "proposed",
+      "specimen": "unknown",
+      "method": "immunoblot",
+      "labels": {
+        "en": {
+          "display": "AMA-M2 (immunoblot)"
+        },
+        "ru": {
+          "display": "AMA-M2 (иммуноблот)"
+        }
+      }
+    },
+    "blot_pcna": {
+      "status": "proposed",
+      "specimen": "unknown",
+      "method": "immunoblot",
+      "labels": {
+        "en": {
+          "display": "PCNA (immunoblot)"
+        },
+        "ru": {
+          "display": "PCNA (иммуноблот)"
+        }
+      }
+    },
+    "blot_pm_scl100": {
+      "status": "proposed",
+      "specimen": "unknown",
+      "method": "immunoblot",
+      "labels": {
+        "en": {
+          "display": "PM-Scl100 (immunoblot)"
+        },
+        "ru": {
+          "display": "PM-Scl100 (иммуноблот)"
+        }
+      }
+    },
+    "blot_nrnp_sm": {
+      "status": "proposed",
+      "specimen": "unknown",
+      "method": "immunoblot",
+      "labels": {
+        "en": {
+          "display": "nRNP/Sm (immunoblot)"
+        },
+        "ru": {
+          "display": "nRNP/Sm (иммуноблот)"
+        }
+      }
+    },
+    "blot_ro52": {
+      "status": "proposed",
+      "specimen": "unknown",
+      "method": "immunoblot",
+      "labels": {
+        "en": {
+          "display": "Ro-52 (immunoblot)"
+        },
+        "ru": {
+          "display": "Ro-52 (иммуноблот)"
+        }
+      }
+    },
+    "blot_ssa_native": {
+      "status": "proposed",
+      "specimen": "unknown",
+      "method": "immunoblot",
+      "labels": {
+        "en": {
+          "display": "SS-A (immunoblot)"
+        },
+        "ru": {
+          "display": "SS-A (иммуноблот)"
+        }
+      }
+    },
+    "blot_ssb": {
+      "status": "proposed",
+      "specimen": "unknown",
+      "method": "immunoblot",
+      "labels": {
+        "en": {
+          "display": "SS-B (immunoblot)"
+        },
+        "ru": {
+          "display": "SS-B (иммуноблот)"
+        }
+      }
+    },
+    "blot_jo1": {
+      "status": "proposed",
+      "specimen": "unknown",
+      "method": "immunoblot",
+      "labels": {
+        "en": {
+          "display": "Jo-1 (immunoblot)"
+        },
+        "ru": {
+          "display": "Jo-1 (иммуноблот)"
+        }
+      }
+    },
+    "screen_rpr": {
+      "status": "proposed",
+      "specimen": "serum",
+      "method": "screen",
+      "labels": {
+        "en": {
+          "display": "RPR"
+        },
+        "ru": {
+          "display": "RPR"
+        }
+      }
+    },
+    "screen_hiv_ag_ab": {
+      "status": "proposed",
+      "specimen": "serum",
+      "method": "screen",
+      "labels": {
+        "en": {
+          "display": "HIV Ag/Ab"
+        },
+        "ru": {
+          "display": "HIV Ag/Ab"
+        }
+      }
+    },
+    "screen_hbsag": {
+      "status": "proposed",
+      "specimen": "serum",
+      "method": "screen",
+      "labels": {
+        "en": {
+          "display": "HBsAg"
+        },
+        "ru": {
+          "display": "HBsAg"
+        }
+      }
+    },
+    "screen_anti_hcv_total": {
+      "status": "proposed",
+      "specimen": "serum",
+      "method": "screen",
+      "labels": {
+        "en": {
+          "display": "Anti-HCV"
+        },
+        "ru": {
+          "display": "Anti-HCV"
+        }
+      }
+    },
+    "urinalysis_rbc": {
+      "status": "proposed",
+      "specimen": "urine",
+      "method": "urinalysis",
+      "labels": {
+        "en": {
+          "display": "Red blood cells"
+        }
+      }
+    },
+    "urinalysis_blood": {
+      "status": "proposed",
+      "specimen": "urine",
+      "method": "urinalysis",
+      "labels": {
+        "en": {
+          "display": "Blood"
+        }
+      }
+    },
+    "urinalysis_leukocyte_reaction": {
+      "status": "proposed",
+      "specimen": "urine",
+      "method": "urinalysis",
+      "labels": {
+        "en": {
+          "display": "Leukocyte reaction"
+        }
+      }
+    },
+    "urinalysis_pathological_casts": {
+      "status": "proposed",
+      "specimen": "urine",
+      "method": "urinalysis",
+      "labels": {
+        "en": {
+          "display": "Pathological casts"
+        }
+      }
+    },
+    "urinalysis_salts": {
+      "status": "proposed",
+      "specimen": "urine",
+      "method": "urinalysis",
+      "labels": {
+        "en": {
+          "display": "Salts"
+        }
+      }
+    },
+    "stool_appearance_color": {
+      "status": "proposed",
+      "specimen": "stool",
+      "method": "macroscopic",
+      "labels": {
+        "ru": {
+          "display": "Цвет кала"
+        },
+        "en": {
+          "display": "Stool colour"
+        }
+      }
+    },
+    "stool_appearance_form": {
+      "status": "proposed",
+      "specimen": "stool",
+      "method": "macroscopic",
+      "labels": {
+        "ru": {
+          "display": "Форма кала"
+        },
+        "en": {
+          "display": "Stool form"
+        }
+      }
+    },
+    "stool_appearance_texture": {
+      "status": "proposed",
+      "specimen": "stool",
+      "method": "macroscopic",
+      "labels": {
+        "ru": {
+          "display": "Консистенция кала"
+        },
+        "en": {
+          "display": "Stool consistency"
+        }
+      }
+    },
+    "stool_appearance_odor": {
+      "status": "proposed",
+      "specimen": "stool",
+      "method": "macroscopic",
+      "labels": {
+        "ru": {
+          "display": "Запах кала"
+        },
+        "en": {
+          "display": "Stool odour"
+        }
+      }
+    },
+    "urinalysis_mucus_unscaled": {
+      "status": "proposed",
+      "specimen": "urine",
+      "method": "urinalysis",
+      "labels": {
+        "ru": {
+          "display": "Слизь в моче (без шкалы)"
+        },
+        "en": {
+          "display": "Urinary mucus (no reported scale)"
+        }
+      }
+    },
     "urinalysis_color": {
       "status": "proposed",
       "specimen": "urine",

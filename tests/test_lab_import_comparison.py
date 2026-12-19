@@ -684,8 +684,10 @@ class TestComparisonSafety(_Profile):
             conflicts = set()
             _, results = ingest_labs.parse_report(prefix + f"Креатинин {value} мкмоль/л", self.markers,
                                                   conflicts=conflicts)
-            self.assertEqual("creatinine" in results, value == 84)
-            self.assertEqual("creatinine" in conflicts, value == 85)
+            self.assertEqual(results["creatinine"]["value"], 84)
+            choices = results["creatinine"].get("source_record", {}).get("ordered_results", [])
+            self.assertEqual([r["result"] for r in choices], ["84", "85"] if value == 85 else [])
+            self.assertNotIn("creatinine", conflicts)
             self.assertIn("ferritin", results)
 
     def test_comparison_checks_keep_value_and_reference_separate(self):

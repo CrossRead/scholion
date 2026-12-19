@@ -553,6 +553,8 @@ def _keep_verified_link(previous, point, path, digest):
             or previous.get("date") != point.get("date")):
         return
     record = dict(point.get("source_record") or {})
+    if witness.get("competing_reports"):
+        record.setdefault("competing_reports", witness["competing_reports"])
     if record.get("path", path) != path or record.get("source_sha256", digest) != digest:
         return
     for field in ("path", "source_sha256", "pages"):
@@ -758,6 +760,24 @@ def add_lab_point(marker: str, date: str, value: float, *, name: Optional[str] =
         return point.get("manual_correction") is True or point.get("date_source") == "manual"
 
     kept = next((point for point in gone if manual_correction(point)), None)
+    if from_import and kept is None:
+        # A partial rerun can contain just the older copy. It cannot revoke
+        # a witnessed choice made with both reports in hand.
+        for point in gone:
+            record = point.get("source_record") or {}
+            versions = record.get("competing_reports") if isinstance(record, dict) else None
+            if not versions:
+                continue
+            ctx = reference_context or {}
+            src = ctx.get("source") or ctx.get("ingest_method") or {}
+            digest = ctx.get("_report_digest") or (src.get("sha256") if isinstance(src, dict) else None)
+            current = ctx.get("source_record") or {}
+            digest = digest or current.get("source_sha256")
+            available = {v["source_sha256"] for v in current.get("competing_reports", [])}
+            if (not digest or (digest != record.get("source_sha256")
+                    and not {v["source_sha256"] for v in versions}.issubset(available))):
+                return {"ok": False, "reason": "conflicting_observations",
+                        "error": _t("archive.reason.conflicting_observations")}
     incoming["unit"] = m.get("unit")
     enrich = False
     if from_import and kept is not None:
@@ -874,7 +894,8 @@ def manual_retention(result: Dict[str, Any]) -> Dict[str, Any]:
 def add_lab_batch(rows: List[Dict[str, Any]], *, from_forms: bool = False,
                   expected_profile_hash: Optional[str] = None,
                   _data: Optional[Dict[str, Any]] = None,
-                  observations: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+                  observations: Optional[List[Dict[str, Any]]] = None,
+                  source_tables: Optional[dict] = None) -> Dict[str, Any]:
     """Validate a laboratory batch in memory and replace its data file atomically.
 
     A batch never claims a demonstration: that is a multi-file erase and cannot
@@ -914,10 +935,23 @@ def add_lab_batch(rows: List[Dict[str, Any]], *, from_forms: bool = False,
             return {"ok": False, "written": 0, "error": "conflicting_or_invalid_observation"}
         observation_count += len(result["added"])
     written = len(rows) - len(protected)
-    if _data is None and (written or observation_count):
+    transcribed = 0
+    if source_tables:
+        from .lab_transcripts import matches
+        saved = data.setdefault("source_tables", {})
+        for digest, table in source_tables.items():
+            if (not from_forms or not Path(table["path"]).is_file()
+                    or hashlib.sha256(Path(table["path"]).read_bytes()).hexdigest() != digest
+                    or (digest in saved and not matches(saved[digest], table))):
+                return {"ok": False, "written": 0, "error": _t("archive.changed")}
+            if digest not in saved:
+                saved[digest] = table
+                transcribed += len(table["rows"])
+    if _data is None and (written or observation_count or transcribed):
         _write_json(path, data)
         core.reset_cache()
     return {"ok": True, "written": written, "observations_added": observation_count,
+            **({"source_rows_added": transcribed} if source_tables else {}),
             **({"manual_retained": protected} if protected else {})}
 
 
@@ -1654,12 +1688,24 @@ def _add_lab_observations(records: List[Dict[str, Any]], date: str, *, source: s
         json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"markers": {}})
     observations = data.setdefault("observations", {})
     added, conflicts = [], []
+    first: dict[str, dict] = {}
+    disputed = set()
     for record in records:
         key = record["key"]
+        if not equivalent(first.setdefault(key, record), record):
+            disputed.add(key)
+            conflicts.append({"marker": key, "date": date, "kept": None, "other": record})
+    for key, record in first.items():
+        if key in disputed:
+            continue
         observation = observations.setdefault(key, {"name": record["label"], "series": []})
         series = observation["series"]
         point = {k: v for k, v in record.items() if k not in ("key", "label")}
         point.update(date=date, date_source=date_source, source=source, subject=subject)
+        record = point.get("source_record")
+        if record and record.get("pages") and source_digest:
+            point["source_record"] = {**record, "path": source, "source_sha256": source_digest,
+                                      "draw_date": date}
         previous = next((pt for pt in series if pt["date"] == date), None)
         if previous and not equivalent(previous, point) and previous.get("source") != source:
             conflicts.append({"marker": key, "date": date, "kept": previous,

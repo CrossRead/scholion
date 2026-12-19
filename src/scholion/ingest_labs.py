@@ -102,7 +102,7 @@ _AGE_AFTER = re.compile(r"\s*(?:лет|год|года|мес|дн|нед|years?
 # «Дата/время забора: DD.MM.YYYY HH:MM:SS» (one laboratory's forms) joined on 21.09.2026 (task
 # 115): its forms were read, their markers found, and every one dropped for want
 # of a date — seven files, twenty-two values.
-_DATE = re.compile(r"(?:Дата\s+взятия|Взятие\s+биоматериала|Дата\s+забора|Дата\s*/\s*время\s+забора|Забор\s+биоматериала|Date of collection)"
+_DATE = re.compile(r"(?:Дата\s+взятия|Взятие\s+биоматериала|Дата\s+забора|Дата\s*/\s*время\s+забора|Забор\s+биоматериала|Date of collection|(?m:^[ \t]*Sampling:[ \t]*(?=\d\d\.\d\d\.\d{4}\b)))"
                    r"(?:(?!выдач|результат|issued|reported|report date)[^\d]){0,90}(\d{2})\.(\d{2})\.(\d{4})", re.IGNORECASE)
 # The CLOCK TIME of the draw, when the form prints one right after the date.
 #
@@ -730,7 +730,18 @@ def _read_pdf_or_raise(path: Path) -> Optional[str]:
     try:
         import pdfplumber
         with pdfplumber.open(str(path)) as pdf:
-            return lab_pdf_tables.read(pdf.pages, [pg.extract_text() or "" for pg in pdf.pages])
+            pages = [pg.extract_text() or "" for pg in pdf.pages]
+            raw = lab_pdf_tables.read(pdf.pages, pages)
+            if raw == "\f".join(pages) and all("\f" not in page for page in pages):
+                if type(raw) is str:
+                    raw = lab_pdf_tables.PageText(raw)
+                setattr(raw, "page_count", len(pages))
+                from . import lab_transcripts
+                setattr(raw, "printed_table", lab_transcripts.read(pdf.pages, pages))
+                meta = getattr(pdf, "metadata", None) or {}
+                if isinstance(meta, dict) and meta.get("ModDate", meta.get("CreationDate")) == meta.get("CreationDate"):
+                    setattr(raw, "created_at", meta.get("CreationDate", ""))
+            return raw
     except ImportError:
         pass
     except Exception as e:
@@ -812,7 +823,7 @@ def _stool_score(tail: str) -> Optional[float]:
     return None
 
 
-def _parse_stool(text: str, markers: Dict[str, Any], *, audit=False) -> Dict[str, Any]:
+def _parse_stool(text: str, markers: Dict[str, Any], *, audit=False, evidence=None) -> Dict[str, Any]:
     """Parsing of a coprogram and «Исследование кала» → {key: {value, ref_low, ref_high}}.
 
     A form row: «<name> <result> <reference>» in words alone. The name is looked for as a
@@ -858,6 +869,8 @@ def _parse_stool(text: str, markers: Dict[str, Any], *, audit=False) -> Dict[str
             val = _stool_score(tail)
         if val is None:
             continue
+        if evidence is not None:
+            evidence[key] = raw.strip()
         found[key] = {"value": val, "ref_low": spec.get("ref_low"), "ref_high": spec.get("ref_high")}
     for key, spec in markers.items():
         # An aggregate key: over time the lab split some rows into subtypes («Эпителий»
@@ -1246,7 +1259,7 @@ def _logical_result_lines(text: str) -> List[str]:
 def _result_specimen(text: str) -> Optional[str]:
     """Only an unambiguous printed collection header, never a test's name."""
     aliases = ((('serum', 'сыворот'), 'serum'), (('plasma', 'плазм'), 'plasma'),
-               (('whole blood', 'цельная кровь', 'цельной крови'), 'whole_blood'),
+               (('whole blood', 'цельная кровь', 'цельной крови', 'кровь цельная'), 'whole_blood'),
                (('urine', 'моча', 'мочи'), 'urine'))
     values = []
     for match in _BIOMAT.finditer(text):
@@ -1256,6 +1269,12 @@ def _result_specimen(text: str) -> Optional[str]:
             return None
         values.append(next(iter(kinds)))
     return values[0] if values and len(set(values)) == 1 else None
+
+
+def derived_summary(text):
+    """A labelled generated summary is not a second copy of the primary results."""
+    return bool(_DERIVED.search(text[:4000]) and "Анализ подготовлен с помощью ИИ" in text
+                and not lab_pdf_tables._DRAW.search(text))
 
 
 def section_problem(document: dict) -> str:
@@ -1283,7 +1302,8 @@ def lab_documents(text: str) -> List[Dict[str, Any]]:
     # never a draw. Rejoin it only when the two collection stamps agree.
     sections: List[Dict[str, str]] = []
     for part in parts:
-        if part["what"].casefold().rstrip(" :") == "дата выполнения анализа":
+        if (part["what"].casefold().rstrip(" :") in ("дата выполнения анализа", "дата выдачи анализа")
+                or part["what"].casefold().startswith("метод сертифицирован ")):
             part["date"] = ""
             bilingual_stamps = _form_stamps(part["text"])
             if (sections and len(bilingual_stamps) == 1 and len(bilingual_stamps[0]) == 16 and
@@ -1358,6 +1378,25 @@ def _audit_unit(spec, tail, match, value, *, native=False):
     return result["value"] == value
 
 
+def _ordered_text_rows(lines, text, date, specimen, spec):
+    """Require independent, fully labelled rows on a single dated page."""
+    if not date or len(date) < 10 or "\f" in text or not specimen or _form_stamps(text) != [date]:
+        return []
+    rows = []
+    for line, label, value, sign, method in lines:
+        match = re.fullmatch(re.escape(label) + r"\s+([<>]=?|[≤≥])?\s*(" + _NUM +
+                             r")\s+([^\s]+)(?:\s+(" + _NUM + r"\s*[-–]\s*" + _NUM + r"))?", line, re.I)
+        if not match or _to_float(match[2]) != value or (core.lab_comparator(match[1]) if match[1] else None) != sign:
+            return []
+        unit = core.unit_identity(match[3])
+        if not spec.get("unit") or unit != core.unit_identity(spec["unit"]):
+            return []
+        rows.append({"label": label, "result": (match[1] or "") + match[2], "unit": match[3],
+                     "pages": [1], "draw_date": date, "reference": match[4] or "",
+                     "material": specimen, "assay": method})
+    return rows
+
+
 def parse_report(text: str, markers: Dict[str, Any], source: str = "",
                  date_hint: Optional[str] = None, *, unit_issues=None, audit_rows=False, evidence=None, conflicts=None) -> Tuple[Optional[str], Dict[str, Any]]:
     """From the report text: the date (YYYY-MM-DD) and {key: {value, ref_low, ref_high}}.
@@ -1371,7 +1410,7 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
         return None, {}
     # The single-form API cannot safely stamp a merged archive with its first date.
     # Refuse rather than misdate data; ingest reports this reason explicitly.
-    if _single_form_problem(text, markers, audit=audit_rows):
+    if _single_form_problem(text, markers, audit=True):
         return None, {}
     date = None
     m = _DATE.search(text) or _DATE_FALLBACK.search(text)
@@ -1407,6 +1446,9 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
             return None, {}
         return date, _checked_units(lab_pdf_tables.measurements(text, markers, source), markers, unit_issues)
     mat = _specimen(text)
+    if mat == "blood" and not _BIOMAT.search(text) and any(
+            row.section == "urinalysis" for row in getattr(text, "cells", ())):
+        mat = "urine"
     tl = text.lower()
     # For this lab the method/panel is printed NOT in the body of the form but only in the file
     # name («(Ответ МС)» — LC-MS/MS, «(Ответ ИХЛА)», «(Ответ Иммунохимия)», «(Ответ ИСП)»).
@@ -1437,7 +1479,9 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
     if _STOOL_FORM.search(text) or _OCCULT_FORM.search(text):
         # Word-based stool forms: the general numeric collector finds nothing here
         # (except pH), so this branch parses them whole and returns straight away.
-        return date, _parse_stool(text, markers, audit=audit_rows)
+        # Numeric counts cannot populate ordinal scores. Keep other independently
+        # named rows and report the unsupported count at the import boundary.
+        return date, _parse_stool(text, markers, audit=True, evidence=evidence)
     if _DYSB_FORM.search(text):
         # This form writes its result its own way (powers of ten) — the general collector
         # does not apply and would give garbage («10» out of «10^6»), so the branch returns.
@@ -1474,6 +1518,7 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
 
     ambiguous: set[str] = set()
     duplicates: set[str] = set()
+    printed_rows: dict = {}
 
     def _wrapped_tail(i: int) -> str:
         if audit_rows:
@@ -1581,10 +1626,17 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
             j = matched_hay.find(matched_needle, j + 1)
         return out
 
+    from . import lab_cells
+    microscopy = lab_cells.microscopy_lines(text, date)
     for i, ln in enumerate(lines):
-        if not any(c.isalpha() for c in ln):
+        if ln in microscopy or not any(c.isalpha() for c in ln):
             continue
         low = ln.lower()
+        # Explanatory thresholds, ratio denominators and stage numbers are not readings.
+        if (re.match(r"^(?:комментари[ий] к пробе: концентрация ферритина выше |"
+                     r"(?:комментари[ий] к пробе: )?холестерин лпнп: уровень [<≤]|"
+                     r"\d+ стадия(?: [а-яa-z])?:.*(?:кортизол|дгэа))", low)):
+            continue
         if _CHALLENGE_HEADING.search(low):
             continue
         post_load = bool(_POST_LOAD.search(low)) or (document_post_load and not
@@ -1593,6 +1645,8 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
         hits = {}
         d3 = _D3_LABEL.search(ln) if "d3" in low and not _D3_MIX.search(ln) else None
         for key, spec in markers.items():
+            if key == "est_2ohe_sum" and re.match(r"^\(2-ohe1\+2-ohe2\)\s*/", low):
+                continue
             if key == "vitamin_d" and (d3 or re.search(r"\bd2\b", low) and not re.search(
                     r"d2\s*\+\s*d3|d3\s*\+\s*d2|суммар|общий|total", low)):
                 continue
@@ -1879,7 +1933,8 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
                         unit_issues.append(key)
                     ambiguous.add(key)
                     continue
-            if not audit_rows and key in found:
+            printed_rows.setdefault(key, []).append((ln, syn, val, cens, renal_method))
+            if key in found:
                 if spec.get("unit_from_form"):
                     from .lab_changes import compatible
                     if not compatible(key, _printed_unit(tail, nm.end())):
@@ -1889,6 +1944,8 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
                         or prior.get("method") != renal_method
                         or (spec.get("unit_from_form") and prior.get("unit") != _printed_unit(tail, nm.end()))):
                     duplicates.add(key)
+                elif audit_rows:
+                    ambiguous.add(key)
                 elif (prior.get("ref_low"), prior.get("ref_high")) != (rl, rh):
                     prior.update(ref_low=None, ref_high=None, reference_withheld=True)
                 continue
@@ -1897,7 +1954,7 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
                                and spec.get("unit") in {"%", "10*9/L"})
                 exact = ((len(pos) == 1 or split_units) and tail in segs and
                          _audit_unit(spec, tail, nm, val, native=evidence is not None))
-                if (not exact or key in found
+                if (not exact
                         or (key == "psa_free" and "/" in tail.split(str(nm.group(1)), 1)[0])):
                     ambiguous.add(key)
                     continue
@@ -1966,10 +2023,17 @@ def parse_report(text: str, markers: Dict[str, Any], source: str = "",
         if len(values) == 1:
             found[key] = {"value": values.pop(), "unit": unit,
                           "ref_low": None, "ref_high": None}
+    for key in duplicates.copy():
+        if key in ambiguous or key not in found:
+            continue
+        rows = _ordered_text_rows(printed_rows[key], text, date, _result_specimen(text), markers[key])
+        if lab_pdf_tables.select_first(found[key], rows):
+            duplicates.discard(key)
     for key in ambiguous:
         found.pop(key, None)
     from .lab_cells import supplement
-    supplement(text, date, markers, found, duplicates, _result_specimen(text), audit_rows)
+    supplement(text, date, markers, found, duplicates, _result_specimen(text), audit_rows,
+               extra=microscopy.values())
     if conflicts is not None:
         conflicts.update(duplicates)
     for key in duplicates:
@@ -2035,7 +2099,25 @@ _LABEL_ROW = re.compile(r"^\s*([А-ЯЁA-Z][^\n]{2,90}?)\s+"
                         r"(?:[<>]?\s*)?\d+(?:[.,]\d+)?\s+([А-Яа-яA-Za-z%/^*]+[^\s]*)")
 
 
-def _unrecognised_labels(text: str, limit: int = 12):
+def unresolved_rows(text, observations):
+    """Keep unknown rows separate from parsed observations, even on a mixed form."""
+    labels = {o["label"].casefold() for o in observations}
+    issues = _unrecognised_labels(text, limit=None)
+    if not isinstance(text, lab_pdf_tables.BloodReport):
+        return [r for r in issues if r["label"].casefold() not in labels]
+    out = []
+    for issue in issues:
+        candidates = [r for r in text.rows if r.page == issue.get("page") and
+                      r.label[:120] == issue["label"] and r.unit[:32] == issue.get("unit")]
+        if not candidates or not all(any(
+                o["label"] == row.label and o["result_text"] == row.result
+                and row.page in (o.get("source_record") or {}).get("pages", ()) for o in observations)
+                for row in candidates):
+            out.append(issue)
+    return out
+
+
+def _unrecognised_labels(text: str, limit: Optional[int] = 12):
     """The printed LABELS of rows that look like results and matched no marker.
 
     Labels and units only. Not the values — a proposal for the dictionary is
@@ -2077,12 +2159,13 @@ def _unrecognised_labels(text: str, limit: int = 12):
             continue
         if any(low.startswith(x) for x in ("дата", "пациент", "врач", "заказ", "адрес",
                                          "заявка", "стр.", "оборудование", "возраст",
+                                         "address:", "passport:", "pasportnym stolom nomer",
                                          "request form", "certificate", "page ")):
             continue
         item = {"label": label, "unit": unit}
         if item not in out:
             out.append(item)
-        if len(out) >= limit:
+        if limit is not None and len(out) >= limit:
             break
     return out
 
@@ -2219,7 +2302,7 @@ def parse_table(text: str, markers: dict, source: str = "") -> dict:
     cols = _column_map(reader[0])
     if not all(k in cols for k in ("date", "label", "value")):
         return {"ok": False, "reason": "not_a_table", "columns": cols}
-    points, unrecognised, refused = [], [], []
+    points, unrecognised, refused, positions = [], [], [], []
     for number, row in enumerate(reader[1:], 2):
         if len(row) <= max(cols.values()):
             refused.append({"row": number, "reason": "incomplete_row"})
@@ -2249,6 +2332,7 @@ def parse_table(text: str, markers: dict, source: str = "") -> dict:
             # traceback instead of them. One name, two shapes, and the renderer
             # could only be right about one of them; the shape is settled at the
             # source rather than defended against downstream.
+            positions.append({"row": number, "date": stamp, "label": label, "unit": label_unit or None})
             unrecognised.append({"label": label, "unit": label_unit or None})
             continue
         low = high = None
@@ -2269,7 +2353,7 @@ def parse_table(text: str, markers: dict, source: str = "") -> dict:
         if mark not in seen:
             seen.add(mark)
             unique.append(row)
-    return {"ok": True, "rows": len(reader) - 1, "points": points,
+    return {"ok": True, "rows": len(reader) - 1, "points": points, "unknown_positions": positions,
             "unrecognised": sorted(unique, key=lambda r: r["label"]), "source": source,
             "refused": refused}
 
@@ -2391,6 +2475,7 @@ def ingest(folder: str, force: bool = False,
                 "approval_token": token if result.get("ok") and not result.get("errors") else None,
                 "would_add": result.get("points_added", 0), "would_observe": result.get("observations_added", 0),
                 "would_process_metrics": result.get("metrics_added", 0),
+                "would_transcribe": result.get("source_rows_added", 0), "source_rows_added": 0,
                 "points_added": 0, "observations_added": 0, "metrics_added": 0}
 
 
@@ -2398,9 +2483,11 @@ class _DrawBatch:
     """Resolve competing scalar results before writing a single one of them.
 
     Keep distinct timed draws. An undated time is only reconciled with a unique
-    finer stamp. The only allowed tie-breaker is an explicit method preference.
+    finer stamp. An earlier report may also repeat a value that the final
+    report itself lists among its disputed rows.
     """
-    def __init__(self, out, projection, previous):
+    def __init__(self, out, projection, previous, headers=None):
+        self.headers = headers if headers is not None else {}
         self.out, self.projection = out, projection
         self.groups: dict[tuple, list[dict]] = {}
         self.retry: set[str] = set()
@@ -2437,7 +2524,55 @@ class _DrawBatch:
             "date": row["stamp"], "reason": "point_refused",
             "detail": _t("ingest.batch_conflict", marker=core.marker_name({"key": key}), date=row["stamp"])})
 
-    def finish(self):
+    def _version_winner(self, key, rows, versions):
+        """For comparable qualitative rows retain both versions and prefer the last export."""
+        if (not key.startswith("stool_") or not versions or not versions[0]["preferred"]
+                or core.lab_markers()["markers"][key].get("numeric")
+                or any(len(v["pages"]) != 1 for v in versions)):
+            return None
+        candidates = {(r["fields"].get("reference_context") or {}).get("_report_digest"): r for r in rows}
+        if (len(candidates) != len(rows) or set(candidates) != {v["source_sha256"] for v in versions}
+                or len({(r["fields"].get("unit"), r["fields"]["reference_context"].get("method"),
+                         r["fields"]["reference_context"].get("specimen")) for r in rows}) != 1):
+            return None
+        names = core.marker_rules(core.lab_markers()["markers"][key], "names")
+        labels = {max((name for name in names if v["printed"].lower().startswith(name + " ")),
+                      key=len, default="") for v in versions}
+        if len(labels) != 1 or not all(labels):
+            return None
+        chosen = versions[0]
+        winner = candidates[chosen["source_sha256"]]
+        winner["fields"]["reference_context"]["source_record"] = {
+            "label": labels.pop(), "pages": chosen["pages"], "draw_date": winner["stamp"],
+            "competing_reports": versions}
+        return winner
+
+    def _ordered_winner(self, rows):
+        """Permit only an exact reprint of an earlier result in the newer disputed report."""
+        contexts = [r["fields"].get("reference_context") or {} for r in rows]
+        records = [ctx.get("source_record") or {} for ctx in contexts]
+        digests = [ctx.get("_report_digest") for ctx in contexts]
+        if not all(d in self.headers for d in digests):
+            return None
+        headers = [self.headers[d] for d in digests]
+        if len({h[0] for h in headers}) != 1 or any(r["stamp"] != headers[0][0][0] for r in rows):
+            return None
+        latest = max(h[1][0] for h in headers)
+        top = [i for i, h in enumerate(headers) if h[1][0] == latest]
+        winner = top[0]
+        record = records[winner]
+        choices = record.get("ordered_results")
+        if not choices or any(digests[i] != digests[winner] for i in top):
+            return None
+        for other in records:
+            if any(other.get(k) != record.get(k) for k in ("label", "unit", "draw_date", "material", "assay")):
+                return None
+            if not any((other.get("result"), other.get("reference")) == (c["result"], c["reference"])
+                       for c in choices):
+                return None
+        return rows[winner]
+
+    def finish(self, reports=None):
         periods: dict[tuple, set[str]] = {}
         for key, stamp in self.groups:
             for size in (7, 10):
@@ -2464,7 +2599,11 @@ class _DrawBatch:
                 continue
             priority = max(row["priority"] for row in candidates)
             top = [row for row in candidates if row["priority"] == priority]
-            winner = max(top, key=lambda row: len(row["stamp"]))
+            # For equivalent readings keep the source with its warning, independent of file order.
+            def evidence(row):
+                ctx = row["fields"].get("reference_context") or row["fields"]
+                return len(row["stamp"]), bool((ctx.get("source_record") or {}).get("ordered_results"))
+            winner = max(top, key=evidence)
             spec = core.lab_markers()["markers"].get(key, {})
             def identity(row):
                 fields = row["fields"]
@@ -2478,12 +2617,21 @@ class _DrawBatch:
                 return (core.unit_identity(unit), fields.get("censored") or None,
                         (fields.get("reference_context") or {}).get("method"), *values)
             target = identity(winner)
-            if any(identity(other) != target for other in top):
-                for row in candidates:
-                    self.reject(key, row)
-                continue
+            versions = (reports or {}).get((key, date))
+            selected = self._version_winner(key, candidates, versions) if versions else None
+            if selected:
+                winner = selected
+                target = identity(winner)
+            elif any(identity(other) != target for other in top):
+                chosen = self._ordered_winner(top)
+                if chosen is None:
+                    for row in candidates:
+                        self.reject(key, row)
+                    continue
+                winner = chosen
+                target = identity(winner)
             for other in candidates:
-                if other["priority"] < priority and identity(other) != target:
+                if (selected or other["priority"] < priority) and identity(other) != target:
                     self.out["conflicts"].append({"marker": key, "date": date, "kept": winner["value"],
                         "kept_from": winner["source"], "other": other["value"], "other_from": other["source"]})
             path = winner["path"]
@@ -2513,7 +2661,7 @@ class _DrawBatch:
                 winner["entry"]["markers"].append(key)
         processed = set()
         for path, entry in self.entries:
-            if entry["markers"] or entry.get("observations") or entry.get("metrics"):
+            if entry["markers"] or entry.get("observations") or entry.get("metrics") or entry.get("kind") == "source_table":
                 if entry.get("kind") == "table":
                     entry["markers"] = sorted(set(entry["markers"]))
                 self.out["per_file"].append(entry)
@@ -2557,10 +2705,22 @@ def _walk(folder, force, progress, projection=None):
            # The one run that carried the list of already-read files over from
            # the cache says so (task 133); every other run says None.
            "manifest_moved": moved}
-    batch = _DrawBatch(out, projection, {} if force else _seen_ingest_points(files, manifest))
+    from .lab_completeness import Inventory
+    inventory = Inventory(files, markers)
+    batch = _DrawBatch(out, projection, {} if force else _seen_ingest_points(files, manifest), inventory.headers)
 
     def finish():
-        batch.finish()
+        from .lab_completeness import ranked_conflicts
+        out["completeness"] = inventory.finish()
+        batch.finish(ranked_conflicts(out["completeness"]))
+        if inventory.tables:
+            saved = store.add_lab_batch([], from_forms=True, source_tables=inventory.tables, _data=projection)
+            if not saved.get("ok"):
+                out["errors"].append(saved["error"])
+                for table in inventory.tables.values():
+                    batch.retry.add(table["path"])
+            else:
+                out["source_rows_added"] = saved["source_rows_added"]
         for source in batch.retry:
             manifest.pop(source, None)
             content.pop(source, None)
@@ -2594,6 +2754,7 @@ def _walk(folder, force, progress, projection=None):
             digest = content[rk] if not force and known == mt and rk in content else _content_hash(f)
         except OSError:
             digest = None
+        inventory.source(f, digest)
         prior = paths_by_hash.get(digest) if digest else None
         if not force and digest and prior and prior != rk and prior in manifest and not Path(prior).exists():
             manifest.pop(prior)
@@ -2637,6 +2798,14 @@ def _walk(folder, force, progress, projection=None):
                                                 "detail": result.get("error")})
                     continue
                 entry["metrics"] = result.get("added_metrics") or []
+                for point in result["points"]:
+                    inventory.section(f, {"text": ""}, point["date"],
+                                      {point["key"]: {**point, **point.get("context", {})}},
+                                      reason="issued" if point["source_record"]["date_role"] == "issued" else "")
+                for skipped in result.get("skipped") or ():
+                    inventory.section(f, {"text": ""}, reason=skipped["reason"])
+                for refused in result.get("refused") or ():
+                    inventory.section(f, {"text": ""}, reason=refused.get("reason") or "point_refused")
                 entry["draw_dates"] = sorted({p["date"] for p in result["points"] + result["metrics"]})
                 out["metrics_added"] = out.get("metrics_added", 0) + len(entry["metrics"])
                 for row in result.get("skipped") or []:
@@ -2651,6 +2820,10 @@ def _walk(folder, force, progress, projection=None):
                     manifest[rk] = mt
                 continue
             text = _read_any(f) or ""
+            if inventory.inspect(f, text):
+                batch.entry(rk, kind="source_table")
+                manifest[rk] = mt
+                continue
             hint = None
             # Task 100. Which of the three date sources actually answered for THIS
             # file. It travels to the stored point, because the caveat printed here
@@ -2665,6 +2838,7 @@ def _walk(folder, force, progress, projection=None):
             if f.suffix.lower() != ".pdf" and text.strip():
                 table = parse_table(text, markers, source=str(f))
                 if table.get("ok"):
+                    inventory.table(f, table)
                     entry = batch.entry(rk, kind="table", rows=table["rows"],
                                         dates=sorted({p["date"][:10] for p in table["points"]})[:1]
                                         + (["…"] if len({p["date"][:10] for p in table["points"]}) > 1 else []))
@@ -2708,6 +2882,7 @@ def _walk(folder, force, progress, projection=None):
                     continue
             from .cgm_pdf import recognizes as _is_cgm_report
             if _is_cgm_report(text):
+                inventory.secondary(f, "cgm_report")
                 out['not_ingested'].append({'file':f.name,'reason':'cgm_report',
                                            'detail':_t('ingest_labs.reason_cgm_report')})
                 manifest[rk]=mt
@@ -2722,14 +2897,21 @@ def _walk(folder, force, progress, projection=None):
                 section_context = {"section": document["section"]} if document.get("section") else {}
                 text = document["text"]
                 date_src = "form"
+                if derived_summary(text):
+                    inventory.secondary(f)
+                    out["not_ingested"].append({"file": f.name, **section_context, "reason": "secondary_summary",
+                                                 "detail": _t("labs.inventory.secondary_summary")})
+                    continue
                 hint = document.get("date_hint") or (initial_hint if not document.get("section") else None)
                 if document.get("problem"):
+                    inventory.section(f, document)
                     out["not_ingested"].append({"file": f.name, **section_context, "reason": document["problem"],
                                                 "section": document["section"],
                                                 "detail": section_problem(document)})
                     continue
                 dates = _form_stamps(text)
                 if len(dates) > 1:
+                    inventory.section(f, document, reason="several_draw_dates")
                     out["not_ingested"].append(
                         {"file": f.name, **section_context, "reason": "several_draw_dates",
                          "detail": _t("ingest_labs.reason_several_dates", n=len(dates),
@@ -2741,6 +2923,7 @@ def _walk(folder, force, progress, projection=None):
                     if issued and issued[1] == en_date:
                         date_src = "issued"
                 if ambiguous:
+                    inventory.section(f, document, reason="ambiguous_date")
                     # A date IS on the page and cannot be read. Saying «no date on this
                     # form» here would be untrue, and «no date» is the sentence that
                     # makes a person go looking for one.
@@ -2758,6 +2941,7 @@ def _walk(folder, force, progress, projection=None):
                     # make. So it is used, and named.
                     near_date, near_amb, near_kind = english_date_near(text)
                     if near_amb:
+                        inventory.section(f, document, reason="ambiguous_date")
                         out["not_ingested"].append(
                             {"file": f.name, **section_context, "reason": "ambiguous_date",
                              "detail": _t("ingest_labs.reason_ambiguous_date", raw=near_amb["raw"],
@@ -2781,6 +2965,7 @@ def _walk(folder, force, progress, projection=None):
                             {"file": f.name, **section_context, "date": hint,
                              "note": _t("ingest_labs.date_from_filename", date=hint)})
                 if not (hint or en_date or _DATE.search(text) or _DATE_FALLBACK.search(text)):
+                    inventory.section(f, document, reason="no_draw" if text.strip() else "no_text")
                     out["not_ingested"].append(
                         {"file": f.name, **section_context,
                          "reason": "no_draw_date" if text.strip() else "no_text",
@@ -2800,13 +2985,17 @@ def _walk(folder, force, progress, projection=None):
                                                 "detail": _t("ingest.incompatible_unit", marker=marker)})
                 observations = parse_observations(text)
                 problem = _single_form_problem(text, markers)
-                if problem:
+                if problem == "stool_count_not_a_score" and (found or observations):
+                    out["not_ingested"].append({"file": f.name, **section_context, "reason": problem,
+                                                 "detail": _t("ingest_labs.reason_" + problem)})
+                elif problem:
+                    inventory.section(f, document, date, found, observations, reason=problem)
                     out["not_ingested"].append({"file": f.name, **section_context, "reason": problem,
                                                  "detail": _t("ingest_labs.reason_" + problem)})
                     continue
-                observed_labels = {r["label"].casefold() for r in observations}
-                unknown = [r for r in _unrecognised_labels(text, limit=1000)
-                           if r["label"].casefold() not in observed_labels]
+                unknown = unresolved_rows(text, observations)
+                unknown = inventory.section(f, document, date, found, observations, unknown, conflicts, unit_issues,
+                                  "" if date_src == "form" else date_src)
                 if unknown:
                     out["unrecognised_rows"].append({"file": f.name, **section_context, "count": len(unknown), "rows": unknown})
                 ftl = text.lower()
@@ -2823,7 +3012,7 @@ def _walk(folder, force, progress, projection=None):
                          "reason": "no_date" if not date else "no_known_marker",
                          "detail": _t("ingest_labs.reason_no_date") if not date
                                    else _t("ingest_labs.reason_no_marker"),
-                         "unrecognised": [] if not date else _unrecognised_labels(text)})
+                         "unrecognised": [] if not date else unknown[:12]})
                     continue
                 observed = store._add_lab_observations(observations, date, source=rk, source_digest=digest,
                                                       date_source=date_src, subject="owner", _data=projection) if observations else {}

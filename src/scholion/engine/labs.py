@@ -671,8 +671,9 @@ def analyze_labs(markers: Optional[List[str]] = None) -> Dict[str, Any]:
                 "label": _t("web.labs.other_system") if system == "other" else _t("radar.domain." + system),
                 "markers": [r["key"] for r in members], "measured": len(members),
                 "abnormal": sum(r["abnormal"] for r in members)})
-    from ..lab_observations import view as observation_view
-    return {"observations": observation_view(markers), "status": "ok", "count": len(results), "abnormal_count": len(abnormal),
+    from .. import lab_observations, lab_transcripts
+    return {**({"source_tables": lab_transcripts.view()} if not markers and core.labs().get("source_tables") else {}),
+            "observations": lab_observations.view(markers), "status": "ok", "count": len(results), "abnormal_count": len(abnormal),
             "display_window_months": 12, "current_stats": current_stats, "system_groups": system_groups,
             "historical_count": len(results) - len(current),
             "near_limit_count": len(near), "decision_crossed_count": len(crossed),

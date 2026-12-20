@@ -16,7 +16,8 @@ import re
 import shlex
 import shutil
 import subprocess
-from functools import lru_cache
+from contextlib import contextmanager, ExitStack
+from functools import lru_cache, wraps
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -179,8 +180,39 @@ def _search_bases() -> List[Path]:
 _SITES_OPTS = ("-R", "-T", "--regions-file", "--targets-file")
 
 
+def _vcf_stamp(vcf: str) -> Optional[tuple]:
+    """Distinguish replaced, modified and re-indexed inputs even at the same path."""
+    def stamp(path):
+        st = os.stat(path)
+        return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
+
+    def sidecar(suffix):
+        try:
+            return stamp(str(vcf) + suffix)
+        except FileNotFoundError:
+            return None
+
+    try:
+        return stamp(vcf), sidecar(".tbi"), sidecar(".csi")
+    except OSError:
+        return None
+
+
+def _per_vcf(fn):
+    """Header, assembly and sample labels must follow a file replacement."""
+    @wraps(fn)
+    def read(vcf):
+        stamp = _vcf_stamp(vcf)
+        return fn(vcf, stamp) if stamp is not None else fn.__wrapped__(vcf, None)
+
+    read.cache_clear = fn.cache_clear
+    read.cache_info = fn.cache_info
+    return read
+
+
+@_per_vcf
 @lru_cache(maxsize=64)
-def _header(vcf: str) -> List[str]:
+def _header(vcf: str, _stamp: Optional[tuple] = None) -> List[str]:
     """The `##` lines of a VCF, up to the `#CHROM` row.
 
     One gzip member is enough for all of them, so this costs the same on a 200 MB
@@ -396,8 +428,9 @@ def vcf_path() -> Optional[Path]:
     return None if _subject.genome_conflict(p) else p
 
 
+@_per_vcf
 @lru_cache(maxsize=8)
-def samples_of(vcf: str) -> List[str]:
+def samples_of(vcf: str, _stamp: Optional[tuple] = None) -> List[str]:
     """The sample names on the `#CHROM` line — the list, not the first one.
 
     A trio, a family file or a joint call carries several. Reading column ten
@@ -620,8 +653,9 @@ ASSEMBLY_EVIDENCE = ("declared", "contig_length", "provider_signature",
 ASSEMBLY_WEAK = ("provider_signature", "reference_line")
 
 
+@_per_vcf
 @lru_cache(maxsize=8)
-def assembly_evidence(vcf: str) -> Dict[str, Any]:
+def assembly_evidence(vcf: str, _stamp: Optional[tuple] = None) -> Dict[str, Any]:
     """Which build, and HOW that was established. `{"assembly": None}` if it cannot be.
 
     Task 75 added the third step and, with it, the reason to return the step at
@@ -1454,8 +1488,9 @@ def _have_pysam() -> bool:
     return _pysam_importable()
 
 
+@_per_vcf
 @lru_cache(maxsize=8)
-def _chr_prefix(vcf: str) -> str:
+def _chr_prefix(vcf: str, _stamp: Optional[tuple] = None) -> str:
     """Determine whether the VCF contigs carry the 'chr' prefix."""
     if _have_bcftools():
         try:
@@ -1504,13 +1539,8 @@ _REGION_CACHE: Dict[Tuple[Any, ...], Tuple[Tuple[str, ...], ...]] = {}
 
 
 def _region_key(vcf: str, region: str) -> Optional[Tuple[Any, ...]]:
-    try:
-        st = os.stat(vcf)
-        idx = [os.stat(vcf + s) for s in (".tbi", ".csi") if os.path.exists(vcf + s)]
-    except OSError:
-        return None
-    return (vcf, st.st_size, st.st_mtime_ns,
-            tuple((i.st_size, i.st_mtime_ns) for i in idx), region)
+    stamp = _vcf_stamp(vcf)
+    return (vcf, stamp, region) if stamp is not None else None
 
 
 def _file_contigs(vcf: str) -> Optional[Tuple[frozenset, bool]]:
@@ -1522,10 +1552,8 @@ def _file_contigs(vcf: str) -> Optional[Tuple[frozenset, bool]]:
     rows, so it is used for the SPELLING when the header declares nothing, never
     to refuse. None is «unknown», never «empty».
     """
-    try:
-        st = os.stat(vcf)
-        key = (vcf, st.st_size, st.st_mtime_ns)
-    except OSError:
+    key = _region_key(vcf, "contigs")
+    if key is None:
         return None
     if key in _CONTIGS_CACHE:
         return _CONTIGS_CACHE[key]
@@ -1713,6 +1741,18 @@ def _query_region(vcf: str, chrom: str, pos: int) -> List[List[str]]:
         raise _lin.Unreadable("reader_failed", f"tabix reader: {type(exc).__name__}: {exc}") from exc
 
 
+@contextmanager
+def _session_readers():
+    """Keep handles thread-local. Never keep a genotype or an iterator here."""
+    readers: dict = {}
+    try:
+        yield readers
+    finally:
+        with ExitStack() as cleanup:
+            for stack, _ in readers.values():
+                cleanup.callback(stack.close)
+
+
 def _query_pysam(vcf: str, name: str, start: int, end: int) -> Optional[List[List[str]]]:
     """Rows through pysam, or None when pysam is not the one to ask.
 
@@ -1722,13 +1762,31 @@ def _query_pysam(vcf: str, name: str, start: int, end: int) -> Optional[List[Lis
     """
     if not _have_pysam():
         return None
+    def fetch(reader):
+        return [str(rec).rstrip("\n").split("\t")
+                for rec in reader.fetch(name, max(start - 1, 0), end)]
+
+    readers = core.reading_resource(_session_readers)
+    stamp = _vcf_stamp(vcf) if readers is not None else None
+    key = (vcf, stamp)
     try:
         import pysam
-        with pysam.VariantFile(vcf) as vf:
-            return [str(rec).rstrip("\n").split("\t")
-                    for rec in vf.fetch(name, max(start - 1, 0), end)]
+        if readers is None or stamp is None or (key not in readers and len(readers) >= 16):
+            with pysam.VariantFile(vcf) as vf:
+                rows = fetch(vf)
+        else:
+            if key not in readers:
+                stack = ExitStack()
+                readers[key] = stack, stack.enter_context(pysam.VariantFile(vcf))
+            rows = fetch(readers[key][1])
     except Exception:  # quiet: None hands the query on; tabixlite raises, never [], if it cannot read either
+        if readers is not None and key in readers:
+            readers.pop(key)[0].close()
         return None
+    if stamp is not None and _vcf_stamp(vcf) != stamp:
+        from .linear import Unreadable
+        raise Unreadable("reader_failed", "VCF or index changed during a read")
+    return rows
 
 
 def genotype_from_vcf(rsid: str) -> Optional[Dict[str, Any]]:
@@ -2685,7 +2743,7 @@ def lookup(rsid: Optional[str] = None, gene: Optional[str] = None, *, allow_netw
     st = available()
     if rsid:
         from .variant_readings import resolve
-        recorded = core.profile_genotypes().get(rsid.lower())
+        recorded = core.profile_genotype(rsid.lower())
         resolution: Dict[str, Any] = {}
         loc = resolve_rsid(rsid, allow_network=allow_network, details=resolution)
         if not loc:

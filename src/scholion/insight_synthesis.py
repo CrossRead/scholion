@@ -46,9 +46,17 @@ def assess_direction(change: dict, row: dict, points: list[dict]) -> dict:
             "latest_reversal": _number(latest) and status == "toward" and distance(latest) > b}
 
 
+@core.memo_in_reading
+def _active_medication_links() -> list:
+    """Classify a regimen once for all highlights in this reading."""
+    from .engine.system_panels import medication_system_context
+    return [(med, medication_system_context(med))
+            for med in core.medications_json().get("medications") or []
+            if core.is_active_medication(med)]
+
+
 def _responses(system: str, events: list[dict]) -> list[dict]:
     """An explicit monitored marker can support a temporal comparison, not causation."""
-    from .engine.system_panels import medication_system_context
     # Reuse the year's exact observations already present in the feed.
     series: dict[str, dict[str, dict]] = {}
     for e in events:
@@ -56,9 +64,8 @@ def _responses(system: str, events: list[dict]) -> list[dict]:
             if f.get("record") == "labs.json":
                 series.setdefault(f["key"], {})[f["date"]] = f
     results = []
-    mapped = [m for m in core.medications_json().get("medications") or []
-              if core.is_active_medication(m) and system in medication_system_context(m)["systems"]]
-    for med in mapped:
+    mapped = [(med, links) for med, links in _active_medication_links() if system in links["systems"]]
+    for med, links in mapped:
         start = observation_day(med.get("start_date"))
         plans = med.get("monitoring_schedule") or []
         keys: list[str] = [p["marker"] for p in plans if isinstance(p, dict) and isinstance(p.get("marker"), str)] if isinstance(plans, list) else []
@@ -70,7 +77,7 @@ def _responses(system: str, events: list[dict]) -> list[dict]:
         result = {"drug": med.get("name"), "start": med.get("start_date"), "current": True,
                   "status": "not_assessable", "comparisons": [], "causal": False,
                   "selection": "recorded_monitoring" if explicit else "system_context", "response_assessed": False,
-                  "system_links": [x for x in medication_system_context(med)["system_links"] if x["system"] == system]}
+                  "system_links": [x for x in links["system_links"] if x["system"] == system]}
         reason = "no_baseline" if keys else "no_marker"
         if not start:
             reason = "no_start"

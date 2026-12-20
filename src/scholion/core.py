@@ -86,6 +86,8 @@ def reading_session():
     depth = getattr(_READING, "depth", 0)
     if depth == 0:
         _READING.memo = {}
+        _READING.resources = {}
+        _READING.stack = _contextlib.ExitStack()
     _READING.depth = depth + 1
     try:
         yield
@@ -93,6 +95,18 @@ def reading_session():
         _READING.depth -= 1
         if _READING.depth == 0:
             _READING.memo = None
+            _READING.resources = None
+            _READING.stack.close()
+
+
+def reading_resource(factory):
+    """Borrow a context manager's value on this thread until the outer reading ends."""
+    resources = getattr(_READING, "resources", None)
+    if resources is None:
+        return None
+    if factory not in resources:
+        resources[factory] = _READING.stack.enter_context(factory())
+    return resources[factory]
 
 
 def memo_in_reading(fn):
@@ -2675,6 +2689,17 @@ def profile_genotypes() -> Dict[str, Dict[str, Any]]:
     """
     from .variant_readings import recorded_genotypes
     return recorded_genotypes()
+
+
+def profile_genotype(rsid: str) -> Optional[Dict[str, Any]]:
+    """Return one isolated record without copying the entire profile for each locus."""
+    memo = getattr(_READING, "memo", None)
+    if memo is None:
+        return profile_genotypes().get(rsid)
+    key = ("profile_genotype_index", profile_genotypes)
+    if key not in memo:
+        memo[key] = profile_genotypes()
+    return _copy.deepcopy(memo[key].get(rsid))
 
 
 def markers_for_gene(gene: str) -> List[Dict[str, str]]:

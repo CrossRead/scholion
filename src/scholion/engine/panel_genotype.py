@@ -56,7 +56,7 @@ def _genotype(rsid: str, hgvs: str, gene: str, risk_allele: Optional[str],
     chosen for it; everything else is `unread`, with the reader's own reason,
     because a position with no row in the file is not a reference call.
     """
-    recorded = core.profile_genotypes().get(rsid)
+    recorded = core.profile_genotype(rsid)
     if scan.get("status") != "ok":
         if recorded:
             return _from_profile(recorded, risk_allele, at)

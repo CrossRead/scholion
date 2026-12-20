@@ -11,13 +11,13 @@ from math import isfinite
 from . import core, wearables
 
 
-def _valid(point: dict) -> bool:
+def _valid(point: dict, today: date) -> bool:
     stamp, value = str(point.get('date') or ''), point.get('value')
     try:
         day = date.fromisoformat(stamp + '-01' if len(stamp) == 7 else stamp[:10])
     except ValueError:
         return False
-    return day <= date.today() and isinstance(value, (int, float)) and not isinstance(value, bool) and isfinite(value)
+    return day <= today and isinstance(value, (int, float)) and not isinstance(value, bool) and isfinite(value)
 
 
 def streams(points: list[dict]) -> list[list[dict]]:
@@ -35,6 +35,7 @@ def history(key: str, device: str | None = None) -> dict:
     Explicit device references remain explicitly scoped. Unselected conflicting
     devices keep their histories, but cannot silently choose a current value.
     """
+    today = date.today()
     catalogue = core.wearable_metrics().get('metrics') or {}
     name = 'BMI' if key == 'bmi' else next((n for n, s in catalogue.items() if s.get('person_metric') == key), key)
     person_key = 'bmi' if name == 'BMI' else (catalogue.get(name) or {}).get('person_metric') or key
@@ -56,7 +57,7 @@ def history(key: str, device: str | None = None) -> dict:
         return bool(clean)
     if not device:
         for p in manual.get('series') or []:
-            if usable(p.get('value'), p.get('date')) and _valid(p) and (not p.get('unit') or core.unit_label(p['unit']) == core.unit_label(unit)):
+            if usable(p.get('value'), p.get('date')) and _valid(p, today) and (not p.get('unit') or core.unit_label(p['unit']) == core.unit_label(unit)):
                 points.append({**p, 'unit': unit, 'measurement_source': 'recorded',
                     'aggregation': p.get('aggregation') or 'observation',
                     'record': 'metrics.json', 'synthetic': bool((data.get('_meta') or {}).get('synthetic'))})
@@ -71,7 +72,7 @@ def history(key: str, device: str | None = None) -> dict:
         for event in events:
             point = {**event, 'measurement_source': src, 'source': src,
                      'unit': unit, 'synthetic': bool((block.get('_meta') or {}).get('synthetic'))}
-            if _valid(point):
+            if _valid(point, today):
                 points.append(point)
         for month, value in ((block.get('metrics') or {}).get(name) or {}).items():
             if str(month)[:7] in event_months:
@@ -80,7 +81,7 @@ def history(key: str, device: str | None = None) -> dict:
                  'measurement_source': src, 'source': src, 'device': src,
                  'aggregation': 'monthly_mean', 'record': 'wearable_trends.json',
                  'stats': ((block.get('stats') or {}).get(name) or {}).get(month) or {}}
-            if usable(value, month) and _valid(p):
+            if usable(value, month) and _valid(p, today):
                 points.append(p)
     points.sort(key=lambda p: (str(p['date']), p['measurement_source']))
     latest = current(points, device)

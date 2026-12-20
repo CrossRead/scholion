@@ -40,6 +40,22 @@ lab values, no dates of anyone's tests. This journal records what changed in the
 
 <!-- NEW ENTRIES GO HERE -->
 
+## v0.7.18 — 20.12.2026
+
+### Faster loading of the Today screen
+
+With an indexed genome connected, the overview could open the same large
+file hundreds of times before showing what needs attention. When using
+pysam, Scholion now opens each file once per reading and checks that the
+file and its index are still the same. It also avoids repeatedly copying
+unrelated genotype records and matching the same medication list for
+each highlight.
+
+### What needs recomputing
+
+Nothing needs recomputing. Your profile and genome files stay in place.
+Restart the local app with `scholion serve` and open Today as usual.
+
 ## v0.7.17 — 17.12.2026
 
 ### Check which laboratory rows reached your profile

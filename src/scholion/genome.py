@@ -198,12 +198,22 @@ def _vcf_stamp(vcf: str) -> Optional[tuple]:
         return None
 
 
+@contextmanager
+def _header_scope():
+    # Equal-sized in-place writes can share all stat fields on Windows.
+    # Revalidate headers on the next reading even if the file clock did not tick.
+    yield object()
+
+
 def _per_vcf(fn):
-    """Header, assembly and sample labels must follow a file replacement."""
+    """Reuse header information only inside a single reading of the same file."""
     @wraps(fn)
     def read(vcf):
+        scope = core.reading_resource(_header_scope)
+        if scope is None:
+            return fn.__wrapped__(vcf, None)
         stamp = _vcf_stamp(vcf)
-        return fn(vcf, stamp) if stamp is not None else fn.__wrapped__(vcf, None)
+        return fn(vcf, (scope, stamp)) if stamp is not None else fn.__wrapped__(vcf, None)
 
     read.cache_clear = fn.cache_clear
     read.cache_info = fn.cache_info
@@ -1540,7 +1550,8 @@ _REGION_CACHE: Dict[Tuple[Any, ...], Tuple[Tuple[str, ...], ...]] = {}
 
 def _region_key(vcf: str, region: str) -> Optional[Tuple[Any, ...]]:
     stamp = _vcf_stamp(vcf)
-    return (vcf, stamp, region) if stamp is not None else None
+    # Cached rows are in sample-column order. Never reuse them under a new header.
+    return (vcf, stamp, tuple(samples_of(vcf)), region) if stamp is not None else None
 
 
 def _file_contigs(vcf: str) -> Optional[Tuple[frozenset, bool]]:

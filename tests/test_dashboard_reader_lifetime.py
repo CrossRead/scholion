@@ -138,6 +138,20 @@ class TestDashboardReader(unittest.TestCase):
             self.assertEqual([label], genome.samples_of(str(self.path)))
             self.assertEqual([f"##source={label}"], genome._header(str(self.path)))
 
+    def test_equal_file_times_cannot_reuse_the_previous_sample(self):
+        path = str(self.path)
+        keys = []
+        # Two in-place writes can share all stat fields on a coarse file clock.
+        with patch.object(genome, "_vcf_stamp", return_value=(1, 2, 3)):
+            for label in ("first", "other"):
+                with gzip.open(path, "wt", encoding="utf-8") as stream:
+                    stream.write(f"##source={label}\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t{label}\n")
+                with core.reading_session():
+                    self.assertEqual([label], genome.samples_of(path))
+                    self.assertEqual([f"##source={label}"], genome._header(path))
+                    keys.append(genome._region_key(path, "1:2-2"))
+        self.assertNotEqual(*keys)
+
     def test_copies_one_record_and_forgets_it_after_a_write(self):
         with patch.object(core, "profile_genotypes", return_value={"rs1": {"items": [1]}}) as get:
             with core.reading_session():

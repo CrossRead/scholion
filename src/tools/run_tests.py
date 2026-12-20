@@ -123,6 +123,7 @@ def preflight(env: dict) -> int:
     modules = [name for name in ("test_release_notes_exist", "test_licensing",
                "test_every_release_says_what_to_recompute_in_a_form_a_program_reads",
                "test_a_file_is_read_the_way_it_was_written",
+               "test_dashboard_reader_lifetime",
                "test_a_shipped_page_never_says_a_number_the_build_does_not")
                if (ROOT / "tests" / (name + ".py")).is_file()]
     if not modules:

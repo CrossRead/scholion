@@ -46,8 +46,9 @@ lab values, no dates of anyone's tests. This journal records what changed in the
 
 With an indexed genome connected, the overview could open the same large
 file hundreds of times before showing what needs attention. When using
-pysam, Scholion now opens each file once per reading and checks that the
-file and its index are still the same. It also avoids repeatedly copying
+pysam, Scholion now shares one open file across position lookups within
+a request. It rechecks sample names on each new request and tracks changes
+to the file and its index. It also avoids repeatedly copying
 unrelated genotype records and matching the same medication list for
 each highlight.
 

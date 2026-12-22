@@ -1705,6 +1705,9 @@ function refText(m){
 }
 
 // ---------------- Labs ----------------
+function labOutcomes(r){
+  return r.import_counts?`<p>${esc(t('ingest.outcomes',r.import_counts))}</p>`:'';
+}
 function labComparison(r){
   const counts={new:0,same:0,changed:0,manual:0,...r.change_counts};
   const reading=(p,label)=>p?[String(p.censored||'')+fmtNum(p.value),label||p.unit,refText(p)?'['+refText(p)+']':''].filter(Boolean).join(' '):'—';
@@ -1714,7 +1717,7 @@ function labComparison(r){
     <td>${esc(t('ingest.change.'+row.state))}${row.intermediate?.length?`<div>⚠ ${esc(t('ingest.intermediate'))} · ${row.intermediate.map(p=>esc(reading(p,row.unit_label))).join(' · ')}</div>`:''}</td></tr>`).join('');
   return `<p><b>${esc(t('ingest.compare',counts))}</b></p>${lines?`<details${counts.manual||counts.changed||r.changes.some(row=>row.intermediate?.length)?' open':''}><summary>${esc(t('ingest.current'))} / ${esc(t('ingest.proposed'))}</summary>
     <div class="tblwrap"><table class="cr-table cr-table--compact"><thead><tr>${columns.map(key=>`<th scope="col">${esc(t(key))}</th>`).join('')}</tr></thead><tbody>${lines}</tbody></table></div></details>`:''}`
-    + (r.would_observe||r.would_process_metrics?`<p>${esc(t('ingest.review_other',{observations:r.would_observe,metrics:r.would_process_metrics}))}</p>`:'');
+    + labOutcomes(r) + (r.would_process_metrics||(!r.import_counts&&r.would_observe)?`<p>${esc(t('ingest.review_other',{observations:r.would_observe,metrics:r.would_process_metrics}))}</p>`:'');
 }
 function labImportManualRows(result){
   return (result.manual_retained||[]).map(row=>{
@@ -1980,20 +1983,20 @@ async function viewLabs(root){
     const errors=(r.errors||[]).map(f=>`<li>${esc(t('web.common.error_prefix'))}${esc(f)}</li>`).join('');
     const inventory=labInventory(r.completeness);
     const unknown=(r.unrecognised_rows||[]).map(f=>`<li>${esc(t('ingest.unrecognised_rows',{file:f.file,n:f.count}))}<ul>${f.rows.map(row=>`<li>${esc(row.label)} [${esc(row.unit||'')}]</li>`).join('')}</ul></li>`).join('');
-    const report=`<div class="cr-card card">${inventory}<b>${esc(t('web.labs.ingest_files',{n:r.files_processed}))}</b>${esc(t('web.labs.ingest_points',{points:r.points_added,skipped:r.skipped}))} ${r.observations_added?esc(t('ingest.observations_added',{n:r.observations_added})):''} ${r.metrics_added?esc(t('fhir.metrics_taken',{n:r.metrics_added})):''}
+    const report=`<div class="cr-card card">${inventory}<b>${esc(t('web.labs.ingest_files',{n:r.files_processed}))}</b>${esc(t('web.labs.ingest_points',{points:r.points_added,skipped:r.skipped}))} ${labOutcomes(r)} ${r.metrics_added?esc(t('fhir.metrics_taken',{n:r.metrics_added})):''}
       ${files?`<ul class="meta">${files}</ul>`:`<div class="meta">${esc(t('web.labs.ingest_nothing_new'))}</div>`}${refused||unknown||conflicts||errors?`<ul>${refused}${unknown}${conflicts}${errors}</ul>`:''}</div>`;
     if(r.dry_run){
       const issues=[refused,unknown,conflicts,errors].join('');
       box.innerHTML=`<article class="cr-card card"><b>${esc(t('ingest.preview'))}</b>${inventory}${labComparison(r)}
         ${issues?`<ul>${issues}</ul>`:''}
-        ${r.approval_token&&(r.would_add||r.would_observe||r.would_transcribe||r.would_process_metrics)?`<button id="review-apply" class="cr-btn act">${esc(t('ingest.apply'))}</button>`:''}</article>`;
+        ${r.approval_token&&(r.would_add||r.would_update||r.would_observe||r.would_update_observations||r.would_transcribe||r.would_process_metrics)?`<button id="review-apply" class="cr-btn act">${esc(t('ingest.apply'))}</button>`:''}</article>`;
       const apply=$('#review-apply',box);
       if(apply)apply.onclick=()=>{apply.disabled=true;return reviewLabFiles(force,r.approval_token);};
       return;
     }
     box.innerHTML=report;
-    toast(r.source_rows_added?t('labs.table.added',{n:r.source_rows_added}):r.points_added>0?t('web.labs.points_added',{n:r.points_added}):r.observations_added?t('ingest.observations_added',{n:r.observations_added}):t('web.labs.no_new_data'));
-    if((r.points_added+r.observations_added+(r.source_rows_added||0))>0){_sources=null; await viewLabs($('#view')); const target=$('#ingest-res');if(target)target.innerHTML=report;}
+    toast(r.points_updated||r.observations_updated?t('web.common.saved'):r.source_rows_added?t('labs.table.added',{n:r.source_rows_added}):r.points_added>0?t('web.labs.points_added',{n:r.points_added}):r.observations_added?t('ingest.observations_added',{n:r.observations_added}):t('web.labs.no_new_data'));
+    if((r.points_added+(r.points_updated||0)+r.observations_added+(r.observations_updated||0)+(r.source_rows_added||0))>0){_sources=null; await viewLabs($('#view')); const target=$('#ingest-res');if(target)target.innerHTML=report;}
   };
 }
 function labSourceTables(tables){
@@ -2065,9 +2068,9 @@ async function previewLabArchive(box, approval=''){
   const r=await post('/api/ingest-labs',approval?{approve_archive:approval}:{archive_preview:true});
   if(!r.preview){
     const manual=labImportManualRows(r);
-    const report=r.ok?`<div class="cr-card card">${esc(t('web.labs.points_added',{n:r.points_added}))}${labInventory(r.completeness)}${manual?`<ul>${manual}</ul>`:''}</div>`:errorHtml(r.error||t('web.common.failed'));
+    const report=r.ok?`<div class="cr-card card">${labOutcomes(r)||esc(t('web.labs.points_added',{n:r.points_added}))}${labInventory(r.completeness)}${manual?`<ul>${manual}</ul>`:''}</div>`:errorHtml(r.error||t('web.common.failed'));
     box.innerHTML=report;
-    if(r.ok&&(r.points_added+(r.observations_added||0)+(r.source_rows_added||0))>0){
+    if(r.ok&&(r.points_added+(r.points_updated||0)+(r.observations_added||0)+(r.observations_updated||0)+(r.source_rows_added||0))>0){
       _sources=null;await viewLabs($('#view'));
       const target=$('#ingest-res');if(target)target.innerHTML=report;
     }
@@ -2108,8 +2111,12 @@ function renderAddLab(box, cat){
     if(marker==='__new'){marker=$('#al-key',box).value.trim();extra={name:$('#al-name',box).value,unit:$('#al-unit',box).value,ref_low:num($('#al-lo',box).value),ref_high:num($('#al-hi',box).value)};}
     const body={marker,date:$('#al-date',box).value.trim(),value:num($('#al-val',box).value),...extra};
     if(!body.marker||!body.date||body.value==null){toast(t('web.form.fill_required'));return;}
-    const r=await post('/api/labs',body);
-    if(r.ok){toast(t('web.common.added'));viewLabs($('#view'));claimNotice(r);}else{toast(t('web.common.error_prefix')+(r.error||''));}
+    let r=await post('/api/labs',body);
+    if(r.confirmation_required){
+      if(!await confirmAction(t('web.labs.confirm_exact',{value:body.value})))return;
+      r=await post('/api/labs',{...body,confirm_exact:true});
+    }
+    if(r.ok){toast(t(r.unchanged?'web.labs.no_new_data':'web.common.added'));viewLabs($('#view'));claimNotice(r);}else{toast(t('web.common.error_prefix')+(r.error||''));}
   };
 }
 const num=v=>{v=(v||'').toString().replace(',','.').trim();return v===''?null:(isNaN(+v)?null:+v);};

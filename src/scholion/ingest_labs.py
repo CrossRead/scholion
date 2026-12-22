@@ -2473,7 +2473,7 @@ def ingest(folder: str, force: bool = False,
             return changed
         return {**result, **projection.report(), "dry_run": True, "folder": str(folder), "force": force,
                 "approval_token": token if result.get("ok") and not result.get("errors") else None,
-                "would_add": result.get("points_added", 0), "would_observe": result.get("observations_added", 0),
+                **lab_changes.preview_counts(result.get("import_counts")),
                 "would_process_metrics": result.get("metrics_added", 0),
                 "would_transcribe": result.get("source_rows_added", 0), "source_rows_added": 0,
                 "points_added": 0, "observations_added": 0, "metrics_added": 0}
@@ -2488,7 +2488,9 @@ class _DrawBatch:
     """
     def __init__(self, out, projection, previous, headers=None):
         self.headers = headers if headers is not None else {}
+        from .lab_changes import ImportCounts
         self.out, self.projection = out, projection
+        self.counts = ImportCounts()
         self.groups: dict[tuple, list[dict]] = {}
         self.retry: set[str] = set()
         self.entries: list[tuple[str, dict]] = []
@@ -2573,6 +2575,21 @@ class _DrawBatch:
         return rows[winner]
 
     def finish(self, reports=None):
+        # All files for these draws have now been read. Compare and save the
+        # accepted numbers under one lock, including updates without additions.
+        if self.projection is not None or not self.groups:
+            return self._finish(reports)
+        from . import container
+        with container.pinned(), core.profile_write_lock():
+            self._finish(reports)
+            counts = self.counts.summary()
+            if counts["points_added"] or counts["points_updated"]:
+                store._write_json(store._path("labs.json"), self.buffer)
+                core.reset_cache()
+            container.gate()
+
+    def _finish(self, reports):
+        self.buffer = self.projection
         periods: dict[tuple, set[str]] = {}
         for key, stamp in self.groups:
             for size in (7, 10):
@@ -2642,12 +2659,20 @@ class _DrawBatch:
             earlier = first.setdefault((key, day), event)
             if earlier != event:
                 self.out["repeats"].append({"marker": key, "day": day, "first": earlier, "second": event})
+            if self.buffer is None:
+                # A demo is claimed only when a winner will actually be written.
+                store._subject_gate("owner")
+                destination = store._path("labs.json")
+                self.buffer = json.loads(destination.read_bytes()) if destination.exists() else {"markers": {}}
             try:
                 fields = dict(winner["fields"])
-                result = store.add_lab_point(key, date, winner["value"], _data=self.projection,
+                result = store.add_lab_point(key, date, winner["value"], _data=self.buffer, _counts=self.counts,
                                              date_source=fields.pop("date_source"),
                                              from_import=True, subject="owner", **fields)
             except Exception as exc:
+                if self.projection is None:
+                    # Do not commit a buffer a failed write might have mutated.
+                    raise
                 self.out["errors"].append(winner["source"])
                 result = {"ok": False, "reason": "error", "error": str(exc)}
             if not result.get("ok"):
@@ -2657,7 +2682,6 @@ class _DrawBatch:
                 continue
             _carry_store_flags(self.out, key, date, result)
             if not result.get("manual_retained"):
-                self.out["points_added"] += 1
                 winner["entry"]["markers"].append(key)
         processed = set()
         for path, entry in self.entries:
@@ -2709,10 +2733,14 @@ def _walk(folder, force, progress, projection=None):
     inventory = Inventory(files, markers)
     batch = _DrawBatch(out, projection, {} if force else _seen_ingest_points(files, manifest), inventory.headers)
 
+    batch.counts.files = set(files)
+
     def finish():
         from .lab_completeness import ranked_conflicts
         out["completeness"] = inventory.finish()
         batch.finish(ranked_conflicts(out["completeness"]))
+        out["import_counts"] = batch.counts.summary()
+        out.update(out["import_counts"])
         if inventory.tables:
             saved = store.add_lab_batch([], from_forms=True, source_tables=inventory.tables, _data=projection)
             if not saved.get("ok"):
@@ -3015,11 +3043,11 @@ def _walk(folder, force, progress, projection=None):
                          "unrecognised": [] if not date else unknown[:12]})
                     continue
                 observed = store._add_lab_observations(observations, date, source=rk, source_digest=digest,
-                                                      date_source=date_src, subject="owner", _data=projection) if observations else {}
+                                                      date_source=date_src, subject="owner", _data=projection,
+                                                      _counts=batch.counts) if observations else {}
                 if observed and not observed.get("ok"):
                     raise ValueError(observed.get("reason", "observation_refused"))
                 observed_keys = observed.get("added", [])
-                out["observations_added"] += len(observed_keys)
                 out["observation_conflicts"].extend(observed.get("conflicts", []))
                 # The point keeps the FULL stamp the form printed — day, and the clock time
                 # when there was one. Truncating to the month was what made two draws in a

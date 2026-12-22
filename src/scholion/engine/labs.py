@@ -15,9 +15,6 @@ from ._helpers import _OPS, _recent_or_unknown, _lab_display_recency, _active_na
 from .corridor import point_corridor, flags_comparable
 
 
-# ==========================================================================
-# 2. Analysis of the lab results: flags + trends
-# ==========================================================================
 def _fasting_test(key: str) -> bool:
     return bool((core.lab_test_meta().get("tests", {}).get(key) or {}).get("fasting"))
 
@@ -488,6 +485,7 @@ def _marker_systems() -> Dict[str, str]:
 
 
 @core.memo_in_reading
+@core.in_reading
 def analyze_labs(markers: Optional[List[str]] = None) -> Dict[str, Any]:
     data = core.labs().get("markers", {})
     keys = markers or list(data.keys())
@@ -498,12 +496,13 @@ def analyze_labs(markers: Optional[List[str]] = None) -> Dict[str, Any]:
     results = []
     positions = _positions_by_marker()
     systems = _marker_systems_all()
+    review_batch: dict = {}
     for k in keys:
         m = data.get(k)
         if not m or not m.get("series"):
             continue
         from .. import lab_review
-        m = lab_review.project(k, m)
+        m = lab_review.project(k, m, batch=review_batch)
         latest = _latest(m["series"])
         assert latest is not None  # the nonempty-series precondition above holds
         # Which corridor this point is judged by, and why — the form that carried

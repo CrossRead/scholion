@@ -42,7 +42,7 @@ def treatment_timeline(today: Optional[date] = None) -> Dict[str, Any]:
                 continue
             events.append({"kind": "measurement", "date": stamp, "marker": key,
                            "name": label, "value": point.get("value"),
-                           "comparator": point.get("comparator"),
+                           "comparator": point.get("censored") or point.get("comparator"),
                            "unit": point.get("unit") or block.get("unit"),
                            "source": point.get("source"),
                            "date_source": point.get("date_source")})

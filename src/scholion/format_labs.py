@@ -435,6 +435,8 @@ def write_result(r: Dict[str, Any]) -> str:
     """
     if r.get("ok") is False or r.get("error"):
         return f"⚠️ {r.get('error') or _t('write.failed')}"
+    if r.get("unchanged") is True:
+        return _t("web.labs.no_new_data")
     bits = [f"{k}: {v}" for k, v in r.items() if k not in ("ok",) and not isinstance(v, (dict, list))]
     line = "✓ " + _t("write.saved") + (" · " + "; ".join(bits) if bits else "") + "."
     claimed = r.get("claimed") or {}
@@ -505,7 +507,9 @@ def profile_set_report(r: Dict[str, Any]) -> str:
 def _lab_comparison(r: Dict[str, Any]) -> List[str]:
     counts = r.get("change_counts", {})
     lines = [_t("ingest.compare", **{key: counts.get(key, 0) for key in ("new", "same", "changed", "manual")})]
-    if r.get("would_observe") or r.get("would_process_metrics"):
+    if r.get("import_counts"):
+        lines.append(_t("ingest.outcomes", **r["import_counts"]))
+    if r.get("would_process_metrics") or (r.get("would_observe") and not r.get("import_counts")):
         lines.append(_t("ingest.review_other", observations=r.get("would_observe", 0),
                         metrics=r.get("would_process_metrics", 0)))
     for row in r.get("changes", []):
@@ -561,6 +565,8 @@ def ingest_labs_report(r: Dict[str, Any]) -> str:
         if r.get("approval_token"):
             L.append("scholion ingest-labs " + shlex.quote(r["folder"])
                      + (" --force" if r.get("force") else "") + " --approve " + r["approval_token"])
+    elif r.get("import_counts"):
+        L.append(_t("ingest.outcomes", **r["import_counts"]))
     if r.get("source_rows_added") or r.get("would_transcribe"):
         L.append(_t("labs.table.preview" if r.get("dry_run") else "labs.table.added",
                     n=r.get("source_rows_added") or r.get("would_transcribe")))
@@ -595,7 +601,7 @@ def ingest_labs_report(r: Dict[str, Any]) -> str:
             if it["file"] in named:
                 continue
             L.append(f"- `{it['file']}` — {it.get('note', '')}")
-    if r.get("observations_added"):
+    if r.get("observations_added") and not r.get("import_counts"):
         L.append(_t("ingest.observations_added", n=r["observations_added"]))
     for conflict in r.get("observation_conflicts", []):
         L.append(_t("ingest.observation_conflict", key=conflict["marker"], date=conflict["date"]))
@@ -701,6 +707,8 @@ def agent_import_report(result: Dict[str, Any], *, kind: str = "labs") -> str:
     from .i18n import CATALOGUES, lang
 
     counts = ("files_seen", "files_processed", "points_added", "metrics_added",
+              "points_updated", "points_unchanged", "observations_updated", "observations_unchanged",
+              "would_observe", "would_update_observations", "metadata_updated",
               "observations_added", "skipped", "skipped_unchanged", "added", "updated",
               "would_add", "would_update", "total", "alarming", "would_transcribe", "source_rows_added")
     safe: Dict[str, Any] = {"ok": result.get("ok") is True, "kind": kind,
@@ -724,6 +732,14 @@ def agent_import_report(result: Dict[str, Any], *, kind: str = "labs") -> str:
         if alternatives:
             safe["intermediate_count"] = alternatives
             safe["summary"] += " · " + _t("ingest.intermediate") + f" ({alternatives})"
+    if result.get("import_counts"):
+        from .lab_changes import ImportCounts
+        fields = ImportCounts().summary().keys()
+        totals = {k: v for k, v in result["import_counts"].items()
+                  if k in fields and type(v) is int and v >= 0}
+        if totals.keys() == fields:
+            safe["import_counts"] = totals
+            safe["summary"] += " " + _t("ingest.outcomes", **totals)
     if result.get("completeness"):
         counts_by_state = result["completeness"].get("counts", {})
         safe["completeness"] = {"counts": {k: v for k, v in counts_by_state.items()

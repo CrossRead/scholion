@@ -437,7 +437,9 @@ class TestImportComparison(_Profile):
                 mock.patch.object(ingest_labs, "_read_any", return_value=form):
             plan = self.preview(force=True)
             self.assertEqual(plan["change_counts"], {"same": 1, "new": 6}, plan)
-            self.assertEqual(ingest_labs.ingest(self.folder, force=True, approval=plan["approval_token"])["points_added"], 7)
+            applied = ingest_labs.ingest(self.folder, force=True, approval=plan["approval_token"])
+            self.assertEqual(applied["points_added"], 6)
+            self.assertEqual(applied["points_updated"] + applied["points_unchanged"], 1)
         data = {k: m["series"][0] for k, m in core.labs()["markers"].items()}
         self.assertEqual(data["triglycerides"]["ref_high"], 1.7)
         self.assertEqual(data["triglycerides"]["censored"], "<")

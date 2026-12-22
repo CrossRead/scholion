@@ -700,6 +700,7 @@ class Handler(BaseHTTPRequestHandler):
                     name=body.get("name"), unit=body.get("unit"),
                     ref_low=body.get("ref_low"), ref_high=body.get("ref_high"),
                     direction=body.get("direction"), date_source="manual",
+                    confirm_exact=body.get("confirm_exact") is True,
                     subject="owner"))
             if u.path == "/api/use":
                 # A person picked another patient. The server keeps no copy of
@@ -758,7 +759,7 @@ class Handler(BaseHTTPRequestHandler):
                 # wrote all of them would have made the tick boxes decoration.
                 want = set(body.get("keys") or [])
                 sug = engine.suggest_goal_targets()
-                picked = [p for p in sug["proposals"] if p["key"] in want] if want \
+                picked = [p for p in sug["proposals"] if p["key"] in want] if "keys" in body \
                     else sug["proposals"]
                 return self._json(store.write_goal_targets(picked))
             if u.path == "/api/insight-snapshot":

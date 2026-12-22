@@ -205,12 +205,11 @@ class TestWritingAGoalDoesNotOverwriteOne(unittest.TestCase):
         self.assertEqual(mine[0]["target"], ">=80",
                          "a target the person set by hand was replaced by a proposed one")
 
-    def test_what_is_written_records_where_it_came_from(self):
+    def test_write_without_an_eligible_proposal_creates_no_file(self):
         code, out, err = support.run(["goal-suggest", "--write"], profile_dir=self.dir)
         self.assertEqual(code, 0, err)
-        after = json.loads((self.dir / "health_goals.json").read_text(encoding="utf-8"))
-        self.assertFalse(after.get('targets'),
-                         'an observation-only candidate was written as a clinical goal')
+        self.assertFalse((self.dir / "health_goals.json").exists(),
+                         'an observation-only candidate must not create a goals file')
         # A supported positive write, including its exact independent support,
         # is exercised in test_proposed_targets_need_their_own_support.
 

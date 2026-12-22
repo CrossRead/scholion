@@ -545,6 +545,34 @@ DATE_SOURCES = {
 DATE_APPROXIMATE = ("ordered", "filename", "issued")
 
 
+def _prefer_original(previous, point, path, digest, files):
+    """Keep a whole existing witness for an equivalent repeat, never mix PDF copies."""
+    old = previous.get("source_record") or {}
+    new = point.get("source_record") or {}
+    if (not isinstance(old, dict) or not isinstance(new, dict) or not path or not digest
+            or not old.get("source_sha256") or not old.get("pages")
+            or not old.get("path") or previous["date"] != point["date"]
+            or new.get("competing_reports") or new.get("ordered_results")):
+        return False
+    if any(previous.get(k) not in (None, "", "unknown") and point.get(k) not in (None, "", "unknown")
+           and point[k] != previous[k] for k in ("specimen", "sample_id", "draw_id", "method", "fasting")):
+        return False
+    if path == old["path"]:
+        # Another rendition on the same page can have a different source row.
+        # It must not inherit proof of the old line.
+        return (old["source_sha256"] == digest and new.get("pages") == old["pages"]
+                and previous.get("source_row") != point.get("source_row") and bool(old.get("link_check")))
+    original = Path(old["path"])
+    if (not files or original not in files or original.is_symlink()
+            or original.parent != Path(path).parent or not (old.get("link_check") or previous.get("source_context"))):
+        return False
+    from .ingest_labs import _content_hash
+    try:
+        return _content_hash(original) == old["source_sha256"]
+    except OSError:
+        return False
+
+
 def _keep_verified_link(previous, point, path, digest):
     """Carry only the citation for an unchanged result from the identical file."""
     witness = previous.get("source_record")
@@ -557,6 +585,23 @@ def _keep_verified_link(previous, point, path, digest):
         record.setdefault("competing_reports", witness["competing_reports"])
     if record.get("path", path) != path or record.get("source_sha256", digest) != digest:
         return
+    if witness.get("pages") and record.get("pages", witness["pages"]) != witness["pages"]:
+        return
+    if any(witness.get(k) and record.get(k) and witness[k] != record[k]
+           for k in ("label", "unit", "result", "draw_date", "section", "table", "material", "assay")):
+        return
+    context = ("specimen", "biomaterial", "sample_id", "draw_id", "method", "fasting")
+    if any(previous.get(k) not in (None, "", "unknown") and point.get(k) not in (None, "", "unknown")
+           and point[k] != previous[k] for k in context):
+        return
+    if witness.get("pages"):
+        for field in (*context, "specimen_source"):
+            if field in previous and point.get(field) in (None, "", "unknown"):
+                point[field] = previous[field]
+        if previous.get("source_context"):
+            point.setdefault("source_context", previous["source_context"])
+        if witness.get("link_check"):
+            record = {**witness, **record}
     for field in ("path", "source_sha256", "pages"):
         if field in witness:
             record.setdefault(field, witness[field])
@@ -567,11 +612,11 @@ def _keep_verified_link(previous, point, path, digest):
 def add_lab_point(marker: str, date: str, value: float, *, name: Optional[str] = None,
                   unit: Optional[str] = None, ref_low: Optional[float] = None,
                   ref_high: Optional[float] = None, direction: Optional[str] = None,
-                  censored: Optional[str] = None, new: bool = False,
+                  censored: Optional[str] = None, new: bool = False, confirm_exact: bool = False,
                   date_source: Optional[str] = None,
                   subject: Optional[str] = None,
                   reference_context: Optional[Dict[str, Any]] = None,
-                  from_import: bool = False,
+                  from_import: bool = False, _counts=None,
                   _data: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Add/update a marker point in labs.json.
 
@@ -759,6 +804,19 @@ def add_lab_point(marker: str, date: str, value: float, *, name: Optional[str] =
     def manual_correction(point):
         return point.get("manual_correction") is True or point.get("date_source") == "manual"
 
+    manual = not from_import and date_source in (None, "manual")
+    if manual and len(gone) == 1:
+        prior = gone[0]
+        prior_sign = prior.get("censored") or prior.get("comparator")
+        same_value = prior.get("value") == value
+        if same_value and prior_sign and not censored and not confirm_exact:
+            return {"ok": False, "marker": marker, "unchanged": True, "confirmation_required": True,
+                    "reason": "ambiguous_lab_bound", "error": _t("store.lab_bound", sign=prior_sign, value=value)}
+        if (same_value and len(date) <= len(prior["date"])
+                and core.lab_comparator(censored or "") == core.lab_comparator(prior_sign or "")
+                and all(incoming[k] is None or incoming[k] == prior.get(k) for k in ("ref_low", "ref_high"))):
+            return {"ok": True, "marker": marker, "points": len(series), "date": prior["date"], "unchanged": True}
+
     kept = next((point for point in gone if manual_correction(point)), None)
     if from_import and kept is None:
         # A partial rerun can contain just the older copy. It cannot revoke
@@ -797,10 +855,13 @@ def add_lab_point(marker: str, date: str, value: float, *, name: Optional[str] =
                 "manual_retained": True, "disagrees": disagrees,
                 **({"comparison": {"kept": {**saved, "unit": unit},
                                    "incoming": {**incoming, "unit": unit}}} if disagrees else {})}
-    corrected_import = not from_import and date_source in (None, "manual") and any(
+    corrected_import = manual and any(
         manual_correction(point) or point.get("ingest_method") or point.get("source_record")
         or point.get("date_source") in ("form", "ordered", "filename", "issued")
         for point in gone)
+    if corrected_import:
+        data.setdefault("lab_corrections", []).append({
+            "marker": marker, "unit": m.get("unit"), "requested_date": date, "previous": gone})
     requested = date
     finest = max((str(pt.get("date") or "") for pt in gone), key=len, default=date)
     date_kept_from_old = len(finest) > len(date)
@@ -848,6 +909,8 @@ def add_lab_point(marker: str, date: str, value: float, *, name: Optional[str] =
         for field, kept in old.items():
             # …nor the old point's corridor: a form that printed no range must
             # not be shown as having printed the previous form's.
+            if corrected_import and field in ("source", "comparator"):
+                continue
             if field not in ("date_source", "censored", "ref_low", "ref_high",
                              "reference_table", "reference_grade", "reference_kind", "reference_withheld", "ingest_method",
                              "specimen", "biomaterial", "specimen_source", "sample_id", "draw_id", "form_id", "method", "fasting", "source_record"):
@@ -856,15 +919,20 @@ def add_lab_point(marker: str, date: str, value: float, *, name: Optional[str] =
             and lab_changes.reading(gone[0], m.get("unit")) == incoming):
         origin = reference_context.get("source") or reference_context.get("ingest_method")
         if isinstance(origin, dict):
-            _keep_verified_link(gone[0], pt, origin.get("path"),
-                                reference_context.get("_report_digest") or origin.get("sha256"))
+            digest = reference_context.get("_report_digest") or origin.get("sha256")
+            if _prefer_original(gone[0], pt, origin.get("path"), digest, _counts and _counts.files):
+                pt = gone[0]
+            else:
+                _keep_verified_link(gone[0], pt, origin.get("path"), digest)
     if date_kept_from_old:
         pt["date_source"] = next((old.get("date_source") for old in gone
                                   if str(old.get("date")) == date), None) or pt["date_source"]
     series.append(pt)
     series.sort(key=lambda pt: pt["date"])
-    if _data is None:
+    if _data is None and gone != [pt]:
         _write_json(p, data)
+    if _counts is not None:
+        _counts.record("points", marker, gone[0] if gone else None, pt)
     core.reset_cache()
     out = {"ok": True, "marker": marker, "points": len(series)}
     # Every date this write folded into one point that is not the date the point
@@ -909,6 +977,8 @@ def add_lab_batch(rows: List[Dict[str, Any]], *, from_forms: bool = False,
     if _subj.erasable(core.profile_dir()) or any(
             s in _subj.NOT_THE_OWNER for s in _subj.subjects_in(data)):
         return {"ok": False, "written": 0, "error": _t("import_csv.personal_profile_required")}
+    from .lab_changes import ImportCounts
+    changes = ImportCounts()
     protected = []
     for row in rows:
         result = add_lab_point(row["key"], row["date"], row["value"],
@@ -918,23 +988,22 @@ def add_lab_batch(rows: List[Dict[str, Any]], *, from_forms: bool = False,
                                direction=row.get("direction") if from_forms else None,
                                censored=row.get("censored") if from_forms else None,
                                reference_context=row.get("reference_context") if from_forms else None,
-                               from_import=True, _data=data)
+                               from_import=True, _data=data, _counts=changes)
         if not result.get("ok"):
             return {"ok": False, "written": 0,
                     "error": _t("import_csv.write_failed", row=row.get("row", row["key"]), detail=result.get("error", ""))}
         if result.get("manual_retained"):
             protected.append(manual_retention(result))
-    observation_count = 0
     for observation in observations or []:
         if not from_forms:
             return {"ok": False, "written": 0, "error": "observations_require_source_forms"}
         result = _add_lab_observations([observation], observation["date"], source=observation["source"],
-                                      date_source="form", subject="owner", _data=data,
+                                      date_source="form", subject="owner", _data=data, _counts=changes,
                                       source_digest=(observation.get("source_context") or {}).get("sha256"))
         if not result.get("ok") or result.get("conflicts"):
             return {"ok": False, "written": 0, "error": "conflicting_or_invalid_observation"}
-        observation_count += len(result["added"])
-    written = len(rows) - len(protected)
+    counts = changes.summary()
+    written = counts["points_added"] + counts["points_updated"]
     transcribed = 0
     if source_tables:
         from .lab_transcripts import matches
@@ -947,10 +1016,10 @@ def add_lab_batch(rows: List[Dict[str, Any]], *, from_forms: bool = False,
             if digest not in saved:
                 saved[digest] = table
                 transcribed += len(table["rows"])
-    if _data is None and (written or observation_count or transcribed):
+    if _data is None and (written or counts["observations_added"] or counts["observations_updated"] or transcribed):
         _write_json(path, data)
         core.reset_cache()
-    return {"ok": True, "written": written, "observations_added": observation_count,
+    return {"ok": True, "written": written, "import_counts": counts, **counts,
             **({"source_rows_added": transcribed} if source_tables else {}),
             **({"manual_retained": protected} if protected else {})}
 
@@ -1622,12 +1691,27 @@ def write_goal_targets(proposals: List[Dict[str, Any]]) -> Dict[str, Any]:
     """
     path = core.profile_dir() / "health_goals.json"
     data = json.loads(json.dumps(core.read_profile_json(path))) if path.exists() else {}
-    existing = {t.get("label") or t.get("key"): t for t in (data.get("targets") or [])}
+    def titles(value):
+        values = value.values() if isinstance(value, dict) else (value,)
+        return {v.strip().casefold() for v in values if isinstance(v, str) and v.strip()}
+
+    existing = set()
+    legacy: set[str] = set()
+    for target in data.get("targets") or []:
+        key = target.get("key")
+        origin = target.get("origin") if isinstance(target.get("origin"), dict) else {}
+        source = target.get("source") if target.get("_from") else origin.get("reason")
+        if not key and isinstance(source, str) and source.startswith("lab:"):
+            key = source[4:]
+        if isinstance(key, str) and key:
+            existing.add(key)
+        else:
+            legacy.update(titles(target.get("label")))
 
     added, kept = [], []
     for p in proposals or []:
         label = p.get("name") or p.get("key")
-        if label in existing:
+        if p["key"] in existing or legacy.intersection(titles(label) | titles(p["key"])):
             kept.append(label)
             continue
         tgt = p.get("target") or {}
@@ -1648,8 +1732,11 @@ def write_goal_targets(proposals: List[Dict[str, Any]]) -> Dict[str, Any]:
                       "target_basis": cand.get("target_basis"), "applicability": cand.get("applicability")},
         }
         (data.setdefault("targets", [])).append(entry)
+        existing.add(p["key"])
         added.append(label)
 
+    if not added:
+        return {"path": str(path), "added": [], "kept": kept}
     meta = data.setdefault("_meta", {})
     meta.setdefault("schema", core.PROFILE_SCHEMA)
     meta["written_by"] = "scholion goal-suggest"
@@ -1672,7 +1759,7 @@ def connect_genome(path: Optional[str] = None, *, bam: Optional[str] = None,
 @_serialized
 def _add_lab_observations(records: List[Dict[str, Any]], date: str, *, source: str,
                           date_source: str, subject: str, source_digest: Optional[str] = None,
-                          _data: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+                          _data: Optional[Dict[str, Any]] = None, _counts=None) -> Dict[str, Any]:
     """Persist typed form results atomically; never coerce absence into zero."""
     from .lab_observations import equivalent
     if date_resolution(date) is None or date_source not in DATE_SOURCES:
@@ -1688,6 +1775,7 @@ def _add_lab_observations(records: List[Dict[str, Any]], date: str, *, source: s
         json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"markers": {}})
     observations = data.setdefault("observations", {})
     added, conflicts = [], []
+    dirty = False
     first: dict[str, dict] = {}
     disputed = set()
     for record in records:
@@ -1707,18 +1795,26 @@ def _add_lab_observations(records: List[Dict[str, Any]], date: str, *, source: s
             point["source_record"] = {**record, "path": source, "source_sha256": source_digest,
                                       "draw_date": date}
         previous = next((pt for pt in series if pt["date"] == date), None)
+        if previous:
+            specimen = previous.get("specimen") if point.get("specimen") in (None, "", "unknown") else point.get("specimen")
+            if equivalent(previous, {**point, "specimen": specimen}):
+                if _prefer_original(previous, point, source, source_digest, _counts and _counts.files):
+                    point = previous
+                elif previous.get("source_row") == point.get("source_row"):
+                    _keep_verified_link(previous, point, source, source_digest)
         if previous and not equivalent(previous, point) and previous.get("source") != source:
             conflicts.append({"marker": key, "date": date, "kept": previous,
                               "other": point})
             continue
         if previous:
-            if equivalent(previous, point) and previous.get("source_row") == point.get("source_row"):
-                _keep_verified_link(previous, point, source, source_digest)
             series.remove(previous)
+        dirty |= previous != point
+        if _counts is not None:
+            _counts.record("observations", key, previous, point)
         series.append(point)
         series.sort(key=lambda pt: pt["date"])
         added.append(key)
-    if added and _data is None:
+    if dirty and _data is None:
         _write_json(path, data)
         core.reset_cache()
     return {"ok": True, "added": added, "conflicts": conflicts, "claimed": claimed}

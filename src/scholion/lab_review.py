@@ -11,9 +11,10 @@ from .i18n import t
 _RENAL = {"CKD-EPI cr": "creatinine", "CKD-EPI cys": "cystatin", "CKD-EPI cr-cys": "combined"}
 
 
-def token(key, unit, point):
+def token(key, unit, point, *, profile=None):
     """Tie an audit to this exact reading, including its link, sign and printed limits."""
-    profile = core.metrics_json().get("profile") or {}
+    if profile is None:
+        profile = core.metrics_json().get("profile") or {}
     fields = ["cells-v3", key, unit, profile.get("smoking") if key == "cea" else None,
                core.profile_sex_of(profile.get("sex")), profile.get("birth_year"),
               profile.get("birth_date"), core.age_from(profile, on=point.get("date") or ""),
@@ -61,13 +62,21 @@ def scale(key, unit):
     return alias.get("".join((unit or "").lower().split()), core.unit_identity(lab_cells.spelling(key, unit or "")))
 
 
-def _gate(key, marker, point, result=None):
+def _gate(key, marker, point, result=None, *, batch=None):
     record = point.get("source_record") or {}
     unit = marker.get("unit")
     result = {} if result is None else result
     if isinstance(record, dict) and record.get("source_sha256"):
-        path = core.profile_dir() / "labs_coverage.json"
-        result.update(core._read_json(path).get("comparison_checks", {}).get(token(key, unit, point), {}))
+        # A projection reads one snapshot. Keep the token specific to the
+        # individual draw, including age at collection and the printed limits.
+        if batch is None:
+            batch = {}
+        if "checks" not in batch:
+            path = core.profile_dir() / "labs_coverage.json"
+            batch["checks"] = core._read_json(path).get("comparison_checks", {})
+            batch["profile"] = core.metrics_json().get("profile") or {}
+        digest = token(key, unit, point, profile=batch["profile"])
+        result.update(batch["checks"].get(digest, {}))
     if isinstance(record, dict) and (record.get("ordered_results") or record.get("competing_reports")):
         return "conflict", None
     if key == "pdw" and unit and core.unit_identity(unit) != "fL":
@@ -112,13 +121,13 @@ def reason(key, marker, point):
     return _gate(key, marker, point)[0]
 
 
-def project(key, marker):
+def project(key, marker, *, batch=None):
     """Keep the saved values inspectable. Do not write annotations into cached profile data."""
     points, notes = [], []
     methods = set()
     for original in marker["series"]:
         result: dict = {}
-        issue, observed_method = _gate(key, marker, original, result)
+        issue, observed_method = _gate(key, marker, original, result, batch=batch)
         point = original
         if result:
             proof = dict(result["verification"])

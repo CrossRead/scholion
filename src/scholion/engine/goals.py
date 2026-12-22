@@ -250,6 +250,7 @@ def _phenotype_rows(targets: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return rows
 
 
+@core.in_reading
 def goal_dashboard() -> Dict[str, Any]:
     """Dashboard of the GOAL ("get the 2021–2022 shape back") on the project's SINGLE data model.
 

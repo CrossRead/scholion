@@ -69,6 +69,45 @@ def reading(point, unit):
             "unit": unit}
 
 
+class ImportCounts:
+    """Compare the first and last accepted state of each draw across all files."""
+
+    def __init__(self):
+        self.files: set[Path] = set()
+        self.rows: dict[tuple, tuple] = {}
+
+    def record(self, kind, key, previous, current):
+        identity = kind, key, current["date"]
+        if previous:
+            prior = kind, key, previous["date"]
+            if prior in self.rows:
+                previous = self.rows.pop(prior)[0]
+        self.rows[identity] = previous, current
+
+    def summary(self):
+        from .lab_observations import equivalent
+        counts = {f"{kind}_{action}": 0 for kind in ("points", "observations")
+                  for action in ("added", "updated", "unchanged")}
+        counts["metadata_updated"] = 0
+        for (kind, _, _), (old, new) in self.rows.items():
+            state = "added" if old is None else "unchanged" if old == new else "updated"
+            counts[f"{kind}_{state}"] += 1
+            if (state == "updated" and old["date"] == new["date"] and
+                    (reading(old, None) == reading(new, None) if kind == "points" else equivalent(old, new))):
+                counts["metadata_updated"] += 1
+        return counts
+
+
+def preview_counts(counts):
+    if not counts:
+        return {}
+    return {"import_counts": counts, "would_add": counts["points_added"],
+            "would_update": counts["points_updated"], "would_observe": counts["observations_added"],
+            "would_update_observations": counts["observations_updated"],
+            "points_unchanged": counts["points_unchanged"], "observations_unchanged": counts["observations_unchanged"],
+            "points_added": 0, "points_updated": 0, "observations_added": 0, "observations_updated": 0}
+
+
 class Projection(dict):
     """Only import calls explicitly supplied this object can change the preview."""
 

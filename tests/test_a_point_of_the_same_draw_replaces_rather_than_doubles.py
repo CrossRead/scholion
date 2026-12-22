@@ -120,7 +120,8 @@ class TestAMonthAndItsTimedDrawAreOnePoint(_Profile):
 
         r = self.ingest()
 
-        self.assertEqual(r["points_added"], 1, r)
+        self.assertEqual(r["points_added"], 0, r)
+        self.assertEqual(r["points_updated"], 1, r)
         self.assertEqual(self.dates(), ["2025-12-20T07:30"],
                          "the same draw stands in the series twice")
         self.assertEqual(self.series()[0]["value"], 31.0)
@@ -225,7 +226,8 @@ class TestADayAndItsStampAreOnePoint(_Profile):
 
         r = self.ingest()
 
-        self.assertEqual(r["points_added"], 1, r)
+        self.assertEqual(r["points_added"], 0, r)
+        self.assertEqual(r["points_updated"], 1, r)
         self.assertEqual(self.dates(), ["2018-05-22T08:22"],
                          "the same draw stands in the series twice")
         self.assertEqual(self.series()[0]["value"], 31.0)

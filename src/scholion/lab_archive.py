@@ -259,7 +259,7 @@ def preview(folder: str) -> Dict[str, Any]:
             refused.append({"file": path.name, "reason": "read_error", "detail": str(exc)})
     destination = store._path("labs.json").resolve()
     destination_hash = _digest(destination)
-    from .lab_changes import Projection
+    from .lab_changes import Projection, preview_counts
     projection = Projection()
     # Never present a hypothetical winner for a rejected archive. Its source
     # forms remain available to review, and no changes can be approved.
@@ -276,6 +276,7 @@ def preview(folder: str) -> Dict[str, Any]:
     return {"ok": True, "status": "refused" if refused else "preview", "preview": True,
             "completeness": inventory.finish(), **projection.report(), "forms": forms, "not_ingested": refused,
             **({"error": comparison["error"]} if comparison.get("error") else {}), "points_added": 0,
+            **preview_counts(comparison.get("import_counts")),
             "would_transcribe": comparison.get("source_rows_added", 0),
             "approval_token": None if refused or not (rows or observations or inventory.tables) else token,
             "message": t("archive.preview_note"), "folder": str(Path(folder).expanduser().resolve()), "_payload": payload}
@@ -300,7 +301,7 @@ def run(folder: str, approval: str = "") -> Dict[str, Any]:
                                      expected_profile_hash=payload["destination_sha256"], observations=payload["observations"],
                                      source_tables=payload["source_tables"])
         return {**plan, **result, "preview": False, "status": "applied" if result["ok"] else "refused",
-                "points_added": result.get("written", 0), "approval_token": None,
+                "points_added": result.get("points_added", 0), "approval_token": None,
                 "files_processed": len(payload["sources"]) if result["ok"] else 0,
                 "per_file": [{"file": form["file"], "date": form["date"],
                               "pages": form["pages"], "markers": form["markers"]}

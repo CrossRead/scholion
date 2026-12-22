@@ -454,6 +454,7 @@ def _add_records_commands(sub, common) -> None:
     # their unit. An unrecognised unit is refused with the list of accepted ones.
     al.add_argument("--unit", help="the unit of the value — required for a new marker; "
                                    "a non-canonical unit is converted (e.g. mg/dL → mmol/L)")
+    al.add_argument("--confirm-exact", action="store_true", help="replace a limit at this value with an exact result")
     al.add_argument("--ref-low", type=float); al.add_argument("--ref-high", type=float)
     al.add_argument("--direction", help="higher_worse | lower_worse (if it is known)")
     al.add_argument("--new", action="store_true",
@@ -1194,7 +1195,7 @@ def _cmd_add_lab(args) -> Any:
     from . import store as _st
     res = _st.add_lab_point(args.marker, args.date, args.value, name=args.name, new=args.new,
                             unit=args.unit, ref_low=args.ref_low, ref_high=args.ref_high,
-                            direction=args.direction, date_source="manual",
+                            direction=args.direction, date_source="manual", confirm_exact=getattr(args, "confirm_exact", False),
                             subject="owner")
     render = fmt.write_result
     return res, render

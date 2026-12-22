@@ -40,6 +40,31 @@ lab values, no dates of anyone's tests. This journal records what changed in the
 
 <!-- NEW ENTRIES GO HERE -->
 
+## v0.7.19 — 21.12.2026
+
+### Repeated lab entries and saved goals
+
+Entering the same result again could remove the original report, reference
+interval and a less-than or greater-than sign. Repeats now preserve the
+record. Replacing a limit with the exact number requires confirmation.
+A corrected result retains its predecessor in the local correction history.
+The treatment timeline also shows limits recorded with earlier results.
+
+Use `scholion ingest-labs FOLDER --dry-run` to review changes before saving.
+The preview and final report distinguish new results, updates and
+unchanged readings for both numbers and observations. Rechecking the same
+source preserves verified links and specimen details. Goals with translated
+titles can be saved again. Changing language does not duplicate accepted goals.
+
+The radar and lab history open faster on large profiles. Each analysis
+reads the comparison index once and checks each result at its collection date.
+
+### What needs recomputing
+
+Nothing needs recomputing. The update cannot restore information already
+lost during an earlier manual edit. Check those entries against the original
+reports before correcting them.
+
 ## v0.7.18 — 20.12.2026
 
 ### Faster loading of the Today screen

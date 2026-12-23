@@ -187,6 +187,37 @@ class VersionedTransport(unittest.TestCase):
 
 
 class ReferenceHTTPControls(RefreshReferenceKnowledge):
+    def test_completed_worker_cannot_make_a_running_snapshot_look_interrupted(self):
+        import threading
+        claimed = updates._claim()
+        reading, finished = threading.Event(), threading.Event()
+        read = updates._read
+
+        def finish():
+            if reading.wait(5):
+                with updates._ACTIVE_LOCK:
+                    updates._write('job.json', {**claimed, 'status': 'review_ready'})
+                    updates._ACTIVE.pop(str(updates._root()), None)
+            finished.set()
+
+        def pause_after_snapshot(name):
+            value = read(name)
+            if name == 'job.json' and value.get('status') == 'running':
+                reading.set()
+                finished.wait(0.1)
+            return value
+
+        worker = threading.Thread(target=finish)
+        worker.start()
+        try:
+            with patch.object(updates, '_read', side_effect=pause_after_snapshot):
+                self.assertEqual(updates._job()['status'], 'running')
+        finally:
+            reading.set()
+            worker.join(5)
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(updates._job()['status'], 'review_ready')
+
     def test_real_http_controls_stage_accept_schedule_and_cancel(self):
         import time
         import threading
@@ -205,7 +236,19 @@ class ReferenceHTTPControls(RefreshReferenceKnowledge):
             code, status = interfaces.request(base, '/api/reference-updates', {'action': 'schedule', 'enabled': True, 'interval_months': 3})
             self.assertEqual(code, 200)
             self.assertTrue(status['schedule']['enabled'])
-            with patch.object(net, 'get_json_response', side_effect=lambda url: self.response('Changed synthetic source.')):
+            replace = os.replace
+            shared = threading.Event()
+            def replace_while_polling(source, destination):
+                # The worker may encounter a Windows reader holding the old
+                # job file open. The next atomic replacement must recover.
+                if str(destination).endswith('job.json') and os.path.exists(destination) and not shared.is_set():
+                    shared.set()
+                    error = PermissionError('synthetic Windows sharing conflict')
+                    error.winerror = 32
+                    raise error
+                replace(source, destination)
+            with patch.object(net, 'get_json_response', side_effect=lambda url: self.response('Changed synthetic source.')), \
+                 patch.object(os, 'replace', side_effect=replace_while_polling):
                 code, started = interfaces.request(base, '/api/reference-updates', {'action': 'check'})
                 self.assertEqual(code, 200)
                 self.assertEqual(started['status'], 'running')
@@ -214,7 +257,8 @@ class ReferenceHTTPControls(RefreshReferenceKnowledge):
                     if status['job']['status'] != 'running':
                         break
                     time.sleep(0.01)
-            self.assertEqual(status['job']['status'], 'review_ready')
+            self.assertEqual(status['job']['status'], 'review_ready', status['job'].get('error'))
+            self.assertTrue(shared.is_set())
             token = started['token']
             code, diff = interfaces.request(base, '/api/reference-updates?token=' + token + '&limit=1')
             self.assertEqual(code, 200)

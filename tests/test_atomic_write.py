@@ -13,12 +13,56 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import support
 from scholion import core
 
 
 class TestAtomicWrite(unittest.TestCase):
+
+    def test_windows_sharing_conflict_retries_complete_atomic_replacement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "state.json"
+            core.write_json(target, {"version": 1})
+            busy = PermissionError("synthetic Windows sharing conflict")
+            busy.winerror = 32
+            replace = os.replace
+            with patch.object(core.os, "replace") as mocked:
+                def complete_on_third(source, destination):
+                    self.assertEqual(json.loads(target.read_text(encoding="utf-8")), {"version": 1})
+                    self.assertEqual(json.loads(Path(source).read_text(encoding="utf-8")), {"version": 2})
+                    if mocked.call_count < 3:
+                        raise busy
+                    replace(source, destination)
+                mocked.side_effect = complete_on_third
+                core.write_json(target, {"version": 2})
+                self.assertEqual(mocked.call_count, 3)
+            self.assertEqual(json.loads(target.read_text(encoding="utf-8")), {"version": 2})
+            self.assertEqual(list(Path(tmp).iterdir()), [target])
+
+    def test_persistent_windows_sharing_conflict_does_not_remove_existing_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "state.json"
+            core.write_json(target, {"version": 1})
+            busy = PermissionError("synthetic Windows sharing conflict")
+            busy.winerror = 32
+            with patch.object(core.os, "replace", side_effect=busy) as mocked, patch("time.sleep"):
+                with self.assertRaises(PermissionError):
+                    core.write_json(target, {"version": 2})
+                self.assertEqual(mocked.call_count, 6)
+            self.assertEqual(json.loads(target.read_text(encoding="utf-8")), {"version": 1})
+            self.assertEqual(list(Path(tmp).iterdir()), [target])
+
+    def test_other_permission_failure_is_not_retried(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "state.json"
+            core.write_json(target, {"version": 1})
+            with patch.object(core.os, "replace", side_effect=PermissionError("denied")) as mocked:
+                with self.assertRaises(PermissionError):
+                    core.write_json(target, {"version": 2})
+                self.assertEqual(mocked.call_count, 1)
+            self.assertEqual(json.loads(target.read_text(encoding="utf-8")), {"version": 1})
 
     def test_interruption_during_write_does_not_damage_the_previous_file(self):
         with tempfile.TemporaryDirectory() as tmp:

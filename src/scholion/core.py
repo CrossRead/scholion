@@ -674,8 +674,19 @@ def write_json(path: Path, data: Any, *, indent: int = 2) -> None:
             os.fsync(f.fileno())
         if keep is not None:
             os.chmod(tmp, keep)
-        _container.gate()
-        os.replace(tmp, path)
+        # Windows can refuse an atomic replacement while another process has
+        # the previous file open for reading. Keep the complete temporary file
+        # and retry short sharing conflicts; a lasting refusal still fails.
+        import time
+        for attempt in range(6):
+            _container.gate()
+            try:
+                os.replace(tmp, path)
+                break
+            except PermissionError as exc:
+                if getattr(exc, "winerror", None) not in (5, 32, 33) or attempt == 5:
+                    raise
+                time.sleep(0.02 * 2 ** attempt)
     except BaseException:
         try:
             os.unlink(tmp)

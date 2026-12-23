@@ -39,19 +39,23 @@ def _root() -> Path:
 
 def _read(name: str) -> dict:
     path = _root() / name
-    if not path.exists():
-        return {}
-    try:
-        result = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
-        raise RuntimeError("Reference update state is unreadable; existing data was preserved") from exc
+    # A status poll must release its Windows file handle before the worker
+    # replaces the same state file. Use the existing process-wide job lock.
+    with _ACTIVE_LOCK:
+        if not path.exists():
+            return {}
+        try:
+            result = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise RuntimeError("Reference update state is unreadable; existing data was preserved") from exc
     if not isinstance(result, dict):
         raise RuntimeError("Invalid reference update state; existing data was preserved")
     return result
 
 
 def _write(name: str, value: dict) -> None:
-    core.write_json(_root() / name, value, indent=0)
+    with _ACTIVE_LOCK:
+        core.write_json(_root() / name, value, indent=0)
 
 
 def _file_digest(path: Path) -> str:
@@ -64,17 +68,20 @@ def _file_digest(path: Path) -> str:
 
 
 def _job() -> dict:
-    job = _read("job.json")
-    if job.get("status") == "review_ready":
-        metadata = variant_data.catalogue_metadata()
-        if metadata.get("accepted_preview") == job.get("token"):
-            job = {**job, "status": "accepted", "accepted_on": metadata.get("accepted_on")}
-    if job.get("status") == "running":
-        from .recompute import _alive
-        with _ACTIVE_LOCK:
+    # Read the persisted status and the local worker membership together. A
+    # worker may finish and leave _ACTIVE between two independent reads.
+    with _ACTIVE_LOCK:
+        job = _read("job.json")
+        if job.get("status") == "review_ready":
+            metadata = variant_data.catalogue_metadata()
+            if metadata.get("accepted_preview") == job.get("token"):
+                job = {**job, "status": "accepted", "accepted_on": metadata.get("accepted_on")}
+        if job.get("status") == "running":
+            from .recompute import _alive
             current = str(_root()) in _ACTIVE
-        if (job.get("pid") == os.getpid() and not current) or not _alive(job.get("pid")):
-            job = {**job, "status": "interrupted"}
+            pid = job.get("pid")
+            if (pid == os.getpid() and not current) or (pid != os.getpid() and not _alive(pid)):
+                job = {**job, "status": "interrupted"}
     return job
 
 

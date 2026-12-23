@@ -59,6 +59,11 @@ titles can be saved again. Changing language does not duplicate accepted goals.
 The radar and lab history open faster on large profiles. Each analysis
 reads the comparison index once and checks each result at its collection date.
 
+On Windows, polling a reference refresh could interrupt the background job
+when its status file was briefly open. The refresh now coordinates status reads
+and retries a temporary file-sharing conflict without replacing saved data
+with an incomplete result.
+
 ### Corrected polygenic reference scales
 
 The reference provider corrected a scoring error involving split multiallelic

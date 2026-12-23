@@ -25,8 +25,10 @@ from .i18n import plural as _plural, t as _t
 from .pgs_validation import model_matches_outcome, number, orientation_unresolved, reference_snapshot, validate
 from .pgs_scoring import ScoringVCF
 from .pgs_reference import calibration_for
+from .pgs_reference_revision import calibration as corrected_calibration, reuse_complete_score
 
-_DEFAULT_PKG = "just-prs-mcp@0.1.3"
+_DEFAULT_PKG = "just-prs-mcp@0.5.0"
+PRS_LIBRARY_PIN = "just-prs==0.12.1"
 
 
 def _prs_pkg() -> str:
@@ -59,7 +61,7 @@ _TRAITS = Path(__file__).resolve().parent / "knowledge" / "prs_traits.json"
 #: and the control trait reproduces the August number exactly (task 129).
 #: `src/ingest/prs_constraints.txt` carries the same lines with the full account,
 #: for the shell path; a test holds the two copies together.
-PRS_CONSTRAINTS = ("fastmcp<4", "just-prs==0.4.12")
+PRS_CONSTRAINTS = ("fastmcp<4", PRS_LIBRARY_PIN)
 
 
 def _constraint_file() -> Path:
@@ -121,7 +123,7 @@ class _MCP:
                     if line.strip() and not line.lstrip().startswith("#")}
         except (OSError, UnicodeError):
             pins = set()
-        self.reference_contract_verified = PKG == _DEFAULT_PKG and "just-prs==0.4.12" in pins
+        self.reference_contract_verified = PKG == _DEFAULT_PKG and PRS_LIBRARY_PIN in pins
         try:
             # stderr is inherited → the server's logs/progress are visible live (it does not «hang silently»)
             self.p = subprocess.Popen(
@@ -205,6 +207,41 @@ class _MCP:
         self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
 
     def call(self, name, args):
+        """Use the pinned sidecar's job protocol and explicit called-site policy."""
+        if PKG != _DEFAULT_PKG:
+            return self._call(name, args)
+        import time
+        args = dict(args)
+        if name in ("compute_prs", "compute_prs_by_trait"):
+            args.update(reference_restoration="off", genotype_input_mode="all_sites")
+        if name == "compute_prs" and args.get("genome_build") in ("GRCh37", "GRCh38"):
+            from .prs_recompute import _model_file
+            _model_file(args["pgs_id"], args["genome_build"], self.cancelled)
+        if name == "compute_prs_by_trait":
+            path = args.pop("vcf_path")
+            args.pop("genotypes_path", None)
+            args["samples"] = ["sample=" + path]
+            args.setdefault("profile", "curated")
+        result = self._call(name, args)
+        if name not in ("normalize_vcf", "compute_prs_by_trait"):
+            return result
+        deadline = time.monotonic() + self.timeout
+        while isinstance(result, dict) and result.get("status") in ("queued", "running"):
+            if time.monotonic() >= deadline:
+                raise PrsUnavailable(_t("prs.server_timeout"))
+            result = self._call("prs_job_status", {"job_id": result["job_id"], "wait_seconds": 10})
+        if isinstance(result, dict) and result.get("status") == "failed":
+            raise PrsToolError(str(result.get("error") or result.get("message")))
+        if isinstance(result, dict) and result.get("status") == "done" and "job_id" in result:
+            result = result.get("result")
+        if name == "compute_prs_by_trait" and isinstance(result, dict) and "reports" in result:
+            reports = result["reports"]
+            if len(reports) != 1:
+                raise PrsToolError("Expected one sample in the trait report")
+            result = reports[0]
+        return result
+
+    def _call(self, name, args):
         self._id += 1
         self._send({"jsonrpc": "2.0", "id": self._id, "method": "tools/call",
                     "params": {"name": name, "arguments": args}})
@@ -220,6 +257,8 @@ class _MCP:
         # either a structured result or textual JSON in content[]
         if isinstance(res, dict) and res.get("structuredContent") is not None:
             sc = res["structuredContent"]
+            if isinstance(sc, dict) and "job_id" in sc and "status" in sc:
+                return sc
             return sc.get("result", sc) if isinstance(sc, dict) else sc
         for item in (res.get("content") or []):
             if item.get("type") == "text":
@@ -310,12 +349,20 @@ def _cache_root() -> Path:
     return Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "just-prs"
 
 
+def _model_path(pgs_id: str, build: str) -> Path:
+    """The exact source gzip survives the sidecar's parquet-only cache policy."""
+    name = f"{pgs_id}_hmPOS_{build}.txt.gz"
+    path = _cache_root() / "scholion-models" / name
+    legacy = _cache_root() / "scores" / name
+    return legacy if not path.is_file() and legacy.is_file() else path
+
+
 def _model_build(pgs_id: str, build: str, *, require_identity: bool = False) -> dict:
     """Read public header metadata only; model weights never enter the profile."""
     import gzip
     if not re.fullmatch(r"PGS\d+", str(pgs_id)) or build not in ("GRCh37", "GRCh38"):
         return {}
-    path = _cache_root() / "scores" / f"{pgs_id}_hmPOS_{build}.txt.gz"
+    path = _model_path(pgs_id, build)
     header = {}
     try:
         with gzip.open(path, "rt", encoding="utf-8") as handle:
@@ -342,7 +389,8 @@ def _score_row(m, row: dict, source: ScoringVCF, build: str, population: str) ->
     pid = str(got.get("pgs_id") or "")
     if not re.fullmatch(r"PGS\d+", pid):
         raise ValueError("Invalid PGS identifier")
-    model = _cache_root() / "scores" / f"{pid}_hmPOS_{build}.txt.gz"
+    from .prs_recompute import _model_file
+    model = _model_file(pid, build, None)
     got["sidecar_diagnostic_score"] = got.get("score")
     got.update(source.score(model, build, expected_id=pid))
     for key in ("percentile", "diagnostic_percentile", "reliable", "calibration_error",
@@ -357,7 +405,7 @@ def _score_row(m, row: dict, source: ScoringVCF, build: str, population: str) ->
         receipt = compute(got, population, model, _cache_root())
         if receipt:
             got["matched_research"] = receipt
-    calibration = calibration_for(got, population)
+    calibration = calibration_for(got, population) or corrected_calibration(got, population)
     if calibration is None:
         try:
             calibration = m.call("percentile", {"pgs_id": pid, "prs_score": got["score"],
@@ -383,7 +431,7 @@ def alternative_models(pin: dict, population: str, *, replacements_only: bool = 
             if population in entry["populations"] and not (replacements_only and entry.get("comparison_only"))}
 
 
-def _score_alternatives(m, row, source, build, population, pin, available, previous):
+def _score_alternatives(m, row, source, build, population, pin, available, previous, saved_scores=None):
     """Retain the pin when its percentile is usable, otherwise try reviewed models."""
     primary = row["chosen"]
     results = [primary]
@@ -396,7 +444,12 @@ def _score_alternatives(m, row, source, build, population, pin, available, previ
             attempted[pid] = ["trait_mismatch"]
             continue
         try:
-            result = _score_row(m, {"pgs_id": pid}, source, build, population)
+            from .prs_recompute import _model_file
+            model = _model_file(pid, build, None)
+            saved = (saved_scores or {}).get(pid)
+            result = reuse_complete_score(saved, source, model, build, population) if saved else None
+            if result is None:
+                result = _score_row(m, {"pgs_id": pid}, source, build, population)
         except PrsCancelled:
             raise
         except (RuntimeError, OSError, ValueError, EOFError):
@@ -428,7 +481,7 @@ def _verify_row(m, row: dict, context: dict, build: str, population: str, *, cal
     got["build_mismatch"] = bool(context.get("build_mismatch") or row.get("build_mismatch"))
     if number(got.get("score")) is not None and got.get("pgs_id"):
         try:
-            independent = calibration_for(got, population)
+            independent = calibration_for(got, population) or corrected_calibration(got, population)
             if independent is not None:
                 calibration = independent
                 # This is an explicit replacement calibration, not a repair of
@@ -452,7 +505,7 @@ def _verify_row(m, row: dict, context: dict, build: str, population: str, *, cal
                 and calibration.get("method") == "reference_panel",
                 "quality": "passed" if calibration.get("method") == "reference_panel" else "unavailable",
                 "source": "just-prs.percentile (quality-filtered reference)",
-                "sidecar": PKG, "library": "just-prs==0.4.12",
+                "sidecar": PKG, "library": PRS_LIBRARY_PIN,
                 "snapshot_sha256": reference_snapshot(got)}
             got["reference_validation"]["scale_accepted"] = calibration.get("reliable") is True
             if independent is not None:
@@ -661,7 +714,7 @@ def report(vcf_path: str, traits=None, superpopulation=None,
            only=None, normalize: bool = True, models_per_trait: int = 3,
            profile: str = "curated", include_children: bool = False,
            pick: str = "server", min_match_rate=None, fallback: bool = False,
-           progress=None, stop=None, available_alternatives=None, previous_models=None) -> dict:
+           progress=None, stop=None, available_alternatives=None, previous_models=None, saved_scores=None) -> dict:
     """Normalise the VCF once → compute_prs_by_trait(interpret) for each trait.
 
     only — a list of substrings to filter traits (a quick test on a single one).
@@ -749,10 +802,16 @@ def report(vcf_path: str, traits=None, superpopulation=None,
                             "genome_build": build, "attach_performance": True}
                     if geno:
                         args["genotypes_path"] = geno
-                    raw = m.call("compute_prs", args)
                     if source is None:
                         source = ScoringVCF(vcf_path)
-                    pinned_chosen = _score_row(m, raw, source, build, superpopulation)
+                    pid = pin["pgs_id"]
+                    from .prs_recompute import _model_file
+                    model = _model_file(pid, build, stop)
+                    saved = (saved_scores or {}).get(pid)
+                    pinned_chosen = reuse_complete_score(saved, source, model, build, superpopulation) if saved else None
+                    if pinned_chosen is None:
+                        raw = m.call("compute_prs", args)
+                        pinned_chosen = _score_row(m, raw, source, build, superpopulation)
                     if pin.get("trait_id") and not model_matches_outcome(pinned_chosen, pin["trait_id"]):
                         raise ValueError(_t("prs.validation.model_outcome_mismatch", model=pin["pgs_id"]))
                     row.update(status="ok", chosen=pinned_chosen, selection="pinned",
@@ -763,7 +822,7 @@ def report(vcf_path: str, traits=None, superpopulation=None,
                         if alternatives:
                             _score_alternatives(m, row, source, build, superpopulation,
                                                 pin, available_alternatives,
-                                                (previous_models or {}).get(t["term"]))
+                                                (previous_models or {}).get(t["term"]), saved_scores)
                     out.append(row)
                     continue
                 efo = t.get("efo_id")

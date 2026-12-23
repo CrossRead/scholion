@@ -59,9 +59,28 @@ titles can be saved again. Changing language does not duplicate accepted goals.
 The radar and lab history open faster on large profiles. Each analysis
 reads the comparison index once and checks each result at its collection date.
 
+### Corrected polygenic reference scales
+
+The reference provider corrected a scoring error involving split multiallelic
+and indel records and subsequently updated pseudoautosomal-region coverage.
+Some previously reported percentiles used shifted population distributions.
+The checked current reference moments and row coverage are recorded against
+the upstream revision. An affected saved percentile remains visible as history
+until the score can be compared on the corrected scale. Models with unresolved
+allele orientation or reference-set identity remain withheld.
+Published reference quality exclusions are carried with the corrected scales.
+The updated scorer keeps its derived files in a separate cache from the
+original scoring files needed for reproducible local checks. Sex-specific
+reference curves affected by the pseudoautosomal correction await a matching
+source update.
+
 ### What needs recomputing
 
-Nothing needs recomputing. The update cannot restore information already
+**Run `scholion prs --recalculate` — when Genome identifies affected polygenic models for recalculation.**
+Complete, verified sums with identical model and genotype inputs can be
+reused. The previous percentile remains available in the result history.
+Unchanged checked scales remain usable. Other data do not need recomputing.
+The update cannot restore information already
 lost during an earlier manual edit. Check those entries against the original
 reports before correcting them.
 

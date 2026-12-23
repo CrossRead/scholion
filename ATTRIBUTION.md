@@ -93,6 +93,19 @@ Two rules govern the whole repository:
   this repository. Weights are downloaded by the user from
   https://www.pgscatalog.org/ under the terms of each individual score.
 
+### Corrected just-prs reference aggregates
+
+* Files: `src/scholion/knowledge/prs_reference_release.json` and
+  `src/scholion/knowledge/prs_reference_sex.json`.
+* Public aggregate means, standard deviations, sample counts, scoring-row
+  coverage and reference audit exclusions from the [just-dna-seq/prs-percentiles dataset](https://huggingface.co/datasets/just-dna-seq/prs-percentiles), revision
+  `4fa0b067ebd19aac815042570067ba14df521401`. The dataset declares the MIT
+  license. No scoring weights or individual genotypes are distributed.
+* The reference revision fixes duplicate scoring matches and updates PAR
+  coverage. Distribution and quality file hashes are recorded in the aggregate
+  registry. The by-sex file is unchanged by the second PAR correction, so the
+  affected sex-specific curves are held for source review.
+
 ### Independently checked PGS reference aggregates
 
 * File: `src/scholion/knowledge/prs_references.json`.

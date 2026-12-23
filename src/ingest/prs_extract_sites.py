@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 """Extract scoring positions from the just-prs cache → BED for re-genotyping.
 
-Reads ~/Library/Caches/just-prs/scores/*_hmPOS_GRCh38.txt.gz (PGS Catalog harmonised
+Reads retained PGS Catalog scoring files (PGS Catalog harmonised
 to GRCh38), collects the union of positions (hm_chr/hm_pos), excludes genome-wide
 models (>MAX_VARIANTS), writes a BED (chr notation). stdlib only.
 
     python3 prs_extract_sites.py [out.bed]
     MAX_VARIANTS=50000 python3 prs_extract_sites.py out.bed
 """
-import glob, gzip, os, sys
-from _pgs_build import requested_build, model_header, bed_metadata
+import gzip, os, sys
+from _pgs_build import requested_build, model_header, bed_metadata, scoring_files
 
-CACHE = os.path.expanduser(os.environ.get("SCHOLION_PRS_CACHE", "~/Library/Caches/just-prs/scores"))
 OUT = sys.argv[1] if len(sys.argv) > 1 else "scoring_sites.bed"
 MAX_VARIANTS = int(os.environ.get("MAX_VARIANTS", "50000"))
 
@@ -39,7 +38,7 @@ def _cols(header):
 
 def main():
     build = requested_build()
-    files = sorted(glob.glob(os.path.join(CACHE, f"*_hmPOS_{build}.txt.gz")))
+    files = scoring_files(f"*_hmPOS_{build}.txt.gz")
     models = []
     positions = set()
     skipped = []

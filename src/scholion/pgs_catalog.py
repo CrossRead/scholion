@@ -122,6 +122,34 @@ def record(pid):
             ref.get("pgs_id") == pid and ref.get("catalogue_source_sha256") == row["source_hash"]
             and not ref.get("review_required")
             for ref in core._read_knowledge("prs_references.json").get("references", ()))
+    from .pgs_reference_revision import model as reference_model, release as reference_release
+    current_reference = reference_release()
+    reviewed = reference_model(pid)
+    if reviewed:
+        status, matched, total = reviewed.get("quality", (None, None, None))
+        populations = sorted(reviewed.get("ordinary", {}))
+        ready = bool(status == "ok" and total and matched is not None
+                     and .9 <= matched / total <= 1 and populations and not reviewed.get("audit_error_codes"))
+        if row["reference"] != "project_reviewed_exact_files":
+            row["reference"] = "cached_distribution_needs_provenance" if ready else "cached_quarantine"
+        row["reference_review"] = {
+            "revision": current_reference["_meta"]["reference_revision"],
+            "matched": matched, "total": total, "ordinary_available": ready,
+            "populations": populations if ready else [],
+            "sex_reference_review_required": bool(reviewed.get("sex_reference_review_required")),
+            "sex_specific": bool(reviewed.get("sex_specific")),
+            "audit_error_codes": reviewed.get("audit_error_codes", []),
+            "artifacts": current_reference["artifacts"],
+        }
+        key = ("prs.catalog.reference_excluded" if reviewed.get("audit_error_codes") else
+               "prs.catalog.reference_current" if ready else "prs.catalog.reference_hold")
+        row["reference_note"] = t(key,
+                                  matched=matched if matched is not None else "—", total=total or "—")
+        if reviewed.get("sex_reference_review_required"):
+            row["reference_note"] += " " + t("prs.catalog.sex_reference_review")
+    elif row["reference"] != "project_reviewed_exact_files":
+        row["reference"] = "cached_quarantine"
+        row["reference_note"] = t("prs.catalog.reference_absent")
     row.update(pgs_id=pid, source="https://www.pgscatalog.org/score/" + pid + "/")
     return row
 
@@ -161,7 +189,10 @@ def search(query, offset=0):
                              "label": t("prs.audit." + historical[pid])}
         item["readiness"] = t("prs.catalog.select" if item["supported"] else "prs.catalog.unsupported")
         items.append(item)
-    return response("results", items=items, total=len(ids), offset=offset, snapshot=index()["_meta"])
+    from .pgs_reference_revision import release as reference_release
+    snapshot_info = dict(index()["_meta"])
+    snapshot_info["reference_revision"] = reference_release().get("_meta", {}).get("reference_revision")
+    return response("results", items=items, total=len(ids), offset=offset, snapshot=snapshot_info)
 
 
 def changes():

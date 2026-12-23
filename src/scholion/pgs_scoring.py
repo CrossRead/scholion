@@ -62,6 +62,34 @@ def _forward_model_verified(model_hash: str, build: str) -> bool:
     return ModelOrientation(model_hash, build).whole
 
 
+def _split_reference_dosage(effect, other, records):
+    """Combine disjoint ALT records at one exact REF anchor once.
+
+    A split multiallelic site can have two ALT heterozygotes and therefore
+    no REF copies. Treating the two calls independently would say one REF copy.
+    Conflicting, overlapping or incomplete calls cannot establish that dosage.
+    """
+    if len(records) < 2 or any(ref.upper() != effect for ref, _, _ in records):
+        return None
+    alternates = set()
+    alt_copies = 0
+    for _, alts, indices in records:
+        alleles = [alt.upper() for alt in alts]
+        if (not alleles or len(set(alleles)) != len(alleles)
+                or any(not a or not set(a) <= _BASES for a in alleles)
+                or set(alleles) & alternates or effect in alleles
+                or len(indices) != 2 or any(type(i) is not int or i < 0 or i > len(alleles) for i in indices)):
+            return None, "conflicting_calls"
+        alternates.update(alleles)
+        alt_copies += sum(i != 0 for i in indices)
+    if other and other not in alternates:
+        return None, "allele_not_observed"
+    if alt_copies > 2:
+        return None, "conflicting_calls"
+    copies = 2 - alt_copies
+    return copies, "carried" if copies else "zero"
+
+
 def dosage(effect: str, other: str, records, *, allow_flip=True):
     """Resolve diploid dosage once per model row; never guess an unknown strand.
 
@@ -74,6 +102,9 @@ def dosage(effect: str, other: str, records, *, allow_flip=True):
     other = (other or "").upper()
     if not effect or not set(effect) <= _BASES:
         return None, "unsupported_allele"
+    split = _split_reference_dosage(effect, other, records or [])
+    if split is not None:
+        return split
     complex_pair = bool(other) and (len(effect) > 1 or len(other) > 1)
     candidates = []
     for ref, alts, indices in records or []:

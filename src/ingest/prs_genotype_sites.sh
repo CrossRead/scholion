@@ -27,7 +27,10 @@ bcftools index -t "$OUT"
 # position — the weight is counted twice and coverage comes out >1. The choice of row
 # is allele-dependent, driven by the cached models (SNP models — the SNP row, indels —
 # the indel row).
-CACHE_DIR="${SCHOLION_PRS_CACHE:-$HOME/Library/Caches/just-prs/scores}"
+CACHE_DIR="${SCHOLION_PRS_CACHE:-$HOME/Library/Caches/just-prs/scholion-models}"
+if [ -z "${SCHOLION_PRS_CACHE:-}" ] && ! ls "$CACHE_DIR"/*.txt.gz >/dev/null 2>&1; then
+  CACHE_DIR="$HOME/Library/Caches/just-prs/scores"
+fi
 if [ -d "$CACHE_DIR" ] && ls "$CACHE_DIR"/*.txt.gz >/dev/null 2>&1; then
   TMPFIX="${OUT%.vcf.gz}.fixing.vcf"
   python3 "$(cd "$(dirname "$0")" && pwd)/prs_verify.py" --emit-fixed "$TMPFIX" --vcf "$OUT"

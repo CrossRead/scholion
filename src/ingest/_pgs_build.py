@@ -14,6 +14,15 @@ LENGTHS = {
 }
 
 
+def scoring_files(pattern):
+    """Use the retained exact model files, with fallback to the old cache."""
+    override = os.environ.get("SCHOLION_PRS_CACHE")
+    root = Path.home() / "Library" / "Caches" / "just-prs"
+    paths = [Path(override).expanduser()] if override else [root / "scores", root / "scholion-models"]
+    files = {path.name: path for directory in paths for path in directory.glob(pattern)}
+    return [files[name] for name in sorted(files)]
+
+
 def requested_build():
     build = os.environ.get("PGS_GENOME_BUILD")
     if build not in ("GRCh37", "GRCh38"):

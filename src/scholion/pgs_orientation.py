@@ -8,7 +8,8 @@ import json
 
 from . import core
 
-ALGORITHM = "scholion-called-alleles-v3"
+ALGORITHM = "scholion-called-alleles-v4"
+LEGACY = "scholion-called-alleles-v3"
 PREVIOUS = "scholion-called-alleles-v2"
 
 

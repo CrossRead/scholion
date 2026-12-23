@@ -80,11 +80,23 @@ def _traits(only=None):
     return traits
 
 
+def _update_selection(only):
+    """For a reference correction, keep already-checked unrelated traits intact."""
+    if only is not None:
+        return only
+    stored = core.prs_results()
+    if stored.get("traits"):
+        status = recalculation_status(stored)
+        if status.get("reason") == "reference_revision_changed" and status.get("affected_terms"):
+            return status["affected_terms"]
+    return None
+
+
 def preflight(only=None, *, cached=False):
     """Cheap readiness, not a full score or an implicit population assignment."""
     path = _input()
     panel = prs.resolve_superpopulation()
-    traits = _traits(only)
+    traits = _traits(_update_selection(only))
     pins = prs._pinned_models()
     selected = [t for t in traits if (pins.get(t.get("term")) or {}).get("pgs_id")]
     result = {"status": "ready", "reason": None, "vcf": str(path) if path else None,
@@ -168,9 +180,10 @@ def recalculation_status(data):
         alternate_used = row.get("model_selection") == "reviewed_alternative"
         changed_model = used != primary and (
             not alternate_used or used not in alternatives or
-            not _checked_alternative(row, row.get("primary_model"), pins[term], panel["value"]))
+            not _checked_alternative(row, row.get("primary_model"), pins[term], panel["value"],
+                                     allow_reference_refresh=True))
         if build in ("GRCh37", "GRCh38") and not changed_model:
-            model = prs._cache_root() / "scores" / f"{row['pgs_id']}_hmPOS_{build}.txt.gz"
+            model = prs._model_path(row["pgs_id"], build)
             changed_model = _model_file_changed(model, witness)
         path = witness.get("input_vcf")
         changed_input = path and witness.get("input_stat") and Path(path).is_file() and _stamp(Path(path)) != witness["input_stat"]
@@ -262,26 +275,33 @@ def _model_rows(path, build):
 
 
 def _model_file(pid, build, stop):
-    if not re.fullmatch(r"PGS\d+", pid):
+    if not re.fullmatch(r"PGS\d+", pid) or build not in ("GRCh37", "GRCh38"):
         raise ValueError("Invalid score ID")
-    path = prs._cache_root() / "scores" / f"{pid}_hmPOS_{build}.txt.gz"
+    path = prs._cache_root() / "scholion-models" / f"{pid}_hmPOS_{build}.txt.gz"
     if path.is_file():
         return path
-    if os.environ.get("SCHOLION_OFFLINE") == "1":
-        raise ValueError(_t("prs.recompute.model_missing", id=pid))
+    legacy = prs._model_path(pid, build)
     path.parent.mkdir(parents=True, exist_ok=True)
     url = (f"https://ftp.ebi.ac.uk/pub/databases/spot/pgs/scores/{pid}/ScoringFiles/"
            f"Harmonized/{pid}_hmPOS_{build}.txt.gz")
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as output:
         temp = Path(output.name)
         try:
-            with urllib.request.urlopen(url, timeout=30) as response:
-                while True:
-                    _check(stop)
-                    chunk = response.read(1024 * 1024)
-                    if not chunk:
-                        break
-                    output.write(chunk)
+            # Older releases kept the exact file in the sidecar cache. Copy it
+            # before the upgraded sidecar replaces its gzip with a parquet.
+            if legacy.is_file():
+                with legacy.open("rb") as response:
+                    shutil.copyfileobj(response, output)
+            elif os.environ.get("SCHOLION_OFFLINE") == "1":
+                raise ValueError(_t("prs.recompute.model_missing", id=pid))
+            else:
+                with urllib.request.urlopen(url, timeout=30) as response:
+                    while True:
+                        _check(stop)
+                        chunk = response.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        output.write(chunk)
             output.close()
             if next(iter(_model_rows(temp, build)), None) is None:
                 raise ValueError("Empty downloaded model")
@@ -474,6 +494,7 @@ def calculate(confirm=False, only=None, progress=None, stop=None):
     """Complete local operation. Failed/cancelled work never replaces the report."""
     from . import container, pgs_results
     with container.pinned():
+        only = _update_selection(only)
         plan = preflight(only)
         if not confirm:
             return {"ok": False, "status": "not_confirmed", "plan": plan}
@@ -507,10 +528,20 @@ def calculate(confirm=False, only=None, progress=None, stop=None):
                 if progress:
                     progress(done, total, item)
             prepared = {p.name.split("_")[0] for p in models}
-            previous_models = {t["term"]: t.get("pgs_id") for t in core.prs_results().get("traits", [])
+            previous_traits = core.prs_results().get("traits", [])
+            previous_models = {t["term"]: t.get("pgs_id") for t in previous_traits
                                if t.get("model_selection") == "reviewed_alternative"}
+            saved_scores = {}
+            for trait in previous_traits:
+                candidates = [trait, trait.get("primary_model")]
+                comparisons = trait.get("models") or {}
+                candidates.extend(comparisons.get("comparison_rows") or [])
+                for candidate in candidates:
+                    if isinstance(candidate, dict) and candidate.get("pgs_id"):
+                        saved_scores.setdefault(candidate["pgs_id"], candidate)
             raw = prs.report(str(vcf), traits=traits, normalize=False, progress=tick, stop=stop,
-                             available_alternatives=prepared, previous_models=previous_models)
+                             available_alternatives=prepared, previous_models=previous_models,
+                             saved_scores=saved_scores)
             _check(stop)
             if connected:
                 raw["connected_genome"] = {"path": str(connected.resolve()), "stat": _stamp(connected)}

@@ -11,7 +11,7 @@ import json
 import math
 from typing import Any
 
-from .pgs_orientation import ALGORITHM, PREVIOUS, ModelOrientation
+from .pgs_orientation import ALGORITHM, LEGACY, PREVIOUS, ModelOrientation
 
 
 def model_matches_outcome(row: dict, expected: str) -> bool:
@@ -99,7 +99,7 @@ def history_note(row: dict) -> str | None:
 
 def _current_orientation(row):
     witness = row.get("scoring_validation")
-    if not isinstance(witness, dict) or witness.get("algorithm") not in (ALGORITHM, PREVIOUS):
+    if not isinstance(witness, dict) or witness.get("algorithm") not in (ALGORITHM, LEGACY, PREVIOUS):
         return None
     orientation = witness.get("allele_orientation")
     if (not isinstance(orientation, dict)
@@ -188,6 +188,7 @@ def _incomplete_reviewed_reading(row: dict, population: str | None) -> bool:
 def recalculation_status(rows: list) -> dict:
     """Keep source review and a useful new computation separate for each trait."""
     from .pgs_reference import superseded_scale
+    from .pgs_reference_revision import issue as revision_issue
     pending, refresh = [], []
     reason = "reference_superseded"
     for row in rows:
@@ -198,9 +199,17 @@ def recalculation_status(rows: list) -> dict:
         if (row.get("model_selection") == "reviewed_alternative" and isinstance(primary, dict)
                 and isinstance(primary.get("scoring_validation"), dict)):
             models.append(primary)
+        comparisons = row.get("models")
+        if isinstance(comparisons, dict):
+            models.extend(model for model in (comparisons.get("comparison_rows") or [])
+                          if isinstance(model, dict) and model.get("pgs_id"))
         needs_review = needs_refresh = False
         for model in models:
             if requires_product_score(model) or source_conflict(model):
+                needs_review = True
+                continue
+            revision = revision_issue(model)
+            if revision == "reference_quality_excluded":
                 needs_review = True
                 continue
             orientation = _current_orientation(model)
@@ -212,7 +221,10 @@ def recalculation_status(rows: list) -> dict:
             elif superseded_scale(model, model.get("reference_panel_ancestry")):
                 if not _incomplete_reviewed_reading(model, model.get("reference_panel_ancestry")):
                     needs_refresh = True
-            elif reference_coverage_issue(model):
+            elif revision == "reference_revision_changed":
+                needs_refresh = True
+                reason = "reference_revision_changed"
+            elif reference_coverage_issue(model) or revision == "reference_coverage_invalid":
                 needs_review = True
         if needs_review:
             pending.append(row)
@@ -263,10 +275,16 @@ def validate(row: dict, *, expected_build: str | None = None,
     out = dict(row)
     reasons = []
     out.pop("reference_coverage_issue", None)
+    from .pgs_reference_revision import issue as revision_issue
+    revised = revision_issue(row)
+    if revised and revised != "reference_coverage_invalid":
+        reasons.append(revised)
     issue = reference_coverage_issue(row)
     if issue:
         out["reference_coverage_issue"] = issue
         reasons.append("reference_coverage_invalid")
+    elif revised == "reference_coverage_invalid":
+        reasons.append(revised)
     orientation = _current_orientation(row)
     from .pgs_reference import superseded_scale
     population = expected_ancestry or row.get("reference_panel_ancestry")
@@ -624,6 +642,8 @@ def retain_saved_value(row: dict, *, stale: bool = False) -> None:
         conflict = source_conflict(row)
         if "reference_coverage_invalid" in (row.get("calibration") or {}).get("reasons", []):
             conflict = conflict or "reference_coverage_invalid"
+        if "reference_quality_excluded" in (row.get("calibration") or {}).get("reasons", []):
+            conflict = conflict or "reference_quality_excluded"
         if "reference_orientation_unverified" in (row.get("calibration") or {}).get("reasons", []):
             conflict = conflict or "reference_orientation_unverified"
         if requires_product_score(row) or conflict:
@@ -632,11 +652,13 @@ def retain_saved_value(row: dict, *, stale: bool = False) -> None:
                                    "withdrawn": True, "note": _t("prs.validation." + (conflict or "multiplicative_model"))}
             return
         pending_orientation = not stale and orientation_unresolved(row)
-        recalibrate = "reference_superseded" in (row.get("calibration") or {}).get("reasons", [])
+        revision_changed = "reference_revision_changed" in (row.get("calibration") or {}).get("reasons", [])
+        recalibrate = revision_changed or "reference_superseded" in (row.get("calibration") or {}).get("reasons", [])
         required = stale or recalibrate or (not scoring_verified(row) and not pending_orientation)
         row["saved_result"] = {"value": saved, "status": "unverified",
                                "recalculation_required": required,
                                "label": _t("prs.saved.label", value=f"{saved:g}"),
-                               "note": _t("prs.validation.reference_superseded" if recalibrate else
+                               "note": _t("prs.validation.reference_revision_changed" if revision_changed else
+                                          "prs.validation.reference_superseded" if recalibrate else
                                           "prs.validation.allele_orientation_unresolved" if pending_orientation else
                                           "prs.saved.recalculate" if required else "prs.saved.unverified")}

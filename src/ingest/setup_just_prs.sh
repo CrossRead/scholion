@@ -4,7 +4,7 @@
 #   ./setup_just_prs.sh          # install/warm up + self-test
 #   ./setup_just_prs.sh http     # the same, and start the HTTP server on :3011
 set -euo pipefail
-PKG="${PRS_MCP_PKG:-just-prs-mcp@0.1.3}"
+PKG="${PRS_MCP_PKG:-just-prs-mcp@0.5.0}"
 # The sidecar's dependency declaration has no upper bound and, left alone, uv
 # resolves it to a fastmcp the sidecar was not written for — the server then dies
 # at start-up (task 129). `prs_constraints.txt` beside this script pins it; the

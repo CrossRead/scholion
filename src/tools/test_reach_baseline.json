@@ -146,6 +146,7 @@
     "src/scholion/pgs_matched_reference.py": 87.3,
     "src/scholion/pgs_orientation.py": 100.0,
     "src/scholion/pgs_reference.py": 100.0,
+    "src/scholion/pgs_reference_revision.py": 90.4,
     "src/scholion/pgs_results.py": 94.5,
     "src/scholion/pgs_runs.py": 90.5,
     "src/scholion/pgs_scoring.py": 92.6,

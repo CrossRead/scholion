@@ -794,6 +794,7 @@ def _withheld_by_sex(traits):
     return kept, withheld
 
 
+@core.in_reading
 def prs_findings() -> Dict[str, Any]:
     """Aggregated polygenic scores (profile/prs_results.json), grouped by category.
 
@@ -939,6 +940,7 @@ def prs_findings() -> Dict[str, Any]:
     if recalculation["required"]:
         recalc_note = {
             "reference_superseded": "prs.validation.reference_superseded",
+            "reference_revision_changed": "prs.validation.reference_revision_changed",
             "reviewed_alternatives": "prs.alternative.refresh",
             "new_traits": "prs.recalculate.new_traits",
             "matched_reference": "prs.matched.refresh",

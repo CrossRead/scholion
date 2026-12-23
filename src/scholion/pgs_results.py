@@ -104,7 +104,7 @@ def _product_refusal(row, chosen):
             and set(row["calibration"]["reasons"]) <= {"multiplicative_model", "percentile_missing"})
 
 
-def _checked_alternative(candidate, primary, pin, population):
+def _checked_alternative(candidate, primary, pin, population, *, allow_reference_refresh=False):
     from .prs import alternative_models
     pid = candidate.get("pgs_id")
     if not isinstance(primary, dict) or not isinstance(pid, str):
@@ -113,12 +113,17 @@ def _checked_alternative(candidate, primary, pin, population):
     evidence = candidate.get("scoring_validation") or {}
     original = primary.get("scoring_validation") or {}
     build = candidate.get("genome_build")
+    checked = validate(candidate, expected_build=build, expected_ancestry=population)
+    eligible = checked["reliable"] or (allow_reference_refresh
+                and candidate.get("reliable") is True and candidate.get("percentile_reliable") is True
+                and checked["reading"]["sufficient"]
+                and checked["calibration"]["reasons"] == ["reference_revision_changed"])
     return (bool(concept) and model_matches_outcome(candidate, concept)
             and primary.get("pgs_id") == pin.get("pgs_id")
             and evidence.get("input_sha256") == original.get("input_sha256")
             and evidence.get("input_vcf") == original.get("input_vcf")
             and original.get("genome_build") == build
-            and validate(candidate, expected_build=build, expected_ancestry=population)["reliable"]
+            and eligible
             and not validate(primary, expected_build=build, expected_ancestry=population)["reliable"])
 
 

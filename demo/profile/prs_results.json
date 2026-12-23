@@ -40,7 +40,7 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v3",
+        "algorithm": "scholion-called-alleles-v4",
         "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
@@ -88,7 +88,7 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v3",
+        "algorithm": "scholion-called-alleles-v4",
         "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
@@ -136,7 +136,7 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v3",
+        "algorithm": "scholion-called-alleles-v4",
         "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
@@ -184,7 +184,7 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v3",
+        "algorithm": "scholion-called-alleles-v4",
         "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
@@ -232,7 +232,7 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v3",
+        "algorithm": "scholion-called-alleles-v4",
         "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
@@ -280,7 +280,7 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v3",
+        "algorithm": "scholion-called-alleles-v4",
         "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
@@ -328,7 +328,7 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v3",
+        "algorithm": "scholion-called-alleles-v4",
         "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
@@ -376,7 +376,7 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v3",
+        "algorithm": "scholion-called-alleles-v4",
         "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
@@ -424,7 +424,7 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v3",
+        "algorithm": "scholion-called-alleles-v4",
         "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
@@ -472,7 +472,7 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v3",
+        "algorithm": "scholion-called-alleles-v4",
         "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
@@ -523,7 +523,7 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v3",
+        "algorithm": "scholion-called-alleles-v4",
         "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,
@@ -574,7 +574,7 @@
       "build_mismatch": false,
       "scoring_validation": {
         "checked": true,
-        "algorithm": "scholion-called-alleles-v3",
+        "algorithm": "scholion-called-alleles-v4",
         "genome_build": "GRCh38",
         "allele_orientation": {
           "model_forward_verified": false,

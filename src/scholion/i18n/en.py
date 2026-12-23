@@ -4789,6 +4789,7 @@ will go through them later.
     'prs.validation.reference_orientation_unverified': 'The model score has been calculated. A population rank requires a reference scored with the same verified strand for these variants.',
     'prs.validation.reference_not_checked': 'Reference suitability or its recorded identity is unverified.',
     'prs.validation.reference_needs_full_reading': 'This scale requires every model position. Some positions could not be read with enough confidence for a personal percentile.',
+    'prs.validation.reference_revision_changed': 'The published reference scale or its matched rows changed. Recalculate this model against the reviewed reference revision.',
     'prs.validation.reference_superseded': 'An updated reference includes every site in this model. Recalculate the score with all sites called to use this reference.',
     'prs.validation.build_unknown': 'The genome or model coordinate build is unknown or unsupported.',
     'prs.validation.build_mismatch': 'Genome and model coordinate builds disagree.',
@@ -5980,6 +5981,11 @@ MESSAGES.update({
     "prs.catalog.training": "Training",
     "prs.catalog.testing": "Evaluation",
     "prs.catalog.sites": "Variants",
+    "prs.catalog.reference_current": "Updated 1000 Genomes reference: {matched}/{total} scoring rows. Personal applicability requires verified scoring.",
+    "prs.catalog.reference_hold": "The updated 1000 Genomes reference has insufficient coverage or no population scale ({matched}/{total} scoring rows).",
+    "prs.catalog.reference_absent": "No scale for this model in the reviewed 1000 Genomes snapshot.",
+    "prs.catalog.reference_excluded": "The provider's quality audit excludes this reference ({matched}/{total} scoring rows). An independently verified scale can be used if available.",
+    "prs.catalog.sex_reference_review": "Sex-specific scales await verification of the pseudoautosomal correction.",
     "prs.catalog.saved": "Added to separate history.",
     "prs.catalog.offline": "Prepared just-prs scale · offline",
     "tool.sch_prs.param.search": "Search the installed PGS snapshot by trait or identifier.",
@@ -6083,6 +6089,7 @@ MESSAGES["prs.blocker.trait_mismatch"] = "The scoring file describes a different
 MESSAGES["prs.blocker.calculation_unavailable"] = "The calculation did not complete."
 
 MESSAGES["prs.validation.reference_coverage_invalid"] = "The published reference site count is incompatible with the model. The percentile is withheld pending calibration."
+MESSAGES["prs.validation.reference_quality_excluded"] = "The provider's reference quality audit excludes this model's population distribution. A separately verified reference is required."
 MESSAGES["prs.blocker.reference_counts"] = "The reference used {matched} positions for a model with {total}. A checked scale with adequate coverage is required."
 
 MESSAGES["prs.validation.catalogue_orientation"] = "The source and allele orientation could not be reconciled. This model is paused pending review."

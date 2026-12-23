@@ -8,12 +8,11 @@ reliable score, EXACTLY their positions are re-genotyped from merged.bam (includ
     python3 prs_extract_models.py <out.bed> PGS004528 PGS002782 ...
     MERGE_BED=/tmp/scoring_sites.bed python3 prs_extract_models.py <out.bed> PGS000378 ...
 
-stdlib only. Reads the cache ~/Library/Caches/just-prs/scores/*_hmPOS_GRCh38.txt.gz.
+stdlib only. Reads retained PGS Catalog scoring files.
 """
-import glob, gzip, os, sys
-from _pgs_build import requested_build, model_header, bed_metadata, check_bed
+import gzip, os, sys
+from _pgs_build import requested_build, model_header, bed_metadata, check_bed, scoring_files
 
-CACHE = os.path.expanduser(os.environ.get("SCHOLION_PRS_CACHE", "~/Library/Caches/just-prs/scores"))
 CANON = {str(i) for i in range(1, 23)} | {"X", "Y", "M"}
 
 
@@ -33,7 +32,7 @@ def _canon(chrom):
 def _positions_of(pgs):
     """All positions of model pgs taken from its scoring file in the cache."""
     build = requested_build()
-    hits = glob.glob(os.path.join(CACHE, f"{pgs}_*hmPOS_{build}.txt.gz"))
+    hits = scoring_files(f"{pgs}_*hmPOS_{build}.txt.gz")
     if not hits:
         return None
     model_header(hits[0], build)
@@ -99,7 +98,7 @@ def main():
             print(f"  ⚠ {pgs}: the scoring file was not found in the cache — skipped")
             continue
         print(f"  {pgs}: {len(pos)} positions")
-        models.extend(model_header(path, build) for path in sorted(glob.glob(os.path.join(CACHE, f"{pgs}_*hmPOS_{build}.txt.gz"))))
+        models.extend(model_header(path, build) for path in scoring_files(f"{pgs}_*hmPOS_{build}.txt.gz"))
         positions |= pos
     rows = sorted(positions, key=key)
     with open(out_bed, "w") as o:

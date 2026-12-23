@@ -21,7 +21,7 @@ halved the coverage — if you see an implausibly low rate, check this first.
     python3 src/ingest/prs_verify.py PGS002406 PGS001773    # recompute specific ones
     python3 src/ingest/prs_verify.py --flagged              # all with match_rate > 1
 
-Cache of the harmonised PGS Catalog models: ~/Library/Caches/just-prs/scores/*_hmPOS_GRCh38.txt.gz
+Cache of the harmonised PGS Catalog models: retained exact gzip files in the local just-prs cache
 (it is filled by the first run of `python3 -m scholion.prs report`). The script works
 ONLY where this cache exists — that is, on the owner's machine.
 """
@@ -29,12 +29,11 @@ import argparse
 import gzip
 import time
 import json
-import os
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CACHE = Path(os.environ.get("SCHOLION_PRS_CACHE", "~/Library/Caches/just-prs/scores")).expanduser()
+from _pgs_build import scoring_files
 RESULTS = ROOT / "profile" / "prs_results.json"
 COMPLEMENT = {"A": "T", "T": "A", "G": "C", "C": "G"}
 
@@ -347,12 +346,12 @@ def main() -> int:
     ap.add_argument("--vcf", default=None, help="target VCF (genome/scoring_sites_ext.vcf.gz by default)")
     a = ap.parse_args()
 
-    if not CACHE.exists():
-        sys.exit(f"no model cache: {CACHE}\nFill it by running: "
+    files = {p.name.split("_")[0]: p for p in scoring_files("*.txt.gz")}
+    if not files:
+        sys.exit("no retained model files\nFill the cache by running: "
                  "PYTHONPATH=src python3 -m scholion.prs report --vcf genome/<...>.full.vcf.gz >/dev/null")
-    files = {p.name.split("_")[0]: p for p in sorted(CACHE.glob("*.txt.gz"))}
     if a.list:
-        print(f"cache: {CACHE}\nmodels: {len(files)}")
+        print(f"models: {len(files)}")
         for k, p in list(files.items())[:200]:
             print(f"   {k:12} {p.stat().st_size // 1024:>7} KB  {p.name}")
         return 0
@@ -382,7 +381,7 @@ def main() -> int:
     build = genome.assembly_evidence(str(vcf)).get("assembly")
     if build not in ("GRCh37", "GRCh38"):
         sys.exit("PGS verification refused: target VCF build is unknown.")
-    files = {p.name.split("_")[0]: p for p in sorted(CACHE.glob(f"*_hmPOS_{build}.txt.gz"))}
+    files = {p.name.split("_")[0]: p for p in scoring_files(f"*_hmPOS_{build}.txt.gz")}
     for path in files.values():
         model_header(path, build)
     if a.emit_fixed:

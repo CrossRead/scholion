@@ -774,6 +774,8 @@ def prs_report(r: Dict[str, Any]) -> str:
         for item in r.get("items", []):
             lines.append(" · ".join(str(item[k] or "—") for k in ("pgs_id", "label", "mapped", "trait_id",
                           "variants", "training", "evaluation", "terms", "readiness", "source")))
+            if item.get("reference_note"):
+                lines.append("  " + item["reference_note"])
         if "total" in r:
             lines.append(f'{r["offset"] + len(r["items"])} / {r["total"]}')
         for item in r.get("runs", []):

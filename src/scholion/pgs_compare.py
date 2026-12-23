@@ -88,7 +88,7 @@ def _client(stop):
 def _cache_scale(row, build, group):
     check = row.get("reference_validation") or {}
     if (not row["reliable"] or not check.get("checked") or not check.get("scale_accepted")
-            or check.get("library") != "just-prs==0.4.12" or not scoring_verified(row)):
+            or check.get("library") != prs.PRS_LIBRARY_PIN or not scoring_verified(row)):
         return
     files = _reference_files()
     if not files:

@@ -5631,6 +5631,7 @@ async function catalogPrs(button){
         line([row.mapped,row.trait_id,t('prs.catalog.sites')+' '+row.variants].join(' · '),details);
         line(t('prs.catalog.training')+' · '+(row.training||'—'),details);
         line(t('prs.catalog.testing')+' · '+(row.evaluation||'—'),details);line(row.terms,details);
+        if(row.reference_note)line(row.reference_note,details);
         if(row.paused_reason)line(row.paused_reason,details);
         if(row.audit)line(t('prs.audit.row',{on:row.audit.on,state:row.audit.label}),details);
         target.append(card);

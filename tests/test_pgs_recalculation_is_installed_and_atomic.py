@@ -46,7 +46,7 @@ class Recalculation(unittest.TestCase):
                             '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSYNTHETIC\n'
                             '1\t1\t.\tA\tG\t50\tPASS\t.\tGT:DP\t0/1:30\n'
                             '1\t2\t.\tA\t.\t50\tPASS\t.\tGT:DP\t0/0:30\n', encoding='utf-8')
-        cache = self.root / 'cache' / 'scores'
+        cache = self.root / 'cache' / 'scholion-models'
         cache.mkdir(parents=True)
         self.model = cache / 'PGS000001_hmPOS_GRCh38.txt.gz'
         with gzip.open(self.model, 'wt', encoding='utf-8') as stream:

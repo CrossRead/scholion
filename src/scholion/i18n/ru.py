@@ -4685,6 +4685,7 @@ FASTQ, BAM и индексы. Десятки гигабайт — обычное
     'prs.validation.reference_orientation_unverified': 'Балл модели рассчитан. Для сравнения с другими людьми нужна шкала, в которой те же варианты учтены на проверенной цепи генома.',
     'prs.validation.reference_not_checked': 'Пригодность эталона или его сохранённое происхождение не подтверждены.',
     'prs.validation.reference_needs_full_reading': 'Для этой шкалы нужны все позиции модели. Часть позиций не удалось уверенно прочитать, поэтому личный процентиль не рассчитан.',
+    'prs.validation.reference_revision_changed': 'Опубликованная референсная шкала или набор учтённых позиций изменились. Пересчитайте модель по проверенной ревизии шкал.',
     'prs.validation.reference_superseded': 'Новая шкала учитывает все позиции модели. Для сравнения по ней нужен пересчёт с чтением всех этих позиций.',
     'prs.validation.build_unknown': 'Сборка координат генома или модели неизвестна либо не поддерживается.',
     'prs.validation.build_mismatch': 'Сборки координат генома и модели не совпадают.',
@@ -5876,6 +5877,11 @@ MESSAGES.update({
     "prs.catalog.training": "Обучение",
     "prs.catalog.testing": "Проверка",
     "prs.catalog.sites": "Варианты",
+    "prs.catalog.reference_current": "Обновлённая шкала 1000 Genomes: {matched}/{total} строк модели. Применимость к вам проверяется при расчёте.",
+    "prs.catalog.reference_hold": "Недостаточное покрытие обновлённого референса 1000 Genomes или нет популяционной шкалы ({matched}/{total} строк модели).",
+    "prs.catalog.reference_absent": "В проверенном снимке 1000 Genomes шкалы этой модели нет.",
+    "prs.catalog.reference_excluded": "По проверке качества авторов эта шкала исключена ({matched}/{total} строк модели). Можно использовать отдельно подтверждённую шкалу при её наличии.",
+    "prs.catalog.sex_reference_review": "Шкалы по полу ожидают проверки исправления псевдоаутосомных участков.",
     "prs.catalog.saved": "Добавлено в отдельную историю.",
     "prs.catalog.offline": "Подготовленная шкала just-prs · офлайн",
     "tool.sch_prs.param.search": "Поиск по признаку или идентификатору.",
@@ -5979,6 +5985,7 @@ MESSAGES["prs.blocker.trait_mismatch"] = "В файле модели указа�
 MESSAGES["prs.blocker.calculation_unavailable"] = "Расчёт этой модели не завершился."
 
 MESSAGES["prs.validation.reference_coverage_invalid"] = "В референсной выборке число учтённых позиций расходится с моделью. До проверки шкалы процентиль отозван."
+MESSAGES["prs.validation.reference_quality_excluded"] = "Проверка качества авторов исключает популяционную шкалу этой модели. Требуется отдельно подтверждённая шкала."
 MESSAGES["prs.blocker.reference_counts"] = "В референсной шкале учтено {matched} позиций при {total} в модели. Для подтверждённого процентиля нужна проверенная шкала с достаточным покрытием."
 
 MESSAGES["prs.validation.catalogue_orientation"] = "Не удалось однозначно установить ориентацию аллелей по источникам. Модель временно исключена до уточнения."

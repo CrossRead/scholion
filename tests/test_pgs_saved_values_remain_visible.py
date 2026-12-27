@@ -164,6 +164,30 @@ class SavedValues(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unverified scoring calculation"):
             merge(raw, old, pin)
 
+    def test_joint_formula_refusal_is_saved_but_an_unverified_sum_is_rejected(self):
+        from scholion.pgs_results import merge
+        pid = "PGS999999"
+        row = calibrated({"pgs_id": pid, "percentile": 82, "variants_matched": 9, "variants_total": 10})
+        witness = row["scoring_validation"]
+        witness.update(checked=False, variants_total=10, variants_matched=9,
+                       absent_positions_imputed=0, counts={"carried": 9, "unsupported_weight": 1},
+                       source_formula_flags={"is_haplotype": 1}, unsupported_formula_rows=1)
+        held = validate(row)
+        self.assertIn("reference_manifest_formula_mismatch", held["calibration"]["reasons"])
+        raw = {"ok": True, "traits": [{"term": "trait", "status": "ok", "chosen": held}]}
+        old = {"traits": [dict(calibrated({"pgs_id": pid, "percentile": 82}), term="trait")]}
+        pin = {"trait": {"pgs_id": pid}}
+        saved = merge(raw, old, pin)["traits"][0]
+        self.assertIsNone(saved["percentile"])
+        self.assertEqual(82, saved["previous_result"]["percentile"])
+        for key, value in (("unsupported_formula_rows", 0), ("variants_total", 11),
+                           ("source_formula_flags", {}), ("absent_positions_imputed", 1)):
+            with self.subTest(key=key):
+                corrupted = copy.deepcopy(raw)
+                corrupted["traits"][0]["chosen"]["scoring_validation"][key] = value
+                with self.assertRaisesRegex(ValueError, "unverified scoring calculation"):
+                    merge(corrupted, old, pin)
+
     def test_changed_input_removes_current_confirmation_but_preserves_the_number(self):
         row = calibrated({"term": "coronary artery disease", "label": "CAD",
                           "pgs_id": "PGS000001", "percentile": 97})

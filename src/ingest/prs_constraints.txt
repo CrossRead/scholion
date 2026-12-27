@@ -19,4 +19,4 @@
 fastmcp<4
 
 # Corrected reference scoring and quality tables, checked against published revisions.
-just-prs==0.12.1
+just-prs==0.12.7

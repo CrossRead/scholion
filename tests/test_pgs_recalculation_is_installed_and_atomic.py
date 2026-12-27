@@ -60,6 +60,7 @@ class Recalculation(unittest.TestCase):
         self.original = self.path.read_bytes()
         for patch in (
             mock.patch.dict(os.environ, {'SCHOLION_PRS_VCF': str(self.vcf), 'PRS_MCP_CACHE_DIR': str(cache.parent)}),
+            mock.patch('scholion.pgs_reference_revision.release', return_value={'models': {}, '_meta': {}, 'artifacts': {}}),
             mock.patch.object(prs, '_load_traits', return_value=[{'term': 'synthetic', 'label': 'Synthetic'}]),
             mock.patch.object(prs, '_pinned_models', return_value={'synthetic': {'pgs_id': 'PGS000001'}}),
             mock.patch.object(prs, 'resolve_superpopulation', return_value={'value': 'EUR', 'source': 'stated'}),

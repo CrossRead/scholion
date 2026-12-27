@@ -21,7 +21,10 @@ running the gate on Russian source data would measure the data, not the code.
 from __future__ import annotations
 
 import re
+import shutil
+import tempfile
 import unittest
+from pathlib import Path
 
 import support
 
@@ -46,11 +49,19 @@ def _reports():
 @unittest.skipUnless(DEMO_PROFILE.is_dir(), "the demo profile is not part of this build")
 class TestEnglishOutputHasNoRussian(unittest.TestCase):
 
+    def setUp(self):
+        # selfcheck refreshes provenance even when it answers a read request.
+        # The recorded demo must survive repeated test runs unchanged.
+        directory = tempfile.TemporaryDirectory(prefix="scholion-language-demo-")
+        self.addCleanup(directory.cleanup)
+        self.profile = Path(directory.name).resolve() / "profile"
+        shutil.copytree(DEMO_PROFILE, self.profile)
+
     def test_no_cyrillic_in_any_english_report(self):
         for command in _reports():
             with self.subTest(command=command):
                 args = [command, *support.ARGS_FOR.get(command, [])]
-                code, out, err = support.run(args, profile_dir=DEMO_PROFILE,
+                code, out, err = support.run(args, profile_dir=self.profile,
                                              lang="en")
                 self.assertEqual(code, 0, f"{command}: return code {code}\n{err}")
                 found = sorted(set(CYRILLIC.findall(out)))
@@ -70,7 +81,7 @@ class TestEnglishOutputHasNoRussian(unittest.TestCase):
         """
         self.assertGreater(len(_reports()), 15,
                            "the report list collapsed — the gate above checks nothing")
-        code, out, _ = support.run(["overview"], profile_dir=DEMO_PROFILE, lang="ru")
+        code, out, _ = support.run(["overview"], profile_dir=self.profile, lang="ru")
         self.assertEqual(code, 0)
         self.assertTrue(CYRILLIC.search(out),
                         "the Russian report came out without a single Cyrillic letter — "

@@ -21,4 +21,6 @@ archive/
 __pycache__/
 *.pyc
 .cache/
+/tests/fixtures/container.json
+/tests/fixtures/profile/labs_coverage.json
 claude-skill/

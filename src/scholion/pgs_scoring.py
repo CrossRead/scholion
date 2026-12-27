@@ -23,6 +23,76 @@ _COMPLEMENT = str.maketrans("ACGT", "TGCA")
 
 
 PRIMARY_CONTIGS = frozenset(str(i) for i in range(1, 23)) | {"X", "Y", "M"}
+PRODUCT_IDS = frozenset(f"PGS{index:06d}" for index in range(152, 163))
+PRODUCT_WEIGHT_TYPE = "odds ratio over expected risk"
+PRODUCT_FORMULA = "normalized_log_product_v1"
+ADDITIVE_FORMULA = "additive_dosage_v1"
+DOSAGE_FORMULA = "genotype_specific_dosage_v1"
+DOSAGE_COLUMNS = tuple(f"dosage_{dose}_weight" for dose in range(3))
+SPECIAL_FLAGS = ("is_dominant", "is_recessive", "is_interaction", "is_diplotype", "is_haplotype")
+JOINT_FLAGS = frozenset(("is_interaction", "is_diplotype", "is_haplotype"))
+
+
+def active_model_flags(row):
+    """The author declares these terms independently of their coordinates."""
+    return {flag for flag in SPECIAL_FLAGS if str(row.get(flag, "False")).lower() in ("true", "1")}
+
+
+def weight_formula(columns):
+    """A scalar additive column and three genotype weights have distinct semantics."""
+    columns = set(columns)
+    present = columns.intersection(DOSAGE_COLUMNS)
+    if present:
+        if present != set(DOSAGE_COLUMNS) or "effect_weight" in columns:
+            raise ValueError("Ambiguous genotype-specific weight columns")
+        return DOSAGE_FORMULA
+    if "effect_weight" not in columns:
+        raise ValueError("Missing model weight column")
+    return ADDITIVE_FORMULA
+
+
+def product_model(pid, weight_type):
+    return pid in PRODUCT_IDS or str(weight_type or "").strip().casefold() == PRODUCT_WEIGHT_TYPE
+
+
+def model_contributions(row, *, product=False):
+    """Three dose contributions on the actual scoring scale, and coverage mass."""
+    flags = active_model_flags(row)
+    if flags.intersection(JOINT_FLAGS):
+        raise ValueError("Unsupported joint-genotype and haplotype terms require a supported phase and formula")
+    if product:
+        # Shi et al., DOI 10.1002/cam4.2143. The supplied weight is the
+        # normalized factor for ONE copy, not the factor for every dosage.
+        odds = float(row["OR"])
+        freq = float(row["allelefrequency_effect"])
+        weight = float(row["effect_weight"])
+        if not (math.isfinite(odds) and odds > 0 and math.isfinite(freq) and 0 <= freq <= 1):
+            raise ValueError("Invalid product model parameters")
+        denominator = (1 - freq + freq * odds) ** 2
+        if not math.isclose(weight, odds / denominator, rel_tol=1e-7, abs_tol=1e-9):
+            raise ValueError("Product weight disagrees with source parameters")
+        # Summing log factors is the log of the specified product.
+        contributions = tuple(d * math.log(odds) - math.log(denominator) for d in range(3))
+        return contributions, max(map(abs, contributions))
+    per_dose = weight_formula(row) == DOSAGE_FORMULA
+    weights = [float(row[column]) for column in DOSAGE_COLUMNS] if per_dose else [float(row["effect_weight"])]
+    if not all(math.isfinite(w) for w in weights):
+        raise ValueError("Non-finite weight")
+    dominant = "is_dominant" in flags
+    recessive = "is_recessive" in flags
+    if dominant and recessive:
+        raise ValueError("Conflicting inheritance modes")
+    if per_dose:
+        if dominant or recessive:
+            raise ValueError("Conflicting genotype-specific and inheritance weights")
+        contributions = tuple(weights)
+    elif dominant:
+        contributions = (0.0, weights[0], weights[0])
+    elif recessive:
+        contributions = (0.0, 0.0, weights[0])
+    else:
+        contributions = (0.0, weights[0], 2 * weights[0])
+    return contributions, max(map(abs, weights))
 
 
 def _contig(raw):
@@ -71,9 +141,22 @@ def _split_reference_dosage(effect, other, records):
     """
     if len(records) < 2 or any(ref.upper() != effect for ref, _, _ in records):
         return None
+    # Identical repeat records contribute once. A REF-only statement agrees
+    # with a collection of explicit REF calls, but contradicts an ALT call.
+    unique = {(ref.upper(), tuple(a.upper() for a in alts), tuple(indices))
+              for ref, alts, indices in records}
+    if len(unique) == 1:
+        return None
+    reference_only = [r for r in unique if r[1] == (".",) and r[2] == (0, 0)]
+    if reference_only:
+        if any(indices != (0, 0) for _, _, indices in unique):
+            return None, "conflicting_calls"
+        unique = set(unique) - set(reference_only)
+        if not unique:
+            return 2, "carried"
     alternates = set()
     alt_copies = 0
-    for _, alts, indices in records:
+    for _, alts, indices in unique:
         alleles = [alt.upper() for alt in alts]
         if (not alleles or len(set(alleles)) != len(alleles)
                 or any(not a or not set(a) <= _BASES for a in alleles)
@@ -117,8 +200,10 @@ def dosage(effect: str, other: str, records, *, allow_flip=True):
         present = set(site) - {".", "<*>", "<NON_REF>"}
         if complex_pair and not {effect, other} <= present:
             # A different called variant at the same anchor does not establish
-            # an indel dosage. An explicit reference genotype still can.
-            if site[0] not in (effect, other) or any(indices):
+            # an indel dosage. A short REF-only anchor can be the prefix of a
+            # deletion's full REF; it does not read that deletion. Require the
+            # full longer reference allele or an exact allele pair.
+            if site[0] not in (effect, other) or len(site[0]) < max(len(effect), len(other)) or any(indices):
                 continue
         if effect in present:
             rank = 3 if other in present else 2
@@ -176,6 +261,23 @@ def model_alleles(row):
     return row["effect_allele"].upper(), other if set(other) <= _BASES else ""
 
 
+def reviewed_indels(pid: str, build: str, digest: str) -> dict:
+    """Explicitly reviewed REF/ALT pairs for exact original indel rows."""
+    from .core import _read_knowledge
+    result = {}
+    for review in _read_knowledge("prs_references.json").get("indel_reference_reviews", ()):
+        if (review.get("pgs_id") != pid or review.get("genome_build") != build
+                or review.get("model_sha256") != digest or not review.get("source")):
+            continue
+        for row in review.get("rows", ()):
+            ref, alt = row.get("ref"), row.get("alt")
+            index = row.get("index")
+            if (type(index) is int and index > 0 and isinstance(ref, str) and isinstance(alt, str)
+                    and ref and alt and set(ref + alt) <= _BASES and len(ref) != len(alt)):
+                result[index] = row
+    return result
+
+
 def _row_value(effect, other, records, contributions, review, index):
     """Return a contribution, the match, strand decision and unresolved dose alternatives."""
     direction = review.direction(index) if review.whole or review.ranges else None
@@ -217,7 +319,7 @@ class ScoringVCF:
         self.path = Path(path)
         self.temp = tempfile.TemporaryDirectory(prefix="scholion-pgs-")
         self.db = sqlite3.connect(str(Path(self.temp.name) / "calls.sqlite"))
-        self.db.execute("CREATE TABLE calls (chrom TEXT, pos TEXT, record TEXT)")
+        self.db.execute("CREATE TABLE calls (chrom TEXT, pos TEXT, record TEXT, quality_ok INTEGER)")
         self.db.execute("PRAGMA journal_mode=OFF")
         self.sample = None
         self.sha256 = None
@@ -239,17 +341,20 @@ class ScoringVCF:
                             raise ValueError("Invalid single-sample VCF record")
                         fmt = dict(zip(fields[8].split(":"), fields[9].split(":")))
                         gt = re.split(r"[/|]", fmt.get("GT", "."))
-                        indices = [int(v) for v in gt] if len(gt) == 2 and all(v.isdigit() for v in gt) else []
+                        indices = [int(v) for v in gt] if len(gt) in (1, 2) and all(v.isdigit() for v in gt) else []
                         if fields[6] not in ("PASS", ".") or fmt.get("FT", "PASS") not in ("PASS", "."):
                             indices = []
-                        record = json.dumps((fields[3], fields[4].split(","), indices))
-                        batch.append((_contig(fields[0]), fields[1], record))
+                        record = json.dumps((fields[3].upper(), fields[4].upper().split(","), indices))
+                        quality_ok = all(fmt.get(key, ".") in ("", ".") or
+                                         (fmt[key].isdigit() and int(fmt[key]) >= minimum)
+                                         for key, minimum in (("DP", 10), ("GQ", 20)))
+                        batch.append((_contig(fields[0]), fields[1], record, int(quality_ok)))
                         if len(batch) >= 10000:
-                            self.db.executemany("INSERT INTO calls VALUES (?,?,?)", batch)
+                            self.db.executemany("INSERT INTO calls VALUES (?,?,?,?)", batch)
                             batch = []
             if self.sample is None:
                 raise ValueError("Missing VCF sample header")
-            self.db.executemany("INSERT INTO calls VALUES (?,?,?)", batch)
+            self.db.executemany("INSERT INTO calls VALUES (?,?,?,?)", batch)
             self.db.execute("CREATE INDEX coordinate ON calls(chrom,pos)")
             self.db.commit()
             self.sha256 = _sha(self.path)
@@ -264,9 +369,29 @@ class ScoringVCF:
         self.db.close()
         self.temp.cleanup()
 
-    def get(self, chrom, pos):
-        return [json.loads(r[0]) for r in self.db.execute(
-            "SELECT record FROM calls WHERE chrom=? AND pos=?", (chrom, pos))]
+    def get(self, chrom, pos, *, allow_haploid=False, strict_quality=False):
+        rows = [json.loads(r[0]) for r in self.db.execute(
+            "SELECT record FROM calls WHERE chrom=? AND pos=?"
+            + (" AND quality_ok=1" if strict_quality else ""), (chrom, pos))]
+        if not allow_haploid:
+            for row in rows:
+                if len(row[2]) == 1:
+                    row[2] = []
+        return rows
+
+    def get_many(self, coordinates, *, strict_quality=False):
+        """Fetch one batch of exact coordinates using the existing disk index."""
+        grouped = {}
+        for chrom, pos in coordinates:
+            grouped.setdefault(chrom, set()).add(pos)
+        result = {}
+        for chrom, positions in grouped.items():
+            marks = ",".join("?" for _ in positions)
+            query = ("SELECT pos,record FROM calls WHERE chrom=? AND pos IN (" + marks + ")"
+                     + (" AND quality_ok=1" if strict_quality else ""))
+            for pos, record in self.db.execute(query, (chrom, *positions)):
+                result.setdefault((chrom, pos), []).append(json.loads(record))
+        return result
 
     def score(self, model, build, *, expected_id=None):
         """Return a score, both coverage measures and a reproducible input witness."""
@@ -282,6 +407,10 @@ class ScoringVCF:
         parts, total_mass, matched_mass = [], 0.0, 0.0
         reasons = Counter()
         metadata, header = {}, None
+        product = False
+        formula = ADDITIVE_FORMULA
+        formula_flags = Counter()
+        unsupported_formula_rows = 0
         with _open(path) as stream:
             for line in stream:
                 if line.startswith("#"):
@@ -294,21 +423,29 @@ class ScoringVCF:
                     if expected_id and metadata.get("pgs_id") not in (None, expected_id):
                         raise ValueError("Scoring file ID differs from the requested model")
                     review = ModelOrientation(model_hash, build, metadata.get("pgs_id") or expected_id)
+                    pid = metadata.get("pgs_id") or expected_id
+                    product = product_model(pid, metadata.get("weight_type"))
+                    if product and (pid not in PRODUCT_IDS or
+                                    str(metadata.get("weight_type", "")).casefold() != PRODUCT_WEIGHT_TYPE):
+                        raise ValueError("Unreviewed product score formula")
                     header = fields
                     if metadata.get("HmPOS_build") != build:
                         raise ValueError("Harmonized model coordinates do not match the genome build")
                     if not {"hm_chr", "hm_pos", "effect_allele"} <= set(header):
                         raise ValueError("Missing harmonized scoring columns")
+                    formula = PRODUCT_FORMULA if product else weight_formula(header)
                     continue
                 variants += 1
                 row = dict(zip(header, fields))
+                flags = active_model_flags(row)
+                formula_flags.update(flags)
+                if flags.intersection(JOINT_FLAGS):
+                    unsupported_formula_rows += 1
+                    reasons["unsupported_weight"] += 1
+                    continue
                 try:
-                    per_dose = all(f"dosage_{d}_weight" in row for d in range(3))
-                    weights = [float(row[f"dosage_{d}_weight"]) for d in range(3)] if per_dose else [float(row["effect_weight"])]
-                    if not all(math.isfinite(w) for w in weights):
-                        raise ValueError("Non-finite weight")
-                    mass = max(abs(w) for w in weights)
-                except (KeyError, ValueError):
+                    contributions, mass = model_contributions(row, product=product)
+                except (KeyError, ValueError, OverflowError, ZeroDivisionError):
                     reasons["unsupported_weight"] += 1
                     continue
                 total_mass += mass
@@ -317,24 +454,11 @@ class ScoringVCF:
                     reasons[exclusion] += 1
                     continue
                 chrom, pos = coordinate
-                records = self.get(chrom, str(pos))
+                records = self.get(chrom, str(pos), strict_quality=formula == DOSAGE_FORMULA)
                 if not records:
                     reasons["missing_position"] += 1
                     continue
                 effect, other = model_alleles(row)
-                dominant = row.get("is_dominant", "False").lower() in ("true", "1")
-                recessive = row.get("is_recessive", "False").lower() in ("true", "1")
-                if dominant and recessive:
-                    reasons["unsupported_weight"] += 1
-                    continue
-                if per_dose:
-                    contributions = weights
-                elif dominant:
-                    contributions = (0.0, weights[0], weights[0])
-                elif recessive:
-                    contributions = (0.0, 0.0, weights[0])
-                else:
-                    contributions = (0.0, weights[0], 2 * weights[0])
                 value, status, method, doses = _row_value(effect, other, records, contributions, review, variants)
                 if method:
                     orientation_counts[method] += 1
@@ -383,6 +507,15 @@ class ScoringVCF:
                    "model_stat": {"size": model_stat.st_size, "mtime_ns": model_stat.st_mtime_ns},
                    "counts": dict(reasons), "variants_total": variants,
                    "variants_matched": matched, "absent_positions_imputed": 0}
+        if formula != ADDITIVE_FORMULA:
+            witness["score_formula"] = formula
+        if formula_flags:
+            witness["source_formula_flags"] = dict(formula_flags)
+        if unsupported_formula_rows:
+            witness["unsupported_formula_rows"] = unsupported_formula_rows
+        if product:
+            witness["score_formula"] = PRODUCT_FORMULA
+            witness["checked"] = witness["checked"] and matched == variants
         if called_rows is not None:
             witness["missing_model_rows"] = sorted(set(range(1, variants + 1)) - called_rows)
         return {"score": score, "variants_total": variants, "variants_matched": matched,

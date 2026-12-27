@@ -3176,6 +3176,7 @@ will go through them later.
     "fhir.unreadable": "{path} could not be read as JSON: {error}",
     "fhir.not_a_bundle": "this is a FHIR resource of type «{kind}», not a Bundle. Export the whole bundle — a single resource carries no history",
     "ingest_labs.folder_empty": "there is no result file in {path} — neither a PDF nor a CSV/TSV/TXT export",
+    "ingest_labs.source_outside_folder": "A file link points outside the selected laboratory folder. Select its actual folder to import it.",
     "ingest_labs.no_pdf_reader": "No PDF reader was found. Install one from the terminal: pip3 "
                                  "install pdfplumber",
     "ingest_labs.folder_not_found": "Folder not found: {path}",
@@ -4789,6 +4790,16 @@ will go through them later.
     'prs.validation.reference_orientation_unverified': 'The model score has been calculated. A population rank requires a reference scored with the same verified strand for these variants.',
     'prs.validation.reference_not_checked': 'Reference suitability or its recorded identity is unverified.',
     'prs.validation.reference_needs_full_reading': 'This scale requires every model position. Some positions could not be read with enough confidence for a personal percentile.',
+    'prs.validation.reference_missing_contribution': 'Unread contributions can change the screening band.',
+    'prs.validation.reference_missing_range': 'The range allowed by unread contributions is {low}–{high}; the screening band is uncertain.',
+    'prs.reference.manifest_counts': 'Read {read}/{total} reference records; corrected strand for {flips} model rows.',
+    'prs.reference.manifest_exact': 'The sum and population reference use the same verified manifest.',
+    'prs.reference.manifest_range': 'Matched reference rows; unread contributions allow a range of {low}–{high}.',
+    'prs.validation.reference_manifest_formula_mismatch': 'The published reference does not reproduce all terms or the original scoring formula. A compatible reference is required for a population rank.',
+    'prs.validation.reference_manifest_unavailable': 'The exact published scoring manifest could not be verified. Recalculate when the checked file is available.',
+    'prs.validation.reference_manifest_source_mismatch': 'The cached scoring file differs from the file used for the published reference.',
+    'prs.validation.reference_manifest_build_mismatch': 'This published row manifest uses GRCh38 coordinates. A checked cross-build conversion is required.',
+    'prs.validation.reference_sex_ploidy_unverified': 'The sex-chromosome calls do not establish the ploidy required by the reference.',
     'prs.validation.reference_revision_changed': 'The published reference scale or its matched rows changed. Recalculate this model against the reviewed reference revision.',
     'prs.validation.reference_superseded': 'An updated reference includes every site in this model. Recalculate the score with all sites called to use this reference.',
     'prs.validation.build_unknown': 'The genome or model coordinate build is unknown or unsupported.',
@@ -5918,6 +5929,9 @@ MESSAGES["prs.alternative.chosen"] = "Scholion uses {model} in this report. For 
 MESSAGES["prs.alternative.refresh"] = "Reviewed alternatives are available for {count} traits. Recalculate to see which can return a checked percentile on your data. Earlier ranks remain in your history."
 MESSAGES["prs.alternative.total"] = "{count} checked results use reviewed alternatives."
 MESSAGES["prs.history.withheld"] = "Previously displayed: {value} ({model}). The current result is unconfirmed; the reason is shown with this score."
+MESSAGES["prs.history.reference_changed"] = 'This model uses an updated population reference.'
+MESSAGES["prs.history.model_current"] = 'Previous {model} rank {old}; current model rank {current}.'
+MESSAGES["prs.history.model_held"] = 'Previous {model} rank {old}; current estimate is withheld.'
 MESSAGES["prs.history.same_model"] = "Previously displayed: {value} ({model}). The current rank reflects the recalculation and the calls it could verify."
 MESSAGES["prs.history.different_model"] = "Previously displayed {value} ({model}). The models use separate scales. The difference does not measure a change in your health."
 MESSAGES["ingest.manual_retained"] = "  · {marker} ({date}) — the manual correction was preserved."
@@ -6129,3 +6143,23 @@ MESSAGES["ingest.review_count"] = "Manual entries kept {kept} · differences {di
 MESSAGES["ingest.review_failed"] = "Preview could not be completed. Review the folder in Labs."
 MESSAGES["tool.sch_ingest_labs.param.dry_run"] = "Compare laboratory files with the current profile without saving anything. Review details in the local app."
 MESSAGES["tool.sch_ingest_labs.param.approve"] = "Apply the token from a reviewed laboratory comparison using the same folder and force flag."
+MESSAGES["prs.catalog.reference_independent"] = "Independently reproduced reference for {populations}, {builds}. The exact scoring file and complete calls are checked during calculation."
+MESSAGES["prs.independent_empirical"] = "The rank uses the observed reference distribution, including tied values."
+MESSAGES["prs.independent_product"] = "The score is calculated as the log of the published normalized product of genotype effects."
+
+MESSAGES['prs.range.span'] = '{low}–{high}'
+MESSAGES['prs.range.definition'] = 'Observed spread across the selected models. Each percentile belongs to its own model.'
+MESSAGES['prs.range.single'] = 'One verified model. A comparison is not yet available.'
+MESSAGES['prs.range.unavailable'] = 'No verified main-model result is available yet.'
+MESSAGES['prs.range.distinct_outcomes'] = 'Different outcomes; separate results'
+MESSAGES['prs.range.count'] = '{available} of {planned} selected models verified'
+MESSAGES['prs.range.main'] = 'Selected model'
+MESSAGES['prs.range.research'] = 'Additional research and history'
+MESSAGES['prs.range.pending'] = 'Verification required'
+MESSAGES['prs.range.evidence'] = 'Scientific evidence and model sources'
+MESSAGES['prs.range.publications'] = '{count} source publications'
+
+MESSAGES["prs.range.family_conflict"] = 'Equivalent model definitions returned different percentiles. Their shared result requires reference review.'
+
+MESSAGES["prs.range.subset_research"] = 'Independent research subset: {estimate}; {called}/{total} source rows, {samples} reference participants. The subset is not the complete clinical score.'
+MESSAGES["prs.range.subset_insufficient"] = 'Independent research subset lacks sufficient called coverage: {called}/{total} source rows.'

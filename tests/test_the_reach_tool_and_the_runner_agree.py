@@ -80,6 +80,11 @@ class TestTheToolAndTheRunnerAgree(unittest.TestCase):
                              f"{name} points at something that exists — the measured run "
                              f"would read a genome")
 
+    def test_the_laboratory_archive_is_isolated(self):
+        folder = pathlib.Path(reach.SUITE_ENV["SCHOLION_LABS_DIR"])
+        self.assertTrue(folder.is_dir())
+        self.assertEqual([], list(folder.rglob("*.pdf")))
+
 
 class TestTheLineCounterIsRight(unittest.TestCase):
     """What counts as an executable line, checked against cases that were each

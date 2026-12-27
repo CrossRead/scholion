@@ -9,17 +9,16 @@ from __future__ import annotations
 from functools import lru_cache
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import time
 import tempfile
-import urllib.request
+import gzip
 
 from . import core, genome, population, prs, sites
 from .i18n import t as _t
-from .pgs_orientation import ModelOrientation
-from .pgs_scoring import ScoringVCF, _open, _row_value, _sha, model_alleles, model_coordinate
+from .pgs_orientation import ModelOrientation, _row_bitmap
+from .pgs_scoring import ScoringVCF, _open, _row_value, _sha, model_alleles, model_coordinate, reviewed_indels
 
 
 class Stopped(Exception):
@@ -151,13 +150,13 @@ def recalculation_status(data):
     rows = data.get("traits", [])
     pins = prs._pinned_models()
     applicable = [row for row in rows if (pins.get(row.get("term")) or {}).get("pgs_id")]
-    result = scoring_status(applicable)
+    meta = data.get("_meta") or {}
+    result = scoring_status(applicable, meta.get("superpopulation"))
     connected = genome.vcf_path()
     selected = {t["term"] for t in _traits() if (pins.get(t.get("term")) or {}).get("pgs_id")} if connected else set()
     if not rows and selected:
         return {"required": True, "traits": len(selected), "reason": "not_calculated"}
     new_terms = selected - {row.get("term") for row in rows}
-    meta = data.get("_meta") or {}
     previous = meta.get("connected_genome")
     if connected and previous and (str(connected.resolve()) != previous.get("path") or
                                    _stamp(connected) != previous.get("stat")):
@@ -183,8 +182,11 @@ def recalculation_status(data):
             not _checked_alternative(row, row.get("primary_model"), pins[term], panel["value"],
                                      allow_reference_refresh=True))
         if build in ("GRCh37", "GRCh38") and not changed_model:
-            model = prs._model_path(row["pgs_id"], build)
-            changed_model = _model_file_changed(model, witness)
+            try:
+                model = prs._model_path(row["pgs_id"], build)
+                changed_model = _model_file_changed(model, witness)
+            except (OSError, ValueError, RuntimeError):
+                changed_model = True
         path = witness.get("input_vcf")
         changed_input = path and witness.get("input_stat") and Path(path).is_file() and _stamp(Path(path)) != witness["input_stat"]
         if used == "PGS000319" and not changed_model and not changed_input:
@@ -198,7 +200,8 @@ def recalculation_status(data):
             stale_terms.add(term)
             result["reason"] = "model_changed" if changed_model else "input_changed"
         if (set(row.get("alternative_attempts") or {}) != set(alternatives)
-                and not validate(row, expected_ancestry=panel["value"])["reliable"]):
+                and (pins[term].get("scientific_review") or
+                     not validate(row, expected_ancestry=panel["value"])["reliable"])):
             search_terms.add(term)
     if not changed_terms:
         if search_terms:
@@ -274,13 +277,31 @@ def _model_rows(path, build):
         raise ValueError("Empty model file")
 
 
+def _complete_model(path, expected=None):
+    """A short gzip prefix is not a scoring file, even when its header parses."""
+    if expected and _sha(path) == expected:
+        return True
+    try:
+        with gzip.open(path, "rb") as stream:
+            while stream.read(1024 * 1024):
+                pass
+        return True
+    except (OSError, EOFError):
+        return False
+
+
 def _model_file(pid, build, stop):
-    if not re.fullmatch(r"PGS\d+", pid) or build not in ("GRCh37", "GRCh38"):
-        raise ValueError("Invalid score ID")
-    path = prs._cache_root() / "scholion-models" / f"{pid}_hmPOS_{build}.txt.gz"
-    if path.is_file():
+    path, legacy = prs._model_cache_paths(pid, build)
+    from . import net
+    from .pgs_manifest import descriptor, download_public
+    manifest = descriptor(pid, build) if build == "GRCh38" else None
+    expected = manifest.get("scoring_source_sha256") if manifest else None
+    old_digest = _sha(path) if path.is_file() and expected and not net.offline() else None
+    refresh = old_digest is not None and old_digest != expected
+    if path.is_file() and not refresh:
+        if expected and not _complete_model(path, expected):
+            raise ValueError("Cached scoring file is incomplete; recalculate with network access")
         return path
-    legacy = prs._model_path(pid, build)
     path.parent.mkdir(parents=True, exist_ok=True)
     url = (f"https://ftp.ebi.ac.uk/pub/databases/spot/pgs/scores/{pid}/ScoringFiles/"
            f"Harmonized/{pid}_hmPOS_{build}.txt.gz")
@@ -289,23 +310,32 @@ def _model_file(pid, build, stop):
         try:
             # Older releases kept the exact file in the sidecar cache. Copy it
             # before the upgraded sidecar replaces its gzip with a parquet.
-            if legacy.is_file():
+            if legacy.is_file() and not refresh and (net.offline() or expected is None or _sha(legacy) == expected):
                 with legacy.open("rb") as response:
                     shutil.copyfileobj(response, output)
-            elif os.environ.get("SCHOLION_OFFLINE") == "1":
+            elif net.offline():
                 raise ValueError(_t("prs.recompute.model_missing", id=pid))
             else:
-                with urllib.request.urlopen(url, timeout=30) as response:
-                    while True:
-                        _check(stop)
-                        chunk = response.read(1024 * 1024)
-                        if not chunk:
-                            break
-                        output.write(chunk)
+                download_public(url, output, lambda: _check(stop))
             output.close()
+            if not _complete_model(temp, expected):
+                raise ValueError("Incomplete public scoring file")
             if next(iter(_model_rows(temp, build)), None) is None:
                 raise ValueError("Empty downloaded model")
+            if refresh:
+                if _sha(temp) != expected:
+                    if not _complete_model(path, expected):
+                        raise ValueError("Cached scoring file is incomplete and the updated source differs")
+                    return path  # retain the old source, which cannot match the new reference
+                history = prs._cache_child(path.parent, "history", f"{pid}_{build}_{old_digest}.txt.gz")
+                history.parent.mkdir(parents=True, exist_ok=True)
+                if not history.is_file():
+                    shutil.copyfile(path, history)
             os.replace(temp, path)
+        except (OSError, ValueError):
+            if not refresh or not _complete_model(path, expected):
+                raise
+            return path
         finally:
             output.close()
             temp.unlink(missing_ok=True)
@@ -342,6 +372,11 @@ def _missing(vcf, models, build, stop, progress=None, optional=()):
             file_pid = Path(path).name.split("_")[0]
             if progress:
                 progress(i, len(models), _t("prs.recompute.scan", id=file_pid))
+            from .pgs_manifest import missing_targets
+            targets = missing_targets(source, path, build, file_pid, prs._cache_root(), lambda: _check(stop))
+            if targets is not None:
+                missing.update(targets)
+                continue
             review = None
             pending = set()
             try:
@@ -354,7 +389,7 @@ def _missing(vcf, models, build, stop, progress=None, optional=()):
                         continue
                     effect, other = model_alleles(row)
                     _, status, _, _ = _row_value(effect, other, records, (0, 1, 2), review, index)
-                    if status in ("no_call", "allele_mismatch", "conflicting_calls"):
+                    if status in ("no_call", "allele_mismatch", "allele_not_observed", "conflicting_calls"):
                         pending.add((chrom, pos))
             except (OSError, ValueError, EOFError):
                 if file_pid not in optional:
@@ -403,7 +438,154 @@ def _run_cancellable(commands, stop):
             err.close()
 
 
-def _augment(vcf, missing, build, progress, stop, run=None):
+def _reviewed_indel_targets(models, build, missing):
+    """Return exact sequence pairs only for source-reviewed model rows."""
+    registry = core._read_knowledge("prs_references.json")
+    anchors = registry.get("indel_anchor_reviews", ())
+    ids = {review.get("pgs_id") for review in
+           (*registry.get("indel_reference_reviews", ()), *anchors)}
+    targets = {}
+    conflicts = set()
+    for path in models:
+        pid = Path(path).name.split("_")[0]
+        if pid not in ids:
+            continue
+        digest = _sha(path)
+        proof = reviewed_indels(pid, build, digest)
+        bitmaps = []
+        for review in anchors:
+            if (review.get("pgs_id") == pid and review.get("genome_build") == build
+                    and review.get("model_sha256") == digest and review.get("source")
+                    and review.get("checked_on") and review.get("reference_allele_field") == "other_allele"):
+                bits = _row_bitmap(review)
+                if bits:
+                    bitmaps.append(bits)
+        for chrom, pos, row, index, _ in _model_rows(path, build):
+            if (chrom, pos) not in missing:
+                continue
+            if index in proof:
+                claim = proof[index]
+                pair = claim["ref"], claim["alt"]
+                if ((claim.get("chromosome"), claim.get("position")) != (chrom, pos)
+                        or set(pair) != set(model_alleles(row))):
+                    continue
+            elif any((index - 1) // 8 < len(bits) and bits[(index - 1) // 8] & (1 << ((index - 1) % 8))
+                     for bits in bitmaps):
+                alt, ref = model_alleles(row)
+                if not alt or not ref or len(alt) == len(ref) or not set(alt + ref) <= set("ACGT"):
+                    continue
+                pair = ref, alt
+            else:
+                continue
+            if (chrom, pos) in targets and targets[chrom, pos] != pair:
+                conflicts.add((chrom, pos))
+            targets[chrom, pos] = pair
+    return {key: pair for key, pair in targets.items() if key not in conflicts}
+
+
+def _recall_indels(part, chrom, actual, targets, fa, bam, reference, work, execute):
+    """Re-call exact reviewed alleles when all-site calling produced a short REF.
+
+    Preserve any normal alternate call. Only a complete REF-only call can be
+    replaced here, and the constrained output must pass the same quality gate.
+    """
+    if not targets or not shutil.which("bgzip") or not shutil.which("tabix"):
+        return part
+    normal = work / f"{chrom}.normal.tsv"
+    execute([["bcftools", "query", "-f", "%POS\t%REF\t%ALT[\t%GT]\n", "-o", str(normal), str(part)]])
+    calls = {}
+    for line in normal.read_text(encoding="utf-8").splitlines():
+        pos, ref, alt, gt = line.split("\t")
+        calls.setdefault(int(pos), []).append((ref, alt, gt))
+    planned = {}
+    for pos, (ref, alt) in targets.items():
+        records = calls.get(pos, [])
+        if (len(records) == 1 and records[0][1] == "." and records[0][2] in ("0/0", "0|0")
+                and ref.startswith(records[0][0]) and pos + len(ref) - 1 <= fa.index[actual][0]
+                and fa.fetch(actual, pos, pos + len(ref) - 1) == ref):
+            planned[pos] = ref, alt
+    if not planned:
+        return part
+    target_file = work / f"{chrom}.alleles.tsv"
+    target_bed = work / f"{chrom}.alleles.bed"
+    target_file.write_text("".join(f"{actual}\t{pos}\t{ref},{alt}\n"
+                                   for pos, (ref, alt) in sorted(planned.items())), encoding="utf-8")
+    target_bed.write_text("".join(f"{actual}\t{pos-1}\t{pos}\n" for pos in sorted(planned)), encoding="utf-8")
+    execute([["bgzip", "-f", str(target_file)]])
+    compressed = str(target_file) + ".gz"
+    execute([["tabix", "-s", "1", "-b", "2", "-e", "2", compressed]])
+    forced = work / f"{chrom}.exact.vcf.gz"
+    execute([["bcftools", "mpileup", "-q", "20", "-Q", "20", "-R", str(target_bed), "-f", str(reference),
+              "-a", "FORMAT/DP", "-Ou", str(bam)],
+             ["bcftools", "call", "-m", "-C", "alleles", "-T", compressed, "-A", "-f", "GQ", "-Ou"],
+             ["bcftools", "view", "-i", f'FMT/DP>={genome._MIN_DEPTH} && (FMT/GQ>=20 || (GT="RR" && QUAL>=30))',
+              "-Oz", "-o", str(forced)]])
+    if population.samples(forced) != population.samples(part):
+        raise ValueError(_t("prs.recompute.sample_mismatch"))
+    accepted_file = work / f"{chrom}.accepted.tsv"
+    execute([["bcftools", "query", "-f", "%POS\t%REF\t%ALT\n", "-o", str(accepted_file), str(forced)]])
+    candidates = {}
+    for line in accepted_file.read_text(encoding="utf-8").splitlines():
+        pos, ref, alt = line.split("\t")
+        candidates.setdefault(int(pos), []).append((ref, alt))
+    accepted = {pos for pos, pairs in candidates.items() if pairs == [planned.get(pos)]}
+    if not accepted:
+        return part
+    exclude = work / f"{chrom}.exact-replacements.bed"
+    exclude.write_text("".join(f"{actual}\t{pos-1}\t{pos}\n" for pos in sorted(accepted)), encoding="utf-8")
+    selected = work / f"{chrom}.accepted.vcf.gz"
+    execute([["bcftools", "view", "-T", str(exclude), "-Oz", "-o", str(selected), str(forced)]])
+    rest = work / f"{chrom}.rest.vcf.gz"
+    execute([["bcftools", "view", "-T", "^" + str(exclude), "-Oz", "-o", str(rest), str(part)]])
+    execute([["bcftools", "index", "-t", str(rest)]])
+    execute([["bcftools", "index", "-t", str(selected)]])
+    merged = work / f"{chrom}.combined.vcf.gz"
+    execute([["bcftools", "concat", "-a", "-Ou", str(rest), str(selected)],
+             ["bcftools", "sort", "-Oz", "-o", str(merged)]])
+    return merged
+
+
+def _sex_calling_args(work, chrom, actual, length, build, samples, sex):
+    """Use explicit sample ploidy for BAM calls on sex chromosomes."""
+    if sex not in ("male", "female") or chrom not in ("X", "Y"):
+        return []
+    if len(samples) != 1 or any(ch.isspace() for ch in samples[0]):
+        raise ValueError(_t("prs.recompute.sample_mismatch"))
+    from .pgs_manifest import _par_bounds
+    (first_start, first_end), (second_start, second_end) = _par_bounds(build)
+    ranges = [(1, length, 1 if sex == "male" else 0)] if chrom == "Y" else (
+        [(1, first_start - 1, 1), (first_end + 1, second_start - 1, 1), (second_end + 1, length, 1)] if sex == "male" else [])
+    tag = "M" if sex == "male" else "F"
+    ploidy = work / f"{chrom}.ploidy"
+    ploidy.write_text("".join(f"{actual}\t{start}\t{min(end, length)}\t{tag}\t{copies}\n"
+                              for start, end, copies in ranges if start <= min(end, length))
+                       + f"*\t*\t*\t{tag}\t2\n", encoding="utf-8")
+    sample_file = work / f"{chrom}.sample"
+    sample_file.write_text(f"{samples[0]}\t{tag}\n", encoding="utf-8")
+    return ["--ploidy-file", str(ploidy), "--samples-file", str(sample_file)]
+
+
+def _protect_sex_conflicts(vcf, by_chrom, build, sex):
+    """Do not force a haploid call over discordant existing heterozygous reads."""
+    if sex != "male" or not {"X", "Y"}.intersection(by_chrom):
+        return
+    from .pgs_manifest import _ploidy
+    source = ScoringVCF(vcf)
+    try:
+        for chrom in ("X", "Y"):
+            if chrom not in by_chrom:
+                continue
+            positions = by_chrom[chrom]
+            calls = source.get_many([(chrom, str(pos)) for pos in positions])
+            by_chrom[chrom] = [pos for pos in positions if _ploidy(chrom, pos, sex, build)[0] != 1 or not any(
+                len(gt) == 2 and gt[0] != gt[1] for _, _, gt in calls.get((chrom, str(pos)), []))]
+            if not by_chrom[chrom]:
+                del by_chrom[chrom]
+    finally:
+        source.close()
+
+
+def _augment(vcf, missing, build, progress, stop, run=None, indels=None):
     """Only missing model positions, all-site calling, verified sample/build."""
     from . import gene_region, fastalite
     bam, reference = gene_region.bam_path(), gene_region.reference_path()
@@ -429,6 +611,9 @@ def _augment(vcf, missing, build, progress, stop, run=None):
         if actual not in alignment["contigs"] or actual not in fa.index or pos > fa.index[actual][0]:
             raise ValueError(_t("prs.recompute.build_mismatch"))
         per_chrom.setdefault(chrom, []).append(pos)
+    sex = core.profile_sex()
+    _protect_sex_conflicts(vcf, per_chrom, build, sex)
+    samples = population.samples(vcf)
     def execute(commands):
         _check(stop)
         result = run(commands)
@@ -448,15 +633,20 @@ def _augment(vcf, missing, build, progress, stop, run=None):
             bed = work / f"{chrom}.bed"
             bed.write_text("".join(f"{alignment['prefix']}{chrom}\t{pos-1}\t{pos}\n" for pos in sorted(per_chrom[chrom])), encoding="utf-8")
             part = work / f"{chrom}.vcf.gz"
+            actual = alignment["prefix"] + chrom
+            ploidy = _sex_calling_args(work, chrom, actual, fa.index[actual][0], build, samples, sex)
             # Apply the quality gate only to new BAM calls. A missing replacement
             # must leave an existing input record available to other models.
             execute([["bcftools", "mpileup", "-q", "20", "-Q", "20", "-R", str(bed), "-f", str(reference),
                       "-a", "FORMAT/DP", "-Ou", str(bam)],
-                     ["bcftools", "call", "-m", "-f", "GQ", "-Ou"],
-                     ["bcftools", "view", "-i", f'FMT/DP>={genome._MIN_DEPTH} && (FMT/GQ>=20 || (GT="RR" && QUAL>=30))',
+                     ["bcftools", "call", "-m", "-f", "GQ", *ploidy, "-Ou"],
+                     ["bcftools", "view", "-i", f'FMT/DP>={genome._MIN_DEPTH} && (FMT/GQ>=20 || (GT="ref" && QUAL>=30))',
                       "-Oz", "-o", str(part)]])
-            if population.samples(part) != population.samples(vcf):
+            if population.samples(part) != samples:
                 raise ValueError(_t("prs.recompute.sample_mismatch"))
+            exact = {pos: pair for (c, pos), pair in (indels or {}).items() if c == chrom}
+            part = _recall_indels(part, chrom, alignment['prefix'] + chrom, exact,
+                                  fa, bam, reference, work, execute)
             called = work / f"{chrom}.called"
             execute([["bcftools", "query", "-f", "%POS\n", "-o", str(called), str(part)]])
             positions = [int(value) for value in called.read_text(encoding="ascii").split()]
@@ -518,7 +708,11 @@ def calculate(confirm=False, only=None, progress=None, stop=None):
             missing = _missing(vcf, models_to_prepare, build, stop, progress, optional)
             preparation = "reused_scoring_vcf"
             if missing:
-                vcf, preparation = _augment(vcf, missing, build, progress, stop)
+                indels = _reviewed_indel_targets(models_to_prepare, build, missing)
+                if indels:
+                    vcf, preparation = _augment(vcf, missing, build, progress, stop, indels=indels)
+                else:
+                    vcf, preparation = _augment(vcf, missing, build, progress, stop)
             connected = genome.vcf_path()
             if preparation == "no_usable_bam_calls" and connected and vcf.resolve() == connected.resolve():
                 return {"ok": False, "status": "sites_required", "message": _t("prs.compare.sites_required")}

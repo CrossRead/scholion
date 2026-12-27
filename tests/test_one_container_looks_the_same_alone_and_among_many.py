@@ -71,10 +71,17 @@ class TestOneContainerAloneAndAmongMany(unittest.TestCase):
         os.environ.pop("SCHOLION_GENOME_DIR", None)
         restore = support.workstation(cls.base, {})
         try:
+            # Use the same container-owned lab directory in both modes. A
+            # workstation deliberately ignores inherited source overrides.
+            os.environ.pop("SCHOLION_LABS_DIR", None)
             profile = cls.base / "legacy" / "profile"
             profile.mkdir(parents=True, exist_ok=True)
             for name, data in files.items():
                 (profile / name).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            forms = cls.base / "legacy" / "forms"
+            forms.mkdir()
+            (profile / "sources.json").write_text(json.dumps({
+                "folders": {"labs_docs": str(forms)}}), encoding="utf-8")
             (cls.base / "legacy" / "container.json").write_text(
                 json.dumps({"id": "p-aaaaaa", "engine": "test"}), encoding="utf-8")
             cls.alone = {tuple(c): _run(c + ["--json"]) for c in CALLS}

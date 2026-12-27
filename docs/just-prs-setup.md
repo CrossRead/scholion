@@ -11,8 +11,11 @@ genotypes are not uploaded. Public model identifiers and trait names may be sent
 to PGS Catalog, and public model files and reference data are downloaded. Model
 weights remain in the user's runtime cache and are not distributed with Scholion.
 
-Install `uv`/`uvx`; the sidecar runs in its own isolated Python environment. The
-client pins the audited sidecar and reference-library versions. A custom dependency
+Install `uv`/`uvx`; the sidecar runs in its own isolated Python 3.13 environment,
+even when Scholion itself runs on Python 3.10 or 3.11. The
+client pins the audited sidecar and reference-library versions. Initial dependency
+downloads use bounded concurrency and retries while respecting explicitly set
+uv network options. A custom dependency
 resolution cannot silently establish reference-quality provenance.
 
 ## Inputs and matching
@@ -35,7 +38,14 @@ can still be saved. A checked percentile requires its own orientation and
 reference evidence. Repeating genotyping cannot settle the model's strand.
 Positions on alternate contigs stay in each model's coverage denominator and
 appear as `non_primary_contig` in its scoring counts. BAM preparation requests
-only sites on primary chromosomes.
+only sites on primary chromosomes. Reference PAR1/PAR2 labels must match exact
+chromosome X pseudoautosomal coordinates. Targeted BAM reading uses the selected
+sample and explicit profile sex to call supported haploid or diploid regions;
+existing conflicting heterozygous calls in expected haploid regions are retained
+for review. Duplicated diploid homozygous calls in haploid regions remain unread;
+their possible contributions are included in the score bounds. A sex-specific
+percentile requires explicit calls for that ploidy and the corresponding checked
+curve.
 
 
 ## Model and population selection
@@ -183,6 +193,32 @@ same runner, confirmation boundary and progress file.
 
 Inspect the saved results with `scholion prs --json`, or Genome → PGS. The CLI,
 web and assistant read the same validation result and recalculation proposal.
+
+## Exact matched-row reference revision
+
+The reference registry identifies the public 1000 Genomes v4 distribution and
+matched-row manifest for each supported model. The personal score checks the
+SHA-256 of the harmonized score file and its individual manifest. The manifest
+identifies scoring rows, the forward panel alleles, reverse-strand decisions,
+additional ALT subtraction and the exact population reference generation.
+Only the needed manifest is fetched and verified. Parquet decoding uses the
+local Python environment or an isolated `uv` environment with PyArrow.
+
+For GRCh37, the two official harmonized score files must agree on every
+original scoring row. The individual mapping follows the GRCh37 positions
+and requires matching reference allele representations. A manifest cannot
+settle a genuinely ambiguous published direction; an unresolved orientation,
+changed weight or incompatible representation continues to require review.
+For non-PAR sex chromosomes, a sex-specific copies reference requires recorded
+sex and matching explicit genotype ploidy. A diploid-looking male call does
+not establish a haploid dose. Different population, source or manifest hashes
+invalidate reuse of the earlier calibration.
+
+Missing calls reduce the measured coverage. The possible rank range from
+unread contributions is recorded; when this range crosses a screening
+boundary, the common classification is held while the uncertainty is shown.
+Earlier per-model ranks, including alternatives that become unavailable,
+remain in the history. No calculation runs merely by opening the panel.
 
 ## Independently checked calibration
 

@@ -217,3 +217,21 @@ class PatientPanelSources(unittest.TestCase):
         container.use(self.a)
         self.assertEqual(first, genome.vcf_path())
         self.assertEqual(75, core.labs()['markers']['aa_leucine']['series'][0]['value'])
+
+    def test_genome_link_to_another_patient_is_refused(self):
+        container.use(self.empty)
+        folder = self.root / 'empty-patient-input'
+        folder.mkdir()
+        link = folder / 'calls.vcf.gz'
+        try:
+            link.symlink_to(self.files[self.a])
+        except OSError as error:
+            self.skipTest(str(error))
+        result = store.set_genome_vcf(str(link), prepare_population=False)
+        self.assertFalse(result['ok'])
+        self.assertEqual('source_claimed_by_another_patient', result.get('reason'))
+        self.assertIsNone(genome.vcf_path())
+        self.assertFalse((core.profile_dir() / 'sources.json').exists())
+        container.use(self.a)
+        self.assertEqual(self.files[self.a], genome.vcf_path())
+        self.assertEqual(75, core.labs()['markers']['aa_leucine']['series'][0]['value'])

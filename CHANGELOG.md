@@ -40,6 +40,75 @@ lab values, no dates of anyone's tests. This journal records what changed in the
 
 <!-- NEW ENTRIES GO HERE -->
 
+## v0.7.20 — 23.12.2026
+
+### Polygenic model formulas and scientific comparability
+
+- Genotype-specific models use the three published genotype weights and a compatible exact-row reference. A published additive approximation of a haplotype, recessive or other special formula cannot supply an original-model percentile; previously saved estimates remain available with their status.
+- Scientific comparisons use the reviewed outcome and population. Equivalent weight definitions count as one model family while their separate publications and readings remain accessible. Models with limited evidence retain their individual results for research; they do not determine the main range.
+- Some models have an independent, explicitly identified public reference subset. These research comparisons show bounds for unknown calls and are separate from the complete model and automatic risk flags.
+- Refresh polygenic results to apply the new formula and reference checks. Previous results remain in history, including when a compatible reference or sufficient reading is unavailable.
+
+
+### Independently reproduced polygenic reference scales
+
+Additional population ranks can be calculated from reviewed public reference
+genotypes using the same model and allele decisions as the personal score.
+An aggregate empirical reference distribution preserves the shape of short
+and discrete scores. The reference identifies the exact scoring file and
+population. The normalized multiplicative scores published by Shi et al. use
+their genotype-specific factors and an independent distribution of the log
+product.
+
+### Updated polygenic reference distributions
+
+Population distributions now identify the exact scoring file and the rows
+used to compute the reference. Recalculation checks these identities, reads
+matching alleles including corrected reverse-strand rows, and retains earlier
+model results. The range of ranks compatible with unread positions is reported;
+a range spanning a screening boundary is held for review. The previous
+reference-dependent results require recalculation when the reference changes.
+The local scoring sidecar selects its supported Python runtime independently
+of Scholion, including on fresh installations. Additional exact allele reviews
+expand the models that can be compared on the updated scale. Pseudoautosomal
+reference rows are mapped to their chromosome X positions. When available,
+matched BAM reads can provide explicit haploid calls for sex-specific scores;
+conflicting existing heterozygous calls are retained for review. Incomplete
+haploid reading contributes to the uncertainty range without assuming a dose.
+Reviewed alternative myocardial infarction models have been added to the panel;
+their separate ranks and evidence remain visible alongside prior model history.
+
+### Exact indel and split-site calls
+
+A reference-only record at a one-base anchor could supply the wrong dosage
+for a longer allele. A short anchor by itself is now insufficient. Reviewed
+indels can be recalled with their exact sequence alleles from a matching BAM.
+Concordant repeated records are counted once. Contradictory calls remain
+subject to review.
+
+### Polygenic model selection and ranges
+
+The panel retains the existing set of traits and reviews models by their exact
+study outcome, population and validation evidence. Where comparable verified
+models are available, the result shows their observed percentile range and
+the number of selected models that could be scored. A range crossing a
+screening boundary retains each model's rank and withholds a common category.
+Previous models and research comparisons remain available with their sources.
+The colorectal cancer panel uses disease-specific models with published
+validation, while earlier research models remain visible in the details.
+Genotype-specific scoring weights are retained with their own formula; a
+population rank requires a reference distribution calculated on that formula.
+
+### What needs recomputing
+
+**Run `scholion prs --recalculate` — when Genome identifies earlier polygenic results for recalculation.**
+Saved polygenic results made with the earlier allele-matching policy need a checked recalculation. The previous values and
+model identities remain available in the results history. A population rank
+from an earlier additive calculation does not establish a multiplicative score.
+
+**Series break.** Polygenic ranks can change when a reading or reference
+calibration is replaced with the checked result.
+
 ## v0.7.19 — 21.12.2026
 
 ### Repeated lab entries and saved goals

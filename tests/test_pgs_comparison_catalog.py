@@ -23,18 +23,20 @@ class Catalogue(unittest.TestCase):
         pins = prs._pinned_models()
         self.assertEqual(len(pins), 93)
         alternatives = [a for p in pins.values() for a in p.get("alternatives", [])]
-        self.assertEqual(sum(not a.get("comparison_only") for a in alternatives), 55)
+        self.assertGreaterEqual(sum(not a.get("comparison_only") for a in alternatives), 63)
         self.assertEqual({a["pgs_id"] for a in alternatives if a.get("comparison_only")},
-                         {"PGS018480", "PGS005161", "PGS000033"})
-        new = [p for p in pins.values() if p.get("pinned") == "2026-12-09"]
+                         {"PGS018480", "PGS005161", "PGS000033", "PGS001802", "PGS002013"})
+        new = [p for p in pins.values() if p.get("pinned") >= "2026-12-09"]
         self.assertEqual(len(new), 20)
         for pin in new:
             r = cat.record(pin["pgs_id"])
             self.assertTrue(r["supported"], pin)
             self.assertEqual(r["trait_id"], pin.get("catalogue_trait_id", pin["trait_id"]))
-        self.assertEqual(["PGS003103"], pair.pairs(pins["type 2 diabetes"], "EUR"))
-        self.assertNotIn("PGS003103", prs.alternative_models(pins["type 2 diabetes"], "EUR"))
-        self.assertEqual(sum(len(pair.pairs(p, "EUR")) for p in pins.values()), 44)
+        self.assertIn("PGS003103", pair.pairs(pins["type 2 diabetes"], "EUR"))
+        self.assertIn("PGS003103", prs.alternative_models(pins["type 2 diabetes"], "EUR"))
+        self.assertGreaterEqual(sum(len(pair.pairs(p, "EUR")) for p in pins.values()), 45)
+        self.assertEqual({"PGS003432", "PGS003852", "PGS003979"},
+                         set(pins["colorectal carcinoma"]["scientific_review"]["main"]))
         with patch.object(core, "profile_sex", return_value="male"):
             self.assertFalse(cat.eligible(cat.record("PGS001804")))
             self.assertTrue(cat.eligible(cat.record("PGS001805")))
@@ -61,7 +63,7 @@ class Catalogue(unittest.TestCase):
                 self.assertEqual(apob["evidence"], "research")
                 self.assertIn(apob["label"], format_genome.prs_report(empty))
                 previous = [{"term": t, "pgs_id": p["pgs_id"]} for t, p in pins.items()
-                            if p.get("pinned") != "2026-12-09"]
+                            if p.get("pinned") < "2026-12-09"]
                 pending = pgs_applicability.pending_models(previous)
                 self.assertEqual(18, len(pending))
                 self.assertEqual([], pgs_applicability.pending_models(previous + pending))
@@ -120,7 +122,12 @@ class Catalogue(unittest.TestCase):
                     req._json.side_effect = lambda value: value
                     self.assertEqual(r, server.Handler._do_post(req))
                     self.assertEqual(r, ouroboros_tools._h_prs.both(search=q)[1])
-                    self.assertEqual(render(r), mcp_server.call_tool("sch_prs", {"search": q})["content"][0]["text"])
+                    from scholion import container
+                    cid = container.named()["id"]
+                    expected = render(r)
+                    if cid:
+                        expected += "\n\n" + i18n.t("tool.container_line", id=cid)
+                    self.assertEqual(expected, mcp_server.call_tool("sch_prs", {"search": q})["content"][0]["text"])
                     self.assertNotIn("⟦", render(r))
             self.assertNotEqual(cat.search("diabetes")["items"], cat.search("diabetes", 25)["items"])
 

@@ -62,6 +62,42 @@ class TargetedBAM(unittest.TestCase):
             finally:
                 source.close()
 
+    @unittest.skipUnless(shutil.which('bcftools') and shutil.which('samtools'), 'optional native genome tools absent')
+    def test_male_x_recalls_haploid_and_par_with_matching_sample(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            reference = root / 'reference.fa'
+            reference.write_text('>1\n' + 'A' * 100 + '\n>X\n' + 'A' * 30000 + '\n', encoding='utf-8')
+            sam = root / 'synthetic.sam'
+            sam.write_text('@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:100\n@SQ\tSN:X\tLN:30000\n@RG\tID:SYNTHETIC\tSM:SYNTHETIC\n' + ''.join(
+                f'read{pos}-{i}\t0\tX\t{pos}\t60\t50M\t*\t0\t0\t' + 'A' * 50 + '\t' + 'I' * 50 + '\tRG:Z:SYNTHETIC\n'
+                for pos in (5000, 15000) for i in range(30)), encoding='utf-8')
+            bam = root / 'synthetic.bam'
+            for command in (['samtools', 'faidx', str(reference)], ['samtools', 'view', '-b', '-o', str(bam), str(sam)],
+                            ['samtools', 'index', str(bam)]):
+                subprocess.run(command, check=True, capture_output=True, stdin=subprocess.DEVNULL)
+            vcf = root / 'calls.vcf'
+            vcf.write_text('##fileformat=VCFv4.2\n##reference=GRCh38\n##contig=<ID=1,length=100>\n##contig=<ID=X,length=30000>\n'
+                           '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n'
+                           '##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Depth">\n'
+                           '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSYNTHETIC\n'
+                           'X\t5000\t.\tA\tG\t50\tPASS\t.\tGT:DP\t0/0:30\n'
+                           'X\t5001\t.\tA\tG\t50\tPASS\t.\tGT:DP\t0/1:30\n'
+                           'X\t15000\t.\tA\tG\t.\tPASS\t.\tGT:DP\t./.:0\n', encoding='utf-8')
+            with mock.patch('scholion.gene_region.bam_path', return_value=bam), \
+                 mock.patch('scholion.gene_region.reference_path', return_value=reference), \
+                 mock.patch('scholion.core.profile_sex', return_value='male'), \
+                 mock.patch.dict(sites._CHR1, {100: 'GRCh38'}):
+                output, preparation = prs_recompute._augment(vcf, {('X', 5000), ('X', 5001), ('X', 15000)}, 'GRCh38', None, None)
+            self.assertEqual(preparation, 'targeted_bam')
+            source = ScoringVCF(output)
+            try:
+                self.assertEqual(source.get('X', '5000', allow_haploid=True)[0][2], [0])
+                self.assertEqual(source.get('X', '5001', allow_haploid=True)[0][2], [0, 1])
+                self.assertEqual(source.get('X', '15000', allow_haploid=True)[0][2], [0, 0])
+            finally:
+                source.close()
+
     def test_cancel_terminates_running_local_child(self):
         stopped = threading.Event()
         timer = threading.Timer(0.2, stopped.set)

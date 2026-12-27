@@ -252,11 +252,15 @@ def _save_genome_files(inputs):
             cfg.pop(key, None)
             result[key] = None
             continue
-        fp = Path(raw).expanduser()
-        if not fp.is_file():
-            return {"ok": False, "error": _t("store.genome_file_not_found", path=fp)}
+        try:
+            fp = Path(raw).expanduser()
+            fp.resolve()
+        except (OSError, RuntimeError, ValueError):
+            return {"ok": False, "error": _t("store.genome_file_not_found", path=raw)}
         if not core.patient_source_allowed(key, fp):
             return _source_conflict()
+        if not fp.is_file():
+            return {"ok": False, "error": _t("store.genome_file_not_found", path=fp)}
         error = _genome_file_error(key, fp, reference)
         if error:
             return {"ok": False, "error": error}

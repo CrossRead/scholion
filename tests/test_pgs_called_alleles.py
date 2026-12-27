@@ -132,6 +132,9 @@ class LocalScoring(unittest.TestCase):
                 raise AssertionError(name)
             def close(self):
                 pass
+        registry = mock.patch("scholion.pgs_reference_revision.release", return_value={"models": {}})
+        registry.start()
+        self.addCleanup(registry.stop)
         restore = support.pin_profile(support.ROOT / "tests/fixtures/profile")
         self.addCleanup(restore)
         with mock.patch.object(prs, "_pinned_models", return_value={"test": {"pgs_id": "PGS000001"}}), \
@@ -214,6 +217,10 @@ class RecalculationOffer(unittest.TestCase):
         self.assertTrue(validate(row)["reliable"])
 
     def test_the_offer_depends_on_the_calculation_not_the_application_version(self):
+        # The synthetic calibration is independent of changes in the public registry.
+        registry = mock.patch("scholion.pgs_reference_revision.release", return_value={"models": {}})
+        registry.start()
+        self.addCleanup(registry.stop)
         from scholion import core, engine, recompute, format as fmt
         from scholion.pgs_validation import recalculation_status
         current = calibrated({"term": "abdominal aortic aneurysm", "label": "Synthetic", "pgs_id": "PGS000753", "percentile": 97.0})
@@ -238,6 +245,9 @@ class RecalculationOffer(unittest.TestCase):
             self.assertEqual(1, len(offers))
             self.assertEqual("needs_input", offers[0]["state"])
             self.assertEqual("scholion prs", offers[0]["key"])
+            from scholion import prs
+            current["alternative_attempts"] = {pid: [] for pid in prs.alternative_models(
+                prs._pinned_models()[current["term"]], "EUR")}
             (root / "prs_results.json").write_text(json.dumps({"traits": [current]}), encoding="utf-8")
             core.reset_cache()
             self.assertFalse(engine.prs_findings()["recalculation"]["required"])

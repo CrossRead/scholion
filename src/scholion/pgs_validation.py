@@ -11,7 +11,8 @@ import json
 import math
 from typing import Any
 
-from .pgs_orientation import ALGORITHM, LEGACY, PREVIOUS, ModelOrientation
+from .pgs_orientation import ALGORITHM, ModelOrientation
+from .pgs_scoring import DOSAGE_FORMULA, JOINT_FLAGS, PRODUCT_FORMULA, product_model
 
 
 def model_matches_outcome(row: dict, expected: str) -> bool:
@@ -99,7 +100,9 @@ def history_note(row: dict) -> str | None:
 
 def _current_orientation(row):
     witness = row.get("scoring_validation")
-    if not isinstance(witness, dict) or witness.get("algorithm") not in (ALGORITHM, LEGACY, PREVIOUS):
+    # Older split-site scoring could keep one REF copy where two distinct ALT
+    # copies were called. A source orientation review does not certify that sum.
+    if not isinstance(witness, dict) or witness.get("algorithm") != ALGORITHM:
         return None
     orientation = witness.get("allele_orientation")
     if (not isinstance(orientation, dict)
@@ -109,16 +112,8 @@ def _current_orientation(row):
                        for k in ("input_sha256", "model_sha256"))):
         return None
     review = ModelOrientation(witness["model_sha256"], witness["genome_build"], row.get("pgs_id"))
-    if witness["algorithm"] == PREVIOUS:
-        # An older checked result is reusable when the exact file is still
-        # certified forward and its matched calls respected that convention.
-        counts = witness.get("counts")
-        if (not row.get("pgs_id") or orientation.get("model_forward_verified") is not True
-                or not review.whole or review.ranges or not isinstance(counts, dict)
-                or counts.get("flip", 0) or not witness.get("checked") or orientation.get("unresolved_rows") != 0):
-            return None
-    elif (orientation.get("pgs_id") != row.get("pgs_id")
-          or orientation.get("review_signature") != review.signature):
+    if (orientation.get("pgs_id") != row.get("pgs_id")
+            or orientation.get("review_signature") != review.signature):
         return None
     unresolved = orientation.get("unresolved_rows")
     if type(unresolved) is not int or unresolved < 0:
@@ -129,14 +124,17 @@ def _current_orientation(row):
     return dict(orientation, requires_matched_reference="reverse" in review.ranges)
 
 
-# Shi et al. (doi:10.1002/cam4.2143), PGP000075: eleven product-based
-# scores. Saved results from older versions do not include the weight type.
-_PRODUCT_SCORE_IDS = frozenset(f"PGS{index:06d}" for index in range(152, 163))
-
-
 def requires_product_score(row: dict) -> bool:
-    weight_type = str(row.get("model_weight_type") or "").strip().casefold()
-    return row.get("pgs_id") in _PRODUCT_SCORE_IDS or weight_type == "odds ratio over expected risk"
+    if not product_model(row.get("pgs_id"), row.get("model_weight_type")):
+        return False
+    witness = row.get("scoring_validation") or {}
+    return not (isinstance(witness, dict) and witness.get("algorithm") == ALGORITHM
+                and witness.get("score_formula") == PRODUCT_FORMULA
+                and witness.get("checked") is True
+                and type(witness.get("variants_total")) is int
+                and witness["variants_total"] > 0
+                and witness.get("variants_matched") == witness["variants_total"]
+                and row.get("variants_matched") == row.get("variants_total") == witness["variants_total"])
 
 
 def source_conflict(row: dict) -> str | None:
@@ -170,6 +168,38 @@ def orientation_unresolved(row: dict) -> bool:
     return orientation is not None and orientation["unresolved_rows"] > 0
 
 
+def formula_refusal_verified(row: dict) -> bool:
+    """Authenticate a completed partial score whose joint terms were refused."""
+    orientation = _current_orientation(row)
+    witness = row.get("scoring_validation") or {}
+    counts, flags = witness.get("counts"), witness.get("source_formula_flags")
+    if (orientation is None or witness.get("checked") is not False
+            or not isinstance(counts, dict) or not isinstance(flags, dict)
+            or any(type(n) is not int or n < 0 for n in (*counts.values(), *flags.values()))):
+        return False
+    unsupported = counts.get("unsupported_weight", 0)
+    total, matched = witness.get("variants_total"), witness.get("variants_matched")
+    if (not unsupported or not any(flags.get(flag, 0) for flag in JOINT_FLAGS)
+            or type(total) is not int or type(matched) is not int or not 0 <= matched <= total - unsupported
+            or row.get("variants_total") != total or row.get("variants_matched") != matched
+            or witness.get("absent_positions_imputed") != 0
+            or counts.get("strand_ambiguous", 0) != orientation["unresolved_rows"]
+            or sum(counts.values()) != total or number(row.get("score")) is None):
+        return False
+    # Receipts made before the separate counter was introduced can only be
+    # recovered for identical, independently audited single-flag sources.
+    recorded = witness.get("unsupported_formula_rows")
+    if recorded is None:
+        from .pgs_reference_revision import model
+        review = model(row.get("pgs_id")).get("formula_review") or {}
+        if (review.get("source_sha256") != witness["model_sha256"] or review.get("source_rows") != total
+                or review.get("active_flags") != flags or len(flags) != 1):
+            return False
+        recorded = sum(flags.get(flag, 0) for flag in JOINT_FLAGS)
+    return (type(recorded) is int and recorded == unsupported
+            and recorded <= sum(flags.get(flag, 0) for flag in JOINT_FLAGS))
+
+
 def _incomplete_reviewed_reading(row: dict, population: str | None) -> bool:
     """Re-running an unchanged, correctly oriented partial score cannot complete its reference."""
     from .core import _read_knowledge, profile_sex
@@ -185,9 +215,9 @@ def _incomplete_reviewed_reading(row: dict, population: str | None) -> bool:
                for ref in _read_knowledge("prs_references.json").get("references", ()))
 
 
-def recalculation_status(rows: list) -> dict:
+def recalculation_status(rows: list, population: str | None = None) -> dict:
     """Keep source review and a useful new computation separate for each trait."""
-    from .pgs_reference import superseded_scale
+    from .pgs_reference import has_independent_reference, superseded_scale
     from .pgs_reference_revision import issue as revision_issue
     pending, refresh = [], []
     reason = "reference_superseded"
@@ -201,16 +231,73 @@ def recalculation_status(rows: list) -> dict:
             models.append(primary)
         comparisons = row.get("models")
         if isinstance(comparisons, dict):
-            models.extend(model for model in (comparisons.get("comparison_rows") or [])
+            models.extend(model for key in ("comparison_rows", "refused_rows") for model in (comparisons.get(key) or [])
                           if isinstance(model, dict) and model.get("pgs_id"))
         needs_review = needs_refresh = False
         for model in models:
-            if requires_product_score(model) or source_conflict(model):
+            group = model.get("reference_panel_ancestry") or population
+            witness = model.get("scoring_validation")
+            digest = witness.get("model_sha256") if isinstance(witness, dict) else None
+            candidate = dict(model, reference_panel_ancestry=group)
+            if source_conflict(model):
                 needs_review = True
                 continue
+            if requires_product_score(model):
+                # The formula is implemented; an exact independent scale is
+                # required before a recomputation can restore a percentile.
+                from .pgs_reference import has_product_reference
+                if has_product_reference(candidate):
+                    needs_refresh = True
+                    reason = "scoring_unverified"
+                else:
+                    needs_review = True
+                continue
+            if product_model(model.get("pgs_id"), model.get("model_weight_type")):
+                from .pgs_reference import has_product_reference, product_receipt_valid
+                if not product_receipt_valid(model, group):
+                    if has_product_reference(candidate):
+                        needs_refresh = True
+                        reason = "reference_superseded"
+                    else:
+                        needs_review = True
+                    continue
             revision = revision_issue(model)
-            if revision == "reference_quality_excluded":
+            attempt = model.get("reference_manifest_attempt")
+            attempt = attempt if isinstance(attempt, dict) else {}
+            exact = witness.get("matched_reference") if isinstance(witness, dict) else None
+            exact = exact if isinstance(exact, dict) else None
+            if attempt.get("status") in ("source_mismatch", "build_mismatch") or (exact or {}).get("sex_ploidy_unverified"):
                 needs_review = True
+                continue
+            if attempt.get("status") == "unavailable":
+                needs_refresh = True
+                reason = "reference_revision_changed"
+                continue
+            from .pgs_reference_revision import model as reference_model, release as reference_release
+            publication = reference_model(model.get("pgs_id")).get("manifest")
+            if attempt.get("status") == "formula_mismatch":
+                changed = attempt.get("revision") != reference_release().get("_meta", {}).get("reference_revision")
+                independent = group is not None and has_independent_reference(
+                    model.get("pgs_id"), model.get("genome_build"), group, digest)
+                reviewed_formula = reference_model(model.get("pgs_id")).get("formula_review") or {}
+                supported = reviewed_formula.get("reference_compatible") is True
+                if changed or independent or supported:
+                    needs_refresh = True
+                    reason = "reference_revision_changed"
+                else:
+                    needs_review = True
+                continue
+            if (publication and not exact and attempt.get("revision") != reference_release().get("_meta", {}).get("reference_revision")
+                    and not (group is not None and has_independent_reference(model.get("pgs_id"), model.get("genome_build"), group, digest))):
+                needs_refresh = True
+                reason = "reference_revision_changed"
+            if revision == "reference_quality_excluded":
+                if group is not None and has_independent_reference(
+                        model.get("pgs_id"), model.get("genome_build"), group, digest):
+                    needs_refresh = True
+                    reason = "reference_superseded"
+                else:
+                    needs_review = True
                 continue
             orientation = _current_orientation(model)
             if orientation and orientation["unresolved_rows"]:
@@ -218,8 +305,8 @@ def recalculation_status(rows: list) -> dict:
             elif orientation is None or model["scoring_validation"].get("checked") is not True:
                 needs_refresh = True
                 reason = "scoring_unverified"
-            elif superseded_scale(model, model.get("reference_panel_ancestry")):
-                if not _incomplete_reviewed_reading(model, model.get("reference_panel_ancestry")):
+            elif superseded_scale(model, group):
+                if not _incomplete_reviewed_reading(model, group):
                     needs_refresh = True
             elif revision == "reference_revision_changed":
                 needs_refresh = True
@@ -285,9 +372,27 @@ def validate(row: dict, *, expected_build: str | None = None,
         reasons.append("reference_coverage_invalid")
     elif revised == "reference_coverage_invalid":
         reasons.append(revised)
+    attempt = row.get("reference_manifest_attempt")
+    attempt = attempt if isinstance(attempt, dict) else {}
+    scoring = row.get("scoring_validation")
+    exact = scoring.get("matched_reference") if isinstance(scoring, dict) else None
+    exact = exact if isinstance(exact, dict) else {}
+    if attempt.get("status") in ("unavailable", "source_mismatch", "build_mismatch", "formula_mismatch"):
+        attempt_reason = "reference_manifest_" + attempt["status"]
+        if attempt_reason not in reasons:
+            reasons.append(attempt_reason)
+    elif exact.get("sex_ploidy_unverified"):
+        reasons.append("reference_sex_ploidy_unverified")
     orientation = _current_orientation(row)
-    from .pgs_reference import superseded_scale
+    from .pgs_reference import independent_receipt, superseded_scale
     population = expected_ancestry or row.get("reference_panel_ancestry")
+    # A checked allele sum alone cannot certify a generic additive reference
+    # for inheritance-specific or per-genotype formulae, including on demand.
+    if isinstance(scoring, dict) and (scoring.get("source_formula_flags") or scoring.get("score_formula") == DOSAGE_FORMULA):
+        from .pgs_reference_revision import matched_reference
+        if (not matched_reference(row) and not independent_receipt(row, population)
+                and "reference_manifest_formula_mismatch" not in reasons):
+            reasons.append("reference_manifest_formula_mismatch")
     if superseded_scale(row, population):
         reasons.append("reference_needs_full_reading" if _incomplete_reviewed_reading(row, population)
                        else "reference_superseded")
@@ -298,6 +403,10 @@ def validate(row: dict, *, expected_build: str | None = None,
         reasons.append(conflict)
     if requires_product_score(row):
         reasons.append("multiplicative_model")
+    elif product_model(row.get("pgs_id"), row.get("model_weight_type")):
+        from .pgs_reference import product_receipt_valid
+        if not product_receipt_valid(row, population):
+            reasons.append("multiplicative_model")
     elif orientation and orientation["unresolved_rows"]:
         reasons.append("allele_orientation_unresolved")
     elif orientation is None or row["scoring_validation"].get("checked") is not True:
@@ -306,11 +415,13 @@ def validate(row: dict, *, expected_build: str | None = None,
         # A scale generated from unflipped letters can have plausible moments
         # while ranking a different sum, even for an invariant personal call.
         ref = row.get("reference_validation") or {}
-        if (not isinstance(ref, dict) or ref.get("kind") != "independent_called_reference"
+        from .pgs_reference_revision import matched_reference
+        if not matched_reference(row) and (not isinstance(ref, dict) or ref.get("kind") != "independent_called_reference"
                 or ref.get("model_sha256") != row["scoring_validation"]["model_sha256"]
                 or not row.get("model_original_build")
-                or ref.get("reference_coordinate_build") != row["model_original_build"]
-                or ref.get("orientation_signature") != orientation["review_signature"]):
+                or ref.get("orientation_signature") != orientation["review_signature"]
+                or (ref.get("reference_coordinate_build") != row["model_original_build"]
+                    and not independent_receipt(row, population))):
             reasons.append("reference_orientation_unverified")
     method = row.get("percentile_method")
     if method != "reference_panel":
@@ -325,6 +436,14 @@ def validate(row: dict, *, expected_build: str | None = None,
     elif p is not None:
         expected_z = (score - mean) / sd
         expected_p = 50 * math.erfc(-expected_z / math.sqrt(2))
+        from .pgs_reference import HISTOGRAM_ESTIMATION, independent_receipt
+        receipt = row.get("reference_validation") or {}
+        if isinstance(receipt, dict) and receipt.get("estimation") == HISTOGRAM_ESTIMATION:
+            current = independent_receipt(row, population)
+            if not current:
+                reasons.append("reference_not_checked")
+            else:
+                expected_p = current["percentile"]
         if not math.isclose(z, expected_z, rel_tol=1e-6, abs_tol=1e-6) or abs(p - expected_p) > 0.011:
             reasons.append("calibration_inconsistent")
     if not row.get("reference_panel") or not row.get("reference_panel_ancestry"):
@@ -341,6 +460,8 @@ def validate(row: dict, *, expected_build: str | None = None,
             matches = False
         if not matches or witness.get("quality") != "passed" or not witness.get("source"):
             reasons.append("reference_not_checked")
+        if witness.get("missing_contribution_stable") is False:
+            reasons.append("reference_missing_contribution")
 
     selected = row.get("genome_build")
     detected = row.get("detected_genome_build")
@@ -385,7 +506,7 @@ def validate(row: dict, *, expected_build: str | None = None,
     return out
 
 
-def model_agreement(row: dict, population: str | None) -> dict | None:
+def model_agreement(row: dict, population: str | None, *, equivalent_outcomes=False) -> dict | None:
     """Compare checked ranks from one sample, coordinate build and reference population."""
     models = row.get("models")
     alternatives = models.get("comparison_rows") if isinstance(models, dict) else None
@@ -416,7 +537,7 @@ def model_agreement(row: dict, population: str | None) -> dict | None:
     low, high = ranks[ordered[0]], ranks[ordered[-1]]
     reviewed_as_one = any(set(review["models"]) == set(ranks) and not review["distinct_outcomes"]
                           for review in reviews)
-    if any(review["distinct_outcomes"] for review in reviews) or (len(outcomes) > 1 and not reviewed_as_one):
+    if any(review["distinct_outcomes"] for review in reviews) or (len(outcomes) > 1 and not (reviewed_as_one or equivalent_outcomes)):
         status = "distinct_outcomes"
     elif low <= 20 and high >= 80:
         status = "opposite_tails"
@@ -432,6 +553,177 @@ def model_agreement(row: dict, population: str | None) -> dict | None:
     label = t("prs.comparison." + withheld[status]) if status in withheld else None
     return {"status": status, "population": population, "withheld_label": label, "reviews": reviews, "models": [
         {"pgs_id": pid, "percentile": ranks[pid]} for pid in ordered]}
+
+
+def scientific_selection(pin, population):
+    """Use the reviewed population-specific role, while retaining every model ID."""
+    review = pin.get("scientific_review") or {}
+    research = list(review.get("research", []))
+    excluded = set(review.get("population_research", {}).get(population, []))
+    main = [pid for pid in review.get("main", []) if pid not in excluded]
+    research.extend(pid for pid in review.get("main", []) if pid in excluded and pid not in research)
+    return main, research
+
+
+def _model_families(review, planned):
+    """Group explicitly reviewed proportional score definitions, preserving order."""
+    family_by_id = {pid: family for family in review.get("model_families", []) for pid in family["models"]}
+    groups = {}
+    for pid in planned:
+        family = family_by_id.get(pid)
+        key = family["models"][0] if family else pid
+        groups.setdefault(key, []).append(pid)
+    return list(groups.values()), family_by_id
+
+
+def reviewed_model_range(row, pin, population):
+    """Project only preselected, outcome-matched ranks from the same input.
+
+    Models outside the scientific selection keep their independent results and
+    never contribute to the range or an automatic high-rank flag.
+    """
+    from .i18n import t
+    review = pin.get("scientific_review")
+    if not review or not population:
+        return None, None
+    expected = review["outcomes"]
+    alternatives = {a["pgs_id"]: a for a in pin.get("alternatives", [])}
+    selected_main, selected_research = scientific_selection(pin, population)
+    planned = [pid for pid in selected_main if pid == pin["pgs_id"] or
+               population in alternatives.get(pid, {}).get("populations", [])]
+    policy = pin.get("panel_policy", {})
+    if policy.get("male_model"):
+        # The male and general-population waist models have different outcomes.
+        planned = [row["pgs_id"]] if row.get("pgs_id") in expected else []
+    witness = row.get("scoring_validation") or {}
+    digest, build = witness.get("input_sha256"), row.get("genome_build")
+    models = row.get("models") or {}
+    candidates = [row, *(models.get("comparison_rows") or []), *(models.get("refused_rows") or [])]
+    candidates_by_id = {candidate.get("pgs_id"): candidate for candidate in candidates if digest and build and isinstance(candidate, dict)
+                        and (candidate.get("scoring_validation") or {}).get("input_sha256") == digest
+                        and candidate.get("genome_build") == build}
+    primary = row.get("pgs_id")
+    if primary not in {pin["pgs_id"], *alternatives}:
+        return None, None
+    if primary in planned and not any(
+            isinstance(candidate, dict) and candidate.get("model_trait_id") for candidate in candidates):
+        return None, None
+    checked = {}
+    conflicts = set()
+    for candidate in candidates:
+        if not isinstance(candidate, dict) or not digest or not build or not population:
+            continue
+        pid = candidate.get("pgs_id")
+        if (not pid or candidate.get("genome_build") != build or
+                (candidate.get("scoring_validation") or {}).get("input_sha256") != digest or
+                not validate(candidate, expected_build=build, expected_ancestry=population)["reliable"]):
+            continue
+        if pid in checked and checked[pid]["percentile"] != candidate["percentile"]:
+            conflicts.add(pid)
+        checked[pid] = candidate
+    for pid in conflicts:
+        checked.pop(pid, None)
+    groups, family_by_id = _model_families(review, planned)
+    main = []
+    representatives = {}
+    family_conflicts = set()
+    for group in groups:
+        eligible = [checked[pid] for pid in group if pid in checked and
+                    model_matches_outcome(checked[pid], expected[pid])]
+        # Proportional weights should give the same standardized percentile on
+        # the same population reference. A disagreement is itself a review item.
+        if eligible and max(m["percentile"] for m in eligible) - min(m["percentile"] for m in eligible) > 0.1:
+            family_conflicts.update(group)
+            eligible = []
+        representative = eligible[0]["pgs_id"] if eligible else group[0]
+        representatives.update({pid: representative for pid in group})
+        if eligible:
+            main.append(eligible[0])
+    # Older saved reports can identify a verified primary model without the
+    # header's phenotype identifier. Keep its individual rank, but never
+    # combine it with other models until that identifier has been checked.
+    if not main and primary in planned and primary in checked and not row.get("model_trait_id"):
+        main = [checked[primary]]
+    agreement = model_agreement(dict(row, models={"comparison_rows": main}), population,
+                                equivalent_outcomes=review.get("equivalent_outcomes") is True)
+    ranks = [model["percentile"] for model in main]
+    separate = bool(agreement and agreement["status"] == "distinct_outcomes")
+    minimum = min(ranks) if ranks and not separate else None
+    maximum = max(ranks) if ranks and not separate else None
+    status = agreement["status"] if agreement else "single" if ranks else "unavailable"
+    label = (t("prs.range.span", low=percentile_label(minimum), high=percentile_label(maximum))
+             if minimum is not None and len(ranks) >= 2 else
+             percentile_label(minimum) if minimum is not None else t("prs.range." + status))
+    from .core import _read_knowledge
+    evidence = _read_knowledge("pgs_population_evidence.json").get("models", {})
+    catalogue = _read_knowledge("prs_traits.json")
+    trait = next((entry for entry in catalogue.get("traits", [])
+                  if entry.get("term") == row.get("term")), {})
+    def item(pid, role):
+        model = checked.get(pid)
+        record = evidence.get(pid, {})
+        publication = record.get("publication", {})
+        tier = (trait.get("model_evidence") or {}).get(pid, {}).get(
+            "evidence", trait.get("evidence", "research") if pid == pin["pgs_id"] else "research")
+        population_evaluations = [evaluation for evaluation in record.get("evaluation", [])
+                                  if population in evaluation.get("groups", [])]
+        evaluations = [evaluation for evaluation in population_evaluations
+                       if evaluation.get("outcome_scope", "same_outcome") == "same_outcome"]
+        from .pgs_subset_reference import displayed as subset_displayed
+        subset = subset_displayed(candidates_by_id.get(pid, {}), population) if pid in candidates_by_id else None
+        return {"pgs_id": pid, "role": role, "percentile": model.get("percentile") if model else None,
+                **({"subset_research": subset} if subset else {}),
+                "reference_panel": model.get("reference_panel") if model else None,
+                "population": population, "outcome": expected.get(pid) or
+                (model or {}).get("model_trait_id") or alternatives.get(pid, {}).get("trait_id"),
+                "source": f"https://www.pgscatalog.org/score/{pid}/", "publication": publication,
+                "evidence": tier, "evidence_label": catalogue.get("_meta", {}).get("evidence_tiers", {}).get(tier, {}).get("label", tier),
+                "evidence_review": record.get("review_status"), "checked_on": record.get("checked_on"),
+                "evaluation_count": len(evaluations),
+                "related_evaluation_count": len(population_evaluations) - len(evaluations),
+                "evaluations": [{key: evaluation[key] for key in ("id", "sample_size", "outcome", "publication", "metrics", "reported_metrics", "covariates", "independence", "outcome_scope") if key in evaluation}
+                                for evaluation in evaluations[:2]],
+                "reason": (review.get("research_reason") or {}).get(pid, {}).get("reason")}
+    research = [pid for pid in selected_research if pid == pin["pgs_id"] or
+                population in alternatives.get(pid, {}).get("populations", [])]
+    # A verified reading of an old or research-only model is still available,
+    # even when every main-model result is withheld.
+    records = []
+    accepted = {model["pgs_id"] for model in main}
+    for pid in planned:
+        representative = representatives.get(pid, pid)
+        record = item(pid, "main" if pid == representative else "research")
+        if pid in family_by_id:
+            record["model_family"] = family_by_id[pid]["models"][0]
+            record["family_representative"] = representative
+            record["reason"] = (t("prs.range.family_conflict") if pid in family_conflicts else
+                                family_by_id[pid].get("reason"))
+        if record["role"] == "main" and pid not in accepted:
+            record["percentile"] = None
+        records.append(record)
+    records.extend(item(pid, "research") for pid in research)
+    publication_count = len({record["publication"].get("doi") or record["publication"].get("id")
+                             for record in records if record["pgs_id"] in accepted and
+                             (record["publication"].get("doi") or record["publication"].get("id"))})
+    result = {"status": status, "planned": len(groups), "available": len(main),
+              "min": minimum, "max": maximum, "label": label, "population": population,
+              "models": records, "reviewed_on": review["reviewed_on"],
+              "publication_count": publication_count,
+              "note": t("prs.range.single" if len(main) == 1 else "prs.range.unavailable" if not main else "prs.range.definition"),
+              "count_label": t("prs.range.count", available=len(main), planned=len(groups)) +
+              (" · " + t("prs.range.publications", count=publication_count) if publication_count else "")}
+    return result, agreement
+
+
+def displayed_rank(row):
+    """One presentation for the panel, systems and the physician's brief."""
+    from .i18n import t
+    model_range = row.get("model_range") or {}
+    if model_range:
+        return model_range["label"]
+    return ((row.get("model_agreement") or {}).get("withheld_label") or
+            (row.get("saved_result") or {}).get("label") or
+            (percentile_label(row.get("percentile")) if row.get("reliable") else t("web.prs.unverified")))
 
 
 def agreement_note(agreement: dict | None) -> str | None:
@@ -476,6 +768,11 @@ def refusal_note(row: dict) -> str:
             issue = row["reference_coverage_issue"]
             notes.append(t("prs.blocker.reference_counts", matched=issue["matched"], total=issue["total"]))
             continue
+        if reason == "reference_missing_contribution":
+            bounds = (row.get("reference_validation") or {}).get("missing_percentile_bounds")
+            if isinstance(bounds, list) and len(bounds) == 2 and all(number(x) is not None for x in bounds):
+                notes.append(t("prs.validation.reference_missing_range", low=percentile_label(bounds[0]), high=percentile_label(bounds[1])))
+                continue
         notes.append(t("prs.validation." + reason))
     if scale.intersection(reasons):
         scale_only = (not notes and reading.get("sufficient") and (row.get("build_validation") or {}).get("valid")
@@ -553,9 +850,21 @@ def _panel_agreement(row, agreement, policy):
 def annotate_model_comparisons(tr: dict, population: str | None, policy: dict | None = None) -> None:
     """Attach the verified comparisons and the withdrawal reasons to a current result."""
     from .i18n import t
-    agreement = model_agreement(tr, population)
+    from .core import _read_knowledge
+    pin = _read_knowledge("prs_models.json").get("models", {}).get(tr.get("term"), {})
+    model_range, agreement = reviewed_model_range(tr, pin, population)
+    if model_range is not None:
+        tr["model_range"] = model_range
+        selected = {item["pgs_id"] for item in model_range["models"]
+                    if item["role"] == "main" and item["percentile"] is not None}
+        if tr.get("pgs_id") not in selected:
+            tr.update(percentile=None, percentile_reliable=False, reliable=False)
+            tr.pop("model_selection_note", None)
+    else:
+        agreement = model_agreement(tr, population)
     if agreement:
-        _panel_agreement(tr, agreement, policy or {})
+        if model_range is None:
+            _panel_agreement(tr, agreement, policy or {})
         if tr.get("term") == "abdominal aortic aneurysm" and agreement["status"] == "opposite_tails":
             ranks = [model["percentile"] for model in agreement["models"]]
             two_high = len(ranks) == 3 and sum(rank >= 80 for rank in ranks) == 2
@@ -608,9 +917,41 @@ def annotate_model_comparisons(tr: dict, population: str | None, policy: dict | 
     tr.pop("comparison_blockers", None)
     if detailed:
         tr["comparison_blockers"] = [{"pgs_id": pid, "note": note} for pid, note in detailed.items()]
+    if model_range is not None:
+        reasons = {**detailed, **{item["pgs_id"]: item["note"] for item in withdrawn}}
+        for item in model_range["models"]:
+            if item["percentile"] is None and not item.get("reason"):
+                pid = item["pgs_id"]
+                item["reason"] = reasons.get(pid) or (refusal_note(tr) if pid == tr.get("pgs_id") else t("prs.range.pending"))
     comparison = agreement_note(agreement)
     if comparison:
         tr["model_comparison_note"] = comparison
+
+
+def annotate_model_history(row):
+    from .i18n import t
+    current = {item["pgs_id"]: item["percentile"] for item in (row.get("model_agreement") or {}).get("models", [])}
+    if row.get("reliable") and row.get("pgs_id"):
+        current[row["pgs_id"]] = row.get("percentile")
+    models = row.get("models")
+    candidates = [row, *((models.get("comparison_rows") or []) if isinstance(models, dict) else [])]
+    newer = {candidate.get("pgs_id"): (candidate.get("reference_validation") or {}).get("revision")
+             for candidate in candidates if isinstance(candidate, dict) and candidate.get("pgs_id")}
+    history = []
+    prior = row.get("model_history")
+    for item in prior if isinstance(prior, list) else []:
+        if not isinstance(item, dict) or number(item.get("percentile")) is None or not item.get("pgs_id"):
+            continue
+        rank = current.get(item["pgs_id"])
+        note = t("prs.history.model_current" if rank is not None else "prs.history.model_held",
+                 model=item["pgs_id"], old=percentile_label(item["percentile"]), current=percentile_label(rank))
+        revision = newer.get(item["pgs_id"])
+        changed_reference = bool(revision and revision != item.get("reference_revision"))
+        if changed_reference:
+            note += " " + t("prs.history.reference_changed")
+        history.append(dict(item, note=note, reference_changed=changed_reference))
+    if history:
+        row["model_history"] = history
 
 
 def supports_high_rank(row: dict, threshold: float = 80) -> bool:
@@ -618,6 +959,10 @@ def supports_high_rank(row: dict, threshold: float = 80) -> bool:
     rank = number(row.get("percentile"))
     if not row.get("reliable") or row.get("outcome_matches_trait") is False or rank is None or rank < threshold:
         return False
+    scientific = row.get("model_range")
+    if scientific is not None:
+        low = number(scientific.get("min"))
+        return low is not None and low >= threshold
     agreement = row.get("model_agreement") or {}
     return agreement.get("status") != "distinct_outcomes" and all(
         model["percentile"] >= threshold for model in agreement.get("models", []))
@@ -638,6 +983,10 @@ def retain_saved_value(row: dict, *, stale: bool = False) -> None:
     saved = number(row.get("diagnostic_percentile"))
     if saved is None and not row.get("reliable"):
         saved = number(row.get("percentile"))
+    if "reference_missing_contribution" in (row.get("calibration") or {}).get("reasons", []):
+        # The diagnostic centre of a newly uncertain range was never a prior
+        # displayed result. Historical snapshots have their own presentation.
+        return
     if saved is not None and 0 <= saved <= 100 and not row.get("reliable"):
         conflict = source_conflict(row)
         if "reference_coverage_invalid" in (row.get("calibration") or {}).get("reasons", []):

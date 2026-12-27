@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "updated": "2026-12-09",
+    "updated": "2026-12-27",
     "purpose": "PORTABLE curated panel of traits for polygenic risks (PGS Catalog through just-prs-mcp). Public names and search terms only — holds NO genotypes. EFO IDs are resolved at request time through search_traits.",
     "design": "Two levels: this panel is precomputed (ready scores in the application), while ANY other trait is computed on request from merged.bam (genotyping the scoring positions on demand). The panel covers the main things; the tail is on request.",
     "caveat": {
@@ -70,6 +70,32 @@
       "evidence_note": {
         "en": "MI-GENES (10 years, n=203, HR 0.20 for MACE — little, but prospective); ACC/AHA 2026 recognised the PRS as a risk-enhancing factor. ESC 2025: use it only at borderline risk and in the young with a family history",
         "ru": "MI-GENES (10 лет, n=203, HR 0.20 на MACE — мало, но проспективно); ACC/AHA 2026 признали PRS фактором, усиливающим риск. ESC 2025: применять только в пограничном риске и у молодых с семейным анамнезом"
+      },
+      "model_evidence": {
+        "PGS000010": {
+          "label": {
+            "en": "Coronary artery disease (CAD)",
+            "ru": "Ишемическая болезнь сердца (ИБС)"
+          },
+          "evidence": "clinical",
+          "evidence_note": {
+            "en": "MI-GENES (10 years, n=203, HR 0.20 for MACE — little, but prospective); ACC/AHA 2026 recognised the PRS as a risk-enhancing factor. ESC 2025: use it only at borderline risk and in the young with a family history",
+            "ru": "MI-GENES (10 лет, n=203, HR 0.20 на MACE — мало, но проспективно); ACC/AHA 2026 признали PRS фактором, усиливающим риск. ESC 2025: применять только в пограничном риске и у молодых с семейным анамнезом"
+          }
+        },
+        "PGS004879": {
+          "evidence": "research",
+          "label": {
+            "en": "Coronary artery disease (CAD)",
+            "ru": "Ишемическая болезнь сердца (ИБС)"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Incident CHD, 412,090 participants (EUR). PPM021214, DOI 10.1038/s41467-024-48938-2. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 412,090 участников (EUR), PPM021214, DOI 10.1038/s41467-024-48938-2. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS004879/",
+          "outcome": "MONDO_0005010"
+        }
       }
     },
     {
@@ -143,7 +169,29 @@
         "en": "Cardiovascular",
         "ru": "Сердечно-сосудистые"
       },
-      "evidence": "supportive"
+      "evidence": "supportive",
+      "model_evidence": {
+        "PGS000035": {
+          "label": {
+            "en": "Atrial fibrillation",
+            "ru": "Фибрилляция предсердий"
+          },
+          "evidence": "supportive"
+        },
+        "PGS004878": {
+          "evidence": "research",
+          "label": {
+            "en": "Atrial fibrillation",
+            "ru": "Фибрилляция предсердий"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Incident AF, 412,090 participants (EUR). PPM021207, DOI 10.1038/s41467-024-48938-2. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 412,090 участников (EUR), PPM021207, DOI 10.1038/s41467-024-48938-2. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS004878/",
+          "outcome": "MONDO_0004981"
+        }
+      }
     },
     {
       "label": {
@@ -191,7 +239,29 @@
         "en": "Cardiovascular",
         "ru": "Сердечно-сосудистые"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS005158": {
+          "label": {
+            "en": "Peripheral arterial disease",
+            "ru": "Заболевание периферических артерий"
+          },
+          "evidence": "research"
+        },
+        "PGS020012": {
+          "evidence": "research",
+          "label": {
+            "en": "Peripheral arterial disease",
+            "ru": "Заболевание периферических артерий"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Peripheral artery disease, 107,220 participants (EUR). PPM039347, DOI 10.1186/s12933-024-02333-9. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 107,220 участников (EUR), PPM039347, DOI 10.1186/s12933-024-02333-9. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS020012/",
+          "outcome": "MONDO_0005386"
+        }
+      }
     },
     {
       "label": {
@@ -223,6 +293,45 @@
       "evidence_note": {
         "en": "the effect of the PRS is context-dependent (age, BMI, sex): the OR per SD varies between 1.45 and 3.51 across cohorts (Nature Communications 2025). There is no RCT in which PRS-guided prevention lowered incidence",
         "ru": "эффект PRS контекстно-зависим (возраст, ИМТ, пол): OR на SD варьирует 1.45–3.51 между когортами (Nature Communications 2025). Нет РКИ, где PRS-ориентированная профилактика снижала заболеваемость"
+      },
+      "model_evidence": {
+        "PGS000031": {
+          "label": {
+            "en": "Type 2 diabetes",
+            "ru": "Диабет 2 типа"
+          },
+          "evidence": "supportive",
+          "evidence_note": {
+            "en": "the effect of the PRS is context-dependent (age, BMI, sex): the OR per SD varies between 1.45 and 3.51 across cohorts (Nature Communications 2025). There is no RCT in which PRS-guided prevention lowered incidence",
+            "ru": "эффект PRS контекстно-зависим (возраст, ИМТ, пол): OR на SD варьирует 1.45–3.51 между когортами (Nature Communications 2025). Нет РКИ, где PRS-ориентированная профилактика снижала заболеваемость"
+          }
+        },
+        "PGS003103": {
+          "evidence": "research",
+          "label": {
+            "en": "Type 2 diabetes",
+            "ru": "Диабет 2 типа"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Type 2 diabetes, 109,021 participants (EUR). PPM021417, DOI 10.1101/2024.08.22.24312440. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 109,021 участников (EUR), PPM021417, DOI 10.1101/2024.08.22.24312440. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS003103/",
+          "outcome": "MONDO_0005148"
+        },
+        "PGS003443": {
+          "evidence": "research",
+          "label": {
+            "en": "Type 2 diabetes",
+            "ru": "Диабет 2 типа"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Type 2 diabetes, 109,021 participants (EUR). PPM021412, DOI 10.1101/2024.08.22.24312440. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 109,021 участников (EUR), PPM021412, DOI 10.1101/2024.08.22.24312440. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS003443/",
+          "outcome": "MONDO_0005148"
+        }
       }
     },
     {
@@ -235,7 +344,42 @@
         "en": "Metabolism",
         "ru": "Метаболизм"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000023": {
+          "label": {
+            "en": "Type 1 diabetes",
+            "ru": "Диабет 1 типа"
+          },
+          "evidence": "research"
+        },
+        "PGS004874": {
+          "evidence": "research",
+          "label": {
+            "en": "Type 1 diabetes",
+            "ru": "Диабет 1 типа"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Incident T1D, 412,090 participants (EUR). PPM021179, DOI 10.1038/s41467-024-48938-2. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 412,090 участников (EUR), PPM021179, DOI 10.1038/s41467-024-48938-2. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS004874/",
+          "outcome": "MONDO_0005147"
+        },
+        "PGS003993": {
+          "evidence": "research",
+          "label": {
+            "en": "Type 1 diabetes",
+            "ru": "Диабет 1 типа"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: T1D, 322,349 participants (EUR). PPM019951, DOI 10.1016/j.ajhg.2024.06.003. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 322,349 участников (EUR), PPM019951, DOI 10.1016/j.ajhg.2024.06.003. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS003993/",
+          "outcome": "MONDO_0005147"
+        }
+      }
     },
     {
       "label": {
@@ -247,7 +391,42 @@
         "en": "Metabolism",
         "ru": "Метаболизм"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000034": {
+          "label": {
+            "en": "Body mass index (BMI)",
+            "ru": "Индекс массы тела (ИМТ)"
+          },
+          "evidence": "research"
+        },
+        "PGS003980": {
+          "evidence": "research",
+          "label": {
+            "en": "Body mass index (BMI)",
+            "ru": "Индекс массы тела (ИМТ)"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Body Mass Index, 189,651 participants (EUR). PPM019170, DOI 10.1016/j.ajhg.2024.06.003. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 189,651 участников (EUR), PPM019170, DOI 10.1016/j.ajhg.2024.06.003. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS003980/",
+          "outcome": "EFO_0004340"
+        },
+        "PGS005114": {
+          "evidence": "research",
+          "label": {
+            "en": "Body mass index (BMI)",
+            "ru": "Индекс массы тела (ИМТ)"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: body mass index, 45,356 participants (EUR). PPM022316, DOI 10.1038/s41467-025-56695-z. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 45,356 участников (EUR), PPM022316, DOI 10.1038/s41467-025-56695-z. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS005114/",
+          "outcome": "EFO_0004340"
+        }
+      }
     },
     {
       "label": {
@@ -306,7 +485,29 @@
         "en": "Metabolism",
         "ru": "Метаболизм"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS001248": {
+          "label": {
+            "en": "Gout",
+            "ru": "Подагра"
+          },
+          "evidence": "research"
+        },
+        "PGS004871": {
+          "evidence": "research",
+          "label": {
+            "en": "Gout",
+            "ru": "Подагра"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Incident Gout, 412,090 participants (EUR). PPM021155, DOI 10.1038/s41467-024-48938-2. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 412,090 участников (EUR), PPM021155, DOI 10.1038/s41467-024-48938-2. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS004871/",
+          "outcome": "MONDO_0005393"
+        }
+      }
     },
     {
       "label": {
@@ -318,7 +519,29 @@
         "en": "Metabolism",
         "ru": "Метаболизм"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS002010": {
+          "label": {
+            "en": "Uric acid (urate)",
+            "ru": "Мочевая кислота (урат)"
+          },
+          "evidence": "research"
+        },
+        "PGS000700": {
+          "evidence": "research",
+          "label": {
+            "en": "Uric acid (urate)",
+            "ru": "Мочевая кислота (урат)"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Urate, 64,383 participants (EUR). PPM007429, DOI 10.1371/journal.pgen.1010105. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 64,383 участников (EUR), PPM007429, DOI 10.1371/journal.pgen.1010105. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000700/",
+          "outcome": "EFO_0004531"
+        }
+      }
     },
     {
       "label": {
@@ -353,7 +576,42 @@
         "en": "Metabolism",
         "ru": "Метаболизм"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000128": {
+          "label": {
+            "en": "HbA1c (glycated haemoglobin)",
+            "ru": "HbA1c (гликир. гемоглобин)"
+          },
+          "evidence": "research"
+        },
+        "PGS000685": {
+          "evidence": "research",
+          "label": {
+            "en": "HbA1c (glycated haemoglobin)",
+            "ru": "HbA1c (гликир. гемоглобин)"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Glycated haemoglobin (HbA1c), 64,432 participants (EUR). PPM007354, DOI 10.1371/journal.pgen.1010105. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 64,432 участников (EUR), PPM007354, DOI 10.1371/journal.pgen.1010105. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000685/",
+          "outcome": "EFO_0004541"
+        },
+        "PGS002367": {
+          "evidence": "research",
+          "label": {
+            "en": "HbA1c (glycated haemoglobin)",
+            "ru": "HbA1c (гликир. гемоглобин)"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: HbA1c, 38,991 participants (EUR). PPM013325, DOI 10.1038/s41588-022-01036-9. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 38,991 участников (EUR), PPM013325, DOI 10.1038/s41588-022-01036-9. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS002367/",
+          "outcome": "EFO_0004541"
+        }
+      }
     },
     {
       "label": {
@@ -365,7 +623,29 @@
         "en": "Lipids",
         "ru": "Липиды"
       },
-      "evidence": "supportive"
+      "evidence": "supportive",
+      "model_evidence": {
+        "PGS000061": {
+          "label": {
+            "en": "LDL cholesterol",
+            "ru": "Холестерин ЛПНП (LDL)"
+          },
+          "evidence": "supportive"
+        },
+        "PGS003403": {
+          "evidence": "research",
+          "label": {
+            "en": "LDL cholesterol",
+            "ru": "Холестерин ЛПНП (LDL)"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: LDL-c blood concentration, 89,528 participants (EUR). PPM017046, DOI 10.1016/j.trsl.2022.12.002. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 89,528 участников (EUR), PPM017046, DOI 10.1016/j.trsl.2022.12.002. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS003403/",
+          "outcome": "EFO_0004611"
+        }
+      }
     },
     {
       "label": {
@@ -405,7 +685,29 @@
         "en": "Lipids",
         "ru": "Липиды"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000063": {
+          "label": {
+            "en": "Triglycerides",
+            "ru": "Триглицериды"
+          },
+          "evidence": "research"
+        },
+        "PGS000699": {
+          "evidence": "research",
+          "label": {
+            "en": "Triglycerides",
+            "ru": "Триглицериды"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Triglycerides, 64,410 participants (EUR). PPM007424, DOI 10.1371/journal.pgen.1010105. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 64,410 участников (EUR), PPM007424, DOI 10.1371/journal.pgen.1010105. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000699/",
+          "outcome": "EFO_0004530"
+        }
+      }
     },
     {
       "label": {
@@ -444,6 +746,20 @@
             "ru": "Авторы построили оценку по ассоциациям с уровнем ЛПНП и проверили её по зарегистрированной гиперхолестеринемии в FinnGen. Процентиль показывает место оценки по этой модели в референсной группе."
           },
           "source": "https://www.pgscatalog.org/score/PGS002764/",
+          "outcome": "HP_0003124",
+          "outcome_matches_trait": false
+        },
+        "PGS018410": {
+          "evidence": "research",
+          "label": {
+            "en": "Hypercholesterolaemia",
+            "ru": "Гиперхолестеринемия"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Hypercholesterolaemia (high cholesterol), 66,734 participants (EUR). PPM036544, DOI 10.1038/s41467-026-74575-y. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 66,734 участников (EUR), PPM036544, DOI 10.1038/s41467-026-74575-y. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS018410/",
           "outcome": "HP_0003124",
           "outcome_matches_trait": false
         }
@@ -486,6 +802,20 @@
             "ru": "Шкала относится к аполипопротеину A1. Раньше она отображалась в строке липопротеина(а)."
           },
           "source": "https://www.pgscatalog.org/score/PGS001888/",
+          "outcome": "EFO_0004614",
+          "outcome_matches_trait": false
+        },
+        "PGS000671": {
+          "evidence": "research",
+          "label": {
+            "en": "Apolipoprotein A1 (ApoA1)",
+            "ru": "Аполипопротеин A1 (АпоА1)"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Apolipoprotein A, 58,749 participants (EUR). PPM007284, DOI 10.1371/journal.pgen.1010105. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 58,749 участников (EUR), PPM007284, DOI 10.1371/journal.pgen.1010105. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000671/",
           "outcome": "EFO_0004614",
           "outcome_matches_trait": false
         }
@@ -605,7 +935,29 @@
         "en": "Cancer screening",
         "ru": "Онко-скрининг"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000445": {
+          "label": {
+            "en": "Non-melanoma skin cancer",
+            "ru": "Немеланомный рак кожи"
+          },
+          "evidence": "research"
+        },
+        "PGS000730": {
+          "evidence": "research",
+          "label": {
+            "en": "Non-melanoma skin cancer",
+            "ru": "Немеланомный рак кожи"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Basal cell carcinoma, 88,924 participants (EUR). PPM001670, DOI 10.1038/s41467-020-20246-5. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 88,924 участников (EUR), PPM001670, DOI 10.1038/s41467-020-20246-5. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000730/",
+          "outcome": "MONDO_0020804"
+        }
+      }
     },
     {
       "label": {
@@ -617,7 +969,29 @@
         "en": "Cancer screening",
         "ru": "Онко-скрининг"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS003736": {
+          "label": {
+            "en": "Bladder cancer",
+            "ru": "Рак мочевого пузыря"
+          },
+          "evidence": "research"
+        },
+        "PGS019963": {
+          "evidence": "research",
+          "label": {
+            "en": "Bladder cancer",
+            "ru": "Рак мочевого пузыря"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Bladder cancer, 356,279 participants (EUR). PPM038169, DOI 10.1371/journal.pgen.1012308. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 356,279 участников (EUR), PPM038169, DOI 10.1371/journal.pgen.1012308. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS019963/",
+          "outcome": "MONDO_0001187"
+        }
+      }
     },
     {
       "label": {
@@ -653,7 +1027,42 @@
         "en": "Cancer screening",
         "ru": "Онко-скрининг"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000159": {
+          "label": {
+            "en": "Pancreatic cancer",
+            "ru": "Рак поджелудочной железы"
+          },
+          "evidence": "research"
+        },
+        "PGS000725": {
+          "evidence": "research",
+          "label": {
+            "en": "Pancreatic cancer",
+            "ru": "Рак поджелудочной железы"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Incident Pancreatic cancer, 400,812 participants (EUR). PPM001655, DOI 10.1093/jncics/pkaa021. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 400,812 участников (EUR), PPM001655, DOI 10.1093/jncics/pkaa021. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000725/",
+          "outcome": "MONDO_0005192"
+        },
+        "PGS000663": {
+          "evidence": "research",
+          "label": {
+            "en": "Pancreatic cancer",
+            "ru": "Рак поджелудочной железы"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Pancreatic cancer, 1,591 participants (EUR). PPM001369, DOI 10.1158/1055-9965.epi-19-1389. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 1,591 участников (EUR), PPM001369, DOI 10.1158/1055-9965.epi-19-1389. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000663/",
+          "outcome": "MONDO_0005192"
+        }
+      }
     },
     {
       "label": {
@@ -718,7 +1127,42 @@
         "en": "Cancer screening",
         "ru": "Онко-скрининг"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000646": {
+          "label": {
+            "en": "Chronic lymphocytic leukaemia",
+            "ru": "Хронический лимфолейкоз"
+          },
+          "evidence": "research"
+        },
+        "PGS000874": {
+          "evidence": "research",
+          "label": {
+            "en": "Chronic lymphocytic leukaemia",
+            "ru": "Хронический лимфолейкоз"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Chronic lymphocytic leukemia, 3,327 participants (EUR). PPM002660, DOI 10.1038/s41375-021-01344-9. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 3,327 участников (EUR), PPM002660, DOI 10.1038/s41375-021-01344-9. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000874/",
+          "outcome": "MONDO_0004948"
+        },
+        "PGS003453": {
+          "evidence": "research",
+          "label": {
+            "en": "Chronic lymphocytic leukaemia",
+            "ru": "Хронический лимфолейкоз"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Chronic lymphocytic leukemia, 20,134 participants (EUR). PPM017224, DOI 10.1038/s41375-022-01711-0. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 20,134 участников (EUR), PPM017224, DOI 10.1038/s41375-022-01711-0. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS003453/",
+          "outcome": "MONDO_0004948"
+        }
+      }
     },
     {
       "label": {
@@ -734,6 +1178,45 @@
       "evidence_note": {
         "en": "outside APOE the contribution of the PRS is small; there are no effective interventions at 40 — the value is prognostic, not tactical",
         "ru": "вне APOE вклад PRS невелик; действенных вмешательств в 40 лет нет — ценность прогностическая, не тактическая"
+      },
+      "model_evidence": {
+        "PGS000025": {
+          "label": {
+            "en": "Alzheimer's disease",
+            "ru": "Болезнь Альцгеймера"
+          },
+          "evidence": "supportive",
+          "evidence_note": {
+            "en": "outside APOE the contribution of the PRS is small; there are no effective interventions at 40 — the value is prognostic, not tactical",
+            "ru": "вне APOE вклад PRS невелик; действенных вмешательств в 40 лет нет — ценность прогностическая, не тактическая"
+          }
+        },
+        "PGS000898": {
+          "evidence": "research",
+          "label": {
+            "en": "Alzheimer's disease",
+            "ru": "Болезнь Альцгеймера"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Alzheimer's disease (clinically confirmed), 2,394 participants (EUR). PPM002634, DOI 10.1038/s41467-021-22491-8. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 2,394 участников (EUR), PPM002634, DOI 10.1038/s41467-021-22491-8. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000898/",
+          "outcome": "MONDO_0004975"
+        },
+        "PGS004285": {
+          "evidence": "research",
+          "label": {
+            "en": "Alzheimer's disease",
+            "ru": "Болезнь Альцгеймера"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Alzheimer's disease, 67,428 participants (EUR). PPM020353, DOI 10.1038/s41467-024-48654-x. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 67,428 участников (EUR), PPM020353, DOI 10.1038/s41467-024-48654-x. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS004285/",
+          "outcome": "MONDO_0004975"
+        }
       }
     },
     {
@@ -746,7 +1229,29 @@
         "en": "Neurodegeneration",
         "ru": "Нейродегенерация"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000123": {
+          "label": {
+            "en": "Parkinson's disease",
+            "ru": "Болезнь Паркинсона"
+          },
+          "evidence": "research"
+        },
+        "PGS003763": {
+          "evidence": "research",
+          "label": {
+            "en": "Parkinson's disease",
+            "ru": "Болезнь Паркинсона"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Incident Parkinson Disease, 314,998 participants (EUR). PPM018563, DOI 10.1001/jamaneurol.2023.0183. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 314,998 участников (EUR), PPM018563, DOI 10.1001/jamaneurol.2023.0183. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS003763/",
+          "outcome": "MONDO_0005180"
+        }
+      }
     },
     {
       "label": {
@@ -792,7 +1297,29 @@
         "en": "Neurodegeneration",
         "ru": "Нейродегенерация"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS002760": {
+          "label": {
+            "en": "Epilepsy",
+            "ru": "Эпилепсия"
+          },
+          "evidence": "research"
+        },
+        "PGS004881": {
+          "evidence": "research",
+          "label": {
+            "en": "Epilepsy",
+            "ru": "Эпилепсия"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Incident Epilepsy, 412,090 participants (EUR). PPM021229, DOI 10.1038/s41467-024-48938-2. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 412,090 участников (EUR), PPM021229, DOI 10.1038/s41467-024-48938-2. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS004881/",
+          "outcome": "MONDO_0005027"
+        }
+      }
     },
     {
       "label": {
@@ -840,7 +1367,29 @@
         "en": "Autoimmune",
         "ru": "Аутоиммунные"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS001855": {
+          "label": {
+            "en": "Ulcerative colitis",
+            "ru": "Язвенный колит"
+          },
+          "evidence": "research"
+        },
+        "PGS004253": {
+          "evidence": "research",
+          "label": {
+            "en": "Ulcerative colitis",
+            "ru": "Язвенный колит"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Ulcerative colitis, 21,335 participants (EUR). PPM020320, DOI 10.1038/s41467-023-44512-4. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 21,335 участников (EUR), PPM020320, DOI 10.1038/s41467-023-44512-4. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS004253/",
+          "outcome": "MONDO_0005101"
+        }
+      }
     },
     {
       "label": {
@@ -852,7 +1401,42 @@
         "en": "Autoimmune",
         "ru": "Аутоиммунные"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS001871": {
+          "label": {
+            "en": "Psoriasis",
+            "ru": "Псориаз"
+          },
+          "evidence": "research"
+        },
+        "PGS004260": {
+          "evidence": "research",
+          "label": {
+            "en": "Psoriasis",
+            "ru": "Псориаз"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Psoriasis, 67,428 participants (EUR). PPM020328, DOI 10.1038/s41467-024-48654-x. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 67,428 участников (EUR), PPM020328, DOI 10.1038/s41467-024-48654-x. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS004260/",
+          "outcome": "MONDO_0005083"
+        },
+        "PGS020017": {
+          "evidence": "research",
+          "label": {
+            "en": "Psoriasis",
+            "ru": "Псориаз"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Incident psoriasis, 385,145 participants (EUR). PPM039362, DOI 10.7189/jogh.14.04139. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 385,145 участников (EUR), PPM039362, DOI 10.7189/jogh.14.04139. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS020017/",
+          "outcome": "MONDO_0005083"
+        }
+      }
     },
     {
       "label": {
@@ -880,7 +1464,29 @@
         "en": "Autoimmune",
         "ru": "Аутоиммунные"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000328": {
+          "label": {
+            "en": "Systemic lupus erythematosus",
+            "ru": "Системная красная волчанка"
+          },
+          "evidence": "research"
+        },
+        "PGS003960": {
+          "evidence": "research",
+          "label": {
+            "en": "Systemic lupus erythematosus",
+            "ru": "Системная красная волчанка"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Systemic lupus erythematosus, 1,994 participants (EUR). PPM019116, DOI 10.1002/art.42544. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 1,994 участников (EUR), PPM019116, DOI 10.1002/art.42544. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS003960/",
+          "outcome": "MONDO_0007915"
+        }
+      }
     },
     {
       "label": {
@@ -975,7 +1581,51 @@
         "en": "Respiratory",
         "ru": "Дыхание"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000799": {
+          "evidence": "research",
+          "evidence_note": {
+            "en": "Dijk et al. evaluated this genetic susceptibility score using childhood asthma outcomes, including asthma by age eight. With a confirmed asthma diagnosis, the score provides background about inherited susceptibility. Current control, remission and future exacerbations require their own clinical assessment.",
+            "ru": "Dijk и коллеги оценивали эту наследственную предрасположенность по детской астме, в том числе к восьми годам. При установленном диагнозе оценка помогает понять наследственный фон. Контроль астмы, ремиссия и вероятность обострений требуют самостоятельной клинической оценки."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000799/"
+        },
+        "PGS000037": {
+          "evidence": "research",
+          "evidence_note": {
+            "en": "Belsky et al. examined asthma development and course in a longitudinal cohort. With a confirmed asthma diagnosis, the score provides context about inherited susceptibility; current remission and individual exacerbation risk require separate clinical information.",
+            "ru": "Belsky и коллеги исследовали развитие и течение астмы при длительном наблюдении. При установленном диагнозе оценка дополняет представление о наследственной предрасположенности. Текущая ремиссия и личный риск обострений оцениваются отдельно по клиническим данным."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000037/"
+        },
+        "PGS004877": {
+          "evidence": "research",
+          "label": {
+            "en": "Asthma",
+            "ru": "Астма"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Incident Asthma, 412,090 participants (EUR). PPM021200, DOI 10.1038/s41467-024-48938-2. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 412,090 участников (EUR), PPM021200, DOI 10.1038/s41467-024-48938-2. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS004877/",
+          "outcome": "MONDO_0004979"
+        },
+        "PGS001787": {
+          "evidence": "research",
+          "label": {
+            "en": "Asthma",
+            "ru": "Астма"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Asthma, 351,578 participants (EUR). PPM009291, DOI 10.1016/j.xgen.2022.100241. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 351,578 участников (EUR), PPM009291, DOI 10.1016/j.xgen.2022.100241. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001787/",
+          "outcome": "MONDO_0004979"
+        }
+      }
     },
     {
       "label": {
@@ -1016,6 +1666,62 @@
             "ru": "Шкала относится к отношению ОФВ1/ФЖЕЛ. В исследовании более высокий балл связан с более низким отношением."
           },
           "source": "https://www.pgscatalog.org/score/PGS000210/",
+          "outcome": "EFO_0004713",
+          "outcome_matches_trait": false
+        },
+        "PGS001180": {
+          "evidence": "research",
+          "label": {
+            "en": "Lung function (FEV1/FVC)",
+            "ru": "Функция лёгких (ОФВ1/ФЖЕЛ)"
+          },
+          "evidence_note": {
+            "en": "This model predicts the FEV1/FVC ratio. The population rank is a research estimate; the direction of the clinical comparison requires source-specific review.",
+            "ru": "Модель предсказывает отношение ОФВ1/ФЖЕЛ. Популяционный ранг относится к исследовательской оценке; направление клинического сравнения требует сверки с источником."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS001180/",
+          "outcome": "EFO_0004713",
+          "outcome_matches_trait": false
+        },
+        "PGS002326": {
+          "evidence": "research",
+          "label": {
+            "en": "Lung function (FEV1/FVC)",
+            "ru": "Функция лёгких (ОФВ1/ФЖЕЛ)"
+          },
+          "evidence_note": {
+            "en": "This model predicts the FEV1/FVC ratio. The population rank is a research estimate; the direction of the clinical comparison requires source-specific review.",
+            "ru": "Модель предсказывает отношение ОФВ1/ФЖЕЛ. Популяционный ранг относится к исследовательской оценке; направление клинического сравнения требует сверки с источником."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS002326/",
+          "outcome": "EFO_0004713",
+          "outcome_matches_trait": false
+        },
+        "PGS002692": {
+          "evidence": "research",
+          "label": {
+            "en": "Lung function (FEV1/FVC)",
+            "ru": "Функция лёгких (ОФВ1/ФЖЕЛ)"
+          },
+          "evidence_note": {
+            "en": "This model predicts the FEV1/FVC ratio. The population rank is a research estimate; the direction of the clinical comparison requires source-specific review.",
+            "ru": "Модель предсказывает отношение ОФВ1/ФЖЕЛ. Популяционный ранг относится к исследовательской оценке; направление клинического сравнения требует сверки с источником."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS002692/",
+          "outcome": "EFO_0004713",
+          "outcome_matches_trait": false
+        },
+        "PGS002643": {
+          "evidence": "research",
+          "label": {
+            "en": "Lung function (FEV1/FVC)",
+            "ru": "Функция лёгких (ОФВ1/ФЖЕЛ)"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: FEV1/FVC Ratio, 34,753 participants (EUR). PPM014457, DOI 10.1038/s41588-022-01036-9. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 34,753 участников (EUR), PPM014457, DOI 10.1038/s41588-022-01036-9. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS002643/",
           "outcome": "EFO_0004713",
           "outcome_matches_trait": false
         }
@@ -1067,6 +1773,32 @@
       "evidence_note": {
         "en": "Bayesian integration of PRS+FRAX improves fracture prediction (2025), but the standard of action is DXA+FRAX",
         "ru": "байесовская интеграция PRS+FRAX улучшает предсказание переломов (2025), но стандарт действия — DXA+FRAX"
+      },
+      "model_evidence": {
+        "PGS001273": {
+          "label": {
+            "en": "Osteoporosis (fracture)",
+            "ru": "Остеопороз (перелом)"
+          },
+          "evidence": "supportive",
+          "evidence_note": {
+            "en": "Bayesian integration of PRS+FRAX improves fracture prediction (2025), but the standard of action is DXA+FRAX",
+            "ru": "байесовская интеграция PRS+FRAX улучшает предсказание переломов (2025), но стандарт действия — DXA+FRAX"
+          }
+        },
+        "PGS004495": {
+          "evidence": "research",
+          "label": {
+            "en": "Osteoporosis (fracture)",
+            "ru": "Остеопороз (перелом)"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Osteoporosis, 56,192 participants (EUR). PPM020610, DOI 10.1038/s42003-024-05874-7. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 56,192 участников (EUR), PPM020610, DOI 10.1038/s42003-024-05874-7. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS004495/",
+          "outcome": "MONDO_0005298"
+        }
       }
     },
     {
@@ -1091,7 +1823,29 @@
         "en": "Vision and hearing",
         "ru": "Зрение/слух"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS002269": {
+          "label": {
+            "en": "Age-related macular degeneration",
+            "ru": "Возрастная макулодистрофия"
+          },
+          "evidence": "research"
+        },
+        "PGS004607": {
+          "evidence": "research",
+          "label": {
+            "en": "Age-related macular degeneration",
+            "ru": "Возрастная макулодистрофия"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Age-related macular degeneration, 163,011 participants (EUR). PPM020768, DOI 10.1038/s41588-024-01764-0. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 163,011 участников (EUR), PPM020768, DOI 10.1038/s41588-024-01764-0. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS004607/",
+          "outcome": "MONDO_0005150"
+        }
+      }
     },
     {
       "label": {
@@ -1103,7 +1857,29 @@
         "en": "Vision and hearing",
         "ru": "Зрение/слух"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS001322": {
+          "label": {
+            "en": "Glaucoma",
+            "ru": "Глаукома"
+          },
+          "evidence": "research"
+        },
+        "PGS002761": {
+          "evidence": "research",
+          "label": {
+            "en": "Glaucoma",
+            "ru": "Глаукома"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Glaucoma, 39,444 participants (EUR). PPM014961, DOI 10.1016/j.ajhg.2022.10.009. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 39,444 участников (EUR), PPM014961, DOI 10.1016/j.ajhg.2022.10.009. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS002761/",
+          "outcome": "MONDO_0005041"
+        }
+      }
     },
     {
       "label": {
@@ -1167,7 +1943,29 @@
         "en": "Kidney, liver, gut",
         "ru": "Почки/печень/ЖКТ"
       },
-      "evidence": "research"
+      "evidence": "research",
+      "model_evidence": {
+        "PGS000859": {
+          "label": {
+            "en": "Chronic kidney disease",
+            "ru": "Хроническая болезнь почек"
+          },
+          "evidence": "research"
+        },
+        "PGS005113": {
+          "evidence": "research",
+          "label": {
+            "en": "Chronic kidney disease",
+            "ru": "Хроническая болезнь почек"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: chronic kidney disease, 45,356 participants (EUR). PPM022315, DOI 10.1038/s41467-025-56695-z. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 45,356 участников (EUR), PPM022315, DOI 10.1038/s41467-025-56695-z. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS005113/",
+          "outcome": "MONDO_0005300"
+        }
+      }
     },
     {
       "label": {
@@ -1332,6 +2130,19 @@
             "ru": "Модель GSCAN построена и проверена для числа порций в неделю. Процентиль показывает место оценки в её референсной группе."
           },
           "source": "https://www.pgscatalog.org/score/PGS003376/"
+        },
+        "PGS002752": {
+          "evidence": "research",
+          "label": {
+            "en": "Alcohol consumption",
+            "ru": "Употребление алкоголя"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Alcohol consumption (drinks per week), 39,444 participants (EUR). PPM014952, DOI 10.1016/j.ajhg.2022.10.009. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 39,444 участников (EUR), PPM014952, DOI 10.1016/j.ajhg.2022.10.009. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS002752/",
+          "outcome": "OBA_1000840"
         }
       }
     },
@@ -1346,7 +2157,29 @@
         "ru": "Липиды"
       },
       "evidence": "research",
-      "efo_id": "EFO:0006925"
+      "efo_id": "EFO:0006925",
+      "model_evidence": {
+        "PGS000667": {
+          "label": {
+            "en": "Lipoprotein(a)",
+            "ru": "Липопротеин(а)"
+          },
+          "evidence": "research"
+        },
+        "PGS000689": {
+          "evidence": "research",
+          "label": {
+            "en": "Lipoprotein(a)",
+            "ru": "Липопротеин(а)"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Lipoprotein A, 51,385 participants (EUR). PPM007374, DOI 10.1371/journal.pgen.1010105. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 51,385 участников (EUR), PPM007374, DOI 10.1371/journal.pgen.1010105. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000689/",
+          "outcome": "EFO_0006925"
+        }
+      }
     },
     {
       "label": {
@@ -1399,6 +2232,58 @@
             "ru": "Связь с заболеванием слабая. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.0376 (95% ДИ от 0.0233 до 0.0519). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
           },
           "source": "https://www.pgscatalog.org/score/PGS001802/"
+        },
+        "PGS003432": {
+          "evidence": "research",
+          "label": {
+            "en": "Colorectal cancer",
+            "ru": "Колоректальный рак"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Colorectal cancer, 280,664 participants (EUR). PPM017106, DOI 10.1136/bmj-2022-071707. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 280,664 участников (EUR), PPM017106, DOI 10.1136/bmj-2022-071707. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS003432/",
+          "outcome": "MONDO_0005575"
+        },
+        "PGS003852": {
+          "evidence": "research",
+          "label": {
+            "en": "Colorectal cancer",
+            "ru": "Колоректальный рак"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Colorectal cancer, 118,756 participants (EUR). PPM018676, DOI 10.1038/s41467-023-41819-0. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 118,756 участников (EUR), PPM018676, DOI 10.1038/s41467-023-41819-0. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS003852/",
+          "outcome": "MONDO_0005575"
+        },
+        "PGS003979": {
+          "evidence": "research",
+          "label": {
+            "en": "Colorectal cancer",
+            "ru": "Колоректальный рак"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Colorectal cancer, 453,733 participants (EUR). PPM019147, DOI 10.1038/s41416-023-02536-z. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 453,733 участников (EUR), PPM019147, DOI 10.1038/s41416-023-02536-z. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS003979/",
+          "outcome": "MONDO_0024331"
+        },
+        "PGS002013": {
+          "evidence": "research",
+          "label": {
+            "en": "Colorectal cancer",
+            "ru": "Колоректальный рак"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Colorectal cancer, 18,722 participants (EUR). PPM010978, DOI 10.1016/j.ajhg.2021.11.008. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 18,722 участников (EUR), PPM010978, DOI 10.1016/j.ajhg.2021.11.008. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS002013/",
+          "outcome": "MONDO_0005575"
         }
       }
     },
@@ -1426,6 +2311,32 @@
             "ru": "В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.1101 (95% ДИ от 0.0908 до 0.1292). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
           },
           "source": "https://www.pgscatalog.org/score/PGS001804/"
+        },
+        "PGS004869": {
+          "evidence": "research",
+          "label": {
+            "en": "Breast cancer in women",
+            "ru": "Рак молочной железы у женщин"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Incident Breast Cancer, 230,276 participants (EUR). PPM021140, DOI 10.1038/s41467-024-48938-2. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 230,276 участников (EUR), PPM021140, DOI 10.1038/s41467-024-48938-2. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS004869/",
+          "outcome": "MONDO_0004989"
+        },
+        "PGS005348": {
+          "evidence": "research",
+          "label": {
+            "en": "Breast cancer in women",
+            "ru": "Рак молочной железы у женщин"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Breast Carcinoma, 212,360 participants (EUR). PPM023140, DOI 10.1038/s41431-025-02003-8. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 212,360 участников (EUR), PPM023140, DOI 10.1038/s41431-025-02003-8. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS005348/",
+          "outcome": "MONDO_0004989"
         }
       },
       "applies_to_sex": "female"
@@ -1454,6 +2365,32 @@
             "ru": "В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.1532 (95% ДИ от 0.1323 до 0.1739). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
           },
           "source": "https://www.pgscatalog.org/score/PGS001805/"
+        },
+        "PGS000084": {
+          "evidence": "research",
+          "label": {
+            "en": "Prostate cancer",
+            "ru": "Рак предстательной железы"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Incident prostate cancer, 184,225 participants (EUR). PPM002050, DOI 10.1038/s41467-020-19600-4. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 184,225 участников (EUR), PPM002050, DOI 10.1038/s41467-020-19600-4. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000084/",
+          "outcome": "MONDO_0005159"
+        },
+        "PGS004872": {
+          "evidence": "research",
+          "label": {
+            "en": "Prostate cancer",
+            "ru": "Рак предстательной железы"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Incident Prostate Cancer, 181,814 participants (EUR). PPM021163, DOI 10.1038/s41467-024-48938-2. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 181,814 участников (EUR), PPM021163, DOI 10.1038/s41467-024-48938-2. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS004872/",
+          "outcome": "MONDO_0005159"
         }
       },
       "applies_to_sex": "male"
@@ -1482,6 +2419,32 @@
             "ru": "В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.1192 (95% ДИ от 0.1054 до 0.1329). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
           },
           "source": "https://www.pgscatalog.org/score/PGS001816/"
+        },
+        "PGS004935": {
+          "evidence": "research",
+          "label": {
+            "en": "Hypothyroidism",
+            "ru": "Гипотиреоз"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Hypothyroidism, 8,417 participants (EUR). PPM021723, DOI 10.1186/s40246-024-00664-y. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 8,417 участников (EUR), PPM021723, DOI 10.1186/s40246-024-00664-y. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS004935/",
+          "outcome": "MONDO_0005420"
+        },
+        "PGS002766": {
+          "evidence": "research",
+          "label": {
+            "en": "Hypothyroidism",
+            "ru": "Гипотиреоз"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Hypothyroidism, 39,444 participants (EUR). PPM014966, DOI 10.1016/j.ajhg.2022.10.009. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 39,444 участников (EUR), PPM014966, DOI 10.1016/j.ajhg.2022.10.009. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS002766/",
+          "outcome": "MONDO_0005420"
         }
       }
     },
@@ -1536,6 +2499,32 @@
             "ru": "Связь с заболеванием слабая. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.0416 (95% ДИ от 0.0272 до 0.056). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
           },
           "source": "https://www.pgscatalog.org/score/PGS001875/"
+        },
+        "PGS004873": {
+          "evidence": "research",
+          "label": {
+            "en": "Rheumatoid arthritis, all forms",
+            "ru": "Ревматоидный артрит без разделения по АЦЦП"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Incident RA, 412,090 participants (EUR). PPM021171, DOI 10.1038/s41467-024-48938-2. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 412,090 участников (EUR), PPM021171, DOI 10.1038/s41467-024-48938-2. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS004873/",
+          "outcome": "MONDO_0008383"
+        },
+        "PGS004255": {
+          "evidence": "research",
+          "label": {
+            "en": "Rheumatoid arthritis, all forms",
+            "ru": "Ревматоидный артрит без разделения по АЦЦП"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Rheumatoid arthritis, 67,428 participants (EUR). PPM020323, DOI 10.1038/s41467-024-48654-x. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 67,428 участников (EUR), PPM020323, DOI 10.1038/s41467-024-48654-x. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS004255/",
+          "outcome": "MONDO_0008383"
         }
       }
     },
@@ -1563,6 +2552,19 @@
             "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.3928 (95% ДИ от 0.3807 до 0.4048). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
           },
           "source": "https://www.pgscatalog.org/score/PGS001889/"
+        },
+        "PGS003492": {
+          "evidence": "research",
+          "label": {
+            "en": "Apolipoprotein B",
+            "ru": "Аполипопротеин B"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Apolipoprotein B, 19,039 participants (EUR). PPM017420, DOI 10.1038/s41586-023-06079-4. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 19,039 участников (EUR), PPM017420, DOI 10.1038/s41586-023-06079-4. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS003492/",
+          "outcome": "EFO_0004615"
         }
       }
     },
@@ -1590,6 +2592,32 @@
             "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.4605 (95% ДИ от 0.4488 до 0.4721). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
           },
           "source": "https://www.pgscatalog.org/score/PGS001954/"
+        },
+        "PGS000686": {
+          "evidence": "research",
+          "label": {
+            "en": "HDL cholesterol",
+            "ru": "Холестерин ЛПВП"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: HDL cholesterol, 59,060 participants (EUR). PPM007359, DOI 10.1371/journal.pgen.1010105. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 59,060 участников (EUR), PPM007359, DOI 10.1371/journal.pgen.1010105. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000686/",
+          "outcome": "EFO_0004612"
+        },
+        "PGS003986": {
+          "evidence": "research",
+          "label": {
+            "en": "HDL cholesterol",
+            "ru": "Холестерин ЛПВП"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: high-density lipoprotein cholesterol, 49,824 participants (EUR). PPM019598, DOI 10.1016/j.ajhg.2024.06.003. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 49,824 участников (EUR), PPM019598, DOI 10.1016/j.ajhg.2024.06.003. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS003986/",
+          "outcome": "EFO_0004612"
         }
       }
     },
@@ -1617,6 +2645,32 @@
             "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.2491 (95% ДИ от 0.2356 до 0.2625). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
           },
           "source": "https://www.pgscatalog.org/score/PGS001900/"
+        },
+        "PGS005351": {
+          "evidence": "research",
+          "label": {
+            "en": "Diastolic blood pressure",
+            "ru": "Диастолическое давление"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Diastolic Blood Pressure, 57,933 participants (EUR). PPM023191, DOI 10.1093/eurjpc/zwad365. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 57,933 участников (EUR), PPM023191, DOI 10.1093/eurjpc/zwad365. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS005351/",
+          "outcome": "EFO_0006336"
+        },
+        "PGS002362": {
+          "evidence": "research",
+          "label": {
+            "en": "Diastolic blood pressure",
+            "ru": "Диастолическое давление"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Diastolic blood pressure, 40,059 participants (EUR). PPM013320, DOI 10.1038/s41588-022-01036-9. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 40,059 участников (EUR), PPM013320, DOI 10.1038/s41588-022-01036-9. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS002362/",
+          "outcome": "EFO_0006336"
         }
       }
     },
@@ -1671,6 +2725,19 @@
             "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.3431 (95% ДИ от 0.3306 до 0.3555). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
           },
           "source": "https://www.pgscatalog.org/score/PGS001926/"
+        },
+        "PGS000093": {
+          "evidence": "research",
+          "label": {
+            "en": "Haemoglobin",
+            "ru": "Гемоглобин"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Hemoglobin concentration, 40,329 participants (EUR). PPM000219, DOI 10.1016/j.xgen.2021.100086. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 40,329 участников (EUR), PPM000219, DOI 10.1016/j.xgen.2021.100086. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000093/",
+          "outcome": "EFO_0004509"
         }
       }
     },
@@ -1698,6 +2765,32 @@
             "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.3568 (95% ДИ от 0.3443 до 0.3691). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
           },
           "source": "https://www.pgscatalog.org/score/PGS001945/"
+        },
+        "PGS000678": {
+          "evidence": "research",
+          "label": {
+            "en": "Creatinine",
+            "ru": "Креатинин крови"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Creatinine, 64,433 participants (EUR). PPM007319, DOI 10.1371/journal.pgen.1010105. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 64,433 участников (EUR), PPM007319, DOI 10.1371/journal.pgen.1010105. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000678/",
+          "outcome": "OBA_2050096"
+        },
+        "PGS003526": {
+          "evidence": "research",
+          "label": {
+            "en": "Creatinine",
+            "ru": "Креатинин крови"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Creatinine, 19,112 participants (EUR). PPM017454, DOI 10.1038/s41586-023-06079-4. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 19,112 участников (EUR), PPM017454, DOI 10.1038/s41586-023-06079-4. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS003526/",
+          "outcome": "OBA_2050096"
         }
       }
     },
@@ -1725,6 +2818,19 @@
             "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.3858 (95% ДИ от 0.3736 до 0.3978). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
           },
           "source": "https://www.pgscatalog.org/score/PGS001946/"
+        },
+        "PGS000675": {
+          "evidence": "research",
+          "label": {
+            "en": "C-reactive protein",
+            "ru": "С-реактивный белок"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: C-reactive protein, 64,332 participants (EUR). PPM007304, DOI 10.1371/journal.pgen.1010105. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 64,332 участников (EUR), PPM007304, DOI 10.1371/journal.pgen.1010105. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000675/",
+          "outcome": "EFO_0004458"
         }
       }
     },
@@ -1752,6 +2858,32 @@
             "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.418 (95% ДИ от 0.4062 до 0.4297). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
           },
           "source": "https://www.pgscatalog.org/score/PGS001947/"
+        },
+        "PGS000680": {
+          "evidence": "research",
+          "label": {
+            "en": "Cystatin C",
+            "ru": "Цистатин C"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Cystatin C, 64,468 participants (EUR). PPM007329, DOI 10.1371/journal.pgen.1010105. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 64,468 участников (EUR), PPM007329, DOI 10.1371/journal.pgen.1010105. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000680/",
+          "outcome": "EFO_0004617"
+        },
+        "PGS003528": {
+          "evidence": "research",
+          "label": {
+            "en": "Cystatin C",
+            "ru": "Цистатин C"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Cystatin C, 19,120 participants (EUR). PPM017456, DOI 10.1038/s41586-023-06079-4. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 19,120 участников (EUR), PPM017456, DOI 10.1038/s41586-023-06079-4. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS003528/",
+          "outcome": "EFO_0004617"
         }
       }
     },
@@ -1806,6 +2938,19 @@
             "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.3256 (95% ДИ от 0.3129 до 0.3381). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
           },
           "source": "https://www.pgscatalog.org/score/PGS001925/"
+        },
+        "PGS000092": {
+          "evidence": "research",
+          "label": {
+            "en": "Haematocrit",
+            "ru": "Гематокрит"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Hematocrit, 40,340 participants (EUR). PPM000217, DOI 10.1016/j.xgen.2021.100086. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 40,340 участников (EUR), PPM000217, DOI 10.1016/j.xgen.2021.100086. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000092/",
+          "outcome": "EFO_0004348"
         }
       }
     },
@@ -1833,6 +2978,32 @@
             "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.3635 (95% ДИ от 0.3496 до 0.3773). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
           },
           "source": "https://www.pgscatalog.org/score/PGS001922/"
+        },
+        "PGS004432": {
+          "evidence": "research",
+          "label": {
+            "en": "Forced vital capacity",
+            "ru": "Форсированная жизненная ёмкость лёгких"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Forced vital capacity (FVC), 56,192 participants (EUR). PPM020547, DOI 10.1038/s42003-024-05874-7. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 56,192 участников (EUR), PPM020547, DOI 10.1038/s42003-024-05874-7. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS004432/",
+          "outcome": "EFO_0004312"
+        },
+        "PGS002327": {
+          "evidence": "research",
+          "label": {
+            "en": "Forced vital capacity",
+            "ru": "Форсированная жизненная ёмкость лёгких"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Forced Vital Capacity, 34,753 participants (EUR). PPM013190, DOI 10.1038/s41588-022-01036-9. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 34,753 участников (EUR), PPM013190, DOI 10.1038/s41588-022-01036-9. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS002327/",
+          "outcome": "EFO_0004312"
         }
       }
     },
@@ -1860,6 +3031,32 @@
             "ru": "Балл не заменяет измерение показателя. В контрольной группе из Великобритании и Ирландии частичная корреляция с изученным признаком составила 0.4046 (95% ДИ от 0.3926 до 0.4164). Обучение и проверка проходили на разных участниках одного биобанка. По этому результату нельзя определить личную вероятность болезни или пользу изменения лечения. PMID 34995502."
           },
           "source": "https://www.pgscatalog.org/score/PGS001964/"
+        },
+        "PGS000683": {
+          "evidence": "research",
+          "label": {
+            "en": "Gamma-glutamyl transferase",
+            "ru": "Гамма-глутамилтрансфераза"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Gamma glutamyltransferase, 64,433 participants (EUR). PPM007344, DOI 10.1371/journal.pgen.1010105. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 64,433 участников (EUR), PPM007344, DOI 10.1371/journal.pgen.1010105. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000683/",
+          "outcome": "EFO_0004532"
+        },
+        "PGS000817": {
+          "evidence": "research",
+          "label": {
+            "en": "Gamma-glutamyl transferase",
+            "ru": "Гамма-глутамилтрансфераза"
+          },
+          "evidence_note": {
+            "en": "Published evaluation: Serum gamma-glutamyl transferase level, 13,420 participants (EUR). PPM002174, DOI 10.1038/s41467-021-22338-2. The metrics and included covariates are shown in the source review. Clinical utility is not established by this evaluation.",
+            "ru": "Опубликованная оценка: 13,420 участников (EUR), PPM002174, DOI 10.1038/s41467-021-22338-2. Метрики и учтённые ковариаты доступны в источнике. Клиническая полезность этим исследованием не установлена."
+          },
+          "source": "https://www.pgscatalog.org/score/PGS000817/",
+          "outcome": "EFO_0004532"
         }
       }
     },

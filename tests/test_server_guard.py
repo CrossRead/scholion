@@ -114,7 +114,8 @@ class TestRequestGuard(unittest.TestCase):
         so each route gets checked by name rather than trusted by
         association with the general mechanism above."""
         routes = ("/api/ingest-garmin", "/api/ingest-labs", "/api/ingest-studies",
-                 "/api/ingest-wearable", "/api/pick-folder")
+                 "/api/ingest-wearable", "/api/pick-folder", "/api/choose-genome",
+                 "/api/prs/compare")
         for route in routes:
             with self.subTest(route=route):
                 code, _ = self._call(route, {"path": "/etc", "domain": "labs"},

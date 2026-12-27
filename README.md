@@ -11,7 +11,7 @@ Use the local web application, the command line, or an assistant connected throu
 MCP, a skill or an Ouroboros plugin. They share the same analysis core and selected
 profile. English and Russian interfaces are included.
 
-**Current source version: 0.7.19.** See [published releases](https://github.com/CrossRead/scholion/releases)
+**Current source version: 0.7.20.** See [published releases](https://github.com/CrossRead/scholion/releases)
 and [PyPI](https://pypi.org/project/scholion/) for the version available to install.
 Scholion is not a medical device, does not diagnose and does not change treatment.
 
@@ -473,8 +473,9 @@ Reference lookups and downloads have narrower, explicit network behaviour:
   A drug name can itself reveal personal information.
 - Public rsID/reference queries can use `rest.ensembl.org` or
   `grch37.rest.ensembl.org`. PGS discovery uses `www.pgscatalog.org`; consented
-  downloads of pinned public weights use `ftp.ebi.ac.uk`. These requests do not
-  send a person's genotype or computed score.
+  downloads of pinned public weights use `ftp.ebi.ac.uk`, and exact public
+  matched-row reference manifests use `huggingface.co` at a pinned revision.
+  These requests do not send a person's genotype or computed score.
 - The first matched-row PGS000319 calculation downloads a fixed public reference
   from `zenodo.org`, population labels from `1000genomes.s3.amazonaws.com` and
   three public genotype records from `rest.ensembl.org`. Every profile requests

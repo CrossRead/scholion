@@ -812,7 +812,7 @@ def prs_findings() -> Dict[str, Any]:
         return closed
     data = core.prs_results()
     from ..pgs_catalog import overview as catalog_overview
-    from ..pgs_validation import validate as validate_pgs, retain_saved_value, annotate_model_comparisons, history_note, supports_high_rank, refusal_note
+    from ..pgs_validation import validate as validate_pgs, retain_saved_value, annotate_model_comparisons, annotate_model_history, history_note, supports_high_rank, refusal_note
     from ..prs_recompute import recalculation_status
     from ..pgs_validation import panel_input
     policies = {term: pin["panel_policy"] for term, pin in core._read_knowledge("prs_models.json").get("models", {}).items()
@@ -848,6 +848,7 @@ def prs_findings() -> Dict[str, Any]:
             tr["matched_estimate"] = estimate
         retain_saved_value(tr, stale=stale)
         tr.pop("model_agreement", None)
+        tr.pop("model_range", None)
         tr.pop("comparison_blockers", None)
         tr.pop("withdrawn_comparisons", None)
         tr.pop("model_comparison_note", None)
@@ -867,6 +868,7 @@ def prs_findings() -> Dict[str, Any]:
             tr["model_selection_note"] = _t("prs.change.rechecked", model=tr["pgs_id"])
         if not stale:
             annotate_model_comparisons(tr, group, policies.get(tr.get("term")))
+        annotate_model_history(tr)
     # WHERE THESE NUMBERS CAME FROM, and when. A polygenic score is a stored
     # RESULT: it was computed once from a VCF and lives in the profile afterwards.
     # So the screen could show twelve percentiles a centimetre below a chip
@@ -1270,7 +1272,7 @@ def lipid_genetics() -> Dict[str, Any]:
             if tr.get("pgs_id") == _LPA_PGS:
                 estimate = {k: tr.get(k) for k in ("pgs_id", "label", "calibration_note", "saved_result",
                             "reliability_note", "reading_note", "reference_note", "orientation_note",
-                            "model_comparison_note", "model_selection_note", "history_note")}
+                            "model_comparison_note", "model_range", "model_selection_note", "history_note")}
                 estimate.update(percentile=tr.get("percentile") if tr.get("reliable") else None,
                                 reliable=bool(tr.get("reliable")), quality=tr.get("quality_label"))
                 if not estimate["reliable"]:

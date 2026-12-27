@@ -23,12 +23,13 @@ from typing import Callable, Optional
 
 from .i18n import plural as _plural, t as _t
 from .pgs_validation import model_matches_outcome, number, orientation_unresolved, reference_snapshot, validate
-from .pgs_scoring import ScoringVCF
-from .pgs_reference import calibration_for
-from .pgs_reference_revision import calibration as corrected_calibration, reuse_complete_score
+from .pgs_scoring import ScoringVCF, product_model
+from .pgs_reference import calibration_for, has_independent_reference
+from .pgs_reference_revision import calibration as corrected_calibration, reuse_complete_score, model as reference_model
 
 _DEFAULT_PKG = "just-prs-mcp@0.5.0"
-PRS_LIBRARY_PIN = "just-prs==0.12.1"
+PRS_PYTHON = "3.13"
+PRS_LIBRARY_PIN = "just-prs==0.12.7"
 
 
 def _prs_pkg() -> str:
@@ -107,6 +108,12 @@ class _MCP:
             raise PrsUnavailable(_t("prs.offline"))
         env = dict(os.environ)
         env.setdefault("PRS_MCP_MODE", mode)
+        # Cold sidecar installations fetch many public wheels. Bound parallel
+        # transfers and allow a slow network to recover; respect explicit uv settings.
+        env.setdefault("UV_CONCURRENT_DOWNLOADS", "4")
+        env.setdefault("UV_HTTP_TIMEOUT", "90")
+        env.setdefault("UV_HTTP_CONNECT_TIMEOUT", "30")
+        env.setdefault("UV_HTTP_RETRIES", "5")
         # The model header read here must be the file the sidecar actually uses.
         env["PRS_MCP_CACHE_DIR"] = str(_cache_root())
         # setdefault, not assignment: an owner who has pointed UV_CONSTRAINT at
@@ -127,7 +134,7 @@ class _MCP:
         try:
             # stderr is inherited → the server's logs/progress are visible live (it does not «hang silently»)
             self.p = subprocess.Popen(
-                ["uvx", PKG, "stdio"],
+                ["uvx", "--python", PRS_PYTHON, PKG, "stdio"],
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=None,
                 env=env, text=True, bufsize=1,
             )
@@ -285,6 +292,27 @@ class _MCP:
             self._owned_constraint = None
 
 
+class _DeferredMCP:
+    """Use the sidecar only for operations lacking a local implementation."""
+
+    def __init__(self, cancelled=None):
+        self.cancelled = cancelled
+        self.client = None
+
+    @property
+    def reference_contract_verified(self):
+        return bool(self.client and getattr(self.client, "reference_contract_verified", True))
+
+    def call(self, name, args):
+        if self.client is None:
+            self.client = _MCP(cancelled=self.cancelled) if self.cancelled is not None else _MCP()
+        return self.client.call(name, args)
+
+    def close(self):
+        if self.client is not None:
+            self.client.close()
+
+
 def selftest() -> dict:
     """Transport check without the network: assess_quality is pure logic."""
     m = _MCP()
@@ -349,11 +377,36 @@ def _cache_root() -> Path:
     return Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "just-prs"
 
 
+def _cache_child(root: Path, *parts: str) -> Path:
+    """Keep cache reads and writes under the configured, resolved cache root."""
+    try:
+        path = root.joinpath(*parts)
+        contained = path.resolve().is_relative_to(root.resolve())
+    except RuntimeError as error:
+        raise ValueError("Invalid symbolic link in scoring cache") from error
+    if not contained:
+        raise ValueError("Scoring cache path is outside the configured cache")
+    return path
+
+
+def _model_cache_paths(pgs_id: str, build: str) -> tuple[Path, Path]:
+    """Construct names from a checked numeric ID and a supported assembly."""
+    if not isinstance(pgs_id, str) or not re.fullmatch(r"PGS[0-9]+", pgs_id):
+        raise ValueError("Invalid score ID")
+    if build not in ("GRCh37", "GRCh38"):
+        raise ValueError("Invalid genome assembly")
+    suffix = pgs_id[3:]
+    model_number = int(suffix)
+    assembly = "GRCh37" if build == "GRCh37" else "GRCh38"
+    name = f"PGS{model_number:0{len(suffix)}d}_hmPOS_{assembly}.txt.gz"
+    cache = _cache_root()
+    return (_cache_child(cache, "scholion-models", name),
+            _cache_child(cache, "scores", name))
+
+
 def _model_path(pgs_id: str, build: str) -> Path:
     """The exact source gzip survives the sidecar's parquet-only cache policy."""
-    name = f"{pgs_id}_hmPOS_{build}.txt.gz"
-    path = _cache_root() / "scholion-models" / name
-    legacy = _cache_root() / "scores" / name
+    path, legacy = _model_cache_paths(pgs_id, build)
     return legacy if not path.is_file() and legacy.is_file() else path
 
 
@@ -362,9 +415,9 @@ def _model_build(pgs_id: str, build: str, *, require_identity: bool = False) -> 
     import gzip
     if not re.fullmatch(r"PGS\d+", str(pgs_id)) or build not in ("GRCh37", "GRCh38"):
         return {}
-    path = _model_path(pgs_id, build)
     header = {}
     try:
+        path = _model_path(pgs_id, build)
         with gzip.open(path, "rt", encoding="utf-8") as handle:
             for line in handle:
                 if not line.startswith("#"):
@@ -372,7 +425,7 @@ def _model_build(pgs_id: str, build: str, *, require_identity: bool = False) -> 
                 if "=" in line:
                     key, value = line.lstrip("#").strip().split("=", 1)
                     header[key] = value
-    except (OSError, EOFError, UnicodeError):
+    except (OSError, EOFError, UnicodeError, ValueError, RuntimeError):
         return {}
     if require_identity and (header.get("pgs_id") != pgs_id or header.get("HmPOS_build") != build):
         raise ValueError("Unverified scoring file identity or assembly")
@@ -392,7 +445,34 @@ def _score_row(m, row: dict, source: ScoringVCF, build: str, population: str) ->
     from .prs_recompute import _model_file
     model = _model_file(pid, build, None)
     got["sidecar_diagnostic_score"] = got.get("score")
-    got.update(source.score(model, build, expected_id=pid))
+    from . import pgs_manifest
+    from .pgs_scoring import _sha
+    exact = None
+    formula_mismatch = False
+    manifest = pgs_manifest.descriptor(pid, build)
+    if not has_independent_reference(pid, build, population, _sha(model)) and not product_model(pid, _model_build(pid, build).get("model_weight_type")):
+        try:
+            def check():
+                cancelled = getattr(m, "cancelled", None)
+                if callable(cancelled) and cancelled() is True:
+                    raise PrsCancelled("PGS calculation stopped")
+            exact = pgs_manifest.score_model(source, model, build, pid, _cache_root(), check)
+        except PrsCancelled:
+            raise
+        except pgs_manifest.UnsupportedReferenceFormula as error:
+            formula_mismatch = True
+            got["manifest_error"] = str(error)
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+            got["manifest_error"] = str(error)
+    got.update(exact if exact is not None else source.score(model, build, expected_id=pid))
+    if reference_model(pid).get("manifest") and not has_independent_reference(pid, build, population, got["scoring_validation"]["model_sha256"]):
+        from .pgs_reference_revision import release
+        state = "verified" if exact is not None else "formula_mismatch" if formula_mismatch else "unavailable"
+        if build == "GRCh38" and manifest and manifest.get("scoring_source_sha256") != got["scoring_validation"]["model_sha256"]:
+            state = "source_mismatch"
+        elif build == "GRCh37" and exact is None:
+            state = "build_mismatch"
+        got["reference_manifest_attempt"] = {"revision": release().get("_meta", {}).get("reference_revision"), "status": state}
     for key in ("percentile", "diagnostic_percentile", "reliable", "calibration_error",
                 "quality_summary", "error", "integrity_note", "validity_note"):
         got.pop(key, None)
@@ -406,10 +486,18 @@ def _score_row(m, row: dict, source: ScoringVCF, build: str, population: str) ->
         if receipt:
             got["matched_research"] = receipt
     calibration = calibration_for(got, population) or corrected_calibration(got, population)
+    from . import net
+    if calibration is None and (product_model(pid, got.get("model_weight_type")) or reference_model(pid).get("manifest")):
+        return validate(got, expected_build=build, expected_ancestry=population)
     if calibration is None:
         try:
             calibration = m.call("percentile", {"pgs_id": pid, "prs_score": got["score"],
                 "superpopulation": population, "weight_mass_coverage": got["weight_mass_coverage"]})
+        except PrsUnavailable as error:
+            if not net.offline():
+                raise
+            got["calibration_error"] = str(error)
+            return validate(got, expected_build=build, expected_ancestry=population)
         except PrsToolError as error:
             # An explicit refusal for this model is distinct from a lost scorer.
             # Keep the validated allele evidence so other models can still finish.
@@ -427,8 +515,11 @@ def _pinned_models() -> dict:
 
 def alternative_models(pin: dict, population: str, *, replacements_only: bool = False) -> dict[str, str]:
     """Reviewed model IDs and exact catalogue trait IDs for this population."""
+    from .pgs_validation import scientific_selection
+    main = scientific_selection(pin, population)[0] if pin.get("scientific_review") else None
     return {entry["pgs_id"]: entry["trait_id"] for entry in pin.get("alternatives", [])
-            if population in entry["populations"] and not (replacements_only and entry.get("comparison_only"))}
+            if population in entry["populations"] and not (replacements_only and
+                (entry.get("comparison_only") or (main is not None and entry["pgs_id"] not in main)))}
 
 
 def _score_alternatives(m, row, source, build, population, pin, available, previous, saved_scores=None):
@@ -461,7 +552,7 @@ def _score_alternatives(m, row, source, build, population, pin, available, previ
             reasons.append("insufficient_reading")
         attempted[pid] = reasons
     row["models"] = _models_summary({"rows": results, "n_failed": len(attempted) + 1 - len(results)},
-                                    len(attempted) + 1)
+                                    len(attempted) + 1, keep_single=bool(pin.get("scientific_review")))
     row["result"] = {"rows": results}
     row["alternative_attempts"] = attempted
     if not primary["reliable"]:
@@ -488,6 +579,8 @@ def _verify_row(m, row: dict, context: dict, build: str, population: str, *, cal
                 # missing provenance in an old percentile or a changed model.
                 got["percentile"] = independent["percentile"]
             if calibration is None:
+                if product_model(got.get("pgs_id"), got.get("model_weight_type")):
+                    return validate(got, expected_build=build, expected_ancestry=population)
                 calibration = m.call("percentile", {
                     "pgs_id": got["pgs_id"], "prs_score": got["score"],
                     "superpopulation": population, "weight_mass_coverage": got.get("weight_mass_coverage")})
@@ -651,7 +744,7 @@ def resolve_superpopulation(asked=None):
     return {"value": "EUR", "source": "default"}
 
 
-def _models_summary(rep: dict, requested: int, *, same_trait: bool = True) -> dict:
+def _models_summary(rep: dict, requested: int, *, same_trait: bool = True, keep_single=False) -> dict:
     """What the server did with the trait's candidate models, in numbers the
     report can carry — and the rule behind the largest of them, named.
 
@@ -690,7 +783,7 @@ def _models_summary(rep: dict, requested: int, *, same_trait: bool = True) -> di
         if refused:
             summary["refused_rows"] = [{k: r[k] for k in ("pgs_id", *KEEP) if k in r}
                                        for r in refused]
-    if same_trait and len(checked) >= 2:
+    if same_trait and (len(checked) >= 2 or (keep_single and checked)):
         # The legacy parallel arrays have different lengths for rejected models.
         # Keep each percentile attached to its own ID and validation evidence.
         summary["comparison_rows"] = [{k: r[k] for k in ("pgs_id", *KEEP) if k in r}
@@ -766,7 +859,7 @@ def report(vcf_path: str, traits=None, superpopulation=None,
         import sys as _s
         print(msg, file=_s.stderr, flush=True)
 
-    m = _MCP(cancelled=stop) if stop is not None else _MCP()
+    m = _DeferredMCP(cancelled=stop)
     out = []
     geno = None
     source = None
@@ -810,7 +903,18 @@ def report(vcf_path: str, traits=None, superpopulation=None,
                     saved = (saved_scores or {}).get(pid)
                     pinned_chosen = reuse_complete_score(saved, source, model, build, superpopulation) if saved else None
                     if pinned_chosen is None:
-                        raw = m.call("compute_prs", args)
+                        from . import net
+                        if (has_independent_reference(pid, build, superpopulation)
+                                or product_model(pid, _model_build(pid, build).get("model_weight_type"))
+                                or reference_model(pid).get("manifest")):
+                            raw = {"pgs_id": pid}
+                        else:
+                            try:
+                                raw = m.call("compute_prs", args)
+                            except PrsUnavailable:
+                                if not net.offline() or not reference_model(pid):
+                                    raise
+                                raw = {"pgs_id": pid}
                         pinned_chosen = _score_row(m, raw, source, build, superpopulation)
                     if pin.get("trait_id") and not model_matches_outcome(pinned_chosen, pin["trait_id"]):
                         raise ValueError(_t("prs.validation.model_outcome_mismatch", model=pin["pgs_id"]))

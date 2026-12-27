@@ -194,10 +194,14 @@ class TestTheOutputSchemaIsTheContract(unittest.TestCase):
 
     def test_a_non_object_structure_is_wrapped_not_dropped(self):
         from unittest import mock
-        with mock.patch.object(ouroboros_tools.engine, "overview", return_value=[1, 2]), \
-                mock.patch.object(ouroboros_tools.fmt, "overview_report", return_value="two"):
-            r = mcp_server.call_tool(STRUCTURED_TOOL, {}, MODERN)
-        self.assertEqual({"value": [1, 2], "report": "two"}, r["structuredContent"])
+        from scholion import container
+        for cid, report in ((None, "two"), ("p-aaaaaa", "two\n\nContainer: p-aaaaaa.")):
+            with self.subTest(container=cid), \
+                    mock.patch.object(container, "named", return_value={"id": cid}), \
+                    mock.patch.object(ouroboros_tools.engine, "overview", return_value=[1, 2]), \
+                    mock.patch.object(ouroboros_tools.fmt, "overview_report", return_value="two"):
+                r = mcp_server.call_tool(STRUCTURED_TOOL, {}, MODERN)
+                self.assertEqual({"value": [1, 2], "report": report}, r["structuredContent"])
 
 
 if __name__ == "__main__":

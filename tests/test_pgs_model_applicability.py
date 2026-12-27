@@ -51,7 +51,12 @@ class ModelApplicability(unittest.TestCase):
         pinned = core._read_knowledge_raw("prs_models.json")["models"]
         evidence = core._read_knowledge_raw("pgs_population_evidence.json")["models"]
         alternatives = {entry["pgs_id"] for row in pinned.values() for entry in row.get("alternatives", [])}
-        self.assertEqual({row["pgs_id"] for row in pinned.values()} | alternatives, set(evidence))
+        panel = {row["pgs_id"] for row in pinned.values()} | alternatives
+        research = {model for model, record in evidence.items() if record.get("research_only") is True}
+        self.assertFalse(panel & research)
+        self.assertEqual(panel | research, set(evidence))
+        for model in research:
+            self.assertTrue(evidence[model].get("research_scope"))
         for model in alternatives:
             if model in {"PGS018480", "PGS005161"}:
                 self.assertEqual("no_matching_evaluation", describe(model, evidence[model], "EUR")["status"])

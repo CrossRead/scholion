@@ -11,6 +11,10 @@ PKG="${PRS_MCP_PKG:-just-prs-mcp@0.5.0}"
 # application does the same from `scholion/prs.py`. An owner's own UV_CONSTRAINT
 # is respected, not overruled.
 export UV_CONSTRAINT="${UV_CONSTRAINT:-$(cd "$(dirname "$0")" && pwd)/prs_constraints.txt}"
+export UV_CONCURRENT_DOWNLOADS="${UV_CONCURRENT_DOWNLOADS:-4}"
+export UV_HTTP_TIMEOUT="${UV_HTTP_TIMEOUT:-90}"
+export UV_HTTP_CONNECT_TIMEOUT="${UV_HTTP_CONNECT_TIMEOUT:-30}"
+export UV_HTTP_RETRIES="${UV_HTTP_RETRIES:-5}"
 
 if ! command -v uvx >/dev/null 2>&1; then
   echo "→ installing uv (https://docs.astral.sh/uv)…"
@@ -20,14 +24,14 @@ fi
 echo "→ uv: $(uv --version 2>/dev/null || echo '?')"
 
 echo "→ warming up $PKG (the first time it pulls ~106 packages: pyarrow/polars/duckdb — that is normal)…"
-uvx "$PKG" --help >/dev/null
+uvx --python 3.13 "$PKG" --help >/dev/null
 echo "✓ the package is ready and cached"
 
 echo "→ self-test of the transport (no network)…"
 python3 - "$PKG" <<'PY'
 import json,os,subprocess,sys
 pkg=sys.argv[1]; env=dict(os.environ); env.setdefault("PRS_MCP_MODE","essentials")
-p=subprocess.Popen(["uvx",pkg,"stdio"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,
+p=subprocess.Popen(["uvx","--python","3.13",pkg,"stdio"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                    stderr=subprocess.DEVNULL,env=env,text=True,bufsize=1)
 def send(o): p.stdin.write(json.dumps(o)+"\n"); p.stdin.flush()
 def readid(w):
@@ -46,6 +50,6 @@ PY
 
 if [ "${1:-}" = "http" ]; then
   echo "→ starting the HTTP server on 127.0.0.1:3011 (Ctrl+C to stop)…"
-  PRS_MCP_HOST=127.0.0.1 PRS_MCP_PORT=3011 exec uvx "$PKG" http
+  PRS_MCP_HOST=127.0.0.1 PRS_MCP_PORT=3011 exec uvx --python 3.13 "$PKG" http
 fi
 echo "Done. For the application, run:  ./setup_just_prs.sh http"

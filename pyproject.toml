@@ -161,6 +161,7 @@ include = [
     "/VERSION",
 ]
 exclude = [
+    "/docs/media",
     "/tests/fixtures/genome/cache",
     "/tests/browser/node_modules",
     "**/__pycache__",

@@ -8,6 +8,22 @@ from tests.test_a_point_of_the_same_draw_replaces_rather_than_doubles import _Pr
 
 
 class TestReplay(_Profile):
+    def test_preview_refuses_link_outside_selected_folder(self):
+        outside = self.root / 'outside.csv'
+        outside.write_text(STAMPED, encoding='utf-8')
+        link = self.forms / 'linked.csv'
+        try:
+            link.symlink_to(outside)
+        except OSError as error:
+            self.skipTest(str(error))
+        saved = core.profile_dir() / 'labs.json'
+        before = saved.read_bytes() if saved.exists() else None
+        for dry_run in (False, True):
+            result = ingest_labs.ingest(str(self.forms), dry_run=dry_run)
+            self.assertFalse(result['ok'])
+            self.assertEqual('source_outside_folder', result['reason'])
+            self.assertEqual(before, saved.read_bytes() if saved.exists() else None)
+
     def test_one_review_snapshot_per_analysis_and_fresh_checks_next_time(self):
         from unittest.mock import patch
         from scholion import lab_review

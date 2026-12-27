@@ -768,7 +768,7 @@ def _prs_applicability_lines(trait: Dict[str, Any]) -> List[str]:
 
 def prs_report(r: Dict[str, Any]) -> str:
     """Polygenic risks (PGS): statistics + "above average" + by category."""
-    from .pgs_validation import percentile_label
+    from .pgs_validation import percentile_label, displayed_rank
     if r.get("mode") == "catalog":
         lines = [r["message"]]
         for item in r.get("items", []):
@@ -838,8 +838,7 @@ def prs_report(r: Dict[str, Any]) -> str:
         if r.get("high_note"):
             lines.append(r["high_note"])
         for t in high:
-            p = t.get("percentile")
-            lines.append(f"  🔶 {t['label']}: {percentile_label(p)}"
+            lines.append(f"  🔶 {t['label']}: {displayed_rank(t)}"
                          + (f" · {t['effect_size']}" if t.get("effect_size") else "")
                          + (f" · {t['evidence_label']}" if t.get("evidence_label") else ""))
             if t.get("evidence_note"):
@@ -864,10 +863,21 @@ def prs_report(r: Dict[str, Any]) -> str:
             saved = t.get("saved_result") or {}
             missing_label = _t("web.prs.unverified") if t.get("pgs_id") else _t("prs.no_model")
             missing_label = (t.get("model_agreement") or {}).get("withheld_label") or missing_label
-            ps = saved.get("label") or (percentile_label(p) if isinstance(p, (int, float)) else missing_label)
+            ps = displayed_rank(t) if t.get("model_range") else (
+                saved.get("label") or (percentile_label(p) if isinstance(p, (int, float)) else missing_label))
             warn = "" if t.get("reliable") else " ⚠"
             ev = {"clinical": " ✚", "supportive": " ·"}.get(t.get("evidence"), "")
             lines.append(f"  {t['label']}: {ps}{warn}{ev}")
+            if model_range := t.get("model_range"):
+                lines.append("    " + model_range["count_label"] + " · " + model_range["note"])
+                for model in model_range["models"]:
+                    lines.append("    " + model["pgs_id"] + " · " +
+                                 (percentile_label(model["percentile"]) if model["percentile"] is not None else _t("prs.range.pending")) +
+                                 " · " + _t("prs.range." + model["role"]) + " · " + model["source"])
+                    if model.get("reason"):
+                        lines.append("      " + model["reason"])
+                    if model.get("subset_research"):
+                        lines.append("      " + model["subset_research"]["note"])
             if patient_note := (t.get("model_agreement") or {}).get("patient_note"):
                 lines.append("    " + patient_note)
             if t.get("panel_summary"):
@@ -878,6 +888,7 @@ def prs_report(r: Dict[str, Any]) -> str:
                          if t.get(key))
             for item in (*t.get("withdrawn_comparisons", []), *t.get("comparison_blockers", [])):
                 lines.append("    " + item["pgs_id"] + " · " + item["note"])
+            lines.extend("    " + item["note"] for item in t.get("model_history", []) if item.get("note"))
             if t.get("orientation_note"):
                 lines.append("    " + t["orientation_note"])
             if t.get("reference_note"):
@@ -1309,9 +1320,9 @@ def lipid_genetics_report(r: Dict[str, Any]) -> str:
         L.extend(basis_lines(lpa))
     if lpa.get("estimate"):
         e = lpa["estimate"]
-        from .pgs_validation import percentile_label
+        from .pgs_validation import displayed_rank
         saved = e.get("saved_result") or {}
-        value = saved.get("label") or (percentile_label(e.get('percentile')) if e.get('reliable') else _t('web.prs.unverified'))
+        value = displayed_rank(e)
         L.append(f"- {e.get('label','')}: {value} ({e.get('pgs_id')}, "
                  f"{e.get('quality') or '—'})")
         if saved.get("note"):

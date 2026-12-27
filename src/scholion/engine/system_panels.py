@@ -105,7 +105,7 @@ from typing import Any, Dict, List, Optional
 from .panel_reading import _read_why_text
 
 
-from ..pgs_validation import percentile_label
+from ..pgs_validation import displayed_rank
 from .. import core
 from ..panel_reference import gene_reference_context, interpretation_context, reference_context
 from ..conclusion_basis import guard_position
@@ -839,7 +839,7 @@ def _polygenic_block(key: str, findings: Optional[Dict[str, Any]] = None) -> Dic
                "evidence": t_.get("evidence"), "evidence_label": t_.get("evidence_label"),
                "reliable": bool(t_.get("reliable"))}
         for k in ("validity_note", "integrity_note", "weight_mass_note", "evidence_note",
-                  "model_changed_from", "saved_result", "orientation_note", "comparison_blockers", "withdrawn_comparisons", "model_agreement", "model_comparison_note",
+                  "model_changed_from", "saved_result", "orientation_note", "comparison_blockers", "withdrawn_comparisons", "model_agreement", "model_range", "model_comparison_note",
                   "panel_summary", "component_model", "model_selection_note", "history_note", "calibration_note", "calibration", "reading",
                   "build_validation", "percentile_method", "reference_validation", "model_applicability",
                   "model_outcome"):
@@ -1265,7 +1265,7 @@ def _questions(gen: Dict[str, Any], labs: Dict[str, Any], tests: Dict[str, Any],
             if r.get("trait") in (poly.get("high") or []):
                 rows.append({"origin": "polygenic", "trait": r["trait"], "pgs_id": r.get("pgs_id"),
                              "text": _t("system.q.polygenic", label=r.get("label"),
-                                        percentile=percentile_label(r.get("percentile")),
+                                        percentile=displayed_rank(r),
                                         pgs_id=r.get("pgs_id") or "—"),
                              "data": r})
     fired = set()
@@ -1442,7 +1442,7 @@ _PATIENT_ROW = ("unit", "origin", "gene", "rsid", "mode", "moi", "classification
 #: be trusted. The model id, the evidence tier and the notes are the
 #: clinician's density.
 _PATIENT_POLY_ROW = ("trait", "label", "percentile", "reliable", "calibration_note", "orientation_note",
-                     "model_comparison_note", "model_selection_note", "history_note", "saved_result", "comparison_blockers")
+                     "model_range", "model_comparison_note", "model_selection_note", "history_note", "saved_result", "comparison_blockers")
 
 
 def _project(gen: Dict[str, Any], register: str) -> Dict[str, Any]:

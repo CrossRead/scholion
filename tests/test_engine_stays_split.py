@@ -56,7 +56,8 @@ LINE_BUDGETS = {
     # of a stored score and computes none; `genomics.py` was at its wire, and
     # the line between «what the score is» and «what the score is worth» is a
     # domain line, not a page break.
-    "prs_quality": 140,
+    # Exact reference witnesses describe row coverage, strand flips and rank bounds.
+    "prs_quality": 160,
     # 450 → 480 on 19.08.2026. Three capabilities took the room, all of them in
     # the same place because they are all about what a single measurement means:
     # a draw's clock time and the same-day pair it forms (a repeat is not a

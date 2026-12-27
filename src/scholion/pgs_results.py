@@ -6,7 +6,7 @@ import shutil
 from datetime import datetime, date
 
 from . import core, store, __version__
-from .pgs_validation import called_alleles_verified, requires_product_score, model_matches_outcome, orientation_unresolved, saved_percentile_snapshot, scoring_verified, validate
+from .pgs_validation import called_alleles_verified, formula_refusal_verified, requires_product_score, model_matches_outcome, orientation_unresolved, saved_percentile_snapshot, scoring_verified, validate
 
 KEEP: tuple[str, ...] = ("percentile", "quality_label", "match_rate", "weight_mass_coverage",
         "percentile_reliable", "effect_size",
@@ -18,7 +18,7 @@ KEEP += ("matched_research", "score", "percentile_method", "percentile_caveat", 
          "reference_panel_ancestry", "reference_mean", "reference_std", "z_score",
          "reference_validation", "genome_build", "detected_genome_build", "build_mismatch",
          "model_original_build", "model_weight_type", "model_harmonized_build", "model_format_version",
-         "diagnostic_percentile", "diagnostic_validity_note", "calibration_error",
+         "diagnostic_percentile", "diagnostic_validity_note", "calibration_error", "manifest_error", "reference_manifest_attempt",
          "scoring_validation", "sidecar_diagnostic_score", "variants_total", "variants_matched",
          "weight_mass_total", "weight_mass_matched")
 #: What travels from the report's per-trait `models` block into the stored row:
@@ -104,6 +104,14 @@ def _product_refusal(row, chosen):
             and set(row["calibration"]["reasons"]) <= {"multiplicative_model", "percentile_missing"})
 
 
+def _formula_refusal(row, chosen):
+    """Preserve a completed diagnostic attempt without promoting its partial sum."""
+    return (formula_refusal_verified(row) and chosen.get("percentile") is None
+            and chosen.get("reliable") is False and chosen.get("percentile_reliable") is False
+            and row.get("percentile") is None and row.get("reliable") is False
+            and "reference_manifest_formula_mismatch" in row["calibration"]["reasons"])
+
+
 def _checked_alternative(candidate, primary, pin, population, *, allow_reference_refresh=False):
     from .prs import alternative_models
     pid = candidate.get("pgs_id")
@@ -125,6 +133,32 @@ def _checked_alternative(candidate, primary, pin, population, *, allow_reference
             and original.get("genome_build") == build
             and eligible
             and not validate(primary, expected_build=build, expected_ancestry=population)["reliable"])
+
+
+def _historical_models(before, after, date):
+    """Keep old displayed per-model ranks, including comparisons that become held."""
+    def snapshots(trait):
+        candidates = [trait, trait.get("primary_model")]
+        models = trait.get("models")
+        if isinstance(models, dict):
+            candidates.extend(models.get("comparison_rows") or [])
+        result = {}
+        for candidate in candidates:
+            if not isinstance(candidate, dict) or not candidate.get("pgs_id"):
+                continue
+            value = candidate.get("percentile")
+            if (candidate.get("percentile_reliable") is True or candidate.get("reliable") is True) and isinstance(value, (int, float)) and 0 <= value <= 100:
+                ref = candidate.get("reference_validation") or {}
+                result[candidate["pgs_id"]] = {"pgs_id": candidate["pgs_id"], "percentile": value,
+                                                "reference_revision": ref.get("revision"), "source": ref.get("kind")}
+        return result
+    prior = before.get("model_history")
+    history = [item for item in prior if isinstance(item, dict)] if isinstance(prior, list) else []
+    current = snapshots(after)
+    for pid, snapshot in snapshots(before).items():
+        if snapshot != current.get(pid) and not any(all(old.get(k) == v for k, v in snapshot.items()) for old in history):
+            history.append(dict(snapshot, date=date))
+    return history
 
 
 def merge(raw, old, pins):
@@ -166,10 +200,14 @@ def merge(raw, old, pins):
                 row["primary_model"] = {k: primary[k] for k in ("pgs_id", *KEEP) if k in primary}
         elif pin.get("trait_id") and not model_matches_outcome(row, pin["trait_id"]):
             failures.append(f"{term}: model outcome differs from the reviewed phenotype")
-        elif not scoring_verified(row) and not _orientation_only(row) and not _product_refusal(row, _chosen(t)):
+        elif not (scoring_verified(row) or _orientation_only(row) or _product_refusal(row, _chosen(t))
+                  or _formula_refusal(row, _chosen(t))):
             failures.append(f"{term}: unverified scoring calculation")
         if term in previous:
             before = previous[term]
+            history_rows = _historical_models(before, row, (old.get("_meta") or {}).get("updated"))
+            if history_rows:
+                row["model_history"] = history_rows
             row["previous_result"] = {k: v for k, v in before.items() if k != "previous_result"}
             snapshot = saved_percentile_snapshot(before)
             if snapshot == saved_percentile_snapshot(row):

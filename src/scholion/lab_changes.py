@@ -149,11 +149,13 @@ class Projection(dict):
                 "change_counts": dict(Counter(item["state"] for item in changes))}
 
 
-def fingerprint(folder, files, force):
-    """Bind the plan to this profile, inputs and import mode, including removed files."""
+def fingerprint(folder: Path, files, force):
+    """Bind the plan to the validated import root, inputs, profile and mode."""
     from . import store
     paths = [store._path("labs.json"), store._path("metrics.json"), core.ingest_manifest_path("labs")]
     witnesses = []
+    if any(not path.resolve().is_relative_to(folder) for path in files):
+        raise ValueError("Laboratory source no longer belongs to the selected folder")
     for path in [*paths, *files]:
         digest = hashlib.sha256()
         if path.exists():
@@ -161,5 +163,5 @@ def fingerprint(folder, files, force):
                 for block in iter(lambda: stream.read(1024 * 1024), b""):
                     digest.update(block)
         witnesses.append((str(path.resolve()), digest.hexdigest() if path.exists() else "absent"))
-    identity = [str(core.profile_dir().resolve()), str(Path(folder).expanduser().resolve()), bool(force), witnesses]
+    identity = [str(core.profile_dir().resolve()), str(folder), bool(force), witnesses]
     return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()

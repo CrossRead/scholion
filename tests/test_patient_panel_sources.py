@@ -13,6 +13,15 @@ from scholion import container, core, engine, genome, ingest_labs, reconcile, si
 
 
 class PatientPanelSources(unittest.TestCase):
+    def test_selected_path_expands_only_the_current_account(self):
+        with patch.object(Path, 'home', return_value=self.root / 'home'):
+            self.assertEqual(self.root / 'home' / 'genome', core.user_selected_path('~/genome'))
+            self.assertEqual(self.root / 'external', core.user_selected_path(str(self.root / 'external')))
+            self.assertEqual(Path('relative/input.vcf.gz'), core.user_selected_path('relative/input.vcf.gz'))
+            for invalid in ('~someone/genome', '', 'folder\x00/file'):
+                with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                    core.user_selected_path(invalid)
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -216,4 +225,22 @@ class PatientPanelSources(unittest.TestCase):
         self.assertTrue(store.set_source_folder('labs', str(replacement))['ok'])
         container.use(self.a)
         self.assertEqual(first, genome.vcf_path())
+        self.assertEqual(75, core.labs()['markers']['aa_leucine']['series'][0]['value'])
+
+    def test_genome_link_to_another_patient_is_refused(self):
+        container.use(self.empty)
+        folder = self.root / 'empty-patient-input'
+        folder.mkdir()
+        link = folder / 'calls.vcf.gz'
+        try:
+            link.symlink_to(self.files[self.a])
+        except OSError as error:
+            self.skipTest(str(error))
+        result = store.set_genome_vcf(str(link), prepare_population=False)
+        self.assertFalse(result['ok'])
+        self.assertEqual('source_claimed_by_another_patient', result.get('reason'))
+        self.assertIsNone(genome.vcf_path())
+        self.assertFalse((core.profile_dir() / 'sources.json').exists())
+        container.use(self.a)
+        self.assertEqual(self.files[self.a], genome.vcf_path())
         self.assertEqual(75, core.labs()['markers']['aa_leucine']['series'][0]['value'])

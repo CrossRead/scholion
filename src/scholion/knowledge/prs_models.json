@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "updated": "2026-12-09",
+    "updated": "2026-12-27",
     "purpose": "A SHARED PUBLIC REGISTRY of pinned PGS models: trait → PGS identifier. There are nobody's genotypes here — only the public IDs of PGS Catalog models.",
     "why": "A percentile has meaning only inside a specific model: each has its own set of variants, training sample and reference distribution. The just-prs server ranking changes over time, and without pinning one and the same genome receives different percentiles from run to run (up to ±68 percentiles was observed on traits with a weak genetic architecture). That is why the model of a trait is pinned here and is changed only deliberately.",
     "policy": "The life cycle of a model: (1) the primary percentile is computed with the pinned model; (2) a run where the server preferred another one does NOT change the values — the model that did not match is recorded as a candidate with a dossier (when it was noticed, how many runs in a row, quality, coverage, whether there is a reference percentile; personal percentiles are not written into the registry); (3) prs_model_review.py gives recommendations once a quarter: REJECT without a reference percentile or with coverage <0.95; MAY BE ACCEPTED when the quality is above that of the pinned one or when it is stable over ≥2 runs with quality not lower; otherwise WAIT; (4) acceptance is pointwise, prs_results_build.py --accept-model <trait>: the old model goes into history, a mark about the break of the series stays in the profile — percentiles before and after the change are not comparable. A shift of the percentile is never a ground on its own.",
@@ -125,12 +125,38 @@
       ],
       "distinct_outcomes": false,
       "reviewed_on": "2026-12-09"
+    },
+    {
+      "models": [
+        "PGS001315",
+        "PGS001316"
+      ],
+      "note": {
+        "en": "Both sparse models were trained in the same UK Biobank cohort, using recorded and algorithmically defined myocardial infarction. Their agreement is correlated evidence. In held-out white British participants the genotype-only AUROCs were approximately 0.58 and 0.59, respectively. A low model rank does not rule out an infarction.",
+        "ru": "Обе разреженные модели обучены на одной выборке UK Biobank с зарегистрированным и алгоритмически определённым инфарктом миокарда. Их согласие отражает зависимые оценки. В выделенной белой британской выборке AUROC только по генотипам составила около 0,58 и 0,59 соответственно. Низкий процентиль не исключает инфаркт."
+      },
+      "sources": [
+        "https://www.pgscatalog.org/score/PGS001315/",
+        "https://www.pgscatalog.org/score/PGS001316/",
+        "https://doi.org/10.1371/journal.pgen.1010105"
+      ],
+      "reviewed_on": "2026-12-26",
+      "distinct_outcomes": false
     }
   ],
   "models": {
     "abdominal aortic aneurysm": {
       "pgs_id": "PGS000753",
-      "comparison": {"primary": "PGS000753", "trait_id": "MONDO_0005350", "alternatives": ["PGS012563", "PGS002054"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS000753",
+        "trait_id": "MONDO_0005350",
+        "alternatives": [
+          "PGS012563",
+          "PGS002054",
+          "PGS003429"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Abdominal aortic aneurysm",
         "ru": "Аневризма брюшной аорты"
@@ -159,8 +185,46 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS002054/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS003429",
+          "trait_id": "MONDO_0005350",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS003429/",
+          "reviewed_on": "2026-12-26"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000753",
+          "PGS012563",
+          "PGS003429"
+        ],
+        "research": [
+          "PGS002054"
+        ],
+        "outcomes": {
+          "PGS000753": "MONDO_0005350",
+          "PGS012563": "MONDO_0005350",
+          "PGS003429": "MONDO_0005350"
+        },
+        "catalogue_matches": 8,
+        "same_outcome_evaluations": 7,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "research_reason": {
+          "PGS002054": {
+            "reason": {
+              "en": "Weak exact-outcome association in a UK Biobank holdout (partial r 0.0144); specialist AAA studies take precedence.",
+              "ru": "Слабая связь в контрольной выборке UK Biobank (частичная корреляция 0,0144); приоритет у специализированных исследований аневризмы."
+            }
+          }
+        }
+      }
     },
     "systolic blood pressure": {
       "pgs_id": "PGS000901",
@@ -174,11 +238,33 @@
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
       },
-      "trait_id": "EFO_0006335|PATO_0000384"
+      "trait_id": "EFO_0006335|PATO_0000384",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000901"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000901": "EFO_0006335|PATO_0000384"
+        },
+        "catalogue_matches": 1,
+        "same_outcome_evaluations": 0,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "venous thromboembolism": {
       "pgs_id": "PGS002235",
-      "comparison": {"primary": "PGS002235", "trait_id": "MONDO_0005399", "alternatives": ["PGS002772"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS002235",
+        "trait_id": "MONDO_0005399",
+        "alternatives": [
+          "PGS002772"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Venous thromboembolism",
         "ru": "Венозная тромбоэмболия"
@@ -199,7 +285,24 @@
           "source": "https://www.pgscatalog.org/score/PGS002772/",
           "reviewed_on": "2026-12-04"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS002235",
+          "PGS002772"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS002235": "MONDO_0005399",
+          "PGS002772": "MONDO_0005399"
+        },
+        "catalogue_matches": 13,
+        "same_outcome_evaluations": 8,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "hypertension": {
       "pgs_id": "PGS004456",
@@ -212,6 +315,45 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS000958",
+          "trait_id": "MONDO_0001134",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000958/",
+          "reviewed_on": "2026-12-26"
+        },
+        {
+          "pgs_id": "PGS004526",
+          "trait_id": "MONDO_0001134",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004526/",
+          "reviewed_on": "2026-12-26"
+        }
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS004456",
+          "PGS000958",
+          "PGS004526"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS004456": "MONDO_0001134",
+          "PGS000958": "MONDO_0001134",
+          "PGS004526": "MONDO_0001134"
+        },
+        "catalogue_matches": 10,
+        "same_outcome_evaluations": 2,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
       }
     },
     "ischemic stroke": {
@@ -225,11 +367,37 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000665"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000665": "HP_0002140|MONDO_0005098"
+        },
+        "catalogue_matches": 7,
+        "same_outcome_evaluations": 5,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
       }
     },
     "atrial fibrillation": {
       "pgs_id": "PGS000035",
-      "comparison": {"primary": "PGS000035", "trait_id": "MONDO_0004981", "alternatives": ["PGS004905", "PGS004292", "PGS004293", "PGS004294"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS000035",
+        "trait_id": "MONDO_0004981",
+        "alternatives": [
+          "PGS004905",
+          "PGS004292",
+          "PGS004293",
+          "PGS004294",
+          "PGS004878"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Atrial fibrillation",
         "ru": "Фибрилляция предсердий"
@@ -276,8 +444,42 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS004294/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS004878",
+          "trait_id": "MONDO_0004981",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004878/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000035",
+          "PGS004905",
+          "PGS004292",
+          "PGS004293",
+          "PGS004294",
+          "PGS004878"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000035": "MONDO_0004981",
+          "PGS004905": "MONDO_0004981",
+          "PGS004292": "MONDO_0004981",
+          "PGS004293": "MONDO_0004981",
+          "PGS004294": "MONDO_0004981",
+          "PGS004878": "MONDO_0004981"
+        },
+        "catalogue_matches": 80,
+        "same_outcome_evaluations": 34,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "peripheral arterial disease": {
       "pgs_id": "PGS005158",
@@ -290,6 +492,55 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS020012",
+          "trait_id": "MONDO_0005386",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS020012/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS005158",
+        "trait_id": "MONDO_0005386",
+        "alternatives": [
+          "PGS020012"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS005158",
+          "PGS020012"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS005158": "MONDO_0005386",
+          "PGS020012": "MONDO_0005386"
+        },
+        "catalogue_matches": 4,
+        "same_outcome_evaluations": 2,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "model_families": [
+          {
+            "models": [
+              "PGS005158",
+              "PGS020012"
+            ],
+            "reviewed_on": "2026-12-27",
+            "reason": {
+              "en": "The same 19 harmonized coordinates and effect alleles; weights are proportional by ln(10). The two publications describe a single score family.",
+              "ru": "Одинаковые 19 гармонизированных позиций и эффект-аллелей; веса пропорциональны ln(10). Две публикации описывают одну семью расчёта."
+            }
+          }
+        ]
       }
     },
     "heart failure": {
@@ -303,11 +554,42 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [],
+        "research": [
+          "PGS001842"
+        ],
+        "outcomes": {},
+        "catalogue_matches": 15,
+        "same_outcome_evaluations": 2,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "research_reason": {
+          "PGS001842": {
+            "reason": {
+              "en": "Weak nonhypertensive congestive heart failure association (partial r 0.0293); no more convincing exact-outcome model reviewed.",
+              "ru": "Слабая связь с негипертензивной сердечной недостаточностью (частичная корреляция 0,0293); более убедительная проверенная модель того же исхода пока отсутствует."
+            }
+          }
+        }
       }
     },
     "coronary artery disease": {
       "pgs_id": "PGS000010",
-      "comparison": {"primary": "PGS000010", "trait_id": "MONDO_0005010", "alternatives": ["PGS000200", "PGS000059", "PGS004308"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS000010",
+        "trait_id": "MONDO_0005010",
+        "alternatives": [
+          "PGS000200",
+          "PGS000059",
+          "PGS004308",
+          "PGS004879"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Coronary artery disease (CAD)",
         "ru": "Ишемическая болезнь сердца (ИБС)"
@@ -345,8 +627,40 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS004308/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS004879",
+          "trait_id": "MONDO_0005010",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004879/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000010",
+          "PGS000200",
+          "PGS000059",
+          "PGS004308",
+          "PGS004879"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000010": "MONDO_0005010",
+          "PGS000200": "MONDO_0005010",
+          "PGS000059": "MONDO_0005010",
+          "PGS004308": "MONDO_0005010",
+          "PGS004879": "MONDO_0005010"
+        },
+        "catalogue_matches": 89,
+        "same_outcome_evaluations": 47,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "myocardial infarction": {
       "pgs_id": "PGS004458",
@@ -370,11 +684,51 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS018412/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS001315",
+          "trait_id": "MONDO_0005068",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001315/",
+          "reviewed_on": "2026-12-26"
+        },
+        {
+          "pgs_id": "PGS001316",
+          "trait_id": "MONDO_0005068",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001316/",
+          "reviewed_on": "2026-12-26"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS004458"
+        ],
+        "research": [
+          "PGS018412",
+          "PGS001315",
+          "PGS001316"
+        ],
+        "outcomes": {
+          "PGS004458": "MONDO_0004781"
+        },
+        "catalogue_matches": 2,
+        "same_outcome_evaluations": 2,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "waist circumference": {
-      "panel_policy": {"male_model": "PGS000827", "general_model": "PGS001983"},
+      "panel_policy": {
+        "male_model": "PGS000827",
+        "general_model": "PGS001983"
+      },
       "pgs_id": "PGS000827",
       "label": {
         "en": "Waist circumference (score developed in men)",
@@ -397,7 +751,24 @@
           "source": "https://www.pgscatalog.org/score/PGS001983/",
           "reviewed_on": "2026-12-04"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000827",
+          "PGS001983"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000827": "PATO_0000384|OBA_1001085",
+          "PGS001983": "OBA_1001085"
+        },
+        "catalogue_matches": 1,
+        "same_outcome_evaluations": 0,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "non-alcoholic fatty liver disease": {
       "pgs_id": "PGS000655",
@@ -410,11 +781,36 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000655"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000655": "MONDO_0013209"
+        },
+        "catalogue_matches": 10,
+        "same_outcome_evaluations": 2,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
       }
     },
     "urate measurement": {
       "pgs_id": "PGS002010",
-      "comparison": {"primary": "PGS002010", "trait_id": "EFO_0004531", "alternatives": ["PGS004007", "PGS004131", "PGS004019"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS002010",
+        "trait_id": "EFO_0004531",
+        "alternatives": [
+          "PGS004007",
+          "PGS004131",
+          "PGS004019",
+          "PGS000700"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Uric acid (urate)",
         "ru": "Мочевая кислота (урат)"
@@ -452,8 +848,40 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS004019/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS000700",
+          "trait_id": "EFO_0004531",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000700/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS002010",
+          "PGS004007",
+          "PGS004131",
+          "PGS004019",
+          "PGS000700"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS002010": "EFO_0004531",
+          "PGS004007": "EFO_0004531",
+          "PGS004131": "EFO_0004531",
+          "PGS004019": "EFO_0004531",
+          "PGS000700": "EFO_0004531"
+        },
+        "catalogue_matches": 18,
+        "same_outcome_evaluations": 16,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "fasting blood glucose": {
       "pgs_id": "PGS000306",
@@ -467,7 +895,22 @@
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
       },
-      "trait_id": "EFO_0008036"
+      "trait_id": "EFO_0008036",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000306"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000306": "EFO_0008036"
+        },
+        "catalogue_matches": 1,
+        "same_outcome_evaluations": 0,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "obesity": {
       "pgs_id": "PGS001825",
@@ -480,6 +923,27 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [],
+        "research": [
+          "PGS001825"
+        ],
+        "outcomes": {},
+        "catalogue_matches": 2,
+        "same_outcome_evaluations": 2,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "research_reason": {
+          "PGS001825": {
+            "reason": {
+              "en": "Weak broad overweight/obesity association (partial r 0.0547); quantitative BMI is a separate outcome.",
+              "ru": "Слабая связь с широким диагнозом избыточной массы тела и ожирения (частичная корреляция 0,0547); ИМТ имеет отдельную шкалу."
+            }
+          }
+        }
       }
     },
     "body mass index": {
@@ -503,12 +967,70 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS004104/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS003980",
+          "trait_id": "EFO_0004340",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS003980/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS005114",
+          "trait_id": "EFO_0004340",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS005114/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "comparison": {
+        "primary": "PGS000034",
+        "trait_id": "EFO_0004340",
+        "alternatives": [
+          "PGS003980",
+          "PGS005114"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000034",
+          "PGS004104",
+          "PGS003980",
+          "PGS005114"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000034": "EFO_0004340",
+          "PGS004104": "EFO_0004340",
+          "PGS003980": "EFO_0004340",
+          "PGS005114": "EFO_0004340"
+        },
+        "catalogue_matches": 138,
+        "same_outcome_evaluations": 73,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "gout": {
       "pgs_id": "PGS001248",
-      "comparison": {"primary": "PGS001248", "trait_id": "MONDO_0005393", "alternatives": ["PGS002307", "PGS004266", "PGS004268"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS001248",
+        "trait_id": "MONDO_0005393",
+        "alternatives": [
+          "PGS002307",
+          "PGS004266",
+          "PGS004268",
+          "PGS004871"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Gout",
         "ru": "Подагра"
@@ -546,12 +1068,53 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS004268/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS004871",
+          "trait_id": "MONDO_0005393",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004871/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001248",
+          "PGS002307",
+          "PGS004266",
+          "PGS004268",
+          "PGS004871"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001248": "MONDO_0005393",
+          "PGS002307": "MONDO_0005393",
+          "PGS004266": "MONDO_0005393",
+          "PGS004268": "MONDO_0005393",
+          "PGS004871": "MONDO_0005393"
+        },
+        "catalogue_matches": 44,
+        "same_outcome_evaluations": 28,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "type 1 diabetes": {
       "pgs_id": "PGS000023",
-      "comparison": {"primary": "PGS000023", "trait_id": "MONDO_0005147", "alternatives": ["PGS004132"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS000023",
+        "trait_id": "MONDO_0005147",
+        "alternatives": [
+          "PGS004132",
+          "PGS004874",
+          "PGS003993"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Type 1 diabetes",
         "ru": "Диабет 1 типа"
@@ -571,12 +1134,60 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS004132/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS004874",
+          "trait_id": "MONDO_0005147",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004874/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS003993",
+          "trait_id": "MONDO_0005147",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS003993/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000023",
+          "PGS004132",
+          "PGS004874",
+          "PGS003993"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000023": "MONDO_0005147",
+          "PGS004132": "MONDO_0005147",
+          "PGS004874": "MONDO_0005147",
+          "PGS003993": "MONDO_0005147"
+        },
+        "catalogue_matches": 34,
+        "same_outcome_evaluations": 27,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "glycated hemoglobin HbA1c": {
       "pgs_id": "PGS000128",
-      "comparison": {"primary": "PGS000128", "trait_id": "EFO_0004541", "alternatives": ["PGS002171"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS000128",
+        "trait_id": "EFO_0004541",
+        "alternatives": [
+          "PGS002171",
+          "PGS000685",
+          "PGS002367"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "trait_id": "EFO_0004541",
       "label": {
         "en": "HbA1c (glycated haemoglobin)",
@@ -597,11 +1208,76 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS002171/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS000685",
+          "trait_id": "EFO_0004541",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000685/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS002367",
+          "trait_id": "EFO_0004541",
+          "populations": [
+            "EUR",
+            "EAS"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002367/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS002171",
+          "PGS000685",
+          "PGS002367"
+        ],
+        "research": [
+          "PGS000128"
+        ],
+        "outcomes": {
+          "PGS002171": "EFO_0004541",
+          "PGS000685": "EFO_0004541",
+          "PGS002367": "EFO_0004541"
+        },
+        "catalogue_matches": 48,
+        "same_outcome_evaluations": 15,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "population_research": {
+          "EUR": [
+            "PGS002367"
+          ]
+        },
+        "research_reason": {
+          "PGS002367": {
+            "reason": {
+              "en": "Biobank Japan training; additive predictive value in UK Biobank Europeans is small (incremental R² 0.0014).",
+              "ru": "Модель обучена на Biobank Japan; добавочная прогностическая ценность в европейской выборке UK Biobank мала (incremental R² 0,0014)."
+            }
+          },
+          "PGS000128": {
+            "reason": {
+              "en": "The available evaluation concerns incident type 2 diabetes in an African ancestry cohort.",
+              "ru": "Доступная оценка касается впервые возникшего диабета 2-го типа в выборке африканского происхождения."
+            }
+          }
+        }
+      }
     },
     "type 2 diabetes": {
-      "panel_policy": {"direction_models": ["PGS000031", "PGS003103"], "component_model": "PGS000033"},
+      "panel_policy": {
+        "direction_models": [
+          "PGS000031",
+          "PGS003103"
+        ],
+        "component_model": "PGS000033"
+      },
       "pgs_id": "PGS000031",
       "label": {
         "en": "Type 2 diabetes",
@@ -616,8 +1292,13 @@
       "comparison": {
         "primary": "PGS000031",
         "trait_id": "MONDO_0005148",
-        "alternatives": ["PGS003103"],
-        "comparison_only": ["PGS003103"],
+        "alternatives": [
+          "PGS003103",
+          "PGS003443"
+        ],
+        "comparison_only": [
+          "PGS003103"
+        ],
         "reviewed_on": "2026-12-09",
         "source": "https://www.pgscatalog.org/rest/performance/PPM016013"
       },
@@ -631,12 +1312,59 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS000033/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS003103",
+          "trait_id": "MONDO_0005148",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS003103/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS003443",
+          "trait_id": "MONDO_0005148",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS003443/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000031",
+          "PGS003103",
+          "PGS003443"
+        ],
+        "research": [
+          "PGS000033"
+        ],
+        "outcomes": {
+          "PGS000031": "MONDO_0005148",
+          "PGS003103": "MONDO_0005148",
+          "PGS003443": "MONDO_0005148"
+        },
+        "catalogue_matches": 252,
+        "same_outcome_evaluations": 119,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "total cholesterol": {
       "pgs_id": "PGS000936",
-      "comparison": {"primary": "PGS000936", "trait_id": "HP_0003124", "alternatives": ["PGS002764"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS000936",
+        "trait_id": "HP_0003124",
+        "alternatives": [
+          "PGS002764",
+          "PGS018410"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Hypercholesterolaemia",
         "ru": "Гиперхолестеринемия"
@@ -657,12 +1385,48 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS002764/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS018410",
+          "trait_id": "HP_0003124",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS018410/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000936",
+          "PGS002764",
+          "PGS018410"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000936": "HP_0003124",
+          "PGS002764": "HP_0003124",
+          "PGS018410": "HP_0003124"
+        },
+        "catalogue_matches": 18,
+        "same_outcome_evaluations": 13,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "LDL cholesterol": {
       "pgs_id": "PGS000061",
-      "comparison": {"primary": "PGS000061", "trait_id": "EFO_0004611", "alternatives": ["PGS000065"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS000061",
+        "trait_id": "EFO_0004611",
+        "alternatives": [
+          "PGS000065",
+          "PGS003403"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "LDL cholesterol",
         "ru": "Холестерин ЛПНП (LDL)"
@@ -682,8 +1446,36 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS000065/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS003403",
+          "trait_id": "EFO_0004611",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS003403/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000061",
+          "PGS000065",
+          "PGS003403"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000061": "EFO_0004611",
+          "PGS000065": "EFO_0004611",
+          "PGS003403": "EFO_0004611"
+        },
+        "catalogue_matches": 121,
+        "same_outcome_evaluations": 45,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "lipoprotein A": {
       "pgs_id": "PGS002101",
@@ -697,7 +1489,43 @@
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
       },
-      "trait_id": "EFO_0004614"
+      "trait_id": "EFO_0004614",
+      "alternatives": [
+        {
+          "pgs_id": "PGS000671",
+          "trait_id": "EFO_0004614",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000671/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS002101",
+        "trait_id": "EFO_0004614",
+        "alternatives": [
+          "PGS000671"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS002101",
+          "PGS000671"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS002101": "EFO_0004614",
+          "PGS000671": "EFO_0004614"
+        },
+        "catalogue_matches": 3,
+        "same_outcome_evaluations": 3,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "HDL cholesterol": {
       "pgs_id": "PGS002782",
@@ -711,11 +1539,46 @@
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
       },
-      "trait_id": "EFO_0005689"
+      "trait_id": "EFO_0005689",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS002782"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS002782": "EFO_0005689"
+        },
+        "catalogue_matches": 1,
+        "same_outcome_evaluations": 0,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "research_reason": {
+          "PGS002782": {
+            "reason": {
+              "en": "The original score is non-HDL cholesterol, a different lipid measurement.",
+              "ru": "Исходная модель оценивает холестерин не-ЛПВП. Это отдельный липидный показатель."
+            }
+          }
+        }
+      }
     },
     "triglyceride measurement": {
       "pgs_id": "PGS000063",
-      "comparison": {"primary": "PGS000063", "trait_id": "EFO_0004530", "alternatives": ["PGS000066", "PGS000312", "PGS004916", "PGS001979", "PGS002197"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS000063",
+        "trait_id": "EFO_0004530",
+        "alternatives": [
+          "PGS000066",
+          "PGS000312",
+          "PGS004916",
+          "PGS001979",
+          "PGS002197",
+          "PGS000699"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Triglycerides",
         "ru": "Триглицериды"
@@ -771,8 +1634,44 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS002197/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS000699",
+          "trait_id": "EFO_0004530",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000699/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000063",
+          "PGS000066",
+          "PGS000312",
+          "PGS004916",
+          "PGS001979",
+          "PGS002197",
+          "PGS000699"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000063": "EFO_0004530",
+          "PGS000066": "EFO_0004530",
+          "PGS000312": "EFO_0004530",
+          "PGS004916": "EFO_0004530",
+          "PGS001979": "EFO_0004530",
+          "PGS002197": "EFO_0004530",
+          "PGS000699": "EFO_0004530"
+        },
+        "catalogue_matches": 81,
+        "same_outcome_evaluations": 27,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "chronic lymphocytic leukemia": {
       "pgs_id": "PGS000646",
@@ -785,6 +1684,54 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS000874",
+          "trait_id": "MONDO_0004948",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000874/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS003453",
+          "trait_id": "MONDO_0004948",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS003453/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS000646",
+        "trait_id": "MONDO_0004948",
+        "alternatives": [
+          "PGS000874",
+          "PGS003453"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000646",
+          "PGS000874",
+          "PGS003453"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000646": "MONDO_0004948",
+          "PGS000874": "MONDO_0004948",
+          "PGS003453": "MONDO_0004948"
+        },
+        "catalogue_matches": 8,
+        "same_outcome_evaluations": 2,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
       }
     },
     "basal cell carcinoma": {
@@ -798,6 +1745,42 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS000730",
+          "trait_id": "MONDO_0020804",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000730/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS000445",
+        "trait_id": "MONDO_0020804",
+        "alternatives": [
+          "PGS000730"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000445",
+          "PGS000730"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000445": "MONDO_0020804",
+          "PGS000730": "MONDO_0020804"
+        },
+        "catalogue_matches": 20,
+        "same_outcome_evaluations": 17,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
       }
     },
     "prostate cancer": {
@@ -811,6 +1794,29 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001292"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001292": "EFO_0600083"
+        },
+        "catalogue_matches": 1,
+        "same_outcome_evaluations": 0,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "research_reason": {
+          "PGS001292": {
+            "reason": {
+              "en": "The source outcome is family history of prostate cancer. The direct disease models are in the prostate carcinoma diagnosis panel.",
+              "ru": "Исход модели — семейный анамнез рака простаты. Модели самого заболевания доступны в панели диагноза рака простаты."
+            }
+          }
+        }
       }
     },
     "lung cancer": {
@@ -825,7 +1831,30 @@
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
       },
-      "trait_id": "EFO_0006953"
+      "trait_id": "EFO_0006953",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001392"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001392": "EFO_0006953"
+        },
+        "catalogue_matches": 1,
+        "same_outcome_evaluations": 0,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "research_reason": {
+          "PGS001392": {
+            "reason": {
+              "en": "The source outcome is family history of lung cancer.",
+              "ru": "Исход модели — семейный анамнез рака лёгкого."
+            }
+          }
+        }
+      }
     },
     "testicular germ cell cancer": {
       "pgs_id": "PGS001806",
@@ -838,6 +1867,27 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [],
+        "research": [
+          "PGS001806"
+        ],
+        "outcomes": {},
+        "catalogue_matches": 1,
+        "same_outcome_evaluations": 1,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "research_reason": {
+          "PGS001806": {
+            "reason": {
+              "en": "Weak testis malignancy association (partial r 0.0324); the outcome does not establish a specific histological subtype.",
+              "ru": "Слабая связь с опухолью яичка (частичная корреляция 0,0324); исход не устанавливает конкретный гистологический подтип."
+            }
+          }
+        }
       }
     },
     "colorectal cancer": {
@@ -852,7 +1902,22 @@
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
       },
-      "trait_id": "MONDO_0002032"
+      "trait_id": "MONDO_0002032",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000376"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000376": "MONDO_0002032"
+        },
+        "catalogue_matches": 7,
+        "same_outcome_evaluations": 7,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "pancreatic cancer": {
       "pgs_id": "PGS000159",
@@ -865,11 +1930,66 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS000725",
+          "trait_id": "MONDO_0005192",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000725/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS000663",
+          "trait_id": "MONDO_0005192",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000663/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS000159",
+        "trait_id": "MONDO_0005192",
+        "alternatives": [
+          "PGS000725",
+          "PGS000663"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000159",
+          "PGS000725",
+          "PGS000663"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000159": "MONDO_0005192",
+          "PGS000725": "MONDO_0005192",
+          "PGS000663": "MONDO_0005192"
+        },
+        "catalogue_matches": 11,
+        "same_outcome_evaluations": 10,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
       }
     },
     "malignant melanoma": {
       "pgs_id": "PGS003382",
-      "comparison": {"primary": "PGS003382", "trait_id": "MONDO_0005012", "alternatives": ["PGS003745"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS003382",
+        "trait_id": "MONDO_0005012",
+        "alternatives": [
+          "PGS003745"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Melanoma",
         "ru": "Меланома"
@@ -890,13 +2010,48 @@
           "source": "https://www.pgscatalog.org/score/PGS003745/",
           "reviewed_on": "2026-12-04"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS003382",
+          "PGS003745"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS003382": "MONDO_0005012",
+          "PGS003745": "MONDO_0005012"
+        },
+        "catalogue_matches": 6,
+        "same_outcome_evaluations": 4,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "gastric cancer": {
       "pgs_id": "PGS002299",
       "alternatives": [
-        {"pgs_id": "PGS018480", "trait_id": "MONDO_0001056", "populations": ["EUR"], "comparison_only": true, "source": "https://www.pgscatalog.org/score/PGS018480/", "reviewed_on": "2026-12-09"},
-        {"pgs_id": "PGS005161", "trait_id": "MONDO_0001056", "populations": ["EUR"], "comparison_only": true, "source": "https://www.pgscatalog.org/score/PGS005161/", "reviewed_on": "2026-12-09"}
+        {
+          "pgs_id": "PGS018480",
+          "trait_id": "MONDO_0001056",
+          "populations": [
+            "EUR"
+          ],
+          "comparison_only": true,
+          "source": "https://www.pgscatalog.org/score/PGS018480/",
+          "reviewed_on": "2026-12-09"
+        },
+        {
+          "pgs_id": "PGS005161",
+          "trait_id": "MONDO_0001056",
+          "populations": [
+            "EUR"
+          ],
+          "comparison_only": true,
+          "source": "https://www.pgscatalog.org/score/PGS005161/",
+          "reviewed_on": "2026-12-09"
+        }
       ],
       "label": {
         "en": "Gastric cancer",
@@ -907,6 +2062,24 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS002299"
+        ],
+        "research": [
+          "PGS018480",
+          "PGS005161"
+        ],
+        "outcomes": {
+          "PGS002299": "MONDO_0001056"
+        },
+        "catalogue_matches": 9,
+        "same_outcome_evaluations": 2,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
       }
     },
     "bladder cancer": {
@@ -920,11 +2093,55 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS019963",
+          "trait_id": "MONDO_0001187",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS019963/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS003736",
+        "trait_id": "MONDO_0001187",
+        "alternatives": [
+          "PGS019963"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS003736",
+          "PGS019963"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS003736": "MONDO_0001187",
+          "PGS019963": "MONDO_0001187"
+        },
+        "catalogue_matches": 7,
+        "same_outcome_evaluations": 2,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
       }
     },
     "renal cell carcinoma": {
       "pgs_id": "PGS000787",
-      "comparison": {"primary": "PGS000787", "trait_id": "MONDO_0005086", "alternatives": ["PGS004245", "PGS000076"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS000787",
+        "trait_id": "MONDO_0005086",
+        "alternatives": [
+          "PGS004245",
+          "PGS000076"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Renal cell carcinoma",
         "ru": "Почечноклеточный рак"
@@ -954,7 +2171,26 @@
           "source": "https://www.pgscatalog.org/score/PGS000076/",
           "reviewed_on": "2026-12-04"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000787",
+          "PGS004245",
+          "PGS000076"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000787": "MONDO_0005086",
+          "PGS004245": "MONDO_0005086",
+          "PGS000076": "MONDO_0005086"
+        },
+        "catalogue_matches": 3,
+        "same_outcome_evaluations": 3,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "non-Hodgkin lymphoma": {
       "pgs_id": "PGS003448",
@@ -968,7 +2204,30 @@
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
       },
-      "trait_id": "MONDO_0004967"
+      "trait_id": "MONDO_0004967",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS003448"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS003448": "MONDO_0004967"
+        },
+        "catalogue_matches": 2,
+        "same_outcome_evaluations": 1,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "research_reason": {
+          "PGS003448": {
+            "reason": {
+              "en": "The source catalogue identifies acute lymphoblastic leukemia; the reported evaluations concern distinct lymphoma subtypes. A generalized NHL score is not established.",
+              "ru": "В каталоге указан острый лимфобластный лейкоз, а оценки относятся к отдельным подтипам лимфомы. Общая модель неходжкинских лимфом не подтверждена."
+            }
+          }
+        }
+      }
     },
     "thyroid cancer": {
       "pgs_id": "PGS018581",
@@ -981,6 +2240,21 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS018581"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS018581": "MONDO_0002108"
+        },
+        "catalogue_matches": 5,
+        "same_outcome_evaluations": 0,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
       }
     },
     "Parkinson disease": {
@@ -994,11 +2268,54 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS003763",
+          "trait_id": "MONDO_0005180",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS003763/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS000123",
+        "trait_id": "MONDO_0005180",
+        "alternatives": [
+          "PGS003763"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000123",
+          "PGS003763"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000123": "MONDO_0005180",
+          "PGS003763": "MONDO_0005180"
+        },
+        "catalogue_matches": 11,
+        "same_outcome_evaluations": 4,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
       }
     },
     "migraine": {
       "pgs_id": "PGS004797",
-      "comparison": {"primary": "PGS004797", "trait_id": "MONDO_0005277", "alternatives": ["PGS001281"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS004797",
+        "trait_id": "MONDO_0005277",
+        "alternatives": [
+          "PGS001281"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Migraine",
         "ru": "Мигрень"
@@ -1028,7 +2345,26 @@
           "source": "https://www.pgscatalog.org/score/PGS001282/",
           "reviewed_on": "2026-12-04"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS004797",
+          "PGS001281",
+          "PGS001282"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS004797": "MONDO_0005277",
+          "PGS001281": "MONDO_0005277",
+          "PGS001282": "MONDO_0005277"
+        },
+        "catalogue_matches": 11,
+        "same_outcome_evaluations": 3,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "epilepsy": {
       "pgs_id": "PGS002760",
@@ -1041,6 +2377,42 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS004881",
+          "trait_id": "MONDO_0005027",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004881/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS002760",
+        "trait_id": "MONDO_0005027",
+        "alternatives": [
+          "PGS004881"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS002760",
+          "PGS004881"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS002760": "MONDO_0005027",
+          "PGS004881": "MONDO_0005027"
+        },
+        "catalogue_matches": 7,
+        "same_outcome_evaluations": 2,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
       }
     },
     "Alzheimer disease": {
@@ -1054,11 +2426,67 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS000898",
+          "trait_id": "MONDO_0004975",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000898/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS004285",
+          "trait_id": "MONDO_0004975",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004285/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS000025",
+        "trait_id": "MONDO_0004975",
+        "alternatives": [
+          "PGS000898",
+          "PGS004285"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000025",
+          "PGS000898",
+          "PGS004285"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000025": "MONDO_0004975",
+          "PGS000898": "MONDO_0004975",
+          "PGS004285": "MONDO_0004975"
+        },
+        "catalogue_matches": 55,
+        "same_outcome_evaluations": 19,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
       }
     },
     "systemic lupus erythematosus": {
       "pgs_id": "PGS000328",
-      "comparison": {"primary": "PGS000328", "trait_id": "MONDO_0007915", "alternatives": ["PGS000803"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS000328",
+        "trait_id": "MONDO_0007915",
+        "alternatives": [
+          "PGS000803",
+          "PGS003960"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Systemic lupus erythematosus",
         "ru": "Системная красная волчанка"
@@ -1078,13 +2506,57 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS000803/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS003960",
+          "trait_id": "MONDO_0007915",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS003960/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000328",
+          "PGS000803",
+          "PGS003960"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000328": "MONDO_0007915",
+          "PGS000803": "MONDO_0007915",
+          "PGS003960": "MONDO_0007915"
+        },
+        "catalogue_matches": 23,
+        "same_outcome_evaluations": 4,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "celiac disease": {
-      "panel_policy": {"direction_models": ["PGS001856", "PGS002067", "PGS004930", "PGS000040"]},
+      "panel_policy": {
+        "direction_models": [
+          "PGS001856",
+          "PGS002067",
+          "PGS004930",
+          "PGS000040"
+        ]
+      },
       "pgs_id": "PGS000040",
-      "comparison": {"primary": "PGS000040", "trait_id": "MONDO_0005130", "alternatives": ["PGS004930", "PGS001856", "PGS002067"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS000040",
+        "trait_id": "MONDO_0005130",
+        "alternatives": [
+          "PGS004930",
+          "PGS001856",
+          "PGS002067"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Coeliac disease",
         "ru": "Целиакия"
@@ -1123,7 +2595,28 @@
           "source": "https://www.pgscatalog.org/score/PGS002067/",
           "reviewed_on": "2026-12-04"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000040",
+          "PGS004930",
+          "PGS001856",
+          "PGS002067"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000040": "MONDO_0005130",
+          "PGS004930": "MONDO_0005130",
+          "PGS001856": "MONDO_0005130",
+          "PGS002067": "MONDO_0005130"
+        },
+        "catalogue_matches": 11,
+        "same_outcome_evaluations": 5,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "atopic dermatitis": {
       "pgs_id": "PGS001773",
@@ -1137,7 +2630,22 @@
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
       },
-      "trait_id": "MONDO_0004980"
+      "trait_id": "MONDO_0004980",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001773"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001773": "MONDO_0004980"
+        },
+        "catalogue_matches": 5,
+        "same_outcome_evaluations": 0,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "psoriasis": {
       "pgs_id": "PGS001871",
@@ -1150,6 +2658,54 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS004260",
+          "trait_id": "MONDO_0005083",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004260/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS020017",
+          "trait_id": "MONDO_0005083",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS020017/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS001871",
+        "trait_id": "MONDO_0005083",
+        "alternatives": [
+          "PGS004260",
+          "PGS020017"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001871",
+          "PGS004260",
+          "PGS020017"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001871": "MONDO_0005083",
+          "PGS004260": "MONDO_0005083",
+          "PGS020017": "MONDO_0005083"
+        },
+        "catalogue_matches": 40,
+        "same_outcome_evaluations": 18,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
       }
     },
     "Graves disease": {
@@ -1163,6 +2719,21 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS005264"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS005264": "MONDO_0005364"
+        },
+        "catalogue_matches": 9,
+        "same_outcome_evaluations": 0,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
       }
     },
     "ulcerative colitis": {
@@ -1176,6 +2747,50 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "alternatives": [
+        {
+          "pgs_id": "PGS004253",
+          "trait_id": "MONDO_0005101",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004253/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS001855",
+        "trait_id": "MONDO_0005101",
+        "alternatives": [
+          "PGS004253"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS004253"
+        ],
+        "research": [
+          "PGS001855"
+        ],
+        "outcomes": {
+          "PGS004253": "MONDO_0005101"
+        },
+        "catalogue_matches": 5,
+        "same_outcome_evaluations": 4,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "research_reason": {
+          "PGS001855": {
+            "reason": {
+              "en": "UK Biobank portability benchmark (partial r 0.0625); PGS004253 has direct external ulcerative colitis validation in BioVU.",
+              "ru": "Оценка переносимости UK Biobank (частичная корреляция 0,0625); PGS004253 дополнительно проверена на язвенном колите в BioVU."
+            }
+          }
+        }
       }
     },
     "hypothyroidism": {
@@ -1190,7 +2805,22 @@
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
       },
-      "trait_id": "MONDO_0007699"
+      "trait_id": "MONDO_0007699",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS005270"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS005270": "MONDO_0007699"
+        },
+        "catalogue_matches": 15,
+        "same_outcome_evaluations": 0,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "ankylosing spondylitis": {
       "pgs_id": "PGS001876",
@@ -1203,11 +2833,33 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001876"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001876": "MONDO_0005306"
+        },
+        "catalogue_matches": 15,
+        "same_outcome_evaluations": 3,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
       }
     },
     "Crohn disease": {
       "pgs_id": "PGS004254",
-      "comparison": {"primary": "PGS004254", "trait_id": "MONDO_0005011", "alternatives": ["PGS001331"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS004254",
+        "trait_id": "MONDO_0005011",
+        "alternatives": [
+          "PGS001331"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Crohn disease",
         "ru": "Болезнь Крона"
@@ -1237,11 +2889,38 @@
           "source": "https://www.pgscatalog.org/score/PGS001330/",
           "reviewed_on": "2026-12-04"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS004254",
+          "PGS001331",
+          "PGS001330"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS004254": "MONDO_0005011",
+          "PGS001331": "MONDO_0005011",
+          "PGS001330": "MONDO_0005011"
+        },
+        "catalogue_matches": 3,
+        "same_outcome_evaluations": 1,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "multiple sclerosis": {
       "pgs_id": "PGS000809",
-      "comparison": {"primary": "PGS000809", "trait_id": "MONDO_0005301", "alternatives": ["PGS004699", "PGS001270"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS000809",
+        "trait_id": "MONDO_0005301",
+        "alternatives": [
+          "PGS004699",
+          "PGS001270"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Multiple sclerosis",
         "ru": "Рассеянный склероз"
@@ -1271,7 +2950,26 @@
           "source": "https://www.pgscatalog.org/score/PGS001270/",
           "reviewed_on": "2026-12-04"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000809",
+          "PGS004699",
+          "PGS001270"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000809": "MONDO_0005301",
+          "PGS004699": "MONDO_0005301",
+          "PGS001270": "MONDO_0005301"
+        },
+        "catalogue_matches": 8,
+        "same_outcome_evaluations": 5,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "rheumatoid arthritis": {
       "pgs_id": "PGS000195",
@@ -1285,7 +2983,22 @@
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
       },
-      "trait_id": "EFO_0009460"
+      "trait_id": "EFO_0009460",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000195"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000195": "EFO_0009460"
+        },
+        "catalogue_matches": 1,
+        "same_outcome_evaluations": 0,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "FEV1": {
       "pgs_id": "PGS000210",
@@ -1299,7 +3012,84 @@
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
       },
-      "trait_id": "EFO_0004713"
+      "trait_id": "EFO_0004713",
+      "alternatives": [
+        {
+          "pgs_id": "PGS002326",
+          "trait_id": "EFO_0004713",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002326/",
+          "reviewed_on": "2026-12-26"
+        },
+        {
+          "pgs_id": "PGS002692",
+          "trait_id": "EFO_0004713",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002692/",
+          "reviewed_on": "2026-12-26"
+        },
+        {
+          "pgs_id": "PGS001180",
+          "trait_id": "EFO_0004713",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001180/",
+          "reviewed_on": "2026-12-26"
+        },
+        {
+          "pgs_id": "PGS002643",
+          "trait_id": "EFO_0004713",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002643/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS000210",
+        "trait_id": "EFO_0004713",
+        "alternatives": [
+          "PGS002643"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000210",
+          "PGS002326",
+          "PGS002692",
+          "PGS001180"
+        ],
+        "research": [
+          "PGS002643"
+        ],
+        "outcomes": {
+          "PGS000210": "EFO_0004713",
+          "PGS002326": "EFO_0004713",
+          "PGS002692": "EFO_0004713",
+          "PGS001180": "EFO_0004713"
+        },
+        "catalogue_matches": 16,
+        "same_outcome_evaluations": 11,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "research_reason": {
+          "PGS002643": {
+            "reason": {
+              "en": "The reported validation combines this score with BOLT-LMM; the independent score does not inherit that metric.",
+              "ru": "Опубликованная метрика относится к сочетанию этой модели с BOLT-LMM; она не подтверждает точность отдельной оценки."
+            }
+          }
+        }
+      }
     },
     "chronic obstructive pulmonary disease": {
       "pgs_id": "PGS001334",
@@ -1332,11 +3122,39 @@
           "source": "https://www.pgscatalog.org/score/PGS001332/",
           "reviewed_on": "2026-12-04"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001334",
+          "PGS012564",
+          "PGS001332"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001334": "MONDO_0005002",
+          "PGS012564": "MONDO_0005002",
+          "PGS001332": "MONDO_0005002"
+        },
+        "catalogue_matches": 10,
+        "same_outcome_evaluations": 3,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "asthma": {
       "pgs_id": "PGS000799",
-      "comparison": {"primary": "PGS000799", "trait_id": "MONDO_0004979", "alternatives": ["PGS000037"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS000799",
+        "trait_id": "MONDO_0004979",
+        "alternatives": [
+          "PGS000037",
+          "PGS004877",
+          "PGS001787"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Asthma",
         "ru": "Астма"
@@ -1356,8 +3174,60 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS000037/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS004877",
+          "trait_id": "MONDO_0004979",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004877/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS001787",
+          "trait_id": "MONDO_0004979",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001787/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS004877",
+          "PGS001787"
+        ],
+        "research": [
+          "PGS000799",
+          "PGS000037"
+        ],
+        "outcomes": {
+          "PGS004877": "MONDO_0004979",
+          "PGS001787": "MONDO_0004979"
+        },
+        "catalogue_matches": 65,
+        "same_outcome_evaluations": 32,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "research_reason": {
+          "PGS000799": {
+            "reason": {
+              "en": "Childhood asthma prediction study found little additional predictive value beyond family and environmental factors.",
+              "ru": "В исследовании прогноза детской астмы генетический балл мало улучшал клинический прогноз."
+            }
+          },
+          "PGS000037": {
+            "reason": {
+              "en": "Life-course asthma onset in a longitudinal childhood cohort; distinguish it from general adult incident asthma.",
+              "ru": "Исследование дебюта и течения астмы с детского возраста; сохранить как отдельный контекст к моделям взрослой заболеваемости."
+            }
+          }
+        }
+      }
     },
     "osteoarthritis": {
       "pgs_id": "PGS001882",
@@ -1370,11 +3240,40 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [],
+        "research": [
+          "PGS001882"
+        ],
+        "outcomes": {},
+        "catalogue_matches": 3,
+        "same_outcome_evaluations": 2,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "research_reason": {
+          "PGS001882": {
+            "reason": {
+              "en": "Weak UK Biobank osteoarthrosis association (partial r 0.0409), without an independent exact-outcome alternative.",
+              "ru": "Слабая связь с остеоартрозом в UK Biobank (частичная корреляция 0,0409); независимой модели того же исхода пока нет."
+            }
+          }
+        }
       }
     },
     "osteoporosis": {
       "pgs_id": "PGS001273",
-      "comparison": {"primary": "PGS001273", "trait_id": "MONDO_0005298", "alternatives": ["PGS001883"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS001273",
+        "trait_id": "MONDO_0005298",
+        "alternatives": [
+          "PGS001883",
+          "PGS004495"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Osteoporosis (fracture)",
         "ru": "Остеопороз (перелом)"
@@ -1394,11 +3293,49 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS001883/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS004495",
+          "trait_id": "MONDO_0005298",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004495/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001273",
+          "PGS004495"
+        ],
+        "research": [
+          "PGS001883"
+        ],
+        "outcomes": {
+          "PGS001273": "MONDO_0005298",
+          "PGS004495": "MONDO_0005298"
+        },
+        "catalogue_matches": 18,
+        "same_outcome_evaluations": 7,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "research_reason": {
+          "PGS001883": {
+            "reason": {
+              "en": "Weak UK Biobank osteoporosis association (partial r 0.0308).",
+              "ru": "Слабая связь с остеопорозом в UK Biobank (частичная корреляция 0,0308)."
+            }
+          }
+        }
+      }
     },
     "bone mineral density": {
-      "panel_policy": {"section": "research"},
+      "panel_policy": {
+        "section": "research"
+      },
       "pgs_id": "PGS001038",
       "label": {
         "en": "Heel bone mineral density",
@@ -1421,7 +3358,24 @@
           "source": "https://www.pgscatalog.org/score/PGS001955/",
           "reviewed_on": "2026-12-04"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001038",
+          "PGS001955"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001038": "EFO_0009270",
+          "PGS001955": "EFO_0009270"
+        },
+        "catalogue_matches": 21,
+        "same_outcome_evaluations": 0,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "age-related macular degeneration": {
       "pgs_id": "PGS002269",
@@ -1444,8 +3398,57 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS001834/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS004607",
+          "trait_id": "MONDO_0005150",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004607/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "comparison": {
+        "primary": "PGS002269",
+        "trait_id": "MONDO_0005150",
+        "alternatives": [
+          "PGS004607"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS004607"
+        ],
+        "research": [
+          "PGS001834",
+          "PGS002269"
+        ],
+        "outcomes": {
+          "PGS004607": "MONDO_0005150"
+        },
+        "catalogue_matches": 6,
+        "same_outcome_evaluations": 2,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "research_reason": {
+          "PGS001834": {
+            "reason": {
+              "en": "Weak broad UK Biobank macular degeneration association (partial r 0.0175).",
+              "ru": "Слабая связь с макулярной дегенерацией в UK Biobank (частичная корреляция 0,0175)."
+            }
+          },
+          "PGS002269": {
+            "reason": {
+              "en": "Retinal thickness evaluation is a different outcome from AMD diagnosis.",
+              "ru": "В доступной проверке измерена толщина слоёв сетчатки; приоритет у модели собственно макулодегенерации."
+            }
+          }
+        }
+      }
     },
     "cataract": {
       "pgs_id": "PGS001837",
@@ -1458,6 +3461,21 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001837"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001837": "MONDO_0005129"
+        },
+        "catalogue_matches": 13,
+        "same_outcome_evaluations": 3,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
       }
     },
     "age-related hearing impairment": {
@@ -1472,7 +3490,22 @@
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
       },
-      "trait_id": "MONDO_0043765"
+      "trait_id": "MONDO_0043765",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000763"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000763": "MONDO_0043765"
+        },
+        "catalogue_matches": 2,
+        "same_outcome_evaluations": 1,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "myopia": {
       "pgs_id": "PGS003564",
@@ -1497,11 +3530,36 @@
           "source": "https://www.pgscatalog.org/score/PGS001994/",
           "reviewed_on": "2026-12-04"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS003564"
+        ],
+        "research": [
+          "PGS001994"
+        ],
+        "outcomes": {
+          "PGS003564": "HP_0000545"
+        },
+        "catalogue_matches": 4,
+        "same_outcome_evaluations": 3,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "glaucoma": {
       "pgs_id": "PGS001322",
-      "comparison": {"primary": "PGS001322", "trait_id": "MONDO_0005041", "alternatives": ["PGS001836"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS001322",
+        "trait_id": "MONDO_0005041",
+        "alternatives": [
+          "PGS001836",
+          "PGS002761"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Glaucoma",
         "ru": "Глаукома"
@@ -1530,12 +3588,65 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS001321/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS002761",
+          "trait_id": "EFO_0000516",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002761/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001322",
+          "PGS001321",
+          "PGS002761"
+        ],
+        "research": [
+          "PGS001836"
+        ],
+        "outcomes": {
+          "PGS001322": "MONDO_0005041",
+          "PGS001321": "MONDO_0005041",
+          "PGS002761": "EFO_0000516"
+        },
+        "catalogue_matches": 15,
+        "same_outcome_evaluations": 7,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": true,
+        "outcome_alias_review": {
+          "source": "https://www.pgscatalog.org/score/PGS002761/",
+          "file_trait_id": "EFO_0000516",
+          "catalogue_trait_id": "MONDO_0005041",
+          "reported_trait": "Glaucoma",
+          "checked_on": "2026-12-27"
+        },
+        "research_reason": {
+          "PGS001836": {
+            "reason": {
+              "en": "Weak UK Biobank glaucoma benchmark (partial r 0.0419); direct outcome evaluations are preferable.",
+              "ru": "Слабая связь с глаукомой в UK Biobank (частичная корреляция 0,0419); приоритет у прямых проверок исхода."
+            }
+          }
+        }
+      }
     },
     "chronic kidney disease": {
       "pgs_id": "PGS000859",
-      "comparison": {"primary": "PGS000859", "trait_id": "MONDO_0005300", "alternatives": ["PGS004112"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS000859",
+        "trait_id": "MONDO_0005300",
+        "alternatives": [
+          "PGS004112",
+          "PGS005113"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Chronic kidney disease",
         "ru": "Хроническая болезнь почек"
@@ -1555,8 +3666,44 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS004112/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS005113",
+          "trait_id": "MONDO_0005300",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS005113/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS004112",
+          "PGS005113"
+        ],
+        "research": [
+          "PGS000859"
+        ],
+        "outcomes": {
+          "PGS004112": "MONDO_0005300",
+          "PGS005113": "MONDO_0005300"
+        },
+        "catalogue_matches": 34,
+        "same_outcome_evaluations": 3,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "research_reason": {
+          "PGS000859": {
+            "reason": {
+              "en": "The available evaluated outcomes are diabetes subtypes. Direct CKD model evidence takes precedence.",
+              "ru": "Доступные оценки относятся к подтипам диабета. Приоритет у моделей непосредственно ХБП."
+            }
+          }
+        }
+      }
     },
     "diverticular disease": {
       "pgs_id": "PGS000996",
@@ -1569,6 +3716,21 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000996"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000996": "EFO_1001460|EFO_0009959"
+        },
+        "catalogue_matches": 1,
+        "same_outcome_evaluations": 1,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
       }
     },
     "gallstones": {
@@ -1583,7 +3745,22 @@
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
       },
-      "trait_id": "MONDO_0012672|HP_0001082"
+      "trait_id": "MONDO_0012672|HP_0001082",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001861"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001861": "HP_0001082|MONDO_0012672"
+        },
+        "catalogue_matches": 2,
+        "same_outcome_evaluations": 2,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "major depressive disorder": {
       "pgs_id": "PGS000139",
@@ -1597,7 +3774,22 @@
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
       },
-      "trait_id": "MONDO_0002009|EFO_0010246"
+      "trait_id": "MONDO_0002009|EFO_0010246",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000139"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000139": "MONDO_0002009|EFO_0010246"
+        },
+        "catalogue_matches": 1,
+        "same_outcome_evaluations": 0,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "insomnia": {
       "pgs_id": "PGS001932",
@@ -1610,11 +3802,34 @@
       "reason": {
         "en": "baseline: pinned by the first computation on a clean input (schoring_sites_ext.fixed)",
         "ru": "базовая линия: зафиксировано по первому расчёту на чистом входе (schoring_sites_ext.fixed)"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001932"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001932": "MONDO_0013600"
+        },
+        "catalogue_matches": 24,
+        "same_outcome_evaluations": 12,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
       }
     },
     "alcohol consumption": {
       "pgs_id": "PGS000203",
-      "comparison": {"primary": "PGS000203", "trait_id": "OBA_1000840", "alternatives": ["PGS003376"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS000203",
+        "trait_id": "OBA_1000840",
+        "alternatives": [
+          "PGS003376",
+          "PGS002752"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Alcohol consumption",
         "ru": "Употребление алкоголя"
@@ -1643,19 +3858,81 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS003376/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS002752",
+          "trait_id": "OBA_1000840",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002752/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS002826",
+          "PGS003376",
+          "PGS002752"
+        ],
+        "research": [
+          "PGS000203"
+        ],
+        "outcomes": {
+          "PGS002826": "OBA_1000840",
+          "PGS003376": "OBA_1000840",
+          "PGS002752": "OBA_1000840"
+        },
+        "catalogue_matches": 29,
+        "same_outcome_evaluations": 2,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "research_reason": {
+          "PGS000203": {
+            "reason": {
+              "en": "The linked evaluation concerns alcohol use disorder and hearing difficulty; these differ from drinks per week.",
+              "ru": "Привязанные исследования касаются расстройства употребления алкоголя и слуха; это отличается от количества порций в неделю."
+            }
+          }
+        }
+      }
     },
     "longevity": {
       "pgs_id": "PGS000906",
       "label": "Longevity",
       "quality_label": null,
       "pinned": "2026-10-10",
-      "reason": "pinned at the first usable computation"
+      "reason": "pinned at the first usable computation",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000906"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000906": "OBA_VT0005372"
+        },
+        "catalogue_matches": 2,
+        "same_outcome_evaluations": 0,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "lipoprotein(a) measurement": {
       "pgs_id": "PGS000667",
-      "comparison": {"primary": "PGS000667", "trait_id": "EFO_0006925", "alternatives": ["PGS001963", "PGS002181"], "reviewed_on": "2026-12-09"},
+      "comparison": {
+        "primary": "PGS000667",
+        "trait_id": "EFO_0006925",
+        "alternatives": [
+          "PGS001963",
+          "PGS002181",
+          "PGS000689"
+        ],
+        "reviewed_on": "2026-12-09"
+      },
       "label": {
         "en": "Lipoprotein(a)",
         "ru": "Липопротеин(а)"
@@ -1685,8 +3962,38 @@
           ],
           "source": "https://www.pgscatalog.org/score/PGS002181/",
           "reviewed_on": "2026-12-04"
+        },
+        {
+          "pgs_id": "PGS000689",
+          "trait_id": "EFO_0006925",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000689/",
+          "reviewed_on": "2026-12-27"
         }
-      ]
+      ],
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000667",
+          "PGS001963",
+          "PGS002181",
+          "PGS000689"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000667": "EFO_0006925",
+          "PGS001963": "EFO_0006925",
+          "PGS002181": "EFO_0006925",
+          "PGS000689": "EFO_0006925"
+        },
+        "catalogue_matches": 14,
+        "same_outcome_evaluations": 9,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "obstructive sleep apnea": {
       "pgs_id": "PGS005220",
@@ -1700,22 +4007,136 @@
         "en": "Exact obstructive sleep apnea model with a documented European score reference.",
         "ru": "Точная модель обструктивного апноэ сна с проверенной шкалой для европейской референсной группы."
       },
-      "source": "https://www.pgscatalog.org/score/PGS005220/"
+      "source": "https://www.pgscatalog.org/score/PGS005220/",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS005220"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS005220": "MONDO_0007147"
+        },
+        "catalogue_matches": 9,
+        "same_outcome_evaluations": 0,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "colorectal carcinoma": {
-      "pgs_id": "PGS001802",
+      "pgs_id": "PGS003432",
       "trait_id": "EFO_0005842",
       "label": {
         "en": "Colorectal cancer",
         "ru": "Колоректальный рак"
       },
-      "pinned": "2026-12-09",
+      "pinned": "2026-12-27",
       "reason": {
-        "en": "Reviewed UK Biobank association, research use only.",
-        "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
+        "en": "Disease-specific validation; the Privé research family is retained for comparison and history.",
+        "ru": "Специализированная валидация заболевания; исследовательское семейство Privé сохранено для сравнения и истории."
       },
-      "source": "https://www.pgscatalog.org/score/PGS001802/",
-      "catalogue_trait_id": "MONDO_0005575"
+      "source": "https://www.pgscatalog.org/score/PGS003432/",
+      "catalogue_trait_id": "MONDO_0005575",
+      "alternatives": [
+        {
+          "pgs_id": "PGS003852",
+          "trait_id": "EFO_0005842",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS003852/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS003979",
+          "trait_id": "MONDO_0024331",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS003979/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS001802",
+          "trait_id": "EFO_0005842",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS001802/",
+          "reviewed_on": "2026-12-27",
+          "comparison_only": true
+        },
+        {
+          "pgs_id": "PGS002013",
+          "trait_id": "EFO_0005842",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002013/",
+          "reviewed_on": "2026-12-27",
+          "comparison_only": true
+        }
+      ],
+      "comparison": {
+        "primary": "PGS003432",
+        "trait_id": "EFO_0005842",
+        "alternatives": [
+          "PGS003852",
+          "PGS003979",
+          "PGS001802",
+          "PGS002013"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS003432",
+          "PGS003852",
+          "PGS003979"
+        ],
+        "research": [
+          "PGS001802",
+          "PGS002013"
+        ],
+        "outcomes": {
+          "PGS003432": "EFO_0005842",
+          "PGS003852": "EFO_0005842",
+          "PGS003979": "MONDO_0024331"
+        },
+        "catalogue_matches": 54,
+        "same_outcome_evaluations": 35,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": true,
+        "research_reason": {
+          "PGS001802": {
+            "reason": {
+              "en": "Weak association; held-out UK Biobank only (partial correlation 0.0376).",
+              "ru": "Слабая связь в контрольной выборке UK Biobank (частичная корреляция 0,0376)."
+            }
+          },
+          "PGS002013": {
+            "reason": {
+              "en": "Same portability study as PGS001802; correlated with its result.",
+              "ru": "Та же работа по переносимости модели, что у PGS001802; результаты связаны."
+            }
+          }
+        },
+        "outcome_alias_review": {
+          "sources": [
+            "https://www.pgscatalog.org/score/PGS003432/",
+            "https://www.pgscatalog.org/score/PGS003852/",
+            "https://www.pgscatalog.org/score/PGS001802/",
+            "https://www.pgscatalog.org/score/PGS002013/"
+          ],
+          "file_trait_id": "EFO_0005842",
+          "catalogue_trait_id": "MONDO_0005575",
+          "reported_trait": "Colorectal cancer",
+          "checked_on": "2026-12-27"
+        }
+      }
     },
     "female breast carcinoma": {
       "pgs_id": "PGS001804",
@@ -1729,7 +4150,55 @@
         "en": "Reviewed UK Biobank association, research use only.",
         "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
       },
-      "source": "https://www.pgscatalog.org/score/PGS001804/"
+      "source": "https://www.pgscatalog.org/score/PGS001804/",
+      "alternatives": [
+        {
+          "pgs_id": "PGS004869",
+          "trait_id": "MONDO_0004989",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004869/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS005348",
+          "trait_id": "MONDO_0004989",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS005348/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS001804",
+        "trait_id": "MONDO_0004989",
+        "alternatives": [
+          "PGS004869",
+          "PGS005348"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001804",
+          "PGS004869",
+          "PGS005348"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001804": "MONDO_0004989",
+          "PGS004869": "MONDO_0004989",
+          "PGS005348": "MONDO_0004989"
+        },
+        "catalogue_matches": 145,
+        "same_outcome_evaluations": 121,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "prostate carcinoma diagnosis": {
       "pgs_id": "PGS001805",
@@ -1743,7 +4212,55 @@
         "en": "Reviewed UK Biobank association, research use only.",
         "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
       },
-      "source": "https://www.pgscatalog.org/score/PGS001805/"
+      "source": "https://www.pgscatalog.org/score/PGS001805/",
+      "alternatives": [
+        {
+          "pgs_id": "PGS000084",
+          "trait_id": "MONDO_0005159",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000084/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS004872",
+          "trait_id": "MONDO_0005159",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004872/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS001805",
+        "trait_id": "MONDO_0005159",
+        "alternatives": [
+          "PGS000084",
+          "PGS004872"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001805",
+          "PGS000084",
+          "PGS004872"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001805": "MONDO_0005159",
+          "PGS000084": "MONDO_0005159",
+          "PGS004872": "MONDO_0005159"
+        },
+        "catalogue_matches": 93,
+        "same_outcome_evaluations": 35,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "hypothyroidism diagnosis": {
       "pgs_id": "PGS001816",
@@ -1757,7 +4274,55 @@
         "en": "Reviewed UK Biobank association, research use only.",
         "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
       },
-      "source": "https://www.pgscatalog.org/score/PGS001816/"
+      "source": "https://www.pgscatalog.org/score/PGS001816/",
+      "alternatives": [
+        {
+          "pgs_id": "PGS004935",
+          "trait_id": "MONDO_0005420",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004935/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS002766",
+          "trait_id": "MONDO_0005420",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002766/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS001816",
+        "trait_id": "MONDO_0005420",
+        "alternatives": [
+          "PGS004935",
+          "PGS002766"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001816",
+          "PGS004935",
+          "PGS002766"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001816": "MONDO_0005420",
+          "PGS004935": "MONDO_0005420",
+          "PGS002766": "MONDO_0005420"
+        },
+        "catalogue_matches": 36,
+        "same_outcome_evaluations": 15,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "urinary calculus": {
       "pgs_id": "PGS001864",
@@ -1771,7 +4336,28 @@
         "en": "Reviewed UK Biobank association, research use only.",
         "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
       },
-      "source": "https://www.pgscatalog.org/score/PGS001864/"
+      "source": "https://www.pgscatalog.org/score/PGS001864/",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [],
+        "research": [
+          "PGS001864"
+        ],
+        "outcomes": {},
+        "catalogue_matches": 2,
+        "same_outcome_evaluations": 2,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "research_reason": {
+          "PGS001864": {
+            "reason": {
+              "en": "Weak UK Biobank urinary calculus association (partial r 0.0323), without an independent exact-outcome alternative.",
+              "ru": "Слабая связь с мочевыми камнями в UK Biobank (частичная корреляция 0,0323); независимой модели того же исхода пока нет."
+            }
+          }
+        }
+      }
     },
     "rheumatoid arthritis overall": {
       "pgs_id": "PGS001875",
@@ -1785,7 +4371,63 @@
         "en": "Reviewed UK Biobank association, research use only.",
         "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
       },
-      "source": "https://www.pgscatalog.org/score/PGS001875/"
+      "source": "https://www.pgscatalog.org/score/PGS001875/",
+      "alternatives": [
+        {
+          "pgs_id": "PGS004873",
+          "trait_id": "MONDO_0008383",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004873/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS004255",
+          "trait_id": "MONDO_0008383",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004255/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS001875",
+        "trait_id": "MONDO_0008383",
+        "alternatives": [
+          "PGS004873",
+          "PGS004255"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS004873",
+          "PGS004255"
+        ],
+        "research": [
+          "PGS001875"
+        ],
+        "outcomes": {
+          "PGS004873": "MONDO_0008383",
+          "PGS004255": "MONDO_0008383"
+        },
+        "catalogue_matches": 41,
+        "same_outcome_evaluations": 13,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "research_reason": {
+          "PGS001875": {
+            "reason": {
+              "en": "Weak UK Biobank rheumatoid arthritis association (partial r 0.0416); disease-specific and incident-disease models provide stronger evidence.",
+              "ru": "Слабая связь с ревматоидным артритом в UK Biobank (частичная корреляция 0,0416); более сильная доказательность у специализированных моделей."
+            }
+          }
+        }
+      }
     },
     "apolipoprotein B measurement": {
       "pgs_id": "PGS001889",
@@ -1799,7 +4441,43 @@
         "en": "Reviewed UK Biobank association, research use only.",
         "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
       },
-      "source": "https://www.pgscatalog.org/score/PGS001889/"
+      "source": "https://www.pgscatalog.org/score/PGS001889/",
+      "alternatives": [
+        {
+          "pgs_id": "PGS003492",
+          "trait_id": "EFO_0004615",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS003492/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS001889",
+        "trait_id": "EFO_0004615",
+        "alternatives": [
+          "PGS003492"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001889",
+          "PGS003492"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001889": "EFO_0004615",
+          "PGS003492": "EFO_0004615"
+        },
+        "catalogue_matches": 4,
+        "same_outcome_evaluations": 3,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "HDL cholesterol measurement": {
       "pgs_id": "PGS001954",
@@ -1813,7 +4491,55 @@
         "en": "Reviewed UK Biobank association, research use only.",
         "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
       },
-      "source": "https://www.pgscatalog.org/score/PGS001954/"
+      "source": "https://www.pgscatalog.org/score/PGS001954/",
+      "alternatives": [
+        {
+          "pgs_id": "PGS000686",
+          "trait_id": "EFO_0004612",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000686/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS003986",
+          "trait_id": "EFO_0004612",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS003986/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS001954",
+        "trait_id": "EFO_0004612",
+        "alternatives": [
+          "PGS000686",
+          "PGS003986"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001954",
+          "PGS000686",
+          "PGS003986"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001954": "EFO_0004612",
+          "PGS000686": "EFO_0004612",
+          "PGS003986": "EFO_0004612"
+        },
+        "catalogue_matches": 92,
+        "same_outcome_evaluations": 39,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "automated diastolic blood pressure": {
       "pgs_id": "PGS001900",
@@ -1827,7 +4553,69 @@
         "en": "Reviewed UK Biobank association, research use only.",
         "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
       },
-      "source": "https://www.pgscatalog.org/score/PGS001900/"
+      "source": "https://www.pgscatalog.org/score/PGS001900/",
+      "alternatives": [
+        {
+          "pgs_id": "PGS005351",
+          "trait_id": "EFO_0006336",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS005351/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS002362",
+          "trait_id": "EFO_0006336",
+          "populations": [
+            "EUR",
+            "EAS"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002362/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS001900",
+        "trait_id": "EFO_0006336",
+        "alternatives": [
+          "PGS005351",
+          "PGS002362"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001900",
+          "PGS005351",
+          "PGS002362"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001900": "EFO_0006336",
+          "PGS005351": "EFO_0006336",
+          "PGS002362": "EFO_0006336"
+        },
+        "catalogue_matches": 61,
+        "same_outcome_evaluations": 38,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false,
+        "population_research": {
+          "EUR": [
+            "PGS002362"
+          ]
+        },
+        "research_reason": {
+          "PGS002362": {
+            "reason": {
+              "en": "Biobank Japan training; additive predictive value in UK Biobank Europeans is small (incremental R² 0.0012).",
+              "ru": "Модель обучена на Biobank Japan; добавочная прогностическая ценность в европейской выборке UK Biobank мала (incremental R² 0,0012)."
+            }
+          }
+        }
+      }
     },
     "corrected QT interval": {
       "pgs_id": "PGS001906",
@@ -1841,7 +4629,22 @@
         "en": "Reviewed UK Biobank association, research use only.",
         "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
       },
-      "source": "https://www.pgscatalog.org/score/PGS001906/"
+      "source": "https://www.pgscatalog.org/score/PGS001906/",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001906"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001906": "EFO_0004682"
+        },
+        "catalogue_matches": 10,
+        "same_outcome_evaluations": 3,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "haemoglobin concentration": {
       "pgs_id": "PGS001926",
@@ -1855,7 +4658,43 @@
         "en": "Reviewed UK Biobank association, research use only.",
         "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
       },
-      "source": "https://www.pgscatalog.org/score/PGS001926/"
+      "source": "https://www.pgscatalog.org/score/PGS001926/",
+      "alternatives": [
+        {
+          "pgs_id": "PGS000093",
+          "trait_id": "EFO_0004509",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000093/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS001926",
+        "trait_id": "EFO_0004509",
+        "alternatives": [
+          "PGS000093"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001926",
+          "PGS000093"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001926": "EFO_0004509",
+          "PGS000093": "EFO_0004509"
+        },
+        "catalogue_matches": 31,
+        "same_outcome_evaluations": 23,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "serum creatinine measurement": {
       "pgs_id": "PGS001945",
@@ -1869,7 +4708,55 @@
         "en": "Reviewed UK Biobank association, research use only.",
         "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
       },
-      "source": "https://www.pgscatalog.org/score/PGS001945/"
+      "source": "https://www.pgscatalog.org/score/PGS001945/",
+      "alternatives": [
+        {
+          "pgs_id": "PGS000678",
+          "trait_id": "OBA_2050096",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000678/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS003526",
+          "trait_id": "OBA_2050096",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS003526/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS001945",
+        "trait_id": "OBA_2050096",
+        "alternatives": [
+          "PGS000678",
+          "PGS003526"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001945",
+          "PGS000678",
+          "PGS003526"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001945": "OBA_2050096",
+          "PGS000678": "OBA_2050096",
+          "PGS003526": "OBA_2050096"
+        },
+        "catalogue_matches": 15,
+        "same_outcome_evaluations": 6,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "C-reactive protein measurement": {
       "pgs_id": "PGS001946",
@@ -1883,7 +4770,43 @@
         "en": "Reviewed UK Biobank association, research use only.",
         "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
       },
-      "source": "https://www.pgscatalog.org/score/PGS001946/"
+      "source": "https://www.pgscatalog.org/score/PGS001946/",
+      "alternatives": [
+        {
+          "pgs_id": "PGS000675",
+          "trait_id": "EFO_0004458",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000675/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS001946",
+        "trait_id": "EFO_0004458",
+        "alternatives": [
+          "PGS000675"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001946",
+          "PGS000675"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001946": "EFO_0004458",
+          "PGS000675": "EFO_0004458"
+        },
+        "catalogue_matches": 35,
+        "same_outcome_evaluations": 33,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "cystatin C measurement": {
       "pgs_id": "PGS001947",
@@ -1897,7 +4820,55 @@
         "en": "Reviewed UK Biobank association, research use only.",
         "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
       },
-      "source": "https://www.pgscatalog.org/score/PGS001947/"
+      "source": "https://www.pgscatalog.org/score/PGS001947/",
+      "alternatives": [
+        {
+          "pgs_id": "PGS000680",
+          "trait_id": "EFO_0004617",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000680/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS003528",
+          "trait_id": "EFO_0004617",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS003528/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS001947",
+        "trait_id": "EFO_0004617",
+        "alternatives": [
+          "PGS000680",
+          "PGS003528"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001947",
+          "PGS000680",
+          "PGS003528"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001947": "EFO_0004617",
+          "PGS000680": "EFO_0004617",
+          "PGS003528": "EFO_0004617"
+        },
+        "catalogue_matches": 16,
+        "same_outcome_evaluations": 4,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "mean carotid intima media thickness": {
       "pgs_id": "PGS001966",
@@ -1911,7 +4882,22 @@
         "en": "Reviewed UK Biobank association, research use only.",
         "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
       },
-      "source": "https://www.pgscatalog.org/score/PGS001966/"
+      "source": "https://www.pgscatalog.org/score/PGS001966/",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001966"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001966": "OBA_2050108"
+        },
+        "catalogue_matches": 2,
+        "same_outcome_evaluations": 2,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "haematocrit measurement": {
       "pgs_id": "PGS001925",
@@ -1925,7 +4911,43 @@
         "en": "Reviewed UK Biobank association, research use only.",
         "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
       },
-      "source": "https://www.pgscatalog.org/score/PGS001925/"
+      "source": "https://www.pgscatalog.org/score/PGS001925/",
+      "alternatives": [
+        {
+          "pgs_id": "PGS000092",
+          "trait_id": "EFO_0004348",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000092/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS001925",
+        "trait_id": "EFO_0004348",
+        "alternatives": [
+          "PGS000092"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001925",
+          "PGS000092"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001925": "EFO_0004348",
+          "PGS000092": "EFO_0004348"
+        },
+        "catalogue_matches": 19,
+        "same_outcome_evaluations": 9,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "forced vital capacity measurement": {
       "pgs_id": "PGS001922",
@@ -1939,7 +4961,55 @@
         "en": "Reviewed UK Biobank association, research use only.",
         "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
       },
-      "source": "https://www.pgscatalog.org/score/PGS001922/"
+      "source": "https://www.pgscatalog.org/score/PGS001922/",
+      "alternatives": [
+        {
+          "pgs_id": "PGS004432",
+          "trait_id": "EFO_0004312",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS004432/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS002327",
+          "trait_id": "EFO_0004312",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS002327/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS001922",
+        "trait_id": "EFO_0004312",
+        "alternatives": [
+          "PGS004432",
+          "PGS002327"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001922",
+          "PGS004432",
+          "PGS002327"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001922": "EFO_0004312",
+          "PGS004432": "EFO_0004312",
+          "PGS002327": "EFO_0004312"
+        },
+        "catalogue_matches": 13,
+        "same_outcome_evaluations": 12,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "gamma glutamyltransferase measurement": {
       "pgs_id": "PGS001964",
@@ -1953,7 +5023,55 @@
         "en": "Reviewed UK Biobank association, research use only.",
         "ru": "Проверена связь в UK Biobank, только для исследовательского использования."
       },
-      "source": "https://www.pgscatalog.org/score/PGS001964/"
+      "source": "https://www.pgscatalog.org/score/PGS001964/",
+      "alternatives": [
+        {
+          "pgs_id": "PGS000683",
+          "trait_id": "EFO_0004532",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000683/",
+          "reviewed_on": "2026-12-27"
+        },
+        {
+          "pgs_id": "PGS000817",
+          "trait_id": "EFO_0004532",
+          "populations": [
+            "EUR"
+          ],
+          "source": "https://www.pgscatalog.org/score/PGS000817/",
+          "reviewed_on": "2026-12-27"
+        }
+      ],
+      "comparison": {
+        "primary": "PGS001964",
+        "trait_id": "EFO_0004532",
+        "alternatives": [
+          "PGS000683",
+          "PGS000817"
+        ],
+        "reviewed_on": "2026-12-27"
+      },
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS001964",
+          "PGS000683",
+          "PGS000817"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS001964": "EFO_0004532",
+          "PGS000683": "EFO_0004532",
+          "PGS000817": "EFO_0004532"
+        },
+        "catalogue_matches": 7,
+        "same_outcome_evaluations": 5,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "all-cause mortality (female)": {
       "pgs_id": "PGS000318",
@@ -1970,7 +5088,22 @@
         "en": "Research association in European UK Biobank participants. A higher score was associated with higher mortality during follow-up. The score does not estimate remaining years of life.",
         "ru": "В европейской выборке UK Biobank более высокий балл был связан с большей смертностью за время наблюдения. Модель не рассчитывает, сколько лет проживёт человек."
       },
-      "source": "https://www.pgscatalog.org/score/PGS000318/"
+      "source": "https://www.pgscatalog.org/score/PGS000318/",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000318"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000318": "EFO_0005056|PATO_0000383"
+        },
+        "catalogue_matches": 1,
+        "same_outcome_evaluations": 0,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     },
     "all-cause mortality (male)": {
       "pgs_id": "PGS000319",
@@ -1987,7 +5120,22 @@
         "en": "Research association in European UK Biobank participants. A higher score was associated with higher mortality during follow-up. The score does not estimate remaining years of life.",
         "ru": "В европейской выборке UK Biobank более высокий балл был связан с большей смертностью за время наблюдения. Модель не рассчитывает, сколько лет проживёт человек."
       },
-      "source": "https://www.pgscatalog.org/score/PGS000319/"
+      "source": "https://www.pgscatalog.org/score/PGS000319/",
+      "scientific_review": {
+        "reviewed_on": "2026-12-27",
+        "main": [
+          "PGS000319"
+        ],
+        "research": [],
+        "outcomes": {
+          "PGS000319": "EFO_0005056|PATO_0000384"
+        },
+        "catalogue_matches": 1,
+        "same_outcome_evaluations": 0,
+        "selection_source": "https://www.pgscatalog.org/downloads/",
+        "review_scope": "same_outcome_population_reference",
+        "equivalent_outcomes": false
+      }
     }
   }
 }

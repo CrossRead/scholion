@@ -157,6 +157,14 @@ class AttentionTests(TestCase):
                 insight_history.review_snapshot()
                 self.assertEqual((root / insight_history.FILENAME).read_bytes(), data)
 
+    def test_invalid_saved_review_history_is_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / insight_history.FILENAME).write_text('{"reviews": {}}', encoding="utf-8")
+            with mock.patch("scholion.core.profile_dir", return_value=root):
+                with self.assertRaisesRegex(ValueError, "Invalid insight review history"):
+                    insight_history._read()
+
     def test_missing_input_is_not_resolution(self):
         previous = {"container": None, "items": [{"id": "lab:x", "date": "2026-09-01",
                         "kinds": ["abnormal"], "name": "x"}]}

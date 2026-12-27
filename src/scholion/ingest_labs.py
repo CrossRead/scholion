@@ -2388,16 +2388,26 @@ def _inputs(folder: str) -> Dict[str, Any]:
     # every PDF under it.
     if not (folder or "").strip():
         return {"ok": False, "error": _t("ingest_labs.folder_not_named")}
-    root = Path(folder).expanduser()
-    if not root.exists() or not root.is_dir():
+    try:
+        root = core.user_selected_path(folder)
+        if not core.patient_source_allowed("labs_docs", root):
+            return {"ok": False, "reason": "source_claimed_by_another_patient", "error": _t("store.source_patient_conflict")}
+        resolved_root = root.resolve()
+    except (OSError, RuntimeError, ValueError):
+        return {"ok": False, "error": _t("ingest_labs.folder_not_found", path=folder)}
+    if not root.is_dir():
         return {"ok": False, "error": _t("ingest_labs.folder_not_found", path=root)}
-    if not core.patient_source_allowed("labs_docs", root):
-        return {"ok": False, "reason": "source_claimed_by_another_patient", "error": _t("store.source_patient_conflict")}
     files = sorted(f for f in root.rglob("*")
                    if f.is_file()
                    and (f.suffix.lower() in (".pdf", ".json") or f.suffix.lower() in _TEXT_SUFFIXES))
     if core.managed_patient_sources() and any(not core.patient_source_allowed("labs_docs", f) for f in files if f.is_symlink()):
         return {"ok": False, "reason": "source_claimed_by_another_patient", "error": _t("store.source_patient_conflict")}
+    try:
+        outside = any(not f.resolve().is_relative_to(resolved_root) for f in files)
+    except (OSError, RuntimeError, ValueError):
+        outside = True
+    if outside:
+        return {"ok": False, "reason": "source_outside_folder", "error": _t("ingest_labs.source_outside_folder")}
     if not files:
         return {"ok": False, "error": _t("ingest_labs.folder_empty", path=root)}
     ex = _ensure_extractor() if any(f.suffix.lower() == ".pdf" for f in files) else None
@@ -2406,7 +2416,7 @@ def _inputs(folder: str) -> Dict[str, Any]:
         # names the command. But it is no longer a refusal for the whole folder —
         # a CSV next to those PDFs is readable with no extractor at all.
         return {"ok": False, "error": _t("ingest_labs.no_pdf_reader")}
-    return {"ok": True, "engine": ex, "files": files}
+    return {"ok": True, "engine": ex, "files": files, "root": resolved_root}
 
 
 def _seen_ingest_points(files: List[Path], manifest: Dict[str, float]) -> Dict[tuple, tuple]:
@@ -2459,7 +2469,7 @@ def ingest(folder: str, force: bool = False,
             return inputs
         changed = {"ok": False, "error": _t("archive.changed"), "points_added": 0}
         try:
-            token = lab_changes.fingerprint(folder, inputs["files"], force)
+            token = lab_changes.fingerprint(inputs["root"], inputs["files"], force)
             if approval:
                 if dry_run or token != approval:
                     return changed
@@ -2467,7 +2477,7 @@ def ingest(folder: str, force: bool = False,
             projection = lab_changes.Projection()
             result = _walk(folder, force, progress, projection)
             end = _inputs(folder)
-            if not end["ok"] or lab_changes.fingerprint(folder, end["files"], force) != token:
+            if not end["ok"] or lab_changes.fingerprint(end["root"], end["files"], force) != token:
                 return changed
         except (OSError, ValueError):
             return changed

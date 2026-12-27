@@ -21,15 +21,29 @@ class ReferenceRevision(unittest.TestCase):
                 "genome_build": "GRCh38", "detected_genome_build": "GRCh38",
                 "model_harmonized_build": "GRCh38"}
 
+    def with_manifest(self, row, record=None):
+        from scholion.pgs_manifest import POLICY
+        record = record or review.model(row["pgs_id"])
+        m = record["manifest"]
+        matched, total = record["quality"][1:]
+        row = dict(row, variants_matched=matched, match_rate=matched / total)
+        row["scoring_validation"] = {"model_sha256": m["scoring_source_sha256"], "variants_matched": matched,
+            "variants_total": total, "absent_positions_imputed": 0, "matched_reference": {"policy": POLICY, **{k:m[k] for k in
+                ("sha256", "scoring_source_sha256", "scoring_file_sha256", "scores_version", "matched_rows_version")},
+                "scored_rows": matched, "manifest_records": m["n_rows"], "read_records": m["n_rows"],
+                "read_scored_rows": matched, "read_rows_sha256": "a" * 64, "strand_flipped": m["variants_strand_flipped"],
+                "sex_ploidy_unverified": 0, "missing_score_bounds": [row["score"], row["score"]]}}
+        return row
+
     def test_corrected_reference_has_row_coverage_not_catalogue_count(self):
         record = review.model("PGS000059")
         self.assertEqual(record["quality"], ["ok", 45, 46])
         p = review.model("PGS003429")
-        self.assertEqual(p["quality"][1:], [831875, 833480])
+        self.assertEqual(p["quality"][1:], [832326, 833480])
 
     def test_quality_audit_exclusions_hold_ordinary_and_sex_curves(self):
         models = review.release()["models"]
-        self.assertEqual(sum(bool(m.get("audit_error_codes")) for m in models.values()), 856)
+        self.assertEqual(sum(bool(m.get("audit_error_codes")) for m in models.values()), 853)
         pid = next(pid for pid, m in models.items() if m.get("audit_error_codes") and review._coverage(m) is not None)
         row = dict(self.row(), pgs_id=pid, variants_total=models[pid]["quality"][2])
         self.assertEqual(review.issue(row), "reference_quality_excluded")
@@ -80,6 +94,18 @@ class ReferenceRevision(unittest.TestCase):
             self.assertEqual(validated["saved_result"]["value"], 65)
             self.assertTrue(validated["saved_result"]["recalculation_required"])
 
+    def test_quality_exclusion_without_population_keeps_source_review(self):
+        from pgs_support import calibrated
+        from scholion import pgs_validation
+        row = calibrated({"pgs_id": "PGS999998", "term": "synthetic", "reliable": True})
+        row.pop("reference_panel_ancestry", None)
+        with patch.object(review, "issue", return_value="reference_quality_excluded"), \
+                patch("scholion.pgs_reference.has_independent_reference") as independent:
+            status = pgs_validation.recalculation_status([row])
+        self.assertTrue(status["source_review_required"])
+        self.assertFalse(status["required"])
+        independent.assert_not_called()
+
     def test_current_coverage_refusal_without_legacy_fingerprint(self):
         from pgs_support import calibrated
         from scholion import pgs_validation
@@ -93,13 +119,12 @@ class ReferenceRevision(unittest.TestCase):
     def test_catalogue_distinguishes_par_review_and_missing_reference(self):
         from scholion import pgs_catalog, i18n
         row = pgs_catalog.record("PGS001248")
-        self.assertTrue(row["reference_review"]["sex_reference_review_required"])
-        self.assertIn(i18n.t("prs.catalog.sex_reference_review"), row["reference_note"])
-        missing = next(pid for pid, m in pgs_catalog.index()["models"].items()
-                       if not review.model(pid) and m[8] != "project_reviewed_exact_files")
-        row = pgs_catalog.record(missing)
-        self.assertEqual(row["reference"], "cached_quarantine")
-        self.assertEqual(row["reference_note"], i18n.t("prs.catalog.reference_absent"))
+        self.assertFalse(row["reference_review"]["sex_reference_review_required"])
+        self.assertEqual(row["reference_review"]["matched_rows"]["scores_version"], 4)
+        with patch.object(review, "release", return_value={"models": {}}):
+            row = pgs_catalog.record("PGS001248")
+            self.assertEqual(row["reference"], "cached_quarantine")
+            self.assertEqual(row["reference_note"], i18n.t("prs.catalog.reference_absent"))
 
     def test_affected_old_result_is_held_even_if_mean_happens_to_match(self):
         row = self.row()
@@ -107,6 +132,10 @@ class ReferenceRevision(unittest.TestCase):
 
     def test_calibration_current_reference_provenance(self):
         row = self.row()
+        with patch("scholion.pgs_validation.scoring_verified", return_value=True):
+            result = review.calibration(row, "EUR")
+        self.assertIsNone(result)
+        row = self.with_manifest(row)
         with patch("scholion.pgs_validation.scoring_verified", return_value=True):
             result = review.calibration(row, "EUR")
         self.assertIsNotNone(result)
@@ -117,10 +146,17 @@ class ReferenceRevision(unittest.TestCase):
         row["reference_validation"]["revision"] = "old"
         self.assertEqual(review.issue(row), "reference_revision_changed")
 
+    def test_additive_legacy_receipt_cannot_validate_a_different_formula(self):
+        from scholion.pgs_scoring import DOSAGE_FORMULA
+        row = self.with_manifest(self.row())
+        self.assertIsNotNone(review.matched_reference(row))
+        row["scoring_validation"]["score_formula"] = DOSAGE_FORMULA
+        self.assertIsNone(review.matched_reference(row))
+
     def test_corrected_sex_table_cannot_cover_unreviewed_par_change(self):
         data = review.release()["models"]
         pid = next(pid for pid, row in data.items()
-                   if row.get("ordinary") and row.get("sex_reference_review_required"))
+                   if row.get("ordinary") and row.get("sex_specific"))
         record = data[pid]
         group = next(iter(record["ordinary"]))
         curve = record["ordinary"][group]
@@ -161,18 +197,29 @@ class ReferenceRevision(unittest.TestCase):
                 "variants_total": total, "absent_positions_imputed": 0})
             with patch("scholion.pgs_validation.scoring_verified", return_value=True), \
                     patch("scholion.pgs_validation.validate", side_effect=lambda r, **_: r):
-                result = review.reuse_complete_score(row, source, path, "GRCh38", "EUR")
-                self.assertTrue(result["reference_validation"]["score_reused"])
-                for change in ({"sample": "different"}, {"variants_matched": total - 1},
-                               {"absent_positions_imputed": 1}, {"algorithm": "scholion-called-alleles-v3"}):
-                    altered = dict(row, scoring_validation=dict(row["scoring_validation"], **change))
-                    self.assertIsNone(review.reuse_complete_score(altered, source, path, "GRCh38", "EUR"))
+                self.assertIsNone(review.reuse_complete_score(row, source, path, "GRCh38", "EUR"))
+                registry = review.release()
+                record = dict(registry["models"][pid])
+                record["manifest"] = dict(record["manifest"], scoring_source_sha256=_sha(path))
+                record["formula_review"] = {"source_sha256": _sha(path), "formula": "additive_dosage_v1", "reference_compatible": True}
+                synthetic = dict(registry, models={pid: record})
+                updated = self.with_manifest(row, record)
+                updated["scoring_validation"].update(algorithm=ALGORITHM, genome_build="GRCh38",
+                    input_sha256=source.sha256, sample=source.sample, absent_positions_imputed=0)
+                with patch.object(review, "release", return_value=synthetic):
+                    result = review.reuse_complete_score(updated, source, path, "GRCh38", "EUR")
+                    self.assertTrue(result["reference_validation"]["score_reused"])
+                    for change in ({"sample": "different"}, {"variants_matched": total - 1},
+                                   {"absent_positions_imputed": 1}, {"algorithm": "scholion-called-alleles-v3"}):
+                        altered = dict(updated, scoring_validation=dict(updated["scoring_validation"], **change))
+                        self.assertIsNone(review.reuse_complete_score(altered, source, path, "GRCh38", "EUR"))
 
     def test_catalogue_and_source_hold_use_current_release(self):
         from scholion import pgs_catalog, pgs_validation
         row = pgs_catalog.record("PGS003429")
-        self.assertFalse(row["supported"])
-        self.assertEqual(pgs_validation.source_conflict(row), "catalogue_orientation")
+        self.assertTrue(row["supported"])
+        self.assertIsNone(pgs_validation.source_conflict(row))
+        self.assertEqual(review.issue(self.row("PGS003429")), "reference_revision_changed")
         self.assertEqual(row["reference_review"]["revision"], review.release()["_meta"]["reference_revision"])
         result = pgs_catalog.search("PGS000059")
         self.assertEqual(result["snapshot"]["reference_revision"], review.release()["_meta"]["reference_revision"])
@@ -266,6 +313,13 @@ class ReferenceRevision(unittest.TestCase):
 
 
 class SplitReferenceDosage(unittest.TestCase):
+    def test_reference_only_records_and_duplicate_records(self):
+        from scholion.pgs_scoring import dosage
+        reference = ("T", ["."], [0, 0])
+        self.assertEqual(dosage("T", "G", [reference, ("T", ["G"], [0, 0])]), (2, "carried"))
+        self.assertEqual(dosage("T", "G", [reference, ("T", ["G"], [0, 1])]), (None, "conflicting_calls"))
+        self.assertEqual(dosage("T", "G", [("T", ["G"], [0, 1])] * 2), (1, "carried"))
+
     def test_two_distinct_alt_heterozygotes_have_no_ref_copies(self):
         from scholion.pgs_scoring import dosage
         records = [("T", ["G"], [0, 1]), ("T", ["TG"], [0, 1])]
@@ -281,7 +335,7 @@ class SplitReferenceDosage(unittest.TestCase):
         from scholion.pgs_scoring import dosage
         for records in (
             [("T", ["G"], [1, 1]), ("T", ["TG"], [0, 1])],
-            [("T", ["G"], [0, 1]), ("T", ["G"], [0, 1])],
+            [("T", ["G"], [0, 1]), ("T", ["G"], [1, 1])],
             [("T", ["G"], [0, 1]), ("T", ["TG"], [None, 1])],
         ):
             self.assertIsNone(dosage("T", "", records, allow_flip=False)[0])

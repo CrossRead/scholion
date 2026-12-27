@@ -113,22 +113,26 @@ def record(pid):
     row = dict(zip(_FIELDS, fields))
     from .pgs_validation import source_conflict
     reason = source_conflict({"pgs_id": pid})
+    independent = [ref for ref in core._read_knowledge("prs_references.json").get("references", ())
+                   if ref.get("pgs_id") == pid and ref.get("catalogue_source_sha256") == row["source_hash"]
+                   and not ref.get("review_required")]
     if reason:
         row.update(supported=False, paused_reason=t("prs.validation." + reason))
-    elif not row["supported"]:
+    elif independent:
         # A reviewed composite may have an unspecified weight type in the
         # public index. Accept only the exact independently reproduced entry.
-        row["supported"] = any(
-            ref.get("pgs_id") == pid and ref.get("catalogue_source_sha256") == row["source_hash"]
-            and not ref.get("review_required")
-            for ref in core._read_knowledge("prs_references.json").get("references", ()))
+        row.update(supported=True, reference="project_reviewed_exact_files")
     from .pgs_reference_revision import model as reference_model, release as reference_release
     current_reference = reference_release()
     reviewed = reference_model(pid)
     if reviewed:
         status, matched, total = reviewed.get("quality", (None, None, None))
         populations = sorted(reviewed.get("ordinary", {}))
-        ready = bool(status == "ok" and total and matched is not None
+        from .pgs_manifest import descriptor
+        manifest = descriptor(pid, "GRCh38")
+        formula_review = reviewed.get("formula_review") or {}
+        formula_conflict = formula_review.get("reference_compatible") is False
+        ready = bool(not formula_conflict and manifest and status == "ok" and total and matched is not None
                      and .9 <= matched / total <= 1 and populations and not reviewed.get("audit_error_codes"))
         if row["reference"] != "project_reviewed_exact_files":
             row["reference"] = "cached_distribution_needs_provenance" if ready else "cached_quarantine"
@@ -139,17 +143,28 @@ def record(pid):
             "sex_reference_review_required": bool(reviewed.get("sex_reference_review_required")),
             "sex_specific": bool(reviewed.get("sex_specific")),
             "audit_error_codes": reviewed.get("audit_error_codes", []),
+            "formula_review": formula_review,
+            "source_coordinate_review": reviewed.get("source_coordinate_review"),
+            "matched_rows": {k: manifest[k] for k in ("sha256", "scoring_source_sha256", "scores_version", "matched_rows_version", "variants_strand_flipped")} if manifest else None,
             "artifacts": current_reference["artifacts"],
         }
         key = ("prs.catalog.reference_excluded" if reviewed.get("audit_error_codes") else
                "prs.catalog.reference_current" if ready else "prs.catalog.reference_hold")
         row["reference_note"] = t(key,
                                   matched=matched if matched is not None else "—", total=total or "—")
+        if formula_conflict:
+            row["reference_note"] += " " + t("prs.validation.reference_manifest_formula_mismatch")
         if reviewed.get("sex_reference_review_required"):
             row["reference_note"] += " " + t("prs.catalog.sex_reference_review")
     elif row["reference"] != "project_reviewed_exact_files":
         row["reference"] = "cached_quarantine"
         row["reference_note"] = t("prs.catalog.reference_absent")
+    if independent and not reason:
+        populations = sorted({ref["population"] for ref in independent})
+        builds = sorted({build for ref in independent for build in ref.get("model_sha256_by_build", {})})
+        row["independent_reference"] = {"populations": populations, "builds": builds}
+        row["reference_note"] = t("prs.catalog.reference_independent", populations=", ".join(populations),
+                                  builds=", ".join(builds))
     row.update(pgs_id=pid, source="https://www.pgscatalog.org/score/" + pid + "/")
     return row
 

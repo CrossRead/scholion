@@ -74,6 +74,12 @@ def annotate_measurement(traits: List[Dict[str, Any]]) -> None:
         models = t.get("models") if isinstance(t.get("models"), dict) else {}
         if t.get("calibration", {}).get("valid") is False:
             s, models = None, {}
+        reviewed = t.get("model_range")
+        if isinstance(reviewed, dict):
+            minimum, maximum = reviewed.get("min"), reviewed.get("max")
+            models = {"scored": reviewed.get("available"),
+                      "spread_pp": maximum - minimum if minimum is not None and maximum is not None
+                      and reviewed.get("available", 0) > 1 else None}
         mr, wm = _num(t.get("match_rate")), _num(t.get("weight_mass_coverage"))
         stab: Dict[str, Any] = {
             "ancestry_spread_pp": _num(s.get("spread")) if s else None,
@@ -92,9 +98,10 @@ def annotate_measurement(traits: List[Dict[str, Any]]) -> None:
                                 "per_sd": es["per_sd"] if es else None,
                                 "auroc": round(auroc, 3) if auroc is not None else None,
                                 "p90_vs_p10_ratio": None, "p90_vs_p10_shift": None}
-        if es and es["kind"] in ("HR", "OR") and es["per_sd"] > 0:
+        empirical = (t.get("reference_validation") or {}).get("estimation") == "empirical_histogram_v1"
+        if not empirical and es and es["kind"] in ("HR", "OR") and es["per_sd"] > 0:
             info["p90_vs_p10_ratio"] = round(es["per_sd"] ** P90_P10_SD, 2)
-        elif es:
+        elif not empirical and es:
             info["p90_vs_p10_shift"] = round(es["per_sd"] * P90_P10_SD, 2)
         info["missing"] = [k for k in ("auroc", "per_sd") if info[k] is None]
         t["informativeness"] = info
@@ -112,9 +119,24 @@ def _annotate_prs_calibration(tr):
             if decisions.get(kind):
                 tr["calibration_note"] += " " + _t("prs.orientation." + kind, count=decisions[kind])
     ref = tr.get("reference_validation") or {}
+    if not reasons and ref.get("matched_rows_sha256"):
+        bounds = ref.get("missing_percentile_bounds")
+        if isinstance(bounds, list) and len(bounds) == 2 and bounds[0] != bounds[1]:
+            from ..pgs_validation import percentile_label
+            tr["reference_note"] = _t("prs.reference.manifest_range", low=percentile_label(bounds[0]), high=percentile_label(bounds[1]))
+        else:
+            tr["reference_note"] = _t("prs.reference.manifest_exact")
+        proof = (tr.get("scoring_validation") or {}).get("matched_reference") or {}
+        if all(isinstance(proof.get(key), int) for key in ("read_records", "manifest_records", "strand_flipped")):
+            tr["reference_note"] += " " + _t("prs.reference.manifest_counts", read=proof["read_records"],
+                                           total=proof["manifest_records"], flips=proof["strand_flipped"])
     if not reasons and ref.get("kind") == "independent_called_reference":
         tr["reference_note"] = _t("prs.independent_reference", count=ref.get("samples"),
                                   population=tr.get("reference_panel_ancestry"))
+        if ref.get("estimation") == "empirical_histogram_v1":
+            tr["reference_note"] += " " + _t("prs.independent_empirical")
+        if ref.get("score_formula") == "normalized_log_product_v1":
+            tr["reference_note"] += " " + _t("prs.independent_product")
 
 
 def _annotate_prs_reading(tr):

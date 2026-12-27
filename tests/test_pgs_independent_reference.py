@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 from pathlib import Path
 import unittest
@@ -32,6 +33,76 @@ class IndependentReference(unittest.TestCase):
         self.row = calibrated({"pgs_id": "PGS999999", "percentile": 50.0})
         self.row["score"] = 7.0
         self.row["scoring_validation"].update(genome_build="GRCh38", variants_total=32, variants_matched=32)
+
+    def test_histogram_calibration_is_reproduced_and_binds_the_saved_receipt(self):
+        from scholion.pgs_reference import HISTOGRAM_ESTIMATION, independent_receipt
+        from scholion.engine.prs_quality import _annotate_prs_calibration
+        from scholion import i18n
+        bins = [[-1000, 100], [2000, 203], [5000, 200]]
+        digest = hashlib.sha256(json.dumps(bins, separators=(",", ":")).encode()).hexdigest()
+        self.ref.update(estimation=HISTOGRAM_ESTIMATION, histogram=bins, distribution_sha256=digest)
+        scale = calibration_for(self.row, "EUR")
+        self.assertAlmostEqual(scale["percentile"], 100 * (100 + 203 / 2) / 503)
+        result = dict(self.row, **{k: scale[k] for k in (
+            "percentile", "z_score", "reference_mean", "reference_std", "reference_panel", "reference_panel_ancestry")},
+            reference_validation=scale["validation"])
+        result["reference_validation"]["snapshot_sha256"] = reference_snapshot(result)
+        checked = validate(result, expected_ancestry="EUR")
+        self.assertTrue(checked["reliable"], checked)
+        self.assertIsNotNone(independent_receipt(result, "EUR"))
+        _annotate_prs_calibration(checked)
+        self.assertIn(i18n.t("prs.independent_empirical"), checked["reference_note"])
+        self.ref["distribution_sha256"] = "0" * 64
+        self.assertIsNone(calibration_for(self.row, "EUR"))
+        self.assertIsNone(independent_receipt(result, "EUR"))
+        self.assertIn("reference_not_checked", validate(result)["calibration"]["reasons"])
+
+    def test_recalculation_requires_the_reviewed_exact_reference_and_population(self):
+        from scholion.pgs_reference import has_independent_reference
+        from scholion import pgs_reference_revision
+        self.assertTrue(has_independent_reference("PGS999999", "GRCh38", "EUR", "1" * 64))
+        self.assertFalse(has_independent_reference("PGS999999", "GRCh38", "EUR", "0" * 64))
+        self.assertFalse(has_independent_reference("PGS999999", "GRCh38", "AFR", "1" * 64))
+        with mock.patch.object(pgs_reference_revision, "issue", return_value="reference_quality_excluded"):
+            status = recalculation_status([self.row])
+            self.assertTrue(status["required"])
+            self.assertEqual("reference_superseded", status["reason"])
+            self.ref["review_required"] = True
+            self.assertTrue(recalculation_status([self.row])["source_review_required"])
+
+    def test_additive_model_refuses_product_scale(self):
+        from scholion.pgs_scoring import PRODUCT_FORMULA
+        self.ref["score_formula"] = PRODUCT_FORMULA
+        self.assertIsNone(calibration_for(self.row, "EUR"))
+
+    def test_product_migration_requires_matching_receipt(self):
+        from scholion.pgs_reference import has_product_reference
+        from scholion.pgs_scoring import PRODUCT_FORMULA
+        from scholion.engine.prs_quality import _annotate_prs_calibration
+        from scholion import i18n
+        self.ref.update(pgs_id="PGS000159", score_formula=PRODUCT_FORMULA)
+        row = calibrated({"pgs_id": "PGS000159", "model_weight_type": "Odds Ratio over expected risk"})
+        row.update(variants_total=32, variants_matched=32)
+        row["scoring_validation"].update(variants_total=32, variants_matched=32)
+        self.assertFalse(has_product_reference(dict(row, scoring_validation="invalid")))
+        self.assertFalse(has_product_reference(dict(row, scoring_validation={"model_sha256": "invalid"})))
+        self.assertTrue(has_product_reference(row))
+        self.assertEqual("scoring_unverified", recalculation_status([row])["reason"])
+        row["scoring_validation"]["score_formula"] = PRODUCT_FORMULA
+        self.assertEqual("reference_superseded", recalculation_status([row])["reason"])
+        self.ref["review_required"] = True
+        self.assertTrue(recalculation_status([row])["source_review_required"])
+        self.ref["review_required"] = False
+        scale = calibration_for(row, "EUR")
+        self.assertIsNotNone(scale)
+        row.update({k: scale[k] for k in (
+            "percentile", "z_score", "reference_mean", "reference_std", "reference_panel", "reference_panel_ancestry")})
+        row["reference_validation"] = scale["validation"]
+        row["reference_validation"]["snapshot_sha256"] = reference_snapshot(row)
+        checked = validate(row, expected_ancestry="EUR")
+        self.assertTrue(checked["reliable"], checked)
+        _annotate_prs_calibration(checked)
+        self.assertIn(i18n.t("prs.independent_product"), checked["reference_note"])
 
     def test_lifted_reference_needs_review_of_the_exact_harmonized_file_and_second_call_set(self):
         self.ref.update(model_original_build="NCBI36", reviewed_harmonized_build="GRCh38",
@@ -146,15 +217,14 @@ class IndependentReference(unittest.TestCase):
         with mock.patch("scholion.pgs_reference.scoring_verified", return_value=True):
             self.assertIsNone(calibration_for(row, "EUR"))
 
-    def test_preceding_scoring_witness_reuses_only_an_unchanged_forward_result(self):
+    def test_pre_split_scoring_witness_requires_refresh_even_with_reviewed_orientation(self):
         witness = self.row["scoring_validation"]
-        witness.update(algorithm="scholion-called-alleles-v2", counts={"zero": 32})
         witness["allele_orientation"]["model_forward_verified"] = True
-        self.assertIsNotNone(calibration_for(self.row, "EUR"))
-        for counts in ({"flip": 1}, None):
-            with self.subTest(counts=counts):
-                witness["counts"] = counts
+        for algorithm in ("scholion-called-alleles-v2", "scholion-called-alleles-v3"):
+            with self.subTest(algorithm=algorithm):
+                witness.update(algorithm=algorithm, counts={"zero": 32})
                 self.assertIsNone(calibration_for(self.row, "EUR"))
+                self.assertTrue(recalculation_status([self.row])["required"])
 
 
 class BundledReferenceProvenance(unittest.TestCase):

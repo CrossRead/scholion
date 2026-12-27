@@ -20,6 +20,11 @@ def pairs(pin, group):
     allowed = prs.alternative_models(pin, group)
     if group == "EUR":
         allowed.update({pid: outcome for pid in review.get("comparison_only", [])})
+    equivalent = (pin.get("scientific_review") or {})
+    if equivalent.get("equivalent_outcomes"):
+        return [pid for pid in review["alternatives"] if pid != pin["pgs_id"] and
+                (allowed.get(pid) == outcome or (pid in allowed and
+                 equivalent["outcomes"].get(pid) == allowed[pid]))]
     return [pid for pid in review["alternatives"]
             if pid != pin["pgs_id"] and allowed.get(pid) == outcome]
 
@@ -107,8 +112,11 @@ def _score(client, source, pid, build, group, outcome, stop):
     stamp = rc._stamp(model)
     if not model_matches_outcome(prs._model_build(pid, build, require_identity=True), outcome):
         raise _Mismatch
-    raw = client.call("compute_prs", {"pgs_id": pid, "vcf_path": str(source.path),
-                                      "genome_build": build, "attach_performance": True})
+    if prs.has_independent_reference(pid, build, group) or prs.reference_model(pid).get("manifest"):
+        raw = {"pgs_id": pid}
+    else:
+        raw = client.call("compute_prs", {"pgs_id": pid, "vcf_path": str(source.path),
+                                          "genome_build": build, "attach_performance": True})
     if not isinstance(raw, dict) or raw.get("pgs_id") != pid:
         return None
     row = prs._score_row(client, raw, source, build, group)
@@ -132,6 +140,9 @@ def _summary(row, group):
     public.update(percentile=row["percentile"] if usable else None, reliable=usable,
                   reasons=reasons if usable or reasons else ["insufficient_reading"],
                   model_sha256=row["scoring_validation"]["model_sha256"])
+    receipt = row.get("reference_validation") or {}
+    if receipt.get("matched_rows_sha256"):
+        public["reference_validation"] = {key: receipt[key] for key in ("revision", "matched_rows_sha256", "scoring_source_sha256", "scores_version", "matched_rows_version", "scorer_commit", "missing_percentile_bounds") if key in receipt}
     if not usable:
         witness = row["scoring_validation"]
         public["blocker_evidence"] = {
@@ -234,7 +245,11 @@ def compare(primary, *, alternative=None, confirm=False, progress=None, stop=Non
                     if progress:
                         progress(index, len(ids), pid)
                     try:
-                        row = _score(client, source, pid, build, group, outcome, stop)
+                        exact_outcome = outcome
+                        scientific = pin.get("scientific_review") or {}
+                        if not single and scientific.get("equivalent_outcomes"):
+                            exact_outcome = scientific["outcomes"].get(pid, outcome)
+                        row = _score(client, source, pid, build, group, exact_outcome, stop)
                         if row is None:
                             raise ValueError("Unexpected model or outcome")
                         item = _summary(row, group)
@@ -267,7 +282,9 @@ def compare(primary, *, alternative=None, confirm=False, progress=None, stop=Non
             return finish("scored" if verified else "withheld")
         if len(verified) != 2:
             return finish("incomplete")
-        agreement = model_agreement(dict(verified[0], models={"comparison_rows": verified}), group)
+        equivalent = (pin.get("scientific_review") or {}).get("equivalent_outcomes") is True
+        agreement = model_agreement(dict(verified[0], models={"comparison_rows": verified}), group,
+                                    equivalent_outcomes=equivalent)
         if agreement:
             result["model_agreement"] = agreement
         return finish("compared", agreement_note(agreement))

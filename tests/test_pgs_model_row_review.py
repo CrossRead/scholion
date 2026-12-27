@@ -1,6 +1,7 @@
 """One file, multiple people and builds: row evidence and reference calibration."""
 import base64
 from copy import deepcopy
+import gzip
 import hashlib
 from pathlib import Path
 import tempfile
@@ -181,8 +182,9 @@ class RowReview(unittest.TestCase):
         self.assertEqual(2, indel["score"])
         self.assertTrue(scoring_verified(indel))
         reference = self.score("0/0", pos1=("A", "."))
-        self.assertEqual(4, reference["score"])
-        self.assertTrue(scoring_verified(reference))
+        self.assertEqual(0, reference["variants_matched"])
+        complete_reference = self.score("0/0", pos1=("AT", "."))
+        self.assertEqual(1, complete_reference["variants_matched"])
 
     def test_quality_report_shows_allele_uncertainty_and_measured_coverage(self):
         from scholion.engine import prs_quality
@@ -270,7 +272,8 @@ class RowReview(unittest.TestCase):
         row = dict(base, **raw)
         model_folder = self.model.parent / "scores"
         model_folder.mkdir()
-        (model_folder / "PGS999001_hmPOS_GRCh38.txt.gz").write_bytes(self.model.read_bytes())
+        with gzip.open(model_folder / "PGS999001_hmPOS_GRCh38.txt.gz", "wb") as stream:
+            stream.write(self.model.read_bytes())
         reader = ScoringVCF(self.vcf)
         self.addCleanup(reader.close)
         from unittest.mock import Mock

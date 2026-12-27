@@ -2601,7 +2601,7 @@ function systemPolygenicHtml(poly, register){
   if(poly.status!=='ok') return b+`<div class="row-l muted">${esc(poly.why||'')}</div>`;
   b+=`<div class="row-l">${esc(t('system.polygenic.line',{mapped:poly.mapped||0,scored:poly.scored||0,high:(poly.high||[]).length}))}</div>`;
   (poly.rows||[]).forEach(r=>{
-    b+=`<div class="list-item" style="padding:10px 14px;margin-bottom:6px"><div>${esc(t('system.polygenic.row',{label:r.label,percentile:r.model_agreement?.withheld_label||r.saved_result?.label||prsPercentile(r.percentile),reliable:t(r.reliable?'system.polygenic.reliable':'system.polygenic.unreliable')}))}</div>`;
+    b+=`<div class="list-item" style="padding:10px 14px;margin-bottom:6px"><div>${esc(t('system.polygenic.row',{label:r.label,percentile:r.model_range?.label||r.model_agreement?.withheld_label||r.saved_result?.label||prsPercentile(r.percentile),reliable:t(r.reliable?'system.polygenic.reliable':'system.polygenic.unreliable')}))}</div>`;
     if(r.saved_result?.note) b+=`<div class="cr-caption">${esc(r.saved_result.note)}</div>`;
     if(register!=='clinician') b+=prsEvidence(r);
     b+=prsDecision(r);
@@ -4216,7 +4216,7 @@ function prsModelDetails(tr){
   const st=tr.stability||{}, info=tr.informativeness||{};
   const coverage=(tr.orientation_note&&tr.reading_note)||t('web.prs.coverage',{positions:st.coverage_pct==null?'—':st.coverage_pct,weights:st.weight_pct==null?'—':st.weight_pct});
   const accuracy=info.auroc==null?t('web.prs.accuracy_missing'):t('prs.info_auroc',{auroc:info.auroc})+'. '+t('web.prs.accuracy_note');
-  return `<details class="fold"><summary>${esc(t('web.prs.details'))}</summary>${tr.orientation_note?`<p class="cr-caption">${esc(tr.orientation_note)}</p>`:''}<p class="cr-caption">${esc(coverage)}</p><p class="cr-caption">${esc(accuracy)}</p>${prsApplicability(tr,true)}${tr.reading_note&&!tr.orientation_note?`<p class="cr-caption">${esc(tr.reading_note)}</p>`:''}${tr.reference_note?`<p class="cr-caption">${esc(tr.reference_note)}</p>`:''}${tr.reference_validation&&/^https:\/\//.test(tr.reference_validation.source||'')?`<a class="small" href="${esc(/^https:\/\//.test(tr.reference_validation.source)?tr.reference_validation.source:"#")}" target="_blank" rel="noopener">${esc(t('web.genome.nav_sources'))}</a>`:''}</details>`;
+  return `<details class="fold"><summary>${esc(t('web.prs.details'))}</summary>${tr.orientation_note?`<p class="cr-caption">${esc(tr.orientation_note)}</p>`:''}<p class="cr-caption">${esc(coverage)}</p><p class="cr-caption">${esc(accuracy)}</p>${prsApplicability(tr,true)}${(tr.model_history||[]).map(item=>item.note?`<p class="cr-caption">${esc(item.note)}</p>`:"").join("")}${tr.reading_note&&!tr.orientation_note?`<p class="cr-caption">${esc(tr.reading_note)}</p>`:''}${tr.reference_note?`<p class="cr-caption">${esc(tr.reference_note)}</p>`:''}${tr.reference_validation&&/^https:\/\//.test(tr.reference_validation.source||'')?`<a class="small" href="${esc(/^https:\/\//.test(tr.reference_validation.source)?tr.reference_validation.source:"#")}" target="_blank" rel="noopener">${esc(t('web.genome.nav_sources'))}</a>`:''}</details>`;
 }
 // ---- render helpers (they return HTML) for the combined "Genome" tab ----
 function renderPgsCatalog(report){
@@ -4233,28 +4233,44 @@ function prsComparisonButton(tr){
   if(tr.paused_models?.some(m=>m.pgs_id===tr.compare_primary))return '';
   return tr.compare_primary?`<div data-prs-pair="${esc(tr.compare_primary)}"><button type="button" class="cr-btn cr-btn--ghost" data-prs-open>${esc(t('prs.compare.open'))}</button><div class="why" aria-live="polite" data-prs-output></div></div>`:'';
 }
+function prsScientificDetails(range,modelLink){
+  if(!range)return '';
+  const rows=range.models.map(m=>{
+    const rank=m.percentile==null?t('prs.range.pending'):prsPercentile(m.percentile);
+    const studies=(m.evaluations||[]).map(e=>{
+      const metrics=e.reported_metrics?Object.entries(e.reported_metrics).map(([k,v])=>k+' '+v).join(' · '):Object.values(e.metrics||{}).flat().map(x=>[x.name_short||x.name_long,x.estimate].filter(v=>v!=null).join(' ')).join(' · ');
+      const doi=e.publication?.doi;
+      const source=doi&&/^10\.[\w.]+\/[\w./()\-]+$/i.test(doi)?`<a href="https://doi.org/${esc(doi)}" target="_blank" rel="noopener">${esc(e.id)}</a>`:esc(e.id||'');
+      return `<li>${source} · ${esc(e.outcome||'')} · ${esc(e.sample_size??'—')}${metrics?' · '+esc(metrics):''}${e.covariates?' · '+esc(e.covariates):''}</li>`;
+    }).join('');
+    return `<p class="cr-caption">${modelLink(m.pgs_id)} · ${esc(rank)} · ${esc(t('prs.range.'+m.role))} ${prsEvidence(m)}${m.reason?' · '+esc(m.reason):''}</p>${m.subset_research?`<p class="cr-caption">${esc(m.subset_research.note)}</p>`:''}${studies?`<ul class="cr-caption">${studies}</ul>`:''}`;
+  }).join('');
+  return `<details class="fold" data-pgs-science><summary>${esc(t('prs.range.evidence'))}</summary>${rows}</details>`;
+}
 function prsTraitCard(tr,screening,population){
   const modelLink=id=>`<a href="https://www.pgscatalog.org/score/${esc(id)}/" target="_blank" rel="noopener">${esc(id)}</a>`;
   const agreement=tr.model_agreement;
+  const range=tr.model_range;
   const separate=!!agreement?.withheld_label;
   const current=tr.reliable&&tr.percentile!=null;
-  const models=tr.patient_models||[...(agreement?.models||[]), ...(tr.pgs_id&&!agreement?.models?.length?[tr]:[])];
+  const models=range?range.models.filter(m=>(m.role==='main'||!range.available)&&m.percentile!=null):(tr.patient_models||[...(agreement?.models||[]), ...(tr.pgs_id&&!agreement?.models?.length?[tr]:[])]);
   const matched=tr.research_only&&tr.matched_estimate;
-  const result=matched?.label?badge('b-near',matched.label):separate?badge('b-unknown',agreement.withheld_label)
+  const result=matched?.label?badge('b-near',matched.label):range?badge(!range.available||separate?'b-unknown':range.min>=80?'b-warning':range.max<=20?'b-good':'b-near',range.label,range.note):separate?badge('b-unknown',agreement.withheld_label)
     :current?badge(tr.panel_summary||tr.research_only?'b-near':tr.percentile>=80?'b-warning':tr.percentile<=20?'b-good':'b-near',prsPercentile(tr.percentile),t('web.guide.term_prs_body'))
     :badge('b-unknown',t(!tr.pgs_id?'web.prs.not_selected':tr.reading?.sufficient===false&&!tr.panel_paused?'web.prs.reads_short':'web.prs.unavailable'));
   const ranks=new Map((agreement?.models||[]).map(m=>[m.pgs_id,m.percentile]));
   const modelList=models.map(m=>{
-    const rank=current&&m.pgs_id===tr.pgs_id?tr.percentile:ranks.get(m.pgs_id);
-    const value=!separate&&models.length>1&&rank!=null?' · '+esc(prsPercentile(rank)):'';
+    const rank=range?m.percentile:current&&m.pgs_id===tr.pgs_id?tr.percentile:ranks.get(m.pgs_id);
+    const value=(range||!separate)&&(models.length>1||range&&!range.available)&&rank!=null?' · '+esc(prsPercentile(rank)):'';
     const tier=prsEvidence(m.evidence_label?m:(m.pgs_id===tr.pgs_id?tr:m));
-    return `<span class="prs-model">${modelLink(m.pgs_id)}${value} ${tier}${tr.component_model===m.pgs_id?' · '+esc(t('prs.panel.insulin_component')):''}</span>`;
+    return `<span class="prs-model">${modelLink(m.pgs_id)}${value} ${tier}${range&&m.role==='research'?' · '+esc(t('prs.range.research')):''}${tr.component_model===m.pgs_id?' · '+esc(t('prs.panel.insulin_component')):''}</span>`;
   }).join('');
   const notes=[tr.saved_result?.note,tr.reliability_note,tr.calibration_note].filter(Boolean)
     .map(note=>`<p class="cr-caption">${esc(note)}</p>`).join('');
   const paused=[...(tr.paused_models||[]),...(tr.unavailable_models||[])].map(m=>`<p class="cr-caption">${modelLink(m.pgs_id)} · ${esc(m.note||m.evidence_label)}</p>`).join('');
   return `<div class="list-item prs-card" data-prs-trait="${esc(tr.term||tr.label)}">
     <div class="row"><b>${esc(tr.label)}</b> ${result} <span class="muted">${esc(tr.category||'')}</span></div>
+    ${range?`<p class="cr-caption" data-pgs-range>${esc(range.count_label)} · ${esc(range.note)}${separate?' · '+esc(agreement.withheld_label):''}</p>`:''}
     ${matched?.note?`<p class="why">${esc(matched.note)}</p>`:''}
     ${!matched&&tr.calibration?.reasons?.includes('reference_needs_full_reading')?`<p class="why">${esc(t('prs.validation.reference_needs_full_reading'))}</p>`:''}
     ${agreement?.patient_note?`<p class="why">${esc(agreement.patient_note)}</p>`:''}
@@ -4265,7 +4281,7 @@ function prsTraitCard(tr,screening,population){
       ${current&&tr.history_note?`<p class="cr-caption">${esc(t('prs.change.now'))} · ${modelLink(tr.pgs_id)} · ${esc(prsPercentile(tr.percentile))}</p>`:''}
       ${tr.saved_result&&!tr.saved_result.withdrawn&&!tr.source_conflict?`<p class="cr-caption">${esc(t('prs.saved.short'))} · ${esc(tr.saved_result.value)}</p>`:''}
       ${separate?(agreement.models||[]).map(m=>`<p class="cr-caption">${modelLink(m.pgs_id)} · ${esc(prsPercentile(m.percentile))}</p>`).join(''):''}
-      ${notes}${paused}${prsDecision(tr)}${prsApplicability(tr)}${prsModelDetails(tr)}${prsComparisonButton(tr)}
+      ${notes}${paused}${prsDecision(tr)}${prsScientificDetails(range,modelLink)}${prsApplicability(tr)}${prsModelDetails(tr)}${prsComparisonButton(tr)}
     </details></div>`;
 }
 function renderPRS(d){
@@ -4406,7 +4422,7 @@ function renderLipidGenetics(d){
     : `<div class="cr-card card muted">${esc(l.what_to_do||t('clinical.withheld'))}${clinicalBasisHTML(l)}</div>`;
   const est = l.estimate
     ? `<div class="list-item"><div class="row"><b>${esc(l.estimate.label||'')}</b>
-         <span class="muted">${esc(l.estimate.saved_result?.label||(l.estimate.reliable?prsPercentile(l.estimate.percentile):t('web.prs.unverified')))} · ${esc(l.estimate.pgs_id||'')} · ${esc(l.estimate.quality||'')}</span></div>
+         <span class="muted">${esc(l.estimate.model_range?.label||l.estimate.saved_result?.label||(l.estimate.reliable?prsPercentile(l.estimate.percentile):t('web.prs.unverified')))} · ${esc(l.estimate.pgs_id||'')} · ${esc(l.estimate.quality||'')}</span></div>
        ${l.estimate.saved_result?.note?`<div class="cr-caption">${esc(l.estimate.saved_result.note)}</div>`:''}
        ${[l.estimate.model_selection_note,l.estimate.history_note,l.estimate.model_comparison_note,l.estimate.orientation_note,l.estimate.calibration_note,l.estimate.reliability_note,l.estimate.reading_note,l.estimate.reference_note].filter(Boolean).length?`<details class="fold"><summary>${esc(t('web.gen.context_details'))}</summary>${[l.estimate.model_selection_note,l.estimate.history_note,l.estimate.model_comparison_note,l.estimate.orientation_note,l.estimate.calibration_note,l.estimate.reliability_note,l.estimate.reading_note,l.estimate.reference_note].filter(Boolean).map(n=>`<p>${esc(n)}</p>`).join('')}</details>`:''}
        <div class="why c-warning">⚠ ${esc(l.estimate_is_not_a_measurement||'')}</div></div>`
@@ -4588,7 +4604,7 @@ function genomeFindings(cv, prs, lng, lip){
   });
   // 4. a position in a population, last, because that is what it is
   ((prs && prs.available ? (prs.high || []) : [])).forEach(tr => {
-    push('info', '', 'b-warning', prsPercentile(tr.percentile),
+    push('info', '', 'b-warning', tr.model_range?.label||prsPercentile(tr.percentile),
          tr.label + (tr.category ? ' · ' + tr.category : ''), 'PGS');
   });
   if (!rows.length)

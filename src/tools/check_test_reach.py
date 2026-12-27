@@ -147,6 +147,7 @@ SUITE_ENV = {
     "SCHOLION_LANG": "en",
     "SCHOLION_GENOME_VCF": str(ROOT / "tests" / "fixtures" / "no-such-file.vcf.gz"),
     "SCHOLION_GENOME_DIR": str(ROOT / "tests" / "fixtures" / "no-genome"),
+    "SCHOLION_LABS_DIR": str(ROOT / "tests" / "fixtures" / "empty-labforms"),
     "SCHOLION_GENE_GFF3": str(ROOT / "tests" / "fixtures" / "no-annotation.gff3"),
     "SCHOLION_WORKSTATION": str(ROOT / "tests" / "fixtures" / "no-workstation.json"),
 }

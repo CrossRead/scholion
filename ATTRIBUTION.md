@@ -99,12 +99,13 @@ Two rules govern the whole repository:
   `src/scholion/knowledge/prs_reference_sex.json`.
 * Public aggregate means, standard deviations, sample counts, scoring-row
   coverage and reference audit exclusions from the [just-dna-seq/prs-percentiles dataset](https://huggingface.co/datasets/just-dna-seq/prs-percentiles), revision
-  `4fa0b067ebd19aac815042570067ba14df521401`. The dataset declares the MIT
+  `39fee76c8836a4d8cc232faedafeb9173ac8afab` (reference scores v4). The dataset declares the MIT
   license. No scoring weights or individual genotypes are distributed.
-* The reference revision fixes duplicate scoring matches and updates PAR
-  coverage. Distribution and quality file hashes are recorded in the aggregate
-  registry. The by-sex file is unchanged by the second PAR correction, so the
-  affected sex-specific curves are held for source review.
+* The reference revision corrects reverse-strand matching and publishes exact
+  matched-row manifests. Distribution, quality, manifest index and individual
+  manifest hashes are recorded in the aggregate registry. Both ordinary and
+  sex-specific distributions are tied to the same revision. Individual model
+  manifests are downloaded on demand under the source terms.
 
 ### Independently checked PGS reference aggregates
 

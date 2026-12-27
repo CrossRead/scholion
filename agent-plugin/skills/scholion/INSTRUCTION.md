@@ -193,6 +193,14 @@ For each PGS comparison identify both models and check the outcome, sample and s
 a reproducible eligible model. Withhold a shared conclusion when checked models
 cross screening categories. Keep failed models and incomplete sums in the dated
 research record, with the reason. A panel update preserves the full catalogue audit.
+Select the main models by the reviewed outcome, population and external evidence.
+For comparable main models display their minimum and maximum percentiles and
+number of independent model families. A proportional copy of the same model is
+one family. A range describes variation between models, not statistical confidence
+or disease probability. A compatible reference must reproduce the original
+scoring formula, including genotype-specific weights and non-additive terms.
+An independently defined partial-row comparison remains a research estimate
+and cannot supply a screening category or another confirmed percentile.
 Explain each withheld estimate
 using its actual blockers: missing or mismatched calls, effect-allele conflicts,
 or an unverified population scale. A strand-invariant personal call does not

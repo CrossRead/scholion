@@ -78,7 +78,9 @@ class TestTheLaunchCarriesTheConstraint(unittest.TestCase):
                      if ln.strip() and not ln.startswith("#")]
             self.assertEqual(list(prs.PRS_CONSTRAINTS), lines)
             m.close()
-        self.assertEqual(["uvx", prs.PKG, "stdio"], record["args"][:3])
+        self.assertEqual(["uvx", "--python", "3.13", prs.PKG, "stdio"], record["args"])
+        for key in ("UV_CONCURRENT_DOWNLOADS", "UV_HTTP_TIMEOUT", "UV_HTTP_CONNECT_TIMEOUT", "UV_HTTP_RETRIES"):
+            self.assertIn(key, record["env"])
         self.assertIn("UV_CONSTRAINT", record["env"],
                       "the sidecar was started with its resolution unpinned — a fresh "
                       "uvx cache will take a fastmcp the server was not written for")

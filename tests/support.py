@@ -170,6 +170,7 @@ def env(profile_dir: Path | None = None, lang: str | None = None) -> dict:
     # and they do not open the real genome: for the owner that is a file of tens of gigabytes
     e["SCHOLION_GENOME_VCF"] = str(Path(__file__).resolve().parent / "fixtures" / "no-such-file.vcf.gz")
     e["SCHOLION_GENOME_DIR"] = str(Path(__file__).resolve().parent / "fixtures" / "no-genome")
+    e["SCHOLION_LABS_DIR"] = str(Path(__file__).resolve().parent / "fixtures" / "empty-labforms")
     e.setdefault("LC_ALL", "C.UTF-8")
     return e
 

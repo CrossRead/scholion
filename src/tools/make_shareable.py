@@ -204,7 +204,7 @@ _PRIVATE_ABS: set = set()          # filled in build(); consulted in _copytree
 _IGNORED_ABS: set = set()          # filled in build(): what git itself refuses to track
 
 
-def load_ignored(repo: Path) -> set:
+def load_ignored(repo: Path, roots=()) -> set:
     """Absolute paths of files git ignores in this repository.
 
     The tree copy used to take everything under a source folder that was not on
@@ -220,13 +220,16 @@ def load_ignored(repo: Path) -> set:
                              capture_output=True, timeout=10, stdin=subprocess.DEVNULL)
         if top.returncode != 0 or Path(top.stdout.decode("utf-8").strip()).resolve() != repo.resolve():
             return set()
-        r = subprocess.run(["git", "-C", str(repo), "ls-files", "-z", "--others",
-                            "--ignored", "--exclude-standard"],
-                           capture_output=True, timeout=60, stdin=subprocess.DEVNULL)
     except (OSError, subprocess.SubprocessError):
         return set()
+    try:
+        r = subprocess.run(["git", "-C", str(repo), "ls-files", "-z", "--others",
+                            "--ignored", "--exclude-standard", "--", *roots],
+                           capture_output=True, timeout=60, stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError) as error:
+        raise RuntimeError("Cannot verify ignored package files") from error
     if r.returncode != 0:
-        return set()
+        raise RuntimeError("Cannot verify ignored package files")
     return {(repo / rel).resolve() for rel in r.stdout.decode("utf-8", "replace").split("\0")
             if rel}
 
@@ -459,6 +462,23 @@ def _build_docs(repo: Path, shared: Path) -> None:
             shutil.copy2(source, shared / "docs" / source.name)
 
 
+def _verified_pages_media(media: Path) -> list[Path]:
+    """Only explicitly approved public presentation assets may travel to Pages."""
+    reviewed: list[Path] = []
+    for line in (media / "manifest.sha256").read_text(encoding="utf-8").splitlines():
+        digest, name = line.split("  ", 1)
+        if not re.fullmatch(r"[0-9a-f]{64}", digest) or not re.fullmatch(
+                r"(?:screens/[A-Za-z0-9._-]+\.(?:png|jpg)|video/[A-Za-z0-9._-]+\.(?:mp4|vtt))", name):
+            raise ValueError("Invalid presentation media manifest entry")
+        path = media / name
+        if not path.resolve().is_relative_to(media.resolve()) or not path.is_file():
+            raise ValueError("Missing or external presentation asset: " + name)
+        if hashlib.sha256(path.read_bytes()).hexdigest() != digest or path in reviewed:
+            raise ValueError("Unapproved or duplicate presentation asset: " + name)
+        reviewed.append(path)
+    return reviewed
+
+
 def build(repo: Path, out: Path) -> Path:
     share = repo / "share"
     if not share.is_dir():
@@ -467,7 +487,9 @@ def build(repo: Path, out: Path) -> Path:
     _PRIVATE_ABS = load_private(repo)
     if _PRIVATE_ABS:
         print(f"• personal files excluded from the package: {len(_PRIVATE_ABS)}")
-    _IGNORED_ABS = load_ignored(repo)
+    # Only these source trees are copied recursively. Scanning unrelated
+    # patient archives and historical release trees delays every package build.
+    _IGNORED_ABS = load_ignored(repo, ("src", "tests", "demo", "ouroboros_plugin"))
     # The build root IS the public repository. There is no container level above
     # it any more: two copies of LICENSE, VERSION and CHANGELOG in one tree only
     # raise the question of which one is true, and a `pip install` from GitHub
@@ -830,6 +852,7 @@ def build(repo: Path, out: Path) -> Path:
         "*.vcf*\n*.bam\n*.pdf\n"
         + _fixture_negation()
         + "__pycache__/\n*.pyc\n.cache/\n"
+        + "/tests/fixtures/container.json\n/tests/fixtures/profile/labs_coverage.json\n"
         # The standalone skill package travels in the archive but not in the
         # repository: its SKILL.md is byte for byte the one inside the package
         # (src/scholion/skill/), and a second copy under version control is a
@@ -908,6 +931,12 @@ def build(repo: Path, out: Path) -> Path:
     if has_pres != has_pres_ru:
         print("  \u26a0 only one edition of the presentation is present — the language "
               "switcher on the page that shipped points at a file that did not")
+    media = share / "media"
+    if (media / "manifest.sha256").is_file():
+        for source in [media / "manifest.sha256", *_verified_pages_media(media)]:
+            target = shared / "docs" / "media" / source.relative_to(media)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
     # GitHub Pages, serving straight off docs/ on the main branch: a bare visit to
     # the Pages root has nothing to render without an index.html (a 404, not the
     # presentation), and .nojekyll tells Pages not to run the tree through Jekyll
@@ -1237,6 +1266,15 @@ def _quarantined(p: Path) -> bool:
 def audit(root: Path) -> int:
     """Return the number of violations (0 = clean). Prints what was found."""
     violations = 0
+    media = root / "docs" / "media"
+    if media.is_dir():
+        try:
+            approved = {media / "manifest.sha256", *_verified_pages_media(media)}
+            if {path for path in media.rglob("*") if path.is_file()} != approved:
+                raise ValueError("Unexpected presentation media files")
+        except (OSError, RuntimeError, ValueError) as error:
+            print(f"  ✗ presentation media: {error}")
+            violations += 1
     # a) forbidden file types/names
     for p in root.rglob("*"):
         if p.is_dir() or _quarantined(p):

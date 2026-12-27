@@ -52,6 +52,7 @@ It is easy to get this wrong exactly here: in one and the same JSON the
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -282,15 +283,25 @@ def _json_hits(path: Path) -> int:
     return count
 
 
+def _public_files(root: Path):
+    """Prune non-shipping directories before entering their contents."""
+    for directory, children, files in os.walk(root):
+        parent = Path(directory)
+        relative = parent.relative_to(root)
+        children[:] = [name for name in children
+                       if name not in PERSONAL_DIRS
+                       and (relative.parts or name not in {"outputs", "research_notes"})
+                       and (relative / name).as_posix() not in COPIED_DIRS]
+        for name in files:
+            path = parent / name
+            if path.is_file():
+                yield path
+
+
 def remainder() -> dict:
     """File → how many places hold Russian. An empty dict = the public tree is in English."""
     found = {}
-    for p in sorted(ROOT.rglob("*")):
-        _rel = p.relative_to(ROOT).as_posix()
-        if any(_rel.startswith(d + "/") for d in COPIED_DIRS):
-            continue
-        if not p.is_file():
-            continue
+    for p in sorted(_public_files(ROOT)):
         rel = p.relative_to(ROOT)
         if _skip(rel):
             continue

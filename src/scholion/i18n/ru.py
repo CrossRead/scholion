@@ -3117,6 +3117,7 @@ FASTQ, BAM и индексы. Десятки гигабайт — обычное
     "fhir.unreadable": "{path} не читается как JSON: {error}",
     "fhir.not_a_bundle": "это ресурс FHIR типа «{kind}», а не Bundle. Выгрузите бандл целиком — одиночный ресурс истории не несёт",
     "ingest_labs.folder_empty": "в {path} нет ни одного файла с результатами — ни PDF, ни выгрузки CSV/TSV/TXT",
+    "ingest_labs.source_outside_folder": "Ссылка на файл ведёт за пределы выбранной папки анализов. Для импорта выберите папку, где находится сам файл.",
     "ingest_labs.no_pdf_reader": "Не найден инструмент чтения PDF. Установите в Терминале: pip3 "
                                  "install pdfplumber",
     "ingest_labs.folder_not_found": "Папка не найдена: {path}",
@@ -4685,6 +4686,16 @@ FASTQ, BAM и индексы. Десятки гигабайт — обычное
     'prs.validation.reference_orientation_unverified': 'Балл модели рассчитан. Для сравнения с другими людьми нужна шкала, в которой те же варианты учтены на проверенной цепи генома.',
     'prs.validation.reference_not_checked': 'Пригодность эталона или его сохранённое происхождение не подтверждены.',
     'prs.validation.reference_needs_full_reading': 'Для этой шкалы нужны все позиции модели. Часть позиций не удалось уверенно прочитать, поэтому личный процентиль не рассчитан.',
+    'prs.validation.reference_missing_contribution': 'Непрочитанные позиции могут изменить категорию оценки.',
+    'prs.validation.reference_missing_range': 'С учётом непрочитанных позиций возможен диапазон {low}–{high}; категория оценки неопределённа.',
+    'prs.reference.manifest_counts': 'Прочитано {read}/{total} референсных записей, ориентация цепи исправлена у {flips} строк модели.',
+    'prs.reference.manifest_exact': 'Личная сумма и популяционная шкала используют один проверенный манифест.',
+    'prs.reference.manifest_range': 'Набор расчётных позиций согласован со шкалой; с учётом непрочитанных позиций возможен диапазон {low}–{high}.',
+    'prs.validation.reference_manifest_formula_mismatch': 'Опубликованная шкала не воспроизводит все термы или исходную формулу модели. Для популяционного процентиля нужна совместимая шкала.',
+    'prs.validation.reference_manifest_unavailable': 'Не удалось проверить точный опубликованный манифест расчётных позиций. Повторите расчёт при доступности проверенного файла.',
+    'prs.validation.reference_manifest_source_mismatch': 'Файл весов отличается от использованного при построении опубликованной шкалы.',
+    'prs.validation.reference_manifest_build_mismatch': 'Опубликованный манифест использует координаты GRCh38. Требуется проверенное сопоставление сборок.',
+    'prs.validation.reference_sex_ploidy_unverified': 'Чтение половых хромосом не подтверждает число копий, необходимое для применения шкалы.',
     'prs.validation.reference_revision_changed': 'Опубликованная референсная шкала или набор учтённых позиций изменились. Пересчитайте модель по проверенной ревизии шкал.',
     'prs.validation.reference_superseded': 'Новая шкала учитывает все позиции модели. Для сравнения по ней нужен пересчёт с чтением всех этих позиций.',
     'prs.validation.build_unknown': 'Сборка координат генома или модели неизвестна либо не поддерживается.',
@@ -5814,6 +5825,9 @@ MESSAGES["prs.alternative.chosen"] = "В текущем отчёте испол�
 MESSAGES["prs.alternative.refresh"] = "Для {count} признаков доступны проверенные альтернативные модели. Пересчёт покажет, для каких из них на ваших данных получится подтвердить процентиль. Прежние ранги остаются в истории."
 MESSAGES["prs.alternative.total"] = "Подтверждённых оценок по альтернативным моделям: {count}."
 MESSAGES["prs.history.withheld"] = "Ранее отображалось {value} ({model}). Текущий результат не подтверждён, причина указана рядом."
+MESSAGES["prs.history.reference_changed"] = 'Для этой модели обновлена популяционная шкала.'
+MESSAGES["prs.history.model_current"] = 'Прежняя оценка {model} {old}; текущая оценка модели {current}.'
+MESSAGES["prs.history.model_held"] = 'Прежняя оценка {model} {old}; текущая оценка удержана.'
 MESSAGES["prs.history.same_model"] = "Ранее отображалось {value} ({model}). Текущий ранг получен после пересчёта по проверенным чтениям."
 MESSAGES["prs.history.different_model"] = "{value} по модели {model}. У каждой модели своя шкала. Разница между ними не показывает изменение вашего здоровья."
 MESSAGES["ingest.manual_retained"] = "  · {marker} ({date}) — ручная правка сохранена."
@@ -6025,3 +6039,23 @@ MESSAGES["ingest.review_count"] = "Сохранено ручных значен�
 MESSAGES["ingest.review_failed"] = "Предпросмотр не завершён. Проверьте папку в разделе «Анализы»."
 MESSAGES["tool.sch_ingest_labs.param.dry_run"] = "Сравнить бланки с профилем без записи. Подробности доступны в локальном приложении."
 MESSAGES["tool.sch_ingest_labs.param.approve"] = "Применить проверенное сравнение по его коду с той же папкой и значением force."
+MESSAGES["prs.catalog.reference_independent"] = "Независимо воспроизведённая шкала для {populations}, {builds}. При расчёте проверяются точный файл весов и полнота чтения."
+MESSAGES["prs.independent_empirical"] = "Перцентиль рассчитан по наблюдаемому распределению с учётом совпадающих значений."
+MESSAGES["prs.independent_product"] = "Балл рассчитан как логарифм опубликованного нормированного произведения вкладов генотипов."
+
+MESSAGES['prs.range.span'] = '{low}–{high}'
+MESSAGES['prs.range.definition'] = 'Наблюдаемый разброс оценок выбранных моделей. Каждый процентиль относится к своей модели.'
+MESSAGES['prs.range.single'] = 'Одна проверенная модель. Сравнение пока недоступно.'
+MESSAGES['prs.range.unavailable'] = 'Пока нет проверенного результата основной модели.'
+MESSAGES['prs.range.distinct_outcomes'] = 'Разные исходы, отдельные оценки'
+MESSAGES['prs.range.count'] = 'Проверено {available} из {planned} выбранных моделей'
+MESSAGES['prs.range.main'] = 'Основная модель'
+MESSAGES['prs.range.research'] = 'Дополнительные исследования и история'
+MESSAGES['prs.range.pending'] = 'Требуется проверка'
+MESSAGES['prs.range.evidence'] = 'Научные основания и источники моделей'
+MESSAGES['prs.range.publications'] = 'Публикаций-источников: {count}'
+
+MESSAGES["prs.range.family_conflict"] = 'Эквивалентные модели дали разные процентили. Общий результат требует сверки референсных шкал.'
+
+MESSAGES["prs.range.subset_research"] = 'Независимая исследовательская оценка по подмножеству: {estimate}; {called}/{total} исходных строк, {samples} участников референса. Полная клиническая модель требует отдельной проверки.'
+MESSAGES["prs.range.subset_insufficient"] = 'Недостаточное покрытие независимого исследовательского подмножества: {called}/{total} исходных строк.'

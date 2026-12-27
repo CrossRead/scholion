@@ -105,6 +105,7 @@ class TestHostList(unittest.TestCase):
         "rest.ensembl.org",             # parsing an rsID
         "www.pgscatalog.org",          # public PGS metadata only
         "ftp.ebi.ac.uk",                # pinned PGS model downloads; no personal data
+        "huggingface.co",              # exact public PGS reference manifests; model ID only
         "rxnav.nlm.nih.gov",            # RxNorm — normalising the name
     }
 

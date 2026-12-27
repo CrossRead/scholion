@@ -21,11 +21,14 @@ the drop being pocketed silently.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import runpy
 import subprocess
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 import support
 
@@ -41,6 +44,22 @@ class TestTheRemainderDoesNotGrow(unittest.TestCase):
         self.assertTrue(skip(Path(".venv/lib/python3.12/site-packages/dependency.py")))
         self.assertTrue(skip(Path("venv/Lib/site-packages/dependency.py")))
         self.assertFalse(skip(Path("src/scholion/example.py")))
+
+    def test_walk_does_not_enter_excluded_directories(self):
+        scan = runpy.run_path(str(TOOL))["_public_files"]
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            visible = root / "src" / "scholion" / "example.py"
+            excluded = [root / "reports", root / ".venv", root / "outputs",
+                        root / "src" / "scholion" / "docs"]
+            for path in [visible.parent, *excluded]:
+                path.mkdir(parents=True, exist_ok=True)
+            for path in [visible, *(d / "hidden.py" for d in excluded)]:
+                path.write_text("example", encoding="utf-8")
+            with mock.patch.object(os, "scandir", wraps=os.scandir) as calls:
+                self.assertEqual(list(scan(root)), [visible])
+            visited = {Path(call.args[0]) for call in calls.call_args_list}
+            self.assertTrue(visited.isdisjoint(excluded))
 
     def test_strict_passes(self):
         p = subprocess.run([sys.executable, str(TOOL), "--strict"],

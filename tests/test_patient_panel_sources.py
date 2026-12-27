@@ -244,3 +244,43 @@ class PatientPanelSources(unittest.TestCase):
         container.use(self.a)
         self.assertEqual(self.files[self.a], genome.vcf_path())
         self.assertEqual(75, core.labs()['markers']['aa_leucine']['series'][0]['value'])
+
+    def test_reference_can_be_shared_but_not_taken_from_another_patient(self):
+        from scholion import gene_region
+
+        container.use(self.a)
+        private = core.profile_dir().parent / 'reference.fa'
+        private.write_text('>1\nA\n', encoding='utf-8')
+        Path(str(private) + '.fai').write_text('1\t1\t3\t1\t2\n', encoding='utf-8')
+        shared = self.root / 'reference.fa'
+        shared.write_text('>1\nA\n', encoding='utf-8')
+        index = Path(str(shared) + '.fai')
+        index.write_text('1\t1\t3\t1\t2\n', encoding='utf-8')
+        for cid in (self.a, self.b):
+            container.use(cid)
+            self.assertTrue(store.set_genome_reference(str(shared), prepare_population=False)['ok'])
+            with patch.dict(os.environ, {'SCHOLION_GENOME_REFERENCE': ''}):
+                self.assertEqual(gene_region.reference_path(), shared)
+        container.use(self.b)
+        result = store.set_genome_reference(str(private), prepare_population=False)
+        self.assertEqual(result['reason'], 'source_claimed_by_another_patient')
+        with patch.dict(os.environ, {'SCHOLION_GENOME_REFERENCE': str(private)}):
+            self.assertIsNone(gene_region.reference_path())
+        config = core.profile_dir() / 'sources.json'
+        old_config = json.loads(config.read_bytes())
+        config.write_text(json.dumps({**old_config, 'genome_reference': str(private)}), encoding='utf-8')
+        core.reset_cache()
+        with patch.dict(os.environ, {'SCHOLION_GENOME_REFERENCE': ''}):
+            self.assertTrue(core.conflicting_source('genome_reference'))
+            self.assertIsNone(gene_region.reference_path())
+        config.write_text(json.dumps(old_config), encoding='utf-8')
+        core.reset_cache()
+        index.unlink()
+        try:
+            index.symlink_to(Path(str(private) + '.fai'))
+        except OSError as error:
+            self.skipTest(str(error))
+        result = store.set_genome_reference(str(shared), prepare_population=False)
+        self.assertEqual(result['reason'], 'source_claimed_by_another_patient')
+        with patch.dict(os.environ, {'SCHOLION_GENOME_REFERENCE': ''}):
+            self.assertIsNone(gene_region.reference_path())

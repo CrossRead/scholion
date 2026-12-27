@@ -122,6 +122,22 @@ class TestRequestGuard(unittest.TestCase):
                                      {"Origin": "https://evil.example.com"})
                 self.assertEqual(code, 403, f"{route} accepted a cross-site path")
 
+    def test_foreign_request_cannot_reach_explicit_local_source_selection(self):
+        from unittest.mock import patch
+        from scholion import ingest_labs, store
+
+        with patch.object(ingest_labs, 'ingest') as import_labs, \
+                patch.object(store, 'connect_genome') as connect:
+            for headers in ({'Origin': 'https://evil.example.com'},
+                            {'Host': 'evil.example.com'},
+                            {'Sec-Fetch-Site': 'cross-site'}):
+                with self.subTest(headers=headers):
+                    self.assertEqual(self._call('/api/ingest-labs', {'folder': '/outside'}, headers)[0], 403)
+                    self.assertEqual(self._call('/api/choose-genome', {'path': '/outside/file.vcf.gz',
+                        'bam': '/outside/file.bam', 'reference': '/outside/reference.fa'}, headers)[0], 403)
+            import_labs.assert_not_called()
+            connect.assert_not_called()
+
     def test_a_cross_site_origin_cannot_reach_diag(self):
         """/api/diag is a GET, so the general request guard above used to skip
         the Origin check for it entirely — the same class of gap that once let

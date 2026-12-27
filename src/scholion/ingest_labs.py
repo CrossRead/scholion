@@ -2390,24 +2390,24 @@ def _inputs(folder: str) -> Dict[str, Any]:
         return {"ok": False, "error": _t("ingest_labs.folder_not_named")}
     try:
         root = core.user_selected_path(folder)
-        if not core.patient_source_allowed("labs_docs", root):
-            return {"ok": False, "reason": "source_claimed_by_another_patient", "error": _t("store.source_patient_conflict")}
         resolved_root = root.resolve()
+        if not core.patient_source_allowed("labs_docs", resolved_root):
+            return {"ok": False, "reason": "source_claimed_by_another_patient", "error": _t("store.source_patient_conflict")}
     except (OSError, RuntimeError, ValueError):
         return {"ok": False, "error": _t("ingest_labs.folder_not_found", path=folder)}
     if not root.is_dir():
         return {"ok": False, "error": _t("ingest_labs.folder_not_found", path=root)}
-    files = sorted(f for f in root.rglob("*")
-                   if f.is_file()
-                   and (f.suffix.lower() in (".pdf", ".json") or f.suffix.lower() in _TEXT_SUFFIXES))
-    if core.managed_patient_sources() and any(not core.patient_source_allowed("labs_docs", f) for f in files if f.is_symlink()):
+    candidates = sorted(f for f in root.rglob("*")
+                        if f.suffix.lower() in (".pdf", ".json") or f.suffix.lower() in _TEXT_SUFFIXES)
+    if core.managed_patient_sources() and any(not core.patient_source_allowed("labs_docs", f) for f in candidates if f.is_symlink()):
         return {"ok": False, "reason": "source_claimed_by_another_patient", "error": _t("store.source_patient_conflict")}
     try:
-        outside = any(not f.resolve().is_relative_to(resolved_root) for f in files)
+        outside = any(not f.resolve().is_relative_to(resolved_root) for f in candidates)
     except (OSError, RuntimeError, ValueError):
         outside = True
     if outside:
         return {"ok": False, "reason": "source_outside_folder", "error": _t("ingest_labs.source_outside_folder")}
+    files = [f for f in candidates if f.is_file()]
     if not files:
         return {"ok": False, "error": _t("ingest_labs.folder_empty", path=root)}
     ex = _ensure_extractor() if any(f.suffix.lower() == ".pdf" for f in files) else None

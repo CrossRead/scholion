@@ -99,6 +99,15 @@ validation, while earlier research models remain visible in the details.
 Genotype-specific scoring weights are retained with their own formula; a
 population rank requires a reference distribution calculated on that formula.
 
+### Local file handling and integration
+
+Score identifiers, reference manifests and cache paths are checked before
+reading or writing. Laboratory imports reject links leaving the selected
+folder. Genome and reference selections are checked against other patients'
+registered private sources, including the reference index. In Ouroboros,
+the current profile-view identifier is forwarded to the local API so an
+outdated view requires a fresh profile selection.
+
 ### What needs recomputing
 
 **Run `scholion prs --recalculate` — when Genome identifies earlier polygenic results for recalculation.**

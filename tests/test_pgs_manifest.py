@@ -245,6 +245,34 @@ class Manifest(unittest.TestCase):
             download.assert_not_called()
         self.assertFalse((self.model.parent / 'scholion-manifests').exists())
 
+    def test_manifest_rejects_invalid_model_and_repository_path_before_io(self):
+        with patch.object(manifest, 'download_public') as download:
+            for pid in ('../PGS000001', 'PGS１２３４５６', 'PGS999999/elsewhere'):
+                with self.subTest(pid=pid):
+                    with self.assertRaisesRegex(ValueError, 'Invalid PGS manifest ID'):
+                        manifest.local_file(pid, self.manifest, self.model.parent)
+            incorrect = dict(self.manifest, path_in_repo='data/../another.parquet')
+            with self.assertRaisesRegex(ValueError, 'path does not match'):
+                manifest.local_file(self.pid, incorrect, self.model.parent)
+            download.assert_not_called()
+        self.assertFalse((self.model.parent / 'scholion-manifests').exists())
+
+    def test_manifest_rejects_outside_cache_symlink(self):
+        root = self.model.parent.resolve()
+        cache = root / 'cache'
+        outside = root / 'outside'
+        cache.mkdir()
+        outside.mkdir()
+        try:
+            (cache / 'scholion-manifests').symlink_to(outside, target_is_directory=True)
+        except OSError as error:
+            self.skipTest(str(error))
+        with patch.object(manifest, 'download_public') as download:
+            with self.assertRaisesRegex(ValueError, 'outside the configured cache'):
+                manifest.local_file(self.pid, self.manifest, cache)
+            download.assert_not_called()
+        self.assertEqual(list(outside.iterdir()), [])
+
     def test_manifest_download_rejects_same_size_corruption(self):
         import hashlib
 

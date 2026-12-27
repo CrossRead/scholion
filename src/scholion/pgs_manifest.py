@@ -119,10 +119,17 @@ def download_public(url, output, check=None, expected_size=None):
 
 def local_file(pid, manifest, cache, check=None):
     from .pgs_reference_revision import release
+    from .prs import _cache_child
+    if not isinstance(pid, str) or not re.fullmatch(r"PGS[0-9]{6}", pid):
+        raise ValueError("Invalid PGS manifest ID")
+    model_id = f"PGS{int(pid[3:]):06d}"
+    relative = f"data/matched_rows/1000g/{model_id[:6]}/{model_id}.parquet"
+    if manifest.get("path_in_repo") != relative:
+        raise ValueError("Reference manifest path does not match score ID")
     revision = release()["_meta"]["reference_revision"]
     if not re.fullmatch(r"[a-f0-9]{40}", revision):
         raise ValueError("Invalid PGS reference revision")
-    path = Path(cache) / "scholion-manifests" / revision / (pid + ".parquet")
+    path = _cache_child(Path(cache), "scholion-manifests", revision, model_id + ".parquet")
     def valid(p):
         return p.is_file() and p.stat().st_size == manifest["bytes"] and _sha(p) == manifest["sha256"]
     if valid(path):
@@ -131,7 +138,7 @@ def local_file(pid, manifest, cache, check=None):
         raise ValueError("Checked reference manifest unavailable offline")
     path.parent.mkdir(parents=True, exist_ok=True)
     url = ("https://huggingface.co/datasets/just-dna-seq/prs-percentiles/resolve/" + revision
-           + "/" + manifest["path_in_repo"])
+           + "/" + relative)
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
         temporary = Path(out.name)
         try:

@@ -254,11 +254,12 @@ def _save_genome_files(inputs):
             continue
         try:
             fp = core.user_selected_path(raw)
+            checked_path = fp.resolve()
             if not core.patient_source_allowed(key, fp):
                 return _source_conflict()
         except (OSError, RuntimeError, ValueError):
             return {"ok": False, "error": _t("store.genome_file_not_found", path=raw)}
-        if not fp.is_file():
+        if not checked_path.is_file():
             return {"ok": False, "error": _t("store.genome_file_not_found", path=fp)}
         error = _genome_file_error(key, fp, reference)
         if error:

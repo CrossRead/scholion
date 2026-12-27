@@ -94,7 +94,9 @@ def reference_path() -> Optional[Path]:
     env = os.environ.get("SCHOLION_GENOME_REFERENCE")
     if env:
         p = Path(env).expanduser()
-        return p if p.exists() and Path(str(p) + ".fai").exists() else None
+        return p if core.patient_source_allowed("genome_reference", p) and p.exists() and Path(str(p) + ".fai").exists() else None
+    if core.conflicting_source("genome_reference"):
+        return None
     named = core.chosen_genome_reference()
     if named:
         p = Path(named).expanduser()
@@ -107,7 +109,7 @@ def reference_path() -> Optional[Path]:
             if not root.exists():
                 continue
             for p in sorted(root.glob("*.fa")) + sorted(root.glob("*.fasta")):
-                if Path(str(p) + ".fai").exists():
+                if core.patient_source_allowed("genome_reference", p) and Path(str(p) + ".fai").exists():
                     return p
         except OSError:
             continue

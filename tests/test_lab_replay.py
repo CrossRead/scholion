@@ -36,6 +36,11 @@ class TestReplay(_Profile):
             self.assertFalse(result['ok'])
             self.assertEqual('source_outside_folder', result['reason'])
             self.assertEqual(before, saved.read_bytes() if saved.exists() else None)
+        outside.unlink()
+        result = ingest_labs.ingest(str(self.forms), dry_run=True)
+        self.assertFalse(result['ok'])
+        self.assertEqual('source_outside_folder', result['reason'])
+        self.assertEqual(before, saved.read_bytes() if saved.exists() else None)
 
     def test_one_review_snapshot_per_analysis_and_fresh_checks_next_time(self):
         from unittest.mock import patch

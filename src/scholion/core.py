@@ -2111,6 +2111,11 @@ def _other_patient_sources(homes):
 
 def patient_source_allowed(key: str, path: Path) -> bool:
     """Refuse inputs owned by a different registered patient, including old bindings."""
+    if key == "genome_reference":
+        # Assemblies can be shared outside private patient data. Check both
+        # the selected FASTA and the adjacent index against private ownership.
+        return (patient_source_allowed("genome", path)
+                and patient_source_allowed("genome", Path(str(path) + ".fai")))
     if key not in _PRIVATE_INPUTS or not managed_patient_sources():
         return True
     home = profile_dir().parent.resolve()
@@ -2147,7 +2152,7 @@ def source_config() -> Dict[str, str]:
 
 def conflicting_source(key: str) -> bool:
     cfg = _sources_file()
-    value = cfg.get(key) if key in ("genome_vcf", "genome_bam") else (cfg.get("folders") or {}).get(key)
+    value = cfg.get(key) if key in ("genome_vcf", "genome_bam", "genome_reference") else (cfg.get("folders") or {}).get(key)
     return bool(value and not patient_source_allowed(key, Path(value).expanduser()))
 
 

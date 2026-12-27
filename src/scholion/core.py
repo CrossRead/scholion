@@ -2077,6 +2077,18 @@ def patient_source_env(key: str) -> Optional[str]:
 _PRIVATE_INPUTS = {"genome", "genome_vcf", "genome_bam", "labs", "labs_docs", "raw", "work"}
 
 
+def user_selected_path(value: str) -> Path:
+    """Interpret an explicit local selection without looking up other accounts."""
+    if not isinstance(value, str) or not value.strip() or "\x00" in value:
+        raise ValueError("Invalid selected path")
+    path = Path(value)
+    if path.parts and path.parts[0] == "~":
+        return Path.home().joinpath(*path.parts[1:])
+    if path.parts and path.parts[0].startswith("~"):
+        raise ValueError("Only the current user's home shortcut is supported")
+    return path
+
+
 @memo_in_reading
 def _other_patient_homes(home: Path):
     from . import container

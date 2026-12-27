@@ -13,6 +13,15 @@ from scholion import container, core, engine, genome, ingest_labs, reconcile, si
 
 
 class PatientPanelSources(unittest.TestCase):
+    def test_selected_path_expands_only_the_current_account(self):
+        with patch.object(Path, 'home', return_value=self.root / 'home'):
+            self.assertEqual(self.root / 'home' / 'genome', core.user_selected_path('~/genome'))
+            self.assertEqual(self.root / 'external', core.user_selected_path(str(self.root / 'external')))
+            self.assertEqual(Path('relative/input.vcf.gz'), core.user_selected_path('relative/input.vcf.gz'))
+            for invalid in ('~someone/genome', '', 'folder\x00/file'):
+                with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                    core.user_selected_path(invalid)
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

@@ -2389,12 +2389,12 @@ def _inputs(folder: str) -> Dict[str, Any]:
     if not (folder or "").strip():
         return {"ok": False, "error": _t("ingest_labs.folder_not_named")}
     try:
-        root = Path(folder).expanduser()
+        root = core.user_selected_path(folder)
+        if not core.patient_source_allowed("labs_docs", root):
+            return {"ok": False, "reason": "source_claimed_by_another_patient", "error": _t("store.source_patient_conflict")}
         resolved_root = root.resolve()
     except (OSError, RuntimeError, ValueError):
         return {"ok": False, "error": _t("ingest_labs.folder_not_found", path=folder)}
-    if not core.patient_source_allowed("labs_docs", resolved_root):
-        return {"ok": False, "reason": "source_claimed_by_another_patient", "error": _t("store.source_patient_conflict")}
     if not root.is_dir():
         return {"ok": False, "error": _t("ingest_labs.folder_not_found", path=root)}
     files = sorted(f for f in root.rglob("*")

@@ -19,7 +19,8 @@ def javascript() -> str:
     page = source()
     parts = ["globalThis.DISPLAY_MODE='patient';",
              'const ScholionGeneCards=require(' + json.dumps(str(support.SRC / 'scholion/web/gene-cards.js')) + ');',
-             'const renderCard=ScholionGeneCards.render, getRegister=()=>DISPLAY_MODE;']
+             'const renderCard=ScholionGeneCards.render, getRegister=()=>DISPLAY_MODE;',
+             'const cautionMechanismInCard=ScholionGeneCards.cautionMechanismInCard;']
     for name in ('geneDisplayCard', 'geneFindingCards', 'geneReferenceExtras'):
         start = page.index('function ' + name + '(')
         parts.append(page[start:page.index('\n}\n', start) + 2])

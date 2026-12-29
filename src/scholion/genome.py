@@ -182,18 +182,14 @@ _SITES_OPTS = ("-R", "-T", "--regions-file", "--targets-file")
 
 def _vcf_stamp(vcf: str) -> Optional[tuple]:
     """Distinguish replaced, modified and re-indexed inputs even at the same path."""
-    def stamp(path):
-        st = os.stat(path)
-        return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
-
     def sidecar(suffix):
         try:
-            return stamp(str(vcf) + suffix)
+            return core.file_revision(str(vcf) + suffix)
         except FileNotFoundError:
             return None
 
     try:
-        return stamp(vcf), sidecar(".tbi"), sidecar(".csi")
+        return core.file_revision(vcf), sidecar(".tbi"), sidecar(".csi")
     except OSError:
         return None
 

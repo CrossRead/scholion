@@ -1,4 +1,5 @@
 """The preparation cache reuses only completed, exactly bound local work."""
+from contextlib import closing
 from pathlib import Path
 import hashlib
 import zlib
@@ -54,10 +55,8 @@ class PreparationCheckpoints(unittest.TestCase):
             self.assertTrue(prs_recompute._connected_changed(second, legacy))
 
     def test_corrupt_checkpoint_is_a_cache_miss(self):
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "checkpoints.sqlite"
-            cache = pgs_preparation_cache.MissingPositions(path, "input")
-            self.addCleanup(cache.close)
+        with tempfile.TemporaryDirectory() as folder, closing(
+                pgs_preparation_cache.MissingPositions(Path(folder) / "checkpoints.sqlite", "input")) as cache:
             cache.put("model", {("1", 10)})
             self.assertEqual({("1", 10)}, cache.get("model"))
             cache.db.execute("UPDATE positions SET sha='invalid'")
@@ -69,16 +68,14 @@ class PreparationCheckpoints(unittest.TestCase):
             root = Path(folder)
             for path in (root, root / "missing" / "cache.sqlite"):
                 with self.subTest(path=path.name):
-                    cache = pgs_preparation_cache.MissingPositions(path, "input")
-                    self.addCleanup(cache.close)
-                    self.assertIsNone(cache.db)
-                    cache.put("model", set())
-                    self.assertIsNone(cache.get("model"))
+                    with closing(pgs_preparation_cache.MissingPositions(path, "input")) as cache:
+                        self.assertIsNone(cache.db)
+                        cache.put("model", set())
+                        self.assertIsNone(cache.get("model"))
 
     def test_invalid_rows_or_excessive_payload_are_never_reused(self):
-        with tempfile.TemporaryDirectory() as folder:
-            cache = pgs_preparation_cache.MissingPositions(Path(folder) / "cache.sqlite", "input")
-            self.addCleanup(cache.close)
+        with tempfile.TemporaryDirectory() as folder, closing(
+                pgs_preparation_cache.MissingPositions(Path(folder) / "cache.sqlite", "input")) as cache:
             with mock.patch.object(pgs_preparation_cache, "_MAX_PAYLOAD", 4):
                 cache.put("model", {("1", 10)})
             self.assertIsNone(cache.get("model"))
@@ -90,9 +87,8 @@ class PreparationCheckpoints(unittest.TestCase):
                     self.assertIsNone(cache.get("model"))
 
     def test_failed_write_rolls_back_or_disables_cache(self):
-        with tempfile.TemporaryDirectory() as folder:
-            cache = pgs_preparation_cache.MissingPositions(Path(folder) / "cache.sqlite", "input")
-            self.addCleanup(cache.close)
+        with tempfile.TemporaryDirectory() as folder, closing(
+                pgs_preparation_cache.MissingPositions(Path(folder) / "cache.sqlite", "input")) as cache:
             cache.db.execute("PRAGMA query_only=ON")
             cache.put("model", {("1", 10)})
             self.assertIsNone(cache.get("model"))
@@ -102,7 +98,6 @@ class PreparationCheckpoints(unittest.TestCase):
             self.assertIsNone(cache.get("model"))
 
     def test_complete_old_score_skips_missing_scan_only_for_exact_same_input(self):
-        from contextlib import closing
         from scholion.pgs_scoring import ScoringVCF
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -129,12 +124,10 @@ class PreparationCheckpoints(unittest.TestCase):
             self.assertEqual({("1",10)},prepare())
 
     def test_lazy_identity_creates_index_only_for_a_new_score(self):
-        with tempfile.TemporaryDirectory() as folder:
+        with tempfile.TemporaryDirectory() as folder, closing(prs_recompute._ScoringRun(None, None)) as run:
             vcf=Path(folder)/"input.vcf"
             vcf.write_text("##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSAMPLE\n"
                            "1\t3\t.\tG\tA\t.\tPASS\t.\tGT\t0/1\n",encoding="utf-8")
-            run=prs_recompute._ScoringRun(None,None)
-            self.addCleanup(run.close)
             with mock.patch.object(prs_recompute,"ScoringVCF",side_effect=AssertionError("unnecessary index")):
                 identity=run.lazy(vcf)
                 self.assertEqual("SAMPLE",identity.sample)

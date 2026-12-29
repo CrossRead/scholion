@@ -387,7 +387,9 @@ class ClinVarTableProvenance(unittest.TestCase):
             moved.write_bytes(original.read_bytes())
             self.assertTrue(personal_matches(moved, witness["identity"], witness["sha256"]))
             self.assertFalse(personal_matches(moved, witness["identity"]))
+            before = moved.stat().st_mtime_ns
             moved.write_bytes(b"synthetic sequencX")
+            os.utime(moved, ns=(before, before))
             self.assertFalse(personal_matches(moved, witness["identity"], witness["sha256"]))
 
 

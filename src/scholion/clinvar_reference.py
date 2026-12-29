@@ -8,6 +8,11 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
+# The annotation shell script also invokes this helper by filename.
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scholion import core
+
 
 LENGTH_TO_ASSEMBLY = {
     249250621: "GRCh37", 248956422: "GRCh38", 248387328: "T2T-CHM13v2.0",   # chr1
@@ -59,9 +64,8 @@ def select_sample(header, requested=''):
 
 
 def _file_identity(path):
-    stat = path.stat()
-    return {key: getattr(stat, key) for key in
-            ('st_dev', 'st_ino', 'st_size', 'st_mtime_ns', 'st_ctime_ns')}
+    return dict(zip(('st_dev', 'st_ino', 'st_size', 'st_mtime_ns', 'st_ctime_ns'),
+                    core.file_revision(path)))
 
 
 def _digest(path):

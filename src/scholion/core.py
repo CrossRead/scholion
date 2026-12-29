@@ -10,6 +10,45 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
+def windows_change_time(fd: int) -> int:
+    """Windows stat.ctime is creation time; use the actual NT change timestamp."""
+    import ctypes
+    from ctypes import wintypes
+    import msvcrt
+
+    class BasicInfo(ctypes.Structure):
+        _fields_ = [(k, ctypes.c_longlong) for k in
+                    ("CreationTime", "LastAccessTime", "LastWriteTime", "ChangeTime")] + [
+                        ("FileAttributes", wintypes.DWORD)]
+
+    # These names exist only on Windows; non-Windows type stubs omit them.
+    kernel = getattr(ctypes, "WinDLL")("kernel32", use_last_error=True)
+    read = kernel.GetFileInformationByHandleEx
+    read.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    read.restype = wintypes.BOOL
+    info = BasicInfo()
+    if not read(getattr(msvcrt, "get_osfhandle")(fd), 0, ctypes.byref(info), ctypes.sizeof(info)):
+        raise OSError(getattr(ctypes, "get_last_error")(), "cannot establish the source change timestamp")
+    return int(info.ChangeTime)
+
+
+def file_revision(path: str | Path) -> tuple[int, int, int, int, int]:
+    """Identify a file revision, including same-size edits with restored mtime."""
+    source = Path(path)
+    stamp = source.stat()
+    identity = (stamp.st_dev, stamp.st_ino, stamp.st_size, stamp.st_mtime_ns, stamp.st_ctime_ns)
+    if os.name != "nt":
+        return identity
+    with source.open("rb") as stream:
+        # NT timestamps count 100 ns intervals since 1601.
+        change_ns = windows_change_time(stream.fileno()) * 100 - 11644473600000000000
+        current = source.stat()
+        if identity != (current.st_dev, current.st_ino, current.st_size,
+                        current.st_mtime_ns, current.st_ctime_ns):
+            raise OSError("File changed while establishing its revision")
+    return stamp.st_dev, stamp.st_ino, stamp.st_size, stamp.st_mtime_ns, change_ns
+
+
 def file_date(path: Path) -> Optional[str]:
     """Date the file was last modified (YYYY-MM-DD), or None if there is no file."""
     try:

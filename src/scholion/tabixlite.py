@@ -13,12 +13,12 @@ gzip members, so gzip.GzipFile can read starting from a block boundary.
 from __future__ import annotations
 
 import gzip
-import os
 import struct
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from . import core
 from .i18n import t as _t
 
 
@@ -91,13 +91,11 @@ def _index(vcf: str) -> TabixIndex:
     The key carries both files' identities. An index older than the source is
     refused; missing or unreadable files raise rather than become an empty query.
     """
-    st = os.stat(vcf + ".tbi")
-    source = os.stat(vcf)
-    if st.st_mtime_ns < source.st_mtime_ns:
+    index = core.file_revision(vcf + ".tbi")
+    source = core.file_revision(vcf)
+    if index[3] < source[3]:
         raise ValueError("The tabix index predates the VCF; rebuild it with tabix -p vcf.")
-    stamp = (st.st_mtime_ns, st.st_ctime_ns, st.st_size, st.st_ino,
-             source.st_mtime_ns, source.st_ctime_ns, source.st_size, source.st_ino)
-    return _index_cached(vcf, stamp)
+    return _index_cached(vcf, index + source)
 
 
 # Kept reachable under the name callers already know, the same way `genome.py`

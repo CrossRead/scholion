@@ -127,11 +127,8 @@ def attach_mapped_longevity_readings(rows: list[dict]) -> None:
     if source_column is None or column is None or source_names[source_column] != prepared_names[column]:
         return
     prepared_stamp = genome._vcf_stamp(str(prepared))
-    def map_stamp():
-        stat = mapping.stat()
-        return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
     try:
-        mapping_before = map_stamp()
+        mapping_before = core.file_revision(mapping)
         positions = json.loads(mapping.read_text(encoding='utf-8'))
         if not isinstance(positions, dict):
             return
@@ -159,7 +156,7 @@ def attach_mapped_longevity_readings(rows: list[dict]) -> None:
                     candidates.setdefault(rsid, []).append({
                         'rsid': rsid, 'chrom': f[0], 'pos': f[1], 'ref': f[3], 'alt': alt,
                         'saved_call': literal_genotype(called)})
-        if genome._vcf_stamp(str(prepared)) != prepared_stamp or map_stamp() != mapping_before:
+        if genome._vcf_stamp(str(prepared)) != prepared_stamp or core.file_revision(mapping) != mapping_before:
             return
         selected = [c for group in candidates.values() for c in group]
         calls = _source_calls(selected, source)

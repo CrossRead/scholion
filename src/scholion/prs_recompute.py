@@ -234,9 +234,7 @@ def _model_digest(path, identity):
 
 
 def _file_identity(path):
-    stat = Path(path).stat()
-    return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
-
+    return core.file_revision(path)
 
 def _stable_digest(path):
     path = Path(path).resolve()
@@ -419,9 +417,8 @@ def _model_file_changed(path, witness):
     if not witness.get("model_sha256"):
         return True
     try:
-        identity = (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
-        return _model_digest(path, identity) != witness["model_sha256"]
-    except OSError:
+        return _stable_digest(path) != witness["model_sha256"]
+    except (OSError, ValueError):
         return True
 
 

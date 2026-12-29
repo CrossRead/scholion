@@ -56,6 +56,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Callable
 
+from .core import windows_change_time as _windows_change_time
 from . import core, secondary_findings as standards
 from .i18n import plural as _plural
 from .i18n import t as _t
@@ -328,28 +329,6 @@ def read_meta(base) -> Optional[Dict[str, Any]]:
     except (OSError, ValueError):
         return None
     return data if isinstance(data, dict) else None
-
-
-def _windows_change_time(fd: int) -> int:
-    """Windows stat.ctime is creation time; use the actual NT change timestamp."""
-    import ctypes
-    from ctypes import wintypes
-    import msvcrt
-
-    class BasicInfo(ctypes.Structure):
-        _fields_ = [(k, ctypes.c_longlong) for k in
-                    ("CreationTime", "LastAccessTime", "LastWriteTime", "ChangeTime")] + [
-                        ("FileAttributes", wintypes.DWORD)]
-
-    # These names exist only on Windows; non-Windows type stubs omit them.
-    kernel = getattr(ctypes, "WinDLL")("kernel32", use_last_error=True)
-    read = kernel.GetFileInformationByHandleEx
-    read.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
-    read.restype = wintypes.BOOL
-    info = BasicInfo()
-    if not read(getattr(msvcrt, "get_osfhandle")(fd), 0, ctypes.byref(info), ctypes.sizeof(info)):
-        raise OSError(getattr(ctypes, "get_last_error")(), "cannot establish the source change timestamp")
-    return int(info.ChangeTime)
 
 
 def source_identity(path) -> Dict[str, Any]:

@@ -73,6 +73,10 @@ jobs:
         # prerequisite, rather than silently losing CGM/sleep comparisons.
         run: python -m pip install tzdata
 
+      - name: Windows genome file identity and checkpoint regression
+        if: runner.os == 'Windows'
+        run: python src/tools/run_tests.py --suite-only tests.test_pgs_preparation_checkpoints tests.test_release_quality_boundaries.ClinVarTableProvenance
+
       - name: The suite
         # Keep optional native readers absent. Windows receives only the IANA
         # data prerequisite that a normal package installation also receives.

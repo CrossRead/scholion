@@ -31,12 +31,14 @@ happened was «nothing looked».
 from __future__ import annotations
 
 import os
+from collections import OrderedDict
 from functools import lru_cache as _lru_cache
+from threading import Lock
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from . import core, genes
-from .variant_readings import sample_quality
+from .variant_readings import literal_genotype, sample_quality
 from .i18n import t as _t
 
 #: Read-depth thresholds reported for every region. 10× is the floor at which a
@@ -148,7 +150,7 @@ def _clinvar_in_region(chrom: str, start: int, end: int) -> List[Dict[str, Any]]
     # Filtering a display page could conceal a second allele in this gene.
     out: List[Dict[str, Any]] = []
     bare = chrom.lower().removeprefix("chr")
-    for rec in genome.clinvar_hits(limit=1_000_000).get("hits") or []:
+    for rec in genome.clinvar_hits(limit=None).get("hits") or []:
         if str(rec.get("chrom") or "").lower().removeprefix("chr") != bare:
             continue
         try:
@@ -237,7 +239,11 @@ def reading_summary(location, variants, coverage):
     uncalled = variants.get("uncalled_rows") or 0
     if total or reference_count:
         vcf_state = "calls_present"
-        vcf_message = _t("thematic.region_counts", n=total, ref=reference_count)
+        sites = variants.get("variant_sites", total)
+        vcf_message = _t("gene.reading.variant_alleles", n=total, sites=sites)
+        reference_message = (_t("gene.reading.explicit_reference", ref=reference_count)
+                             if reference_count else _t("gene.reading.variant_file_reference"))
+        vcf_message += " " + reference_message
     elif uncalled:
         vcf_state = "no_valid_calls"
         vcf_message = _t("gene.reading.no_valid_calls", count=uncalled)
@@ -245,11 +251,14 @@ def reading_summary(location, variants, coverage):
         vcf_state = "no_records"
         vcf_message = _t("gene.reading.no_records")
     whole_gene = coverage.get("gene") or {}
-    coverage_message = (_t("gene.reading.bam_depth", pct1=whole_gene["pct_1x"],
-                           pct20=whole_gene.get("pct_20x", "—"))
+    coverage_message = (_t("gene.reading.region_depth", pct1=whole_gene["pct_1x"],
+                           pct10=whole_gene.get("pct_10x", "—"))
                         if whole_gene.get("pct_1x") is not None else _t("gene.reading.coverage_unknown"))
-    message = vcf_message + " " + _t("gene.reading." + state)
-    return {"state": state, "message": message, "vcf_state": vcf_state,
+    coding_sites = variants.get("coding_sites")
+    coding_message = (_t("gene.reading.coding_variants", count=coding_sites)
+                      if coding_sites else _t("gene.reading.no_coding_variants") if coding_sites == 0 and total else "")
+    message = " ".join(filter(None, (vcf_message, coding_message, _t("gene.reading." + state))))
+    return {"state": state, "message": message, "vcf_state": vcf_state, "coding_message": coding_message,
             "vcf_message": vcf_message, "coverage_message": coverage_message,
             "region": {k: location.get(k) for k in ("chrom", "start", "end", "assembly", "transcript")},
             "scope": "cds" if coverage.get("cds") else "gene",
@@ -296,8 +305,7 @@ def report(gene: str, allow_network: bool = True, *, panel_preview: bool = False
                            "location": loc, "genome_ready": st["ready"],
                            "reference_region": reference_region(loc),
                            "coverage": ({"source": None, "why": _t("thematic.coverage_preview")}
-                                        if panel_preview else _coverage(loc["chrom"], loc["start"], loc["end"],
-                                                 loc["cds"], loc.get("assembly")))}
+                                        if panel_preview else _region_coverage(loc, measure=True))}
     if not st["ready"]:
         out["status"] = "no_genome"
         out["reason"] = st.get("reason")
@@ -382,6 +390,17 @@ def report(gene: str, allow_network: bool = True, *, panel_preview: bool = False
             uncalled += 1
             continue
         v["personal_alleles"] = [v["ref"] if a == "0" else alts[int(a) - 1] for a in gt]
+        v["display_genotype"] = literal_genotype(v["personal_alleles"])
+        v["raw_genotype"] = v["genotype"]
+        v["assembly"] = loc.get("assembly")
+        v["reading_source"] = "vcf"
+        if not panel_preview:
+            from .genotype_reference import from_reading
+            # Capture the unsplit record before emitting a row for each called ALT.
+            v["genotype_reference"] = from_reading(v.get("rsid") or "", {
+                "source": "vcf", "confidence": "called",
+                "variant_identity": {"assembly": v["assembly"], "chrom": v["chrom"],
+                                     "pos": v["pos"], "ref": v["ref"], "alternatives": alts}})
         if all(a == "0" for a in gt):
             reference_calls.append(v)
         # A reference homozygote is a read position, not a variant. An ALT that
@@ -411,7 +430,10 @@ def report(gene: str, allow_network: bool = True, *, panel_preview: bool = False
                                  "reference_mismatch", "error", None))
                      if computed else None)
     cds_known = bool(loc['cds'])
-    out["variants"] = {"total": len(variants), "coding": len(coding) if cds_known else None,
+    out["variants"] = {"total": len(variants),
+                       "variant_sites": len({(v["chrom"], v["pos"]) for v in variants}),
+                       "coding": len(coding) if cds_known else None,
+                       "coding_sites": len({(v["chrom"], v["pos"]) for v in coding}) if cds_known else None,
                        "coding_rows": coding, "consequential": consequential if cds_known else None,
                        "consequence_computed": computed and cds_known, "uncalled_rows": uncalled,
                        "noncoding_rows": [v for v in variants if not v.get("coding")] if cds_known else [],
@@ -479,38 +501,65 @@ def preview(gene: str) -> Dict[str, Any]:
     signature = (str(core.profile_dir().resolve()), lang(),
                  core.patient_source_env('SCHOLION_GENOME_SAMPLE'),
                  tuple(_preview_file(path) for path in files), location_signature, id(report))
-    return copy.deepcopy(_cached_preview(signature, gene.upper()))
+    result = copy.deepcopy(_cached_preview(signature, gene.upper()))
+    if result.get("status") == "ok" and result.get("location") and "variants" in result:
+        coverage = _region_coverage(result["location"], measure=False)
+        if coverage:
+            return _with_coverage(result, coverage)
+    return result
 
 
-def verify_empty_preview(report: Dict[str, Any]) -> Dict[str, Any]:
-    """Measure a requested empty gene interval once per selected BAM revision."""
+# Keep only measured coverage from the selected alignment revision. A panel may
+# reuse an explicit region query without triggering a BAM scan for every gene.
+_region_depths: OrderedDict = OrderedDict()
+_region_depth_lock = Lock()
+
+
+def _region_coverage(loc: Dict[str, Any], *, measure: bool) -> Optional[Dict[str, Any]]:
     import copy
-    loc = report.get("location") or {}
-    if (report.get("reading_summary") or {}).get("vcf_state") != "no_records":
-        return report
     bam = bam_path()
     if bam is None:
-        return report
+        return (_coverage(loc["chrom"], loc["start"], loc["end"], loc.get("cds") or [],
+                          loc.get("assembly")) if measure else None)
     from . import cram
     signature = tuple(_preview_file(path) for path in (bam, *cram.indexes(bam)))
     if bam.suffix.lower() == ".cram":
         reference = reference_path()
         signature += (_preview_file(reference), _preview_file(str(reference) + ".fai") if reference else ())
     cds = tuple(tuple(exon) for exon in loc.get("cds") or ())
-    coverage = copy.deepcopy(_cached_empty_coverage(signature, loc["chrom"], loc["start"],
-                                                    loc["end"], cds, loc.get("assembly"), id(_coverage)))
+    key = (str(core.profile_dir().resolve()), signature, loc["chrom"], loc["start"],
+           loc["end"], loc.get("assembly"), cds, id(_coverage))
+    with _region_depth_lock:
+        if key in _region_depths:
+            _region_depths.move_to_end(key)
+            return copy.deepcopy(_region_depths[key])
+    if not measure:
+        return None
+    coverage = _coverage(loc["chrom"], loc["start"], loc["end"], [list(exon) for exon in cds], loc.get("assembly"))
+    if coverage.get("source"):
+        with _region_depth_lock:
+            _region_depths[key] = copy.deepcopy(coverage)
+            _region_depths.move_to_end(key)
+            if len(_region_depths) > 256:
+                _region_depths.popitem(last=False)
+    return coverage
+
+
+def _with_coverage(report: Dict[str, Any], coverage: Dict[str, Any]) -> Dict[str, Any]:
     previous_reason = (report.get("coverage") or {}).get("why")
     gaps = [gap for gap in report.get("gaps") or [] if gap.get("what") != previous_reason]
     if not coverage.get("source"):
         gaps.append(_gap(coverage.get("why", ""), coverage.get("fix", "")))
     return {**report, "coverage": coverage, "gaps": gaps,
-            "reading_summary": reading_summary(loc, report["variants"], coverage)}
+            "reading_summary": reading_summary(report["location"], report["variants"], coverage)}
 
 
-@_lru_cache(maxsize=256)
-def _cached_empty_coverage(signature: tuple, chrom: str, start: int, end: int,
-                           cds: tuple, assembly: Optional[str], reader_id: int) -> Dict[str, Any]:
-    return _coverage(chrom, start, end, list(cds), assembly)
+def verify_empty_preview(report: Dict[str, Any]) -> Dict[str, Any]:
+    """Measure a requested empty gene interval once per selected BAM revision."""
+    if (report.get("reading_summary") or {}).get("vcf_state") != "no_records" or bam_path() is None:
+        return report
+    coverage = _region_coverage(report["location"], measure=True)
+    return _with_coverage(report, coverage) if coverage else report
 
 
 @_lru_cache(maxsize=2048)

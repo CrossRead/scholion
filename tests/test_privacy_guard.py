@@ -94,6 +94,7 @@ class TestHostList(unittest.TestCase):
         "thegencc.org",               # Public gene–disease assertions.
         "www.ebi.ac.uk",              # Referenced publication and correction metadata.
         "pubmed.ncbi.nlm.nih.gov",     # Links to individual cited publications.
+        "www.ncbi.nlm.nih.gov",        # Explicit Gene and ClinVar source links.
         "doi.org",                     # supported estimate reference links; no profile requests
         "www8.garmin.com",             # explicit manufacturer reference link, no profile upload
         "api.cpicpgx.org",              # gene↔drug pairs from CPIC
@@ -104,6 +105,9 @@ class TestHostList(unittest.TestCase):
         "grch37.rest.ensembl.org",      # genome preparation in verified GRCh37 coordinates
         "rest.ensembl.org",             # parsing an rsID
         "www.pgscatalog.org",          # public PGS metadata only
+        "github.com",                 # YFull and adapter provenance links.
+        "raw.githubusercontent.com",   # Fixed licensed YFull files only.
+        "www.ensembl.org",            # Source links for reviewed gene coordinates.
         "ftp.ebi.ac.uk",                # pinned PGS model downloads; no personal data
         "huggingface.co",              # exact public PGS reference manifests; model ID only
         "rxnav.nlm.nih.gov",            # RxNorm — normalising the name
@@ -126,7 +130,6 @@ class TestHostList(unittest.TestCase):
         "ftp.ensembl.org",              # reference genome and annotations
         "ftp.ncbi.nlm.nih.gov",         # ClinVar
         "genomics.senescence.info",     # LongevityMap (HAGR)
-        "github.com",                   # sources of the build tools
         "hgdownload.soe.ucsc.edu",      # UCSC chain files
         # pypi.org is contacted by the preparation scripts too, and since 13.09.2026 by
         # the core (the version check). The inventory names a host once, under the

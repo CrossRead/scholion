@@ -187,8 +187,8 @@ def gene_layers(gene: str) -> Dict[str, Any]:
         # The 84 symbols travel inside the build, so whether a gene is in the
         # panel is answerable with no network and no annotation file. That is
         # half of what a reader wants from a gene they have just named.
-        panel = {str(x).upper()
-                 for x in (core._read_knowledge("acmg_sf.json").get("genes") or [])}
+        from .. import secondary_findings
+        panel = {str(x).upper() for x in (secondary_findings.catalogue().get("genes") or [])}
         in_panel = g in panel if panel else None
         hits = [h for h in (ac.get("hits") or []) if (h.get("gene") or "").upper() == g]
         unread = {str(x).upper() for x in (ac.get("unread_genes") or [])}
@@ -452,8 +452,8 @@ def gene_coverage(gene: str, rows=None) -> Dict[str, Any]:
 
 
 def genome_status() -> Dict[str, Any]:
-    from .. import genome
-    return genome.available()
+    from .. import genome, y_lineage
+    return {**genome.available(), "y_lineage": y_lineage.summary()}
 
 
 #: Inputs from which ClinVar, the ACMG secondary-findings list and polygenic
@@ -571,7 +571,9 @@ def clinvar_findings(limit: int = 200) -> Dict[str, Any]:
     if closed:
         return closed
     from .. import genome
-    r = genome.clinvar_hits(limit=limit)
+    if type(limit) is not int or limit < 0:
+        raise ValueError("ClinVar limit must be zero or a positive integer")
+    r = genome.clinvar_hits(limit=limit or None)
     r["disclaimer"] = DISCLAIMER()
     bound = _input_boundary()
     if bound:
@@ -629,11 +631,13 @@ def _unread_genes(genes) -> List[Dict[str, Any]]:
 
 def acmg_findings() -> Dict[str, Any]:
     """ACMG SF secondary findings + the layer of honesty about interpretation."""
+    from .. import secondary_findings
     closed = _array_only_input()
     if closed:
-        return closed
+        return {**closed, "selection": secondary_findings.selection()}
     from .. import genome
     r = genome.acmg_sf_findings()
+    r["selection"] = secondary_findings.selection()
     r["disclaimer"] = DISCLAIMER()
     bound = _input_boundary()
     if bound:
@@ -642,9 +646,7 @@ def acmg_findings() -> Dict[str, Any]:
     # An empty result is a claim about the panel, so it has to carry what of the
     # panel was actually readable. Attached whether or not anything was found:
     # a gene read at 72 % qualifies a finding as much as it qualifies a silence.
-    from .. import genome as _g
-    genes = list((_g.acmg_catalogue().get("genes") or {})) if hasattr(_g, "acmg_catalogue") \
-        else list((core._read_knowledge("acmg_sf.json").get("genes") or {}))
+    genes = list(secondary_findings.catalogue().get("genes") or {})
     r["unread_genes"] = _unread_genes(genes)
     return r
 
@@ -814,7 +816,7 @@ def prs_findings() -> Dict[str, Any]:
     from ..pgs_catalog import overview as catalog_overview
     from ..pgs_validation import validate as validate_pgs, retain_saved_value, annotate_model_comparisons, annotate_model_history, history_note, supports_high_rank, refusal_note
     from ..prs_recompute import recalculation_status
-    from ..pgs_validation import panel_input
+    from ..pgs_validation import panel_input, patient_panel
     policies = {term: pin["panel_policy"] for term, pin in core._read_knowledge("prs_models.json").get("models", {}).items()
                 if "panel_policy" in pin}
     group = (data.get("_meta") or {}).get("superpopulation") if isinstance(data, dict) else None
@@ -829,7 +831,8 @@ def prs_findings() -> Dict[str, Any]:
     pending = [row for row in pending if not research(row)]
     if not traits:
         return {"available": False, "pending_models": pending, "research_traits": research_pending, "catalogue": catalog_overview(), "disclaimer": PRS_DISCLAIMER(),
-                "message": _t("prs.not_computed")}
+                 "message": _t("prs.not_computed"),
+                "patient_view": patient_panel({})}
     recalculation = recalculation_status(data)
     changed = recalculation.get("reason") in {"input_changed", "population_changed", "model_changed"}
     from ..pgs_matched_rank import displayed
@@ -950,7 +953,7 @@ def prs_findings() -> Dict[str, Any]:
         recalculation.update(title=_t("prs.recalculate.title"),
                              note=_t(recalc_note, count=recalculation["traits"]),
                              instructions=_t("prs.recalculate.instructions"))
-    return {
+    result = {
         "available": True,
         "pending_models": pending,
         "research_traits": research_traits,
@@ -974,6 +977,8 @@ def prs_findings() -> Dict[str, Any]:
                   "updated": (data.get("_meta") or {}).get("updated")},
         "disclaimer": PRS_DISCLAIMER(),
     }
+    result["patient_view"] = patient_panel(result)
+    return result
 
 
 def genome_updates() -> Dict[str, Any]:
@@ -1075,6 +1080,8 @@ def longevity_findings() -> Dict[str, Any]:
     from ..personal_meaning import attach as attach_meaning
     sig_genes = [{"gene": g, "variants": [attach_meaning({**v, **genome_context(g, v.get("rsid") or "")}) for v in sig[g]],
                   **genome_context(g)} for g in genes]
+    from ..genotype_reference import attach_mapped_longevity_readings
+    attach_mapped_longevity_readings([*known, *(v for group in sig_genes for v in group["variants"])])
     meta = data.get("_meta", {})
     apoe_reading = apoe()
     if apoe_reading.get("status") == "no_genome":
@@ -1113,6 +1120,10 @@ def longevity_findings() -> Dict[str, Any]:
         "catalogue_note": _t("longevity.catalogue_note"),
         "count_note": _t("longevity.count_note", count=meta.get("genotyped") or 0),
         "stats": {"genotyped": meta.get("genotyped"), "carriers": meta.get("carriers"),
+                  "personalized_curated_positions": len({row["rsid"] for row in known
+                      if row.get("rsid") and row.get("level") in {"A", "B", "C", "D"}
+                      and (row.get("interpretation") or {}).get("personalized")
+                      and not row.get("joint_interpretation_pointer")}),
                   "significant_carriers": meta.get("significant_carriers"),
                   "significant_genes": len({symbol.strip().upper() for group in genes
                                             for symbol in group.split(",") if symbol.strip()}),
@@ -1267,7 +1278,8 @@ def lipid_genetics() -> Dict[str, Any]:
         measured['censored'] = last['series'][-1].get('censored')
         measured['above'] = last['flag'] == 'high' if last['flag'] in ('ok', 'high', 'low') and not measured['censored'] else None
     estimate = None
-    for cat in (prs_findings().get("categories") or []):
+    polygenic = prs_findings()
+    for cat in ((polygenic.get("patient_view") or polygenic).get("categories") or []):
         for tr in cat.get("traits") or []:
             if tr.get("pgs_id") == _LPA_PGS:
                 estimate = {k: tr.get(k) for k in ("pgs_id", "label", "calibration_note", "saved_result",

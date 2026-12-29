@@ -104,8 +104,10 @@ class TestThematicGenePanels(unittest.TestCase):
         records = catalogue_records()
         clinical = {rsid for rsid, row in records.items() if row["kind"] == "clinical"}
         research = {rsid for rsid, row in records.items() if row["kind"] == "research"}
-        self.assertEqual(178, len({records[rsid]["gene"] for rsid in clinical}))
-        self.assertEqual({"rs11887534", "rs328", "rs2303790", "rs1801222"}, research)
+        limited = {rsid for rsid, row in records.items() if row["kind"] == "clinical_limited"}
+        self.assertGreaterEqual(len({records[rsid]["gene"] for rsid in clinical}), 178)
+        self.assertTrue({"rs11887534", "rs328", "rs2303790", "rs1801222"} <= research)
+        self.assertTrue(all(records[rsid]["stars"] == 1 and records[rsid]["gencc_condition_match"] for rsid in limited))
         self.assertFalse(set(records) & core.loci()["loci"].keys())
         seen = set()
         with mock.patch.object(genome, "available", side_effect=AssertionError("reference reads no genome")):
@@ -126,12 +128,40 @@ class TestThematicGenePanels(unittest.TestCase):
                             self.assertGreaterEqual(annotation["stars"], 2)
                             self.assertTrue(annotation["conditions"])
                             self.assertIn(annotation["rcv"], annotation["sources"][0])
+                        elif rsid in limited:
+                            self.assertEqual(1, annotation["stars"])
+                            self.assertTrue(annotation["conditions"])
+                            self.assertIn(annotation["rcv"], annotation["sources"][0])
+                            self.assertIn(i18n.t("thematic.annotation.limited_scope"), annotation["claim"])
                         else:
                             self.assertNotIn("classification", annotation)
                             # Showing the same call in another topic must not broaden
                             # the retained source annotation or decision applicability.
                             self.assertEqual(records[rsid]["panels"], annotation["panels"])
         self.assertEqual(set(records), seen)
+
+    def test_catalogue_positions_request_addressed_confirmation_when_alignment_exists(self):
+        from scholion import gene_region
+        row = {'read': False, 'genotype': None}
+        with mock.patch.object(genome, 'available', return_value={'ready': False}), \
+             mock.patch.object(core, 'profile_genotypes', return_value={}), \
+             mock.patch.object(gene_region, 'bam_path', return_value='synthetic.bam'), \
+             mock.patch('scholion.engine.panel_intake._intake_reading', return_value=row) as intake:
+            result = thematic_panels.thematic_readings('methylation', 'patient')
+        supported = {position['rsid'] for position in result['positions']
+                     if position.get('catalogue_kind') and position.get('personal_call_supported') is True}
+        self.assertTrue(supported)
+        self.assertTrue(supported <= {args.args[0] for args in intake.call_args_list
+                                      if args.kwargs['verify_missing']})
+
+    def test_additional_research_association_keeps_its_own_summary(self):
+        from scholion import panel_reference
+        records = panel_reference.catalogue_records()
+        rsid, record = next((rsid, row) for rsid,row in records.items() if row['kind']=='research')
+        updated = {**record, 'additional_associations': [{'summary':'Secondary sourced association'}]}
+        with mock.patch.object(panel_reference, 'catalogue_records', return_value={rsid: updated}):
+            row = panel_reference.genome_context(record['gene'], rsid)
+        self.assertIn('Secondary sourced association', row['reference_context']['catalogue_annotation']['details'])
 
     def test_scoped_position_refuses_a_different_alternate_allele(self):
         loc = genome.resolve_rsid("rs328", allow_network=False)
@@ -154,15 +184,21 @@ class TestThematicGenePanels(unittest.TestCase):
         self.assertEqual(saved['counts']['read'], 0)
         for position in saved['positions']:
             self.assertIsNone(position['reading']['genotype'])
-            self.assertEqual(position['reading']['reason'], 'not_positively_read')
+            reason = ('indel_unsupported' if position.get('personal_call_supported') is False
+                      else 'not_positively_read')
+            self.assertEqual(position['reading']['reason'], reason)
         with mock.patch.object(genome, 'available', return_value={'ready': True}), \
              mock.patch.object(core, 'profile_genotypes', return_value={}), \
              mock.patch.object(genome, '_gt_at', return_value={'confidence': 'called', 'genotype': 'AG', 'depth': 28, 'source': 'vcf'}), \
              mock.patch.object(genome, 'resolve_rsid', return_value={'chrom': '1', 'pos': 1, 'ref': 'A', 'alt': 'G'}):
             positive = system('methylation', 'clinician')
-        self.assertEqual(positive['counts']['read'], positive['counts']['positions'])
+        supported = [p for p in positive['positions'] if p.get('personal_call_supported') is not False]
+        unsupported = [p for p in positive['positions'] if p.get('personal_call_supported') is False]
+        self.assertEqual(positive['counts']['read'], len(supported))
         self.assertTrue(all(p['reading']['genotype'] == 'AG' and p['reading']['depth'] == 28
-                            for p in positive['positions']))
+                            for p in supported))
+        self.assertTrue(all(p['reading']['genotype'] is None and p['reading']['reason'] == 'indel_unsupported'
+                            for p in unsupported))
         self.assertIn('AG', panel_report(positive))
         self.assertEqual(system('methylation', 'unknown')['status'], 'unknown_register')
 

@@ -146,6 +146,108 @@ def _linked_meaning(claims: list[dict], genotype: str) -> dict:
             'knowledge': [record('genetic_lab_links.json', 'links', c['association_id']) for c in claims]}
 
 
+def _catalogue_allele_observation(row: dict, reading: dict, quality: dict) -> dict | None:
+    """Report the presence of a precisely sourced catalogue allele.
+
+    Clinical classification and research association remain the source's
+    assertions. A measured allele is not a disease diagnosis or a treatment
+    decision, and this route never upgrades clinical eligibility.
+    """
+    from .genome import locus_alleles, locus_position
+    from .linear import norm_chrom
+    from .panel_reference import catalogue_records
+
+    gene = str(row.get('gene') or '').upper()
+    rsid = str(row.get('rsid') or '')
+    entry = catalogue_records().get(rsid)
+    if (not entry or entry.get('gene') != gene or entry.get('personal_call_supported') is not True
+            or quality.get('status') != 'usable' or reading.get('reading_contract_invalid')
+            or reading.get('strand_ambiguous') or reading.get('imputed')
+            or reading.get('confidence') not in ('called', 'confirmed_ref')
+            or reading.get('source') not in ('vcf', 'bam')):
+        return None
+    applies_to_sex = entry.get('applies_to_sex')
+    if applies_to_sex and core.profile_sex() != applies_to_sex:
+        return None
+    assembly = reading.get('assembly')
+    genotype = _genotype(reading.get('genotype'))
+    identity = reading.get('variant_identity') or {}
+    expected = locus_alleles(entry, assembly)
+    pos = locus_position(entry, assembly)
+    ref, alt = expected.get('ref'), expected.get('alt')
+    if (not genotype or not pos or assembly not in ('GRCh37', 'GRCh38')
+            or identity.get('assembly') != assembly or identity.get('pos') != pos
+            or reading.get('read_pos') not in (None, pos)
+            or norm_chrom(identity.get('chrom')) != norm_chrom(entry.get('chrom'))
+            or identity.get('ref') != ref or ref not in {'A', 'C', 'G', 'T'}
+            or alt not in {'A', 'C', 'G', 'T'} or set(genotype) - {ref, alt}):
+        return None
+
+    annotation = (row.get('reference_context') or {}).get('catalogue_annotation') or {}
+    kind = entry.get('kind')
+    if kind in ('clinical', 'clinical_limited'):
+        allele = alt
+        claim = annotation.get('claim')
+        if (entry.get('classification') not in ('Pathogenic', 'Likely pathogenic', 'Pathogenic/Likely pathogenic')
+                or not entry.get('rcv') or not entry.get('conditions') or not claim):
+            return None
+        # The number describes the exact allele observed; the condition and its
+        # classification remain scoped to the ClinVar record.
+        limitation = t('thematic.annotation.limited_scope' if kind == 'clinical_limited' else 'meaning.catalogue.clinical_limit')
+    elif kind == 'research':
+        # The effect allele may be the reference allele. Never substitute ALT.
+        effect = entry.get('effect_allele')
+        if assembly == 'GRCh38':
+            allele = effect
+        else:
+            allele = (ref if effect == entry.get('ref') and ref == entry.get('ref')
+                      else alt if effect == entry.get('alt') and alt == entry.get('alt') else None)
+        claim = entry.get('summary')
+        if allele not in (ref, alt) or not isinstance(claim, str) or not claim or not entry.get('trait'):
+            return None
+        limitation = t('meaning.catalogue.functional_limit' if entry.get('effect_model') == 'functional_allele_assay' else 'meaning.catalogue.research_limit')
+    else:
+        return None
+    gq = reading.get('genotype_quality')
+    if gq is None:
+        gq = reading.get('likelihood_gap_phred')
+    if isinstance(gq, (int, float)) and gq < 20:
+        return None
+    # The generic site VCF caller may represent a hemizygous X as a doubled
+    # diploid GT. Only autosomal or proven two-copy contexts count both alleles.
+    chrom = norm_chrom(entry.get('chrom'))
+    ploidy = 2
+    if chrom in ('X', 'Y', 'MT'):
+        sex = core.profile_sex()
+        if chrom == 'X' and sex == 'male' and assembly == 'GRCh38':
+            from .engine.panel_genotype import _PAR_X
+            if not any(start <= pos <= end for start, end in _PAR_X):
+                if len(set(genotype)) != 1:
+                    return None
+                genotype = genotype[0]
+                ploidy = 1
+        elif chrom != 'X' or sex != 'female':
+            return None
+    copies = genotype.count(allele)
+    displayed = genotype if ploidy == 1 else str(reading['genotype']).replace('/', '').replace('|', '')
+    summary = t('meaning.catalogue.observed' if copies else 'meaning.catalogue.absent',
+                allele=allele, genotype=displayed, copies=copies, claim=claim)
+    for association in entry.get('additional_associations') or []:
+        studied = association.get('effect_allele')
+        additional_claim = association.get('summary')
+        if (studied in (ref, alt) and isinstance(additional_claim, str) and additional_claim
+                and (not association.get('applies_to_sex') or association['applies_to_sex'] == core.profile_sex())):
+            n = genotype.count(studied)
+            summary += ' ' + t('meaning.catalogue.observed' if n else 'meaning.catalogue.absent',
+                               allele=studied, genotype=displayed, copies=n, claim=additional_claim)
+    return {'scope': 'catalogue_allele_observation', 'status': 'catalogue_allele_observation',
+            'summary': summary, 'limitations': limitation, 'sources': entry.get('sources') or [],
+            'checked_on': entry.get('checked_on'), 'level': 'C' if kind == 'research' else 'E',
+            'reading_binding': {'status': 'verified', 'genotype': reading['genotype']},
+            'observed_allele': allele, 'copies': copies, 'ploidy': ploidy, 'clinical_eligibility_upgrade': False,
+            'knowledge': record('thematic_variant_annotations.json', 'variants', rsid)}
+
+
 def describe(row: dict) -> dict:
     from .genetic_comparison import genotype_quality
     from .variant_readings import permits_interpretation
@@ -194,6 +296,9 @@ def describe(row: dict) -> dict:
     if not clinical_context and not spec and (claims := _linked_claims(gene, rsid, genotype)):
         out.update(_linked_meaning(claims, genotype or ''))
     if not out['summary'] and not spec:
+        if catalogue_observation := _catalogue_allele_observation(row, reading, quality):
+            out.update(catalogue_observation)
+    if not out['summary'] and not spec:
         # A verified authored sentence is more specific than study membership.
         # Keep the caller's clinical gates; this layer cannot revive a held one.
         interpretation = row.get('interpretation') or {}
@@ -228,6 +333,8 @@ def describe(row: dict) -> dict:
 def attach(row: dict, markers: dict | None = None) -> dict:
     """One projection shared by web, CLI and agent entry points."""
     if row.get('rsid'):
+        from .genotype_reference import attach_reading_reference
+        attach_reading_reference(row, reading_of(row))
         if markers is not None and 'comparisons' not in row:
             from .genetic_comparison import compare_all
             reading = reading_of(row)

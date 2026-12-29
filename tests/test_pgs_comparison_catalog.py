@@ -61,7 +61,8 @@ class Catalogue(unittest.TestCase):
                 self.assertTrue(all("percentile" not in m for m in empty["pending_models"]))
                 apob = next(m for m in empty["pending_models"] if m["pgs_id"] == "PGS001889")
                 self.assertEqual(apob["evidence"], "research")
-                self.assertIn(apob["label"], format_genome.prs_report(empty))
+                self.assertNotIn(apob["label"], format_genome.prs_report(empty))
+                self.assertEqual([], empty["patient_view"]["categories"])
                 previous = [{"term": t, "pgs_id": p["pgs_id"]} for t, p in pins.items()
                             if p.get("pinned") < "2026-12-09"]
                 pending = pgs_applicability.pending_models(previous)

@@ -88,6 +88,15 @@ MESSAGES = {
     'gene_review.show': "Show table",
     'gene_review.download': "Download Excel",
     'gene_review.failed': "Could not load the gene review table",
+    'genotype_reference.vcf': 'Alleles from the verified original VCF record',
+    'genotype_reference.finding': 'Alleles recorded in the saved finding',
+    'genotype_reference.position': 'Genomic position: {position}',
+    'genotype_reference.record': 'Variant record (dbSNP)',
+    'genotype_reference.unavailable': 'A verified reference allele set is unavailable for this position.',
+    'genotype_reference.depth_unknown': 'Read depth is not recorded.',
+    'genotype_reference.quality': 'Genotype quality (GQ): {value}',
+    'genotype_reference.resolved_position': 'Alleles of the verified genomic position',
+    'genotype_reference.mapped_vcf': 'Original VCF record at a position from the retained variant map',
     'genotype_reference.title': 'Genotype reference',
     'genotype_reference.reference_homozygous': 'reference homozygote',
     'genotype_reference.alternative_homozygous': 'alternative homozygote',
@@ -101,6 +110,10 @@ MESSAGES = {
     'genotype_reference.scenario': 'If the genotype is {genotype}',
     'meaning.association': 'Your {genotype} reading contains the studied allele {allele}. A possible tendency to consider: {summary}',
     'meaning.absent': 'Your {genotype} reading does not contain allele {allele}. The study describes: {summary} This particular allele-associated tendency is not indicated; its absence does not establish the opposite effect.',
+    'finding.alleles_unresolved': 'Exact alleles could not be established',
+    'finding.raw_genotype': 'VCF genotype: {value}',
+    'web.clinvar.loaded_count': 'Showing {shown} of {total} findings.',
+    'web.clinvar.show_all': 'Show remaining findings',
     "web.gene_card.no_call": "No reading",
     "store.source_patient_conflict": "This source belongs to another patient profile. Choose the file or folder for the current patient.",
     "meaning.personal": 'What this may mean for you',
@@ -303,9 +316,26 @@ MESSAGES = {
     'insight.change_neutral': '{name}: {direction}. Period medians: {before} → {after} {unit}.',
     'insight.rx.system_temporal_only': '{drug}: observations in the same system changed after the recorded start. A treatment effect is not established.',
     'insight.rx.no_marker': '{drug}: no monitored marker is recorded for this course; treatment response has not been assessed.',
+    'insight.basis.category': 'Desirable range stated by the laboratory',
+    'insight.basis.consensus': 'Agreement across all recorded ranges ({basis})',
+    'insight.direction.reason.measurement_unverified': 'A measurement has not been verified against its laboratory report or cannot be compared.',
+    'insight.direction.reason.no_target': 'No documented target or comparable reference range covers all measurements.',
+    'insight.direction.reason.reference_changed': 'The recorded reference ranges give different directions of change.',
+    'insight.direction.reason.category_unsupported': 'The laboratory categories do not establish one comparable desirable range.',
+    'insight.direction.reason.unit_conflict': 'The recorded goal and measurement have different units.',
+    'insight.direction.reason.invalid_bounds': 'The recorded bounds are incomplete or inconsistent.',
+    'insight.direction.reason.overlapping_ranges': 'Measurements before and after the course overlap; a distinct change is not established.',
+    'insight.latest_above': 'The latest measurement remains above the recorded range.',
+    'insight.latest_below': 'The latest measurement remains below the recorded range.',
     'insight.basis.target': 'recorded target',
     'insight.basis.reference': 'laboratory range',
     'insight.basis.unknown': 'no directional criterion recorded',
+    'insight.direction.toward.reference': 'Moving closer to the laboratory reference range',
+    'insight.direction.away.reference': 'Moving farther from the laboratory reference range',
+    'insight.direction.toward.category': 'Moving closer to the desirable range on the laboratory report',
+    'insight.direction.away.category': 'Moving farther from the desirable range on the laboratory report',
+    'insight.direction.toward.target': 'Moving closer to the recorded clinician target',
+    'insight.direction.away.target': 'Moving farther from the recorded clinician target',
     'insight.direction.toward': 'closer to the {basis}',
     'insight.direction.away': 'farther from the {basis}',
     'insight.direction.within': 'both period medians within the {basis}',
@@ -760,7 +790,7 @@ MESSAGES = {
     "screen.why.scan_not_run": "the screen has not been run on this profile — `scholion acmg-scan`",
     "screen.gene_row": "{gene} — {phenotype}, inheritance {inheritance}",
     "screen.gene_unread": "not read well enough in this file",
-    "screen.gene_findings": "findings: {n}",
+    "screen.gene_findings": 'Variants in the screening result: {n}',
     "screen.scanned_on": "screen run on {date}",
     "decision.rule_fires": "this build holds a rule for this pair and the reading selects "
                            "a row that is not the neutral one ({genes}) — the sections below "
@@ -1272,8 +1302,8 @@ MESSAGES = {
                        "with the person's yes.",
     "acmg.header": "**Secondary findings — {version}** ({genes} genes, {scanned} checked)",
     "acmg.reportable": "**Worth discussing with a geneticist: {n}**",
-    "acmg.coverage_unknown": "coverage of these genes has never been measured on this genome, so «none found» here means «none found in what was read», and how much was read is unknown. `scholion limits` says what closes that.",
-    "acmg.negative_qualified": "⚠ this answer rests on partial reading: of {genes} genes, {weak} are covered below {threshold} % at 10× and {unmeasured} were not measured at all. A negative over a gene that was not read is not a negative about the gene — it is a negative about the file.",
+    "acmg.coverage_unknown": 'Gene coverage has not been measured yet. The proportion of the selected genes that could be checked is unknown.',
+    "acmg.negative_qualified": 'Some genes were not fully checked: of {genes} genes, {weak} have less than {threshold}% coverage at 10× depth, and {unmeasured} have unknown coverage. Variants in these regions may remain undetected.',
     "acmg.no_reportable": "No actionable findings.",
     "acmg.no_alt_records": "ClinVar panel records without an alternate allele: {count}. These records were outside the scope of this variant screen.",
     "acmg.carriers": "Carrier status (not significant for you, significant for family "
@@ -1852,6 +1882,7 @@ A reading is not a diagnosis but material for a conversation with the treating d
                                       "steps and activity, plus a summary of workouts and a "
                                       "fitness score. Worth taking into account when reading "
                                       "metabolic risk and advising on training load.",
+    "tool.sch_clinvar_findings.param.limit": 'Maximum number of findings to return. Use 0 to return all findings.',
     "tool.sch_clinvar_findings.description": "The owner's clinically significant findings from "
                                              "ClinVar × the personal VCF "
                                              "(genome/clinvar_hits.tsv, produced by "
@@ -1903,8 +1934,22 @@ A reading is not a diagnosis but material for a conversation with the treating d
                                   "sits in, the measured coverage, and every claim the profile "
                                   "does not support.",
     "tool.sch_limits.param.bed": "true to get, instead of the report, the genes a «nothing found» cannot rest on — as a BED a laboratory can re-read, worst gene first",
+    "limits.exact_bed.unknown_panel": "Unknown panel. Choose ACMG, ROMG, PGX or HLA.",
+    "limits.exact_bed.no_bam": "No alignment is available for this profile.",
+    "limits.exact_bed.no_index": "The alignment index is missing.",
+    "limits.exact_bed.no_samtools": "Install samtools to measure the exact intervals.",
+    "limits.exact_bed.no_reference": "The indexed CRAM reference is missing.",
+    "limits.exact_bed.unreadable": "The alignment cannot be read.",
+    "limits.exact_bed.build": "The alignment assembly is unsupported or differs from the selected genome.",
+    "limits.exact_bed.changed": "The inputs changed during measurement. Run the export again.",
+    "limits.exact_bed.no_regions": "No selected region could be measured; see the reasons.",
+    "limits.exact_bed.result": "Selected genes measured: {measured}/{total}. Low-depth intervals: {n}.",
+    "tool.sch_limits.param.exact": "With bed: measure exact low-depth intervals in the selected alignment; this can take time.",
+    "web.genome.exact_bed_link": "Measure and export exact low-depth regions (BED)",
+    "web.genome.exact_bed_note": "Primary gene intervals for ACMG, ROMG, pharmacogenetics and HLA. The calculation may take time; unavailable regions are listed in the file.",
     "tool.sch_limits.param.panel": "with bed: only genes of these panels, comma-separated (ACMG, PGX, HLA …); empty means every panel",
     "limits.bed_never_computed": "coverage has never been measured for this profile — run `scholion coverage` over your alignment first (it needs samtools and the BAM); without it there is no list of what was not read",
+    "limits.exact_bed_written": "BED written: {path} (low-depth intervals: {n})",
     "limits.bed_written": "BED written: {path} (genes: {n})",
     "limits.bed_no_coordinates": "the coverage table names the weak genes but not their intervals, and coordinates are not invented from a gene name here: {genes}. Re-run `scholion coverage`, which records them",
     "limits.coverage_closes": "Run `scholion coverage` — it needs samtools and the BAM, and it writes profile/callability.tsv.",
@@ -2757,7 +2802,7 @@ A reading is not a diagnosis but material for a conversation with the treating d
     "limits.scope.polygenic": "Polygenic traits (many variants, each weak): a score plus what is actually measured in your labs. Where a direct measurement exists it outweighs the score, and the score is withdrawn from trust rather than argued with.",
     "limits.scope.heritability": "A percentile is not a probability, and inheritance explains only part of the variance of any of these traits — the rest is environment, behaviour and chance. The share differs by trait and is rarely the larger half.",
     "limits.none": "Every layer the system knows about is present and readable. That is not a promise that the answers are complete — it is a statement that nothing is missing that this check knows how to look for.",
-    "limits.coverage_line": "Coverage: {genes} genes measured, on average {mean} % of bases at >=10x; ACMG SF panel {acmg_genes} genes at {acmg_pct} %.",
+    "limits.coverage_line": "Coverage: {genes} genes measured, on average {mean} % of bases at >=10x; {standard} panel {acmg_genes} genes at {acmg_pct} %.",
     "limits.coverage_weak_line": "Below 90 %: {genes}.",
     "limits.considered_closes": "integrating {tool} ({license}) — {url}; named in this "
                                 "build's own notes as considered and not taken",
@@ -3045,7 +3090,7 @@ will go through them later.
                            "bedtime_min_from_20 is minutes from 20:00 local time (MSK).",
 
     # ── the full genome: calls, coordinates, ClinVar tiers ────────────
-    "genome.confirmed_ref_short": "the reference confirmed by a call at the site (0/0)",
+    "genome.confirmed_ref_short": "Reference confirmed by the reading",
     "genome.no_coordinates_for_assembly": "the catalogue has no {assembly} coordinate for {rsid}, and this file is called against {assembly}. Nothing is converted between builds here: the offset is not constant even within one chromosome, so a converted position would point at a real base that is the wrong one. This locus stays unread until its {assembly} coordinate is added from a primary source.",
     "genome.confirmed_ref": "the reference was confirmed by a call at the site (0/0), not "
                             "inferred from a missing row",
@@ -3955,6 +4000,8 @@ will go through them later.
                           "probability of disease.",
     "web.prs.high_h": "Noticeably above average (screening)",
     "web.prs.all_h": "All traits by category",
+    "web.prs.evidence_unknown": 'Evidence level not specified',
+    "web.prs.evidence_default": 'Models without a separate label have research-grade evidence. Each model’s evidence level is stated in the details.',
     "web.prs.legend": "Green ≤20 · blue in the middle · orange ≥80.",
     "web.prs.no_model": "no model",
 
@@ -3994,12 +4041,12 @@ will go through them later.
     "web.clinvar.nothing": "No significant findings were extracted",
     "web.clinvar.experts": "experts",
     "web.clinvar.several_labs": "several laboratories",
-    "web.clinvar.actionable_of": 'records in the main categories out of {total}; not a count of diagnoses',
-    "web.clinvar.intro": 'ClinVar classifies variants. Each record below separates the saved reading, inheritance and meaning for the person; a classification alone does not establish disease.',
+    "web.clinvar.actionable_of": 'Total records: {total}. Of these, {primary} relate to pathogenic variants, drug response, increased risk or protective variants.',
+    "web.clinvar.intro": 'Open a gene card to see the variant found in your genome and what is known about its impact on health.',
     "web.clinvar.w_pathogenic": "pathogenic",
     "web.clinvar.w_pgx": "pharmacogenetics",
     "web.clinvar.w_risk": "risk factors",
-    "web.clinvar.show_weak": "Show the weak and ambiguous ones ({n})",
+    "web.clinvar.show_weak": 'Other associations and variants of uncertain significance ({n})',
 
     # ── web: checking the databases for updates ──────────────────────────
     "web.updates.never": "No database update checks have been recorded.",
@@ -4894,6 +4941,8 @@ MESSAGES.update({
     'prs.recompute.no_uvx': 'uvx is required for the isolated PGS scorer; install uv before starting.',
     'prs.recompute.ready': 'Recalculate pinned PGS models from local called genotypes. Reuse the existing VCF; fill missing positions from matching BAM when available. Keep the original report until the complete replacement is validated.',
     'prs.recompute.build_mismatch': 'VCF, BAM, model coordinates and reference FASTA must use the same verified assembly.',
+    'prs.recompute.download': 'Downloading model {id} · {mb} MB received',
+    'prs.recompute.index': 'Preparing genome data. Records processed — {count}',
     'prs.recompute.scan': 'Checking scoring positions for {id}',
     'prs.recompute.model': 'Preparing model {id}',
     'prs.recompute.model_missing': 'Model {id} is not cached; offline recalculation cannot download it.',
@@ -5176,10 +5225,27 @@ MESSAGES["folder.context_changed"] = 'The selected profile changed. Close this f
 MESSAGES["folder.path_timeout"] = 'The folder did not respond in time. The previous selection is retained. Check the share or choose another folder.'
 MESSAGES["folder.saving"] = 'Checking the folder and saving the setting…'
 
-MESSAGES['acmg.web_title'] = 'ACMG secondary findings'
-MESSAGES['acmg.web_recorded'] = 'Recorded analysis: {assembly}; sample: {sample}.'
+MESSAGES['acmg.standard.label'] = 'Secondary findings standard'
+MESSAGES['acmg.standard.apply'] = 'Apply standard'
+MESSAGES['acmg.standard.changed'] = 'Standard updated. Review the selected standard’s scan and coverage.'
+MESSAGES['acmg.standard.same'] = 'This standard is already selected.'
+MESSAGES['acmg.standard.invalid'] = 'Unknown secondary-findings standard.'
+MESSAGES['acmg.standard.confirm'] = 'Confirm the selected standard.'
+MESSAGES['acmg.web_title'] = 'Secondary findings'
+MESSAGES['acmg.web_recorded'] = 'Sample: {sample}. Genome assembly: {assembly}.'
 MESSAGES['acmg.web_other'] = 'Carrier states and observations requiring review'
-MESSAGES['acmg.web_load'] = 'Show saved ACMG analysis'
+MESSAGES['acmg.web_load'] = 'Show check results'
+MESSAGES['acmg.web_apply_error'] = 'The standard could not be applied. Please try again.'
+MESSAGES['acmg.web_load_error'] = 'Results could not be loaded. Please try again.'
+MESSAGES['acmg.web_recompute_note'] = 'Open Recompute to obtain an up-to-date result.'
+MESSAGES['acmg.web_unavailable'] = 'The result of this check could not be verified yet.'
+MESSAGES['acmg.web_pending'] = 'The check has not yet been performed for the selected standard.'
+MESSAGES['acmg.web_details'] = 'Analysis and source details'
+MESSAGES['acmg.web_no_reportable'] = 'No variants requiring clinical attention under the selected standard were identified.'
+MESSAGES['acmg.web_reportable'] = 'Findings to discuss with a clinical geneticist: {n}'
+MESSAGES['acmg.web_gene_count'] = 'genes: {n}'
+MESSAGES['acmg.web_intro'] = 'A check of genes associated with inherited conditions using the selected medical standard.'
+MESSAGES['web.clinvar.results'] = 'ClinVar results'
 
 # Embedded Scholion start screen in Ouroboros.
 MESSAGES.update({
@@ -5658,10 +5724,10 @@ MESSAGES.update({'web.gene_card.support_missing_fields': 'Unfilled support field
 
 # A gene-screening state is not an unread single-variant genotype.
 MESSAGES.update({
-    'web.gene_card.screen_state.checked': 'Screening check completed',
-    'web.gene_card.screen_state.limited': 'Reading has limitations',
+    'web.gene_card.screen_state.checked': 'Gene screened under the selected standard',
+    'web.gene_card.screen_state.limited': 'Gene screened with limitations',
     'web.gene_card.screen_state.unknown': 'Screening status is not established',
-    'web.gene_card.screen_scope': 'Gene-level saved screening, not the genotype of one position.',
+    'web.gene_card.screen_scope': 'Screening for known clinically relevant variants in this gene.',
     'web.gene_card.screen_reason.low': 'The saved coverage assessment reports limited coverage.',
     'web.gene_card.screen_reason.not_measured': 'Coverage has not been measured.',
     'web.gene_card.screen_reason.not_in_table': 'This gene has no entry in the saved coverage table.',
@@ -5694,6 +5760,7 @@ MESSAGES["web.context.changed"] = 'The profile changed. Reopen this screen befor
 MESSAGES.update({'genome.source_conflict': 'Sources disagree about this genotype. The observations are retained; automatic interpretation is withheld until they are reconciled.', 'system.read_why.source_conflict': 'recorded and current readings disagree; compare their sources', 'genlab.quality.source_conflict': 'Conflicting genotype observations'})
 MESSAGES.update({
     'web.gene_card.observations': 'Genotype observations and sources',
+    'web.gene_card.reading_not_verified': 'The saved reading could not be reconciled with its source.',
     'web.gene_card.interpretation_blocked': 'This reading does not establish the effect of the catalogue allele. The gene description remains available.',
 })
 
@@ -5836,6 +5903,18 @@ MESSAGES.update({
 })
 
 MESSAGES.update({
+    'reference_updates.freshness': 'Records checked locally: {total} · due: {due} · date unknown: {unknown} · unavailable: {unavailable}',
+    'reference_updates.freshness_details': 'Source dates and records due for review',
+    'reference_updates.group.gene_source': 'Gene source identity',
+    'reference_updates.group.gene_function': 'Gene function',
+    'reference_updates.group.gene_context': 'Gene context',
+    'reference_updates.group.disease_context': 'Disease context',
+    'reference_updates.group.gene_region': 'Gene coordinates',
+    'reference_updates.group.primary_research': 'Primary research',
+    'reference_updates.group.protein_source': 'Protein records',
+    'reference_updates.group.variant_source': 'Variant records',
+    'reference_updates.group.primary_model': 'Genotype interpretation reviews',
+    'reference_updates.group.primary_context': 'Scientific context reviews',
     'reference_updates.title': 'Gene and variant reference updates',
     'reference_updates.note': 'Checks public reference records only. Downloads are staged for review; acceptance is separate. Primary interpretations are not automatically re-reviewed. Periodic checks run while the application is open.',
     'reference_updates.state': 'State',
@@ -6163,3 +6242,196 @@ MESSAGES["prs.range.family_conflict"] = 'Equivalent model definitions returned d
 
 MESSAGES["prs.range.subset_research"] = 'Independent research subset: {estimate}; {called}/{total} source rows, {samples} reference participants. The subset is not the complete clinical score.'
 MESSAGES["prs.range.subset_insufficient"] = 'Independent research subset lacks sufficient called coverage: {called}/{total} source rows.'
+
+# Condition-bound loss of function evidence.
+MESSAGES.update({
+    'pvs1.title': 'Loss of function evidence (PVS1)',
+    'pvs1.applied': 'Expert-reviewed criterion: {criterion}. This is one evidence item for the specified condition.',
+    'pvs1.identity_unconfirmed': 'PVS1 cannot be evaluated without an exact genomic allele and assembly.',
+    'pvs1.gene_disease_unreviewed': 'PVS1 has no reviewed gene–condition mechanism in the available evidence registry.',
+    'pvs1.gene_disease_unconfirmed': 'The gene–condition relationship is not sufficiently established for PVS1.',
+    'pvs1.lof_unconfirmed': 'Loss of function is not established as the mechanism for this condition.',
+    'pvs1.transcript_unconfirmed': 'The clinically relevant transcript has not been established.',
+    'pvs1.transcript_conflict': 'The transcript differs from the reviewed transcript.',
+    'pvs1.evidence_missing': 'The criterion requires a versioned evidence source and rule.',
+    'pvs1.exon_unconfirmed': 'The functional relevance of the affected exon is not established.',
+    'pvs1.compensated': 'The available evidence supports a compensated molecular effect.',
+    'pvs1.rescue_unresolved': 'The effect of compensating RNA or protein production is unresolved.',
+    'pvs1.molecular_effect_unresolved': 'The reviewed molecular effect does not support a grade in the available rule.',
+    'pvs1.expert_rule_conflict': 'The molecular evidence and the recorded expert grade disagree; the criterion is withheld.',
+    'pvs1.allele_unreviewed': 'This exact allele has no reviewed transcript-level PVS1 evidence in the available registry.',
+    'pvs1.condition_unresolved': 'The reviewed condition cannot be matched unambiguously.',
+})
+
+MESSAGES.update({'acmg.standard.condition_review': 'The condition, inheritance or classification cannot be matched sufficiently to the selected reporting standard.', 'acmg.standard.active': 'Selected standard: {standard}'})
+
+MESSAGES.update({
+    'mt.sample.summary': 'Sample: {material}; collection: {collected}; processing: {processed}.',
+    'mt.sample.detail': 'Alignment assembly: {assembly}; method revision: {method}.',
+    'mt.sample.material': 'Sample material',
+    'mt.sample.date': 'Collection date (YYYY-MM-DD or YYYY-MM; leave blank if unknown)',
+    'mt.sample.passport': 'Sample passport',
+    'mt.unknown': 'Unknown',
+    'mt.material.unknown': 'Unknown',
+    'mt.material.blood': 'Blood',
+    'mt.material.saliva': 'Saliva',
+    'mt.material.buccal': 'Buccal swab',
+    'mt.material.muscle': 'Muscle',
+    'mt.material.urine': 'Urine',
+    'mt.material.other': 'Other material',
+    'mt.history.summary': 'Recorded alignment specimens: {samples}; processing revisions: {revisions}.',
+    'mt.history.title': 'Observation history',
+    'mt.compare.withheld': 'Comparison withheld',
+    'mt.compare.sample_unknown': 'sample identity is unknown',
+    'mt.compare.same_sample': 'new processing of the same alignment, not a new specimen',
+    'mt.compare.material_unknown': 'material is unknown',
+    'mt.compare.material_differs': 'different materials',
+    'mt.compare.date_unknown': 'collection date is unknown',
+    'mt.compare.date_order_unestablished': 'collection dates cannot be ordered',
+    'mt.compare.reference_unverified': 'reference evidence is insufficient or differs',
+    'mt.compare.assembly_unverified': 'alignment assembly is unknown or differs',
+    'mt.compare.method_differs': 'methods differ; repeat both with one verified method',
+    'mt.compare.no_comparable_alleles': 'no exact alleles supported in both recordings',
+    'mt.compare.fraction': '{variant}: read fraction {before} → {after} in the sampled DNA.',
+    'mt.origin.unverified': 'Biological origin is not independently confirmed: nuclear copies of mitochondrial DNA and contamination were not excluded. Agreement of callers on one library is not independent laboratory confirmation.',
+    'mt.research.unavailable': 'Research counts are not calculated: nuclear depth, NUMTs, contamination and calibration have not been validated for this analysis.',
+    'mt.match.matched': 'Exact ClinVar allele was found.',
+    'mt.match.not_recorded': 'No exact allele annotation was found in the local database.',
+    'mt.match.ambiguous_records': 'Multiple local ClinVar records require review.',
+    'mt.match.unavailable': 'Exact allele annotation has not been verified.',
+    'mt.match.not_assessed': 'Clinical annotation is not assessed for this technical indel.',
+    'mt.annotation.review.current': 'The local annotation was checked within three calendar months.',
+    'mt.annotation.review.due': 'Review the local annotation: more than three calendar months have passed since its check.',
+    'mt.annotation.review.date_unknown': 'Date of verified local annotation check is unknown. Review the source before using it.',
+    'mt.status.invalid_sample': 'The sample material or collection date is invalid. Enter a known material and an exact day or month, or leave the date blank.',
+    'tool.sch_mitochondria.param.sample_material': 'Material of the selected alignment specimen, if explicitly provided by the person (blood, saliva, buccal, muscle, urine, other or unknown).',
+    'tool.sch_mitochondria.param.sample_date': 'Collection date supplied by the person (YYYY-MM or YYYY-MM-DD); an empty string clears unknown information.',
+})
+
+MESSAGES.update({'y.title': 'Paternal Y lineage',
+ 'y.status.ready': 'Ready for local analysis.',
+ 'y.status.needs_data': 'The public Y tree and marker table are not installed.',
+ 'y.status.data_mismatch': 'The source files do not match the verified release.',
+ 'y.status.offline': 'The public reference cannot be downloaded in offline mode.',
+ 'y.status.download_failed': 'The public reference download failed.',
+ 'y.status.needs_bam': 'Connect an alignment (BAM or CRAM).',
+ 'y.status.needs_index': 'Connect the alignment index.',
+ 'y.status.needs_reference': 'Connect the matching indexed reference genome.',
+ 'y.status.needs_tools': 'Local pysam support is required.',
+ 'y.status.source_mismatch': 'The sample or reference could not be verified.',
+ 'y.status.source_changed': 'The source changed during analysis. The previous result was retained.',
+ 'y.status.unreadable': 'The alignment or source files could not be read.',
+ 'y.status.running': 'Reading the Y chromosome locally.',
+ 'y.status.no_y_reads': 'No Y chromosome contig was found in this alignment.',
+ 'y.status.cancelled': 'Analysis cancelled.',
+ 'y.status.analyzed': 'The result is saved in this profile.',
+ 'y.placement.classified': 'Supported Y lineage',
+ 'y.placement.partial': 'Only a broader Y lineage is supported',
+ 'y.placement.ambiguous': 'Conflicting marker evidence. No lineage assigned.',
+ 'y.placement.insufficient_coverage': 'Insufficient qualifying marker reads.',
+ 'y.placement.unlinked_markers': 'Derived markers lie in an unconnected part of the source tree. Placement '
+                                 'withheld.',
+ 'y.reference.md5': 'Y reference checksum matches the alignment',
+ 'y.reference.lengths_and_marker_reference': 'Assembly checked against chromosome lengths and marker alleles. No '
+                                             'Y checksum in the alignment.',
+ 'y.quality': '{markers} markers · derived {derived} · ancestral {ancestral} · uncertain {uncertain} · not read '
+              '{not_read} · reference mismatch {reference_mismatch}',
+ 'y.limit.lineage': 'The Y lineage traces one paternal line. It gives no medical risk score and cannot describe '
+                    'overall ancestry.',
+ 'y.limit.resolution': 'The placement is limited to verified markers in the pinned version of the tree. Unread '
+                       'markers remain unknown.',
+ 'y.stale': 'A previous Y result exists. Reanalysis is needed for the selected source.',
+ 'y.prepare': 'Download the public YFull reference',
+ 'y.prepare_confirm': 'Download the pinned YFull reference data (about 28 MB)? Only public files are requested.',
+ 'y.run': 'Determine Y lineage',
+ 'y.run_confirm': 'Read the selected BAM/CRAM locally and save Y lineage in this profile?',
+ 'y.sources': 'Tree and marker sources',
+ 'y.cancel': 'Cancel',
+ 'tool.sch_y_lineage.title': 'Paternal Y lineage',
+ 'tool.sch_y_lineage.description': 'Preview the local paternal Y lineage or run an explicitly confirmed analysis. '
+                                   'The public reference can be prepared with separate confirmation. No health '
+                                   'interpretation.',
+ 'tool.sch_y_lineage.param.confirm': 'True only after explicit consent for this operation.',
+ 'tool.sch_y_lineage.param.cancel': 'Cancel a running local analysis.',
+ 'tool.sch_y_lineage.param.prepare_data': 'With confirmation, download only the verified public YFull tree data.'})
+
+MESSAGES.update({'mt.overview.title': 'What your data shows', 'mt.overview.counts': 'Reported variants: {total} · supported readings: {supported} · require clarification: {uncertain} · for clinician review based on ClinVar: {clinical_review} · with Scholion reference context: {curated_context}.', 'mt.overview.context_labs': 'Available laboratory observations', 'mt.overview.context_note': 'These observations provide metabolic and tissue context. They do not by themselves measure mitochondrial function.', 'mt.overview.no_labs': 'No such laboratory observations are recorded in this profile yet.', 'mt.overview.older': 'earlier observation', 'mt.overview.action': 'Sample analysis and data updates', 'mt.overview.technical': 'Passport, quality and history', 'mt.overview.variants_detail': 'All mitochondrial DNA readings', 'mt.overview.clinical_context': 'Variants with studied clinical associations', 'mt.overview.unconfirmed': 'Biological and clinical significance'})
+
+MESSAGES.update({'y.explain.classified': 'The observed markers place your paternal line in branch {name}.', 'y.explain.partial': 'The observed markers support the broader branch {name}. A narrower subbranch remains unresolved.', 'y.explain.ambiguous': 'Your paternal branch cannot yet be assigned uniquely because observed markers support incompatible branches of the tree.', 'y.explain.insufficient_coverage': 'There are not enough informative marker readings to identify a paternal branch yet.', 'y.explain.unlinked_markers': 'Some observed markers are disconnected from the main tree. Your paternal branch remains unresolved.', 'y.explain.coverage': 'Confident calls at {read} of {total} tree positions. Another {uncertain} are uncertain, {not_read} lack usable calls, and {mismatch} do not match the reference.', 'y.explain.recompute': 'Run the refined analysis to see which branches the markers support and which readings disagree.', 'y.explain.review': 'The best-matching branches below are candidates for further checking. Their order reflects agreeing and contradictory observations, without assigning an ancestry probability.', 'y.explain.resolved': 'The tree path and supporting markers are shown below.', 'y.explain.candidate_title': 'Candidate branches for review', 'y.explain.candidate': '{name} · {supporting} markers on the path ({terminal_supporting} on the subbranch itself); {ancestral_conflicts} conflicting ancestral calls on the path; {derived_elsewhere} derived calls elsewhere.', 'y.explain.technical': 'Evidence and technical details', 'y.explain.path': 'Tree path', 'y.explain.open': 'Open paternal lineage results', 'y.explain.rerun': 'Refine the result'})
+
+MESSAGES["web.longevity.personalized_count"] = 'Positions with verified personal readings and curated interpretations: {count} (separate from the APOE card).'
+
+MESSAGES.update({"web.longevity.stat_checked": 'catalogue positions with a saved genotype', "web.longevity.stat_genes": 'genes in catalogue records'})
+
+MESSAGES.update({'screen.classes_header': 'Choose a disease group. The number beside it is the number of genes in the screening list.', 'screen.guide.purpose': 'This section checks inherited variants from the selected list of medically relevant genes, for example for cardiovascular or cancer conditions.', 'screen.guide.use': 'Choose a group to see the findings and the number of genes with adequate readings. Open individual gene cards and related body systems below.', 'screen.guide.result': 'Review findings that merit clinician attention separately from regions with insufficient readings. A region list can be exported for the laboratory.', 'screen.guide.limits': 'An absence of reportable findings narrows the questions for the reviewed list. Genetic causes outside that list and other causes of disease remain open.', 'screen.guide.standard': 'Selected standard: {name}. You can change it in ClinVar.', 'screen.guide.counts': 'Findings under this standard: {findings}. Adequate reading confirmed for {read} of {total} genes in the list.', 'screen.guide.related_systems': 'Related body systems', 'screen.guide.system_link': '{name} · shared genes: {count}', 'screen.guide.unmapped': 'For {count} genes in this list there is no separate system membership yet; their cards remain available below.', 'screen.guide.related': 'Inherited disease-class screening', 'screen.guide.scan_action': 'Open secondary findings in ClinVar', 'web.clinvar.repair_action': 'Open the ClinVar update in Sources'})
+
+MESSAGES["y.explain.no_candidates"] = 'There are not enough consistent markers to nominate a candidate branch yet. Review Y-chromosome reading quality.'
+
+MESSAGES.update({'screen.cardiac_membership': 'This gene belongs to the cardiac category of a published standard ({standards}). The membership is scoped to inherited screening.', 'screen.system.screening_oncology': 'Inherited cancer screening', 'screen.system.screening_metabolic': 'Inherited metabolic disorders', 'screen.system.screening_other': 'Other inherited disorders', 'screen.system.screening_metabolic_other': 'Inherited metabolic and other disorders', 'screen.system.primary': 'Primary System: {name} · complete list of {count} genes', 'screen.system.no_score': 'This group covers inherited conditions in multiple organs. It displays screening under the selected standard without an overall health score on the Radar.', 'screen.system.panel_count': 'Screening genes: {count}', 'screen.system.open_genome': 'Open the same screening in Genome', 'screen.system.title': 'Genetic screening for this System', 'screen.system.full_list': 'All screening genes', 'screen.system.additional': 'Other related body systems', 'screen.system.other_organ_links': 'No separate organ-system link is recorded for {count} genes yet. All of them remain in the primary screening panel.'})
+
+MESSAGES["screen.system.genes_label"] = 'screening genes'
+
+MESSAGES["screen.system.section"] = 'Inherited disease screening'
+
+MESSAGES['web.gene_card.screen_gene'] = 'Gene screened'
+
+MESSAGES['web.gene_card.screen_coverage'] = 'Coverage at depth ≥10×: {pct}%'
+MESSAGES['web.gene_card.screen_coverage_20'] = 'Coverage at depth ≥20×: {pct}%'
+
+MESSAGES.update({'mt.combined_title': 'Mitochondria and ancestry', 'mt.combined_intro': 'Explore mitochondrial DNA and the two direct ancestral lines, maternal and paternal.', 'mt.overview.review_found': 'Variants flagged for discussion with a clinical geneticist: {n}.', 'mt.overview.review_none': 'Among checked variants with available ClinVar classification, none were flagged for discussion with a clinical geneticist.', 'mt.overview.review_unknown': 'The ClinVar check is not yet available.', 'mt.overview.unannotated': 'Supported readings without a clinical classification: {n}. Their significance is still unresolved.', 'mt.overview.read_fraction': 'Fraction of reads carrying the variant: {fraction}', 'mt.overview.no_classification': 'No clinical classification was found in the local ClinVar release.', 'mt.overview.classification_unavailable': 'Clinical classification is not yet available.', 'mt.overview.no_supported': 'There are no supported variant readings in the report yet.', 'y.explain.leading': 'Preliminary paternal branch: {name}. Further verification is needed.', 'web.gene_card.expand': 'Gene and reading details', 'web.gene_card.collapse': 'Hide details', 'web.gene_card.reading_technical': 'Your reading · details'})
+
+MESSAGES['mt.overview.counts'] = 'The mtDNA report contains {total} variants. Supported readings: {supported}. Further verification needed: {uncertain}.'
+
+MESSAGES.update({'web.gene_card.screen_gene': 'Screening gene', 'screen.why.scan_not_run': 'The check has not yet been performed for this profile.', 'web.gene_card.screen_state.unknown': 'Screening result not yet available'})
+
+MESSAGES['recompute.progress.left'] = 'about {time} left in this phase'
+
+MESSAGES['prs.recompute.input_changed_during'] = 'The connected genome changed during calculation. Recompute using the selected file.'
+
+MESSAGES["prs.recompute.chromosomes"] = 'Reading missing scoring calls on {workers} chromosomes in parallel'
+
+MESSAGES.update({
+    'prs.range.excluded': 'Other selected models ({count}): {reasons}.',
+    'prs.range.excluded.model': '{count} — model or reference scale could not be verified',
+    'prs.range.excluded.reading': '{count} — insufficient genome readings',
+    'prs.range.excluded.pending': '{count} — verification still pending',
+    'gene.reading.variant_alleles': 'VCF positions with differences: {sites}; alternate alleles: {n}.',
+    'gene.reading.explicit_reference': 'Explicit reference calls: {ref}.',
+    'gene.reading.variant_file_reference': 'No separate reference calls are recorded here; variant VCFs usually omit matching bases.',
+    'gene.reading.coverage_unknown': 'Coverage of this region has not been measured from the alignment.',
+    'gene.reading.region_depth': 'Alignment coverage: {pct1}% of gene bases read, {pct10}% at ≥10×.',
+    'gene.reading.check_coverage': 'Check region coverage and variants',
+    'prs.range.count': 'Confirmed estimates: {available} of {planned} selected models',
+})
+
+MESSAGES.update({
+    'prs.range.results_count': 'Confirmed estimates: {count}',
+    'web.prs.stat_calculated_models': 'calculated models',
+    'prs.panel.no_applicable_results': 'No confirmed estimates yet. Use model search to find additional models.',
+    'prs.panel.calculated_summary': 'Traits: {traits} · calculated models: {models}',
+    'gene.reading.coding_variants': 'Positions in the selected transcript’s coding sequence: {count}.',
+    'gene.reading.no_coding_variants': 'None of the observed differences fall within the selected transcript’s coding sequence.',
+})
+
+MESSAGES["system.polygenic.calculated_line"] = 'Traits with calculated estimates: {scored} · above average: {high}'
+
+MESSAGES.update({
+    'meaning.catalogue.observed': 'Genotype {genotype}: allele {allele} is present (copies: {copies}). {claim}',
+    'meaning.catalogue.absent': 'Genotype {genotype}: allele {allele} is absent at this position. {claim}',
+    'meaning.catalogue.clinical_limit': 'The clinical classification applies to the stated variant. Disease assessment also depends on inheritance and other variants.',
+    'meaning.catalogue.research_limit': 'The association was observed in the study population; the individual effect size cannot be determined from one genotype.',
+})
+
+MESSAGES.update({
+    'thematic.annotation.clinical_limited': 'ClinVar · limited review',
+    'thematic.annotation.limited_scope': 'For this condition, ClinVar has criteria from one submitter (one star).',
+    'science.scope.variant_catalogue_review': 'Gene variant review',
+})
+
+MESSAGES.update({
+    'thematic.annotation.functional_assay': 'Functional experiment',
+    'thematic.annotation.functional_scope': 'An experimental result for the exact allele or protein.',
+    'thematic.annotation.scope_male': 'The studied trait concerns a male cohort.',
+    'thematic.annotation.scope_female': 'The studied trait concerns a female cohort.',
+    'meaning.catalogue.functional_limit': 'The effect was measured experimentally; this genotype does not measure protein activity in the individual.',
+})

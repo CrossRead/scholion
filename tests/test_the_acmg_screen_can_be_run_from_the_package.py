@@ -67,7 +67,10 @@ def vcf(path: Path, build, rows, sample=True, clinvar=False, samples=("ME",), ex
 
 
 def clinvar_row(chrom, pos, ref, alt, gene, sig="Pathogenic", rs="80357906"):
+    condition = {"BRCA1": "604370", "MUTYH": "608456"}.get(gene, "")
     info = f"CLNSIG={sig};CLNREVSTAT=criteria_provided,_single_submitter;CLNDN=Breast_cancer;GENEINFO={gene}:672;RS={rs}"
+    if condition:
+        info += ";CLNDISDB=OMIM:" + condition
     return [chrom, str(pos), ".", ref, alt, ".", ".", info]
 
 

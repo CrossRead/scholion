@@ -49,6 +49,45 @@ class ScientificRanges(unittest.TestCase):
         self.assertEqual("research", next(m["role"] for m in result["models"] if m["pgs_id"] == self.research[0]))
         self.assertIsInstance(next(m["reason"] for m in result["models"] if m["pgs_id"] == self.research[0]), str)
 
+    def test_source_conflict_excludes_comparison_without_erasing_the_saved_rank(self):
+        from unittest.mock import patch
+        row = self.combined([56])
+        pid = self.main[1]
+        row['models']['pgs_ids'] = [*row['models'].get('pgs_ids', []), pid]
+        with patch('scholion.pgs_validation.source_conflict',
+                   side_effect=lambda model: 'reference_coverage_invalid' if model.get('pgs_id')==pid else None):
+            annotate_model_comparisons(row, 'EUR')
+        self.assertTrue(any(model['pgs_id']==pid for model in row['withdrawn_comparisons']))
+        self.assertEqual('model', next(model['exclusion_kind'] for model in row['model_range']['models']
+                                       if model['pgs_id']==pid))
+
+    def test_unavailable_selected_models_explain_why_range_is_smaller(self):
+        row = self.combined([56])
+        insufficient = self.row(self.main[1], 73)
+        insufficient["match_rate"] = .7
+        row["models"]["refused_rows"] = [insufficient]
+        annotate_model_comparisons(row, "EUR")
+        result = row["model_range"]
+        self.assertEqual((1, 3), (result["available"], result["planned"]))
+        self.assertEqual({"model": 0, "reading": 1, "pending": 1}, result["excluded"])
+        self.assertTrue(result["exclusion_label"])
+        self.assertEqual("reading", next(m["exclusion_kind"] for m in result["models"] if m["pgs_id"] == self.main[1]))
+
+    def test_patient_panel_has_only_verified_applicable_models(self):
+        from scholion.pgs_validation import patient_panel
+        row = self.combined([56, 89])
+        annotate_model_comparisons(row, "EUR")
+        result = patient_panel({"categories": [{"category": "Test", "traits": [
+            row, {"term": "unavailable", "label": "Unavailable", "pgs_id": "PGS999999"}]}]})
+        visible = result["categories"][0]["traits"][0]
+        self.assertEqual(1, result["stats"]["total"])
+        self.assertEqual(2, result["stats"]["calculated_models"])
+        self.assertEqual(2, visible["model_range"]["available"])
+        self.assertEqual(2, len(visible["model_range"]["models"]))
+        self.assertTrue(all(m["percentile"] is not None and m["role"] == "main" for m in visible["model_range"]["models"]))
+        self.assertFalse("exclusion_label" in visible["model_range"])
+        self.assertEqual(3, row["model_range"]["planned"])
+
     def test_range_crossing_band_retains_each_rank_and_withholds_flag(self):
         row = self.combined([56, 73, 89])
         annotate_model_comparisons(row, "EUR")

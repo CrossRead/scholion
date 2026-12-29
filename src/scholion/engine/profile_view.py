@@ -43,18 +43,20 @@ def overview(period: int = 365, *, dashboard: bool = False) -> Dict[str, Any]:
     from ..clinical_estimates import panel as clinical_panel
     feed = attention_feed(labs, cautions, controls, lifestyle(), tests["suggestions"], period,
                           catalogue_details=not dashboard)
+    from .. import y_lineage
+    shared = {"y_lineage": y_lineage.summary(),
+              "subject_id": core.profile_meta(core.pharmacogenomics()).get("subject_id"),
+              "medications_count": len(core.medications_json().get("medications", [])),
+              "genome_gaps": core.genome_gaps(), "clinical_estimates": clinical_panel()}
     if dashboard:
         return {
-            "subject_id": core.profile_meta(core.pharmacogenomics()).get("subject_id"),
-            "medications_count": len(core.medications_json().get("medications", [])),
-            "genome_gaps": core.genome_gaps(),
-            "clinical_estimates": clinical_panel(),
+            **shared,
             "attention": {"summary": feed["summary"], "count": feed["count"],
                           **{group: [_dashboard_insight(item) for item in feed[group]]
                              for group in ("highlights", "follow_up")}},
         }
     return {
-        "subject_id": core.profile_meta(core.pharmacogenomics()).get("subject_id"),
+        **shared,
         "abnormal_count": len(red),
         "stale_abnormal_count": stale,
         "markers_total": labs["count"],
@@ -77,7 +79,6 @@ def overview(period: int = 365, *, dashboard: bool = False) -> Dict[str, Any]:
         "regimen_cautions": cautions,
         "overdue_controls": controls,
         "attention": feed,
-        "clinical_estimates": clinical_panel(),
         "high_flags": [m for m in red if m["flag"] == "high"],
         "watch_flags": [m for m in red if m["flag"] == "low"],
         "suggestions_count": tests["count"],
@@ -87,9 +88,7 @@ def overview(period: int = 365, *, dashboard: bool = False) -> Dict[str, Any]:
         "pending_suggestions": [s for s in tests["suggestions"] if not s.get("done_recently")],
         "high_suggestions": [s for s in tests["suggestions"]
                              if s.get("priority") == "high" and not s.get("done_recently")],
-        "genome_gaps": core.genome_gaps(),
         "genome": genome_status(),
-        "medications_count": len(core.medications_json().get("medications", [])),
         "metrics": _metrics_overview(),
         "lifestyle": _lifestyle_overview(),
         # Computed and printed nowhere is the defect this project keeps finding

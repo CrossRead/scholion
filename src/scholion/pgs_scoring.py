@@ -9,10 +9,8 @@ from __future__ import annotations
 from collections import Counter
 import gzip
 import hashlib
-import json
 import math
 from pathlib import Path
-import re
 import sqlite3
 import tempfile
 
@@ -312,10 +310,18 @@ def _row_value(effect, other, records, contributions, review, index):
     return None, "strand_ambiguous", reason, doses if doses and dose in doses else None
 
 
+def _call_fields(record, allow_haploid):
+    # VCF fields cannot contain tabs. Keep the original allele order, including
+    # multi-allelic calls, and give each caller independent mutable lists.
+    ref, alt, gt = record.split("\t")
+    indices = [int(v) for v in gt.split("/")] if gt and (allow_haploid or "/" in gt) else []
+    return [ref, alt.split(","), indices]
+
+
 class ScoringVCF:
     """A single-sample VCF, indexed locally once for an entire report."""
 
-    def __init__(self, path):
+    def __init__(self, path, *, on_batch=None):
         self.path = Path(path)
         self.temp = tempfile.TemporaryDirectory(prefix="scholion-pgs-")
         self.db = sqlite3.connect(str(Path(self.temp.name) / "calls.sqlite"))
@@ -326,6 +332,7 @@ class ScoringVCF:
         try:
             before = self.path.stat()
             batch = []
+            count = 0
             with _open(self.path) as stream:
                 for line in stream:
                     if line.startswith("#CHROM"):
@@ -340,21 +347,29 @@ class ScoringVCF:
                         if self.sample is None or len(fields) != 10:
                             raise ValueError("Invalid single-sample VCF record")
                         fmt = dict(zip(fields[8].split(":"), fields[9].split(":")))
-                        gt = re.split(r"[/|]", fmt.get("GT", "."))
-                        indices = [int(v) for v in gt] if len(gt) in (1, 2) and all(v.isdigit() for v in gt) else []
+                        gt = fmt.get("GT", ".").replace("|", "/")
+                        if gt not in ("0/0", "0/1", "1/0", "1/1", "0", "1"):
+                            parts = gt.split("/")
+                            gt = ("/".join(str(int(v)) for v in parts)
+                                  if len(parts) in (1, 2) and all(v.isdigit() for v in parts) else "")
                         if fields[6] not in ("PASS", ".") or fmt.get("FT", "PASS") not in ("PASS", "."):
-                            indices = []
-                        record = json.dumps((fields[3].upper(), fields[4].upper().split(","), indices))
-                        quality_ok = all(fmt.get(key, ".") in ("", ".") or
-                                         (fmt[key].isdigit() and int(fmt[key]) >= minimum)
-                                         for key, minimum in (("DP", 10), ("GQ", 20)))
+                            gt = ""
+                        record = "\t".join((fields[3].upper(), fields[4].upper(), gt))
+                        depth, quality = fmt.get("DP", "."), fmt.get("GQ", ".")
+                        quality_ok = ((depth in ("", ".") or (depth.isdigit() and int(depth) >= 10)) and
+                                      (quality in ("", ".") or (quality.isdigit() and int(quality) >= 20)))
                         batch.append((_contig(fields[0]), fields[1], record, int(quality_ok)))
                         if len(batch) >= 10000:
                             self.db.executemany("INSERT INTO calls VALUES (?,?,?,?)", batch)
+                            count += len(batch)
                             batch = []
+                            if on_batch:
+                                on_batch(count)
             if self.sample is None:
                 raise ValueError("Missing VCF sample header")
             self.db.executemany("INSERT INTO calls VALUES (?,?,?,?)", batch)
+            if on_batch:
+                on_batch(count + len(batch))
             self.db.execute("CREATE INDEX coordinate ON calls(chrom,pos)")
             self.db.commit()
             self.sha256 = _sha(self.path)
@@ -370,27 +385,26 @@ class ScoringVCF:
         self.temp.cleanup()
 
     def get(self, chrom, pos, *, allow_haploid=False, strict_quality=False):
-        rows = [json.loads(r[0]) for r in self.db.execute(
+        return [_call_fields(r[0], allow_haploid) for r in self.db.execute(
             "SELECT record FROM calls WHERE chrom=? AND pos=?"
             + (" AND quality_ok=1" if strict_quality else ""), (chrom, pos))]
-        if not allow_haploid:
-            for row in rows:
-                if len(row[2]) == 1:
-                    row[2] = []
-        return rows
 
-    def get_many(self, coordinates, *, strict_quality=False):
-        """Fetch one batch of exact coordinates using the existing disk index."""
+    def get_many(self, coordinates, *, strict_quality=False, allow_haploid=True):
+        """Fetch batches of exact coordinates without dropping any conflicting rows."""
         grouped = {}
         for chrom, pos in coordinates:
             grouped.setdefault(chrom, set()).add(pos)
         result = {}
         for chrom, positions in grouped.items():
-            marks = ",".join("?" for _ in positions)
-            query = ("SELECT pos,record FROM calls WHERE chrom=? AND pos IN (" + marks + ")"
-                     + (" AND quality_ok=1" if strict_quality else ""))
-            for pos, record in self.db.execute(query, (chrom, *positions)):
-                result.setdefault((chrom, pos), []).append(json.loads(record))
+            positions = list(positions)
+            for start in range(0, len(positions), 512):
+                batch = positions[start:start + 512]
+                marks = ",".join("?" for _ in batch)
+                query = ("SELECT pos,record FROM calls WHERE chrom=? AND pos IN (" + marks + ")"
+                         + (" AND quality_ok=1" if strict_quality else ""))
+                for pos, encoded in self.db.execute(query, (chrom, *batch)):
+                    record = _call_fields(encoded, allow_haploid)
+                    result.setdefault((chrom, pos), []).append(record)
         return result
 
     def score(self, model, build, *, expected_id=None):

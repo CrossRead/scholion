@@ -18,7 +18,7 @@ from functools import lru_cache
 from typing import Any
 from uuid import uuid4
 
-from . import container, core, gene_region
+from . import container, core, gene_region, mitochondrial_history as history
 from .i18n import t
 
 RESULT = "mitochondria.json"
@@ -44,7 +44,7 @@ LINKS = {
 }
 _BASES = "ACGT"
 _CONTIGS = {"M", "MT", "CHRM", "CHRMT"}
-_BAM_ASSEMBLY_LENGTHS = {249250621, 248956422}
+_BAM_ASSEMBLY_LENGTHS = {249250621: "GRCh37", 248956422: "GRCh38"}
 _TIMEOUT = 120
 
 
@@ -180,6 +180,12 @@ def report() -> dict[str, Any]:
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         saved, result = {}, None
         status = "unreadable"
+    selected = None
+    if bam:
+        try:
+            selected = _sample_for([_witness(bam)], saved)
+        except (ValueError, OSError):
+            pass
     reasons = []
     try:
         if result:
@@ -211,11 +217,16 @@ def report() -> dict[str, Any]:
         "recalculation_required": bool(result and any(r != "annotation" for r in reasons)),
         "job": job,
         "result": result,
+        "selected_sample": selected,
     }
 
 
 def _localize(saved: dict[str, Any]) -> dict[str, Any]:
-    result = {key: value for key, value in saved.items() if key not in ("source", "method", "annotation_source")}
+    result = {key: value for key, value in saved.items()
+              if key not in ("source", "method", "annotation_source", "history", "sample")}
+    result.update(passport=history.passport(saved), history=history.history(saved),
+                  comparisons=history.comparisons(saved), research=history.research_status())
+    from .panel_reference import gene_reference_context
     variants = []
     for item in saved["variants"]:
         annotation = item.get("clinvar")
@@ -225,9 +236,71 @@ def _localize(saved: dict[str, Any]) -> dict[str, Any]:
             label = t(key)
             clinical = {**annotation, "label": annotation["classification"] if label.startswith("⟦") else label,
                         "review_label": t("mt.clinvar.stars", stars=annotation.get("stars", 0))}
+        gene = clinical.get("gene") if clinical else None
+        context = gene_reference_context(gene, []) if gene else {}
         variants.append({**item, "label": t("mt.variant." + item["status"]), "clinvar": clinical,
-                         "discuss": _review_candidate(item)})
-    return {**result, "variants": variants}
+                         "reference_context": context,
+                         "discuss": _review_candidate(item), "evidence": history.evidence(item, saved)})
+    localized = {**result, "variants": variants}
+    localized["overview"] = observation_overview(localized)
+    return localized
+
+
+def observation_overview(result: dict) -> dict:
+    """Summarize only reported observations, with no inferred clinical score."""
+    variants = result.get("variants") or []
+    supported = [v for v in variants if v.get("status") == "supported"]
+    clinical_review = sum(bool(v.get("discuss")) for v in variants)
+    annotation_checked = (result.get("clinvar") or {}).get("status") == "matched_locally"
+    return {
+        "total": len(variants),
+        "supported": len(supported),
+        "uncertain": sum(v.get("status") != "supported" for v in variants),
+        "clinical_review": clinical_review,
+        "supported_unannotated": sum(not v.get("clinvar") for v in supported),
+        "annotation_checked": annotation_checked,
+        "health_summary": t("mt.overview.review_found", n=clinical_review) if clinical_review else
+                          t("mt.overview.review_none" if annotation_checked else "mt.overview.review_unknown"),
+        "curated_context": sum(bool((v.get("evidence") or {}).get("curated_sources")) for v in variants),
+        "clinvar_matches": sum(bool(v.get("clinvar")) for v in variants),
+    }
+
+
+def overview_lines(result: dict) -> list[str]:
+    summary = result.get("overview") or observation_overview(result)
+    group, quality = result.get("haplogroup") or {}, result.get("quality") or {}
+    lines = [t("mt.overview.counts", **summary)]
+    if summary.get("health_summary"):
+        lines.append(summary["health_summary"])
+    if summary.get("annotation_checked") and summary.get("supported_unannotated"):
+        lines.append(t("mt.overview.unannotated", n=summary["supported_unannotated"]))
+    if group:
+        lines.append(t("mt.lineage_value", group=group.get("name") or t("mt.lineage_unresolved")))
+    if quality:
+        lines.append(t("mt.quality_value", covered=quality["at_min_depth"], total=quality["positions"],
+                       minimum=quality["minimum_usable_depth"], median=quality["median_depth"]))
+    return lines
+
+
+def variant_lines(variants: list[dict]) -> list[str]:
+    """Shared readable interpretation and the exact evidence behind every row."""
+    lines = []
+    for item in variants:
+        clinical = item.get("clinvar") or {}
+        evidence = item.get("evidence") or {}
+        lines.append(f"- m.{item['position']}{item['ref']}>{item['alt']} · {item['fraction']:.2%} · "
+                     + (f"{item['forward_alt']} + {item['reverse_alt']} / {item['depth']} · "
+                        if all(k in item for k in ("forward_alt", "reverse_alt", "depth")) else "")
+                     + item.get("label", t("mt.variant." + item["status"]))
+                     + (f" · ClinVar: {clinical.get('label', clinical.get('classification', ''))} · "
+                        + clinical.get("review_label", "") if clinical else "")
+                     + (" · " + t("mt.review_candidate") if item.get("discuss") else ""))
+        if evidence.get("clinical"):
+            lines.append(t("mt.match." + evidence["clinical"]["match_status"]))
+        for source in evidence.get("curated_sources") or []:
+            lines.append(source["description"] + " · Scholion " + source["level"] + " · "
+                         + ", ".join(source["sources"]))
+    return lines
 
 
 def _review_candidate(item: dict[str, Any]) -> bool:
@@ -273,7 +346,7 @@ def _reference_bases(folder: Path) -> str:
     return reference
 
 
-def _reference(folder: Path, bam: Path, work: Path, fasta: Path | None = None) -> tuple[str, str, str]:
+def _reference(folder: Path, bam: Path, work: Path, fasta: Path | None = None) -> tuple[str, str, str, str | None]:
     import pysam
 
     reference = _reference_bases(folder)
@@ -287,16 +360,17 @@ def _reference(folder: Path, bam: Path, work: Path, fasta: Path | None = None) -
             raise Refused("reference_mismatch")
         match = matching[0]
         checksum = match.get("M5")
-        known_frame = any(row["SN"].removeprefix("chr") == "1" and row["LN"] in _BAM_ASSEMBLY_LENGTHS
-                          for row in sequences)
-        if (checksum and checksum.lower() != RCRS_MD5) or (not checksum and not known_frame):
+        assemblies = {_BAM_ASSEMBLY_LENGTHS[row["LN"]] for row in sequences
+                      if row["SN"].removeprefix("chr") == "1" and row["LN"] in _BAM_ASSEMBLY_LENGTHS}
+        assembly = assemblies.pop() if len(assemblies) == 1 else None
+        if (checksum and checksum.lower() != RCRS_MD5) or (not checksum and not assembly):
             raise Refused("reference_mismatch")
         if len({group["SM"] for group in header.get("RG", []) if group.get("SM")}) > 1:
             raise Refused("multiple_samples")
         contig = match["SN"]
     lines = [reference[i:i+60] for i in range(0, LENGTH, 60)]
     (work / "rCRS.fa").write_text(">" + contig + "\n" + "\n".join(lines) + "\n", encoding="ascii")
-    return contig, reference, "md5" if checksum else "length_and_assembly"
+    return contig, reference, "md5" if checksum else "length_and_assembly", assembly
 
 
 def _confirmed(path: Path, reference: str) -> set[tuple[int, str]]:
@@ -468,8 +542,13 @@ def _clinvar(variants: list[dict[str, Any]], reference: str) -> dict[str, Any]:
                               "gene": str(gene).split(":", 1)[0], "id": row.id if str(row.id).isdigit() else None}
                 indexed[key] = annotation if key not in indexed else None
             for row in variants:
-                if row["status"] != "technical_indel":
-                    row["clinvar"] = indexed.get((row["position"], row["ref"], row["alt"]))
+                key = (row["position"], row["ref"], row["alt"])
+                if row["status"] == "technical_indel":
+                    row["clinvar_state"] = "not_assessed"
+                else:
+                    row["clinvar"] = indexed.get(key)
+                    row["clinvar_state"] = ("matched" if row["clinvar"] else
+                                             "ambiguous_records" if key in indexed else "not_recorded")
             return {"status": "matched_locally", "date": metadata["file_date"]}
     except Refused:
         raise
@@ -485,12 +564,24 @@ def _save(result: dict[str, Any], folder: Path) -> None:
             raise Refused("source_changed")
         if result["method"] != _method(folder) or result["annotation_source"] != _annotation():
             raise Refused("source_changed")
+        path = core.profile_dir() / RESULT
+        previous = core.read_profile_json(path)
+        if path.exists() and (not previous or not isinstance(previous.get("variants"), list)):
+            raise Refused("unreadable")
+        result = history.transition(previous, result)
         core.write_json(core.profile_dir() / RESULT, result)
         job = job_status()
         core.write_json(core.profile_dir() / JOB, {**job, "status": "completed"})
 
 
-def _refresh_annotations() -> dict[str, Any]:
+def _sample_for(source, saved, material=None, collected=None):
+    key = history.sample_key(source)
+    previous = next((item for item in [saved, *reversed(saved.get("history") or [])]
+                     if history.sample_key(item.get("source")) == key), {})
+    return history.sample(source, previous, material, collected)
+
+
+def _refresh_annotations(sample_material=None, sample_date=None) -> dict[str, Any]:
     folder, _, _ = _tools()
     try:
         saved = core.read_profile_json(core.profile_dir() / RESULT)
@@ -498,11 +589,14 @@ def _refresh_annotations() -> dict[str, Any]:
         reference = _reference_bases(folder)
         variants = [{**row, "clinvar": None} for row in saved["variants"]]
         clinvar = _clinvar(variants, reference)
-        if clinvar["status"] == "unverified":
+        if clinvar["status"] != "matched_locally":
             raise Refused("annotation_failed")
         variants.sort(key=_variant_order)
-        _save({**saved, "variants": variants, "clinvar": clinvar,
-               "annotation_source": annotation, "annotated_at": datetime.now(timezone.utc).isoformat()}, folder)
+        updated = {**saved, "variants": variants, "clinvar": clinvar,
+                   "annotation_source": annotation, "annotated_at": datetime.now(timezone.utc).isoformat()}
+        if sample_material is not None or sample_date is not None:
+            updated["sample"] = _sample_for(saved.get("source"), saved, sample_material, sample_date)
+        _save(updated, folder)
     except Refused as exc:
         return {**report(), "status": str(exc), "message": t("mt.status." + str(exc))}
     except (OSError, ValueError, KeyError, TypeError, UnicodeError):
@@ -515,7 +609,7 @@ def _variant_order(variant: dict[str, Any]) -> tuple[bool, bool, float, int, str
             -variant["fraction"], variant["position"], variant["alt"])
 
 
-def _analyze() -> dict[str, Any]:
+def _analyze(sample_material=None, sample_date=None) -> dict[str, Any]:
     """Publish only a complete result whose alignment still belongs to this reading."""
     folder, commands, missing = _tools()
     bam, index = _alignment()
@@ -528,12 +622,14 @@ def _analyze() -> dict[str, Any]:
         if bam.suffix.lower() == ".cram" and fasta is None:
             raise Refused("needs_reference")
         witness = _source_witness(bam, index)
+        previous = core.read_profile_json(core.profile_dir() / RESULT)
+        specimen = _sample_for(witness, previous, sample_material, sample_date)
         method, annotation = _method(folder), _annotation()
         with tempfile.TemporaryDirectory(prefix="scholion-mtdna-") as name:
             work = Path(name)
             _progress("reference")
-            contig, reference, verification = (_reference(folder, bam, work, fasta) if fasta
-                                                else _reference(folder, bam, work))
+            contig, reference, verification, assembly = (_reference(folder, bam, work, fasta) if fasta
+                                                          else _reference(folder, bam, work))
             _progress("extract")
             reference_args = ["-T", str(fasta.resolve())] if fasta else []
             _run([samtools, "view", "-b", *reference_args, "-o", "chrM.bam", str(bam.resolve()), contig], work)
@@ -554,7 +650,10 @@ def _analyze() -> dict[str, Any]:
         result = {"schema": SCHEMA, "source": witness, "created_at": datetime.now(timezone.utc).isoformat(),
                   "method": method, "annotation_source": annotation,
                   "reference": RCRS, "reference_verification": verification, "quality": quality,
+                  "sample": specimen, "alignment_assembly": assembly,
                   "haplogroup": haplogroup, "variants": variants, "clinvar": clinvar}
+        if clinvar["status"] == "matched_locally":
+            result["annotated_at"] = datetime.now(timezone.utc).isoformat()
         _save(result, folder)
     except Refused as exc:
         return {**report(), "status": str(exc), "message": t("mt.status." + str(exc))}
@@ -564,7 +663,8 @@ def _analyze() -> dict[str, Any]:
 
 
 @core.in_reading
-def analyze(confirm: bool = False, cancel_requested: bool = False, *, annotations_only: bool = False) -> dict[str, Any]:
+def analyze(confirm: bool = False, cancel_requested: bool = False, *, annotations_only: bool = False,
+            sample_material: str | None = None, sample_date: str | None = None) -> dict[str, Any]:
     """One profile job across CLI, web and agent calls; cancellation retains old bytes."""
     if cancel_requested is True:
         return cancel()
@@ -574,6 +674,10 @@ def analyze(confirm: bool = False, cancel_requested: bool = False, *, annotation
         if job_status().get("status") == "running":
             return {**report(), "status": "busy", "message": t("mt.status.busy")}
         preview = report()
+        try:
+            history.sample(None, {}, sample_material, sample_date)
+        except (ValueError, TypeError):
+            return {**preview, "status": "invalid_sample", "message": t("mt.status.invalid_sample")}
         if not preview["can_analyze"]:
             return preview
         refresh = preview["freshness_reasons"] == ["annotation"]
@@ -584,7 +688,8 @@ def analyze(confirm: bool = False, cancel_requested: bool = False, *, annotation
                         "stage": "annotation" if refresh else "reference", "cancel_requested": False})
     state = "interrupted"
     try:
-        result = _refresh_annotations() if refresh else _analyze()
+        result = (_refresh_annotations(sample_material, sample_date) if refresh
+                  else _analyze(sample_material, sample_date))
         state = "completed" if result["status"] == "analyzed" else result["status"]
     except KeyboardInterrupt:
         state = "cancelled"
@@ -608,10 +713,30 @@ def markdown(data: dict[str, Any]) -> str:
     if result:
         if not data["current"]:
             lines.append(t("mt.annotation_stale" if data.get("freshness_reasons") == ["annotation"] else "mt.stale"))
+        lines.extend(overview_lines(result))
         group, quality = result["haplogroup"], result["quality"]
-        lines.append(t("mt.lineage_value", group=group["name"] or t("mt.lineage_unresolved")))
-        lines.append(t("mt.quality_value", covered=quality["at_min_depth"], total=quality["positions"],
-                       minimum=quality["minimum_usable_depth"], median=quality["median_depth"]))
+        if not result["variants"]:
+            lines.append(t("mt.variant_none"))
+        lines.extend(variant_lines(result["variants"]))
+        passport = result["passport"]
+        lines.append(t("mt.sample.summary", material=t("mt.material." + passport["material"]),
+                       collected=passport["collection_date"] or t("mt.unknown"),
+                       processed=passport["processed_at"] or t("mt.unknown")))
+        lines.append(t("mt.sample.detail", assembly=passport["alignment_assembly"] or t("mt.unknown"),
+                       method=passport["method_revision"] or t("mt.unknown")))
+        lines.append(t("mt.annotation.review." + passport["annotation_review"]))
+        lines.append(t("mt.history.summary", samples=len(result["history"]),
+                       revisions=sum(len(x["revisions"]) for x in result["history"])))
+        for point in result["history"]:
+            lines.append(t("mt.sample.summary", material=t("mt.material." + point["sample"]["material"]),
+                           collected=point["sample"]["collection_date"] or t("mt.unknown"),
+                           processed=point["sample"]["processed_at"] or t("mt.unknown")))
+        for cmp in result["comparisons"]:
+            if cmp["reasons"]:
+                lines.append(t("mt.compare.withheld") + ": " + "; ".join(t("mt.compare." + r) for r in cmp["reasons"]))
+            for variant in cmp["read_fractions"]:
+                lines.append(t("mt.compare.fraction", variant=f"m.{variant['position']}{variant['ref']}>{variant['alt']}",
+                               before=f"{variant['previous_fraction']:.2%}", after=f"{variant['current_fraction']:.2%}"))
         lines.append(t("mt.haplogroup." + group["status"]) + f" · {group['tree']}")
         lines.append(t("mt.quality_detail", gap=quality["longest_gap"], baseq=quality["min_baseq"],
                        mapq=quality["min_mapq"]))
@@ -619,14 +744,7 @@ def markdown(data: dict[str, Any]) -> str:
         lines.append(t("mt.clinvar." + result["clinvar"]["status"]))
         if result["clinvar"]["date"]:
             lines.append(t("mt.clinvar.date", date=result["clinvar"]["date"]))
-        if not result["variants"]:
-            lines.append(t("mt.variant_none"))
-        for item in result["variants"]:
-            clinical = item.get("clinvar") or {}
-            lines.append(f"- m.{item['position']}{item['ref']}>{item['alt']} · {item['fraction']:.2%} · "
-                         f"{item['forward_alt']} + {item['reverse_alt']} / {item['depth']} · "
-                         + item["label"] + (f" · ClinVar: {clinical['label']} · {clinical['review_label']}"
-                                            if clinical else "")
-                         + (" · " + t("mt.review_candidate") if item["discuss"] else ""))
+        lines.append(t("mt.origin.unverified"))
+        lines.append(t("mt.research.unavailable"))
     lines.extend(data["limits"])
     return "\n\n".join(lines)

@@ -22,6 +22,7 @@ FROZEN = frozenset({
     "sch_gene_knowledge",  # Added in 0.7.9; source-bound variant reference meanings.
     "sch_insight_snapshot",  # Added in 0.7.0; confirmed local review history.
     "sch_mitochondria",  # Added in 0.7.7; local mitochondrial BAM analysis.
+    "sch_y_lineage",  # Paternal ancestry analysis with explicit consent.
     "sch_acmg", "sch_analyze_labs", "sch_array", "sch_brief", "sch_capabilities",
     "sch_check_drug_gene", "sch_check_prescription", "sch_clinvar_findings", "sch_flag_rate",
     "sch_focus", "sch_focus_log", "sch_genome_lookup", "sch_genome_status", "sch_goal",

@@ -338,7 +338,7 @@ class TestTheReportItself(unittest.TestCase):
         # has actual single-sample call/weight regressions in its own module.
         for patch in (mock.patch.object(prs, "_pinned_models", return_value={}),
                       mock.patch.object(prs, "ScoringVCF"),
-                      mock.patch.object(prs, "_score_row", side_effect=lambda m, row, source, build, pop: prs._verify_row(m, row, row, build, pop))):
+                      mock.patch.object(prs, "_score_row", side_effect=lambda m, row, source, build, pop, **kwargs: prs._verify_row(m, row, row, build, pop))):
             patch.start()
             self.addCleanup(patch.stop)
 
@@ -523,7 +523,7 @@ class TestTheFallbackSearch(unittest.TestCase):
             {"pgs_id": "big", "variants_number": 40000, "trait_reported": "diabetes"},
             {"pgs_id": "huge", "variants_number": 900000, "trait_reported": "diabetes"}]},
             "compute_prs": lambda args: {"pgs_id": args["pgs_id"]}})
-        def score(_m, row, _source, _build, _pop):
+        def score(_m, row, _source, _build, _pop, **kwargs):
             return calibrated(dict(row, percentile=50, match_rate=1,
                                    percentile_reliable=row["pgs_id"] == "small"))
         with mock.patch.object(prs, "_score_row", side_effect=score):

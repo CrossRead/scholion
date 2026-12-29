@@ -252,7 +252,8 @@ def _acmg_never_run() -> bool:
     try:
         if not genome.available().get("ready"):
             return False
-        table = str(RUNNERS["scholion acmg-scan"]["genome_file"])
+        from . import secondary_findings
+        table = secondary_findings.table_name()
         return not any((b / table).exists() for b in core.genome_bases())
     except Exception:  # noqa: BLE001  # quiet: a plan that cannot tell offers nothing extra — the screen still says «not run»
         return False
@@ -324,6 +325,9 @@ def _judge(step: Dict[str, Any]) -> None:
             return
     never_run = (step.get("data") or {}).get("status") == "missing"
     gf = spec.get("genome_file")
+    if step["key"] == "scholion acmg-scan":
+        from . import secondary_findings
+        gf = secondary_findings.table_name()
     if gf and not never_run and not any((b / gf).exists() for b in core.genome_bases()):
         step["state"], step["why"] = "not_applicable", "no_file"
         step["detail"]["file"] = gf
@@ -502,9 +506,13 @@ def _backup(step: Dict[str, Any], folder: Optional[Path]) -> Optional[Path]:
         pf = spec["profile_file"]
         sources.append(core.source_path("labs") if pf == "labs.json" else core.profile_dir() / pf)
     if spec.get("genome_file"):
-        sources += [b / spec["genome_file"] for b in core.genome_bases()]
+        name = spec["genome_file"]
         if step["key"] == "scholion acmg-scan":
-            sources += [b / "acmg_sf_hits.meta.json" for b in core.genome_bases()]
+            from . import secondary_findings
+            name = secondary_findings.table_name()
+        sources += [b / name for b in core.genome_bases()]
+        if step["key"] == "scholion acmg-scan":
+            sources += [b / name.replace(".tsv", ".meta.json") for b in core.genome_bases()]
     sources = [p for p in sources if p.is_file()]
     if not sources:
         return folder
@@ -584,17 +592,25 @@ def _run_steps(p: Dict[str, Any], ready: List[Dict[str, Any]], calls: Optional[D
         job["current"] = i
         js.update(state="running", started=_now())
         t0 = time.monotonic()
+        phase_started = t0
+        phase_total = phase_done = None
         _write(job, force=True)
 
         def tick(done, total, item=None, _js=js, _t0=t0, _i=i):
+            nonlocal phase_started, phase_total, phase_done
             from . import container
             container.gate()
             if _stop_requested():
                 raise Stopped()
-            elapsed = time.monotonic() - _t0
+            now = time.monotonic()
+            elapsed = now - _t0
+            if phase_done is not None and (total != phase_total or done < phase_done):
+                phase_started = now
+            phase_total, phase_done = total, done
+            phase_elapsed = now - phase_started
             _js.update(done=int(done), total=int(total) if total else None, item=item,
-                       elapsed=round(elapsed, 1))
-            _js["left"] = (round(elapsed / done * (total - done), 1)
+                       elapsed=round(elapsed, 1), phase_elapsed=round(phase_elapsed, 1))
+            _js["left"] = (round(phase_elapsed / done * (total - done), 1)
                            if done and total and done < total else None)
             _write(job)
             if echo is not None:

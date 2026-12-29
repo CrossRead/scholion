@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "updated": "2026-08-19",
+    "updated": "2026-12-29",
     "purpose": "SHARED PUBLIC LIST. The genes of the ACMG SF v3.3 secondary findings — the minimum where the medical community holds an incidental pathogenic variant in a healthy person to be a reason to act. Nobody's genotypes are kept here.",
     "version": "ACMG SF v3.3",
     "published": "2025-06-23, Genetics in Medicine (policy statement ACMG), DOI 10.1016/j.gim.2025.101454, PMID 40568962",
@@ -17,11 +17,12 @@
       "SLC4A1",
       "ADA2 (decision deferred)"
     ],
-    "report_rules": "`any` — any P/LP is reportable. `biallelic` — only with two hits. `hfe_c282y_hom` — only C282Y homozygous. `truncating_only` and `mh_associated_only` — the variant CLASS decides, and when the scan cannot establish it the hit is returned as needing review rather than as a secondary finding: reporting a gene on the wrong variant class is how a healthy person is told they carry a cardiomyopathy.",
-    "provenance": "The full text of the paper in Genetics in Medicine is not directly available (403). The list was assembled by cross-checking several independent sources that reproduce the ACMG table: the official ACMG press release (acmg.net), the full v3.3 table from Ambry Genetics, Baylor Genetics, 3billion.io; inheritance modes and phenotypes for the 81 genes of v3.2 come from the official table on PMC/NIH (PMC10524344). The arithmetic adds up: 81 (v3.2) + 3 = 84.",
-    "caveats": "The inheritance mode of the three new genes (ABCD1 XL, CYP27A1 AR, PLN AD) is taken from accepted clinical genetics rather than verbatim from the v3.3 table — verify it once the primary source becomes accessible. The category of RPE65 is «metabolic» in some sources and «other» in others — the majority reading was taken. In the official table LDLR is marked semidominant (SD) rather than plain AD: homozygotes and compound heterozygotes are affected more severely.",
+    "report_rules": "`any` — any P/LP is reportable. `biallelic` — only with two hits. `hfe_c282y_hom` — only C282Y homozygous. `truncating_only` and `mh_associated_only` — the variant CLASS decides, and when the scan cannot establish it the hit is returned as needing review rather than as a secondary finding: reporting a gene on the wrong variant class is how a healthy person is told they carry a cardiomyopathy. `xlinked_multiallele` requires hemizygosity, homozygosity or review for two heterozygotes. `cardiac_associated_only` requires cardiac variant-level evidence. A condition that cannot be confirmed against the exact table is held for review.",
+    "provenance": "Primary ACMG SF v3.3 policy, Table 1 and notes a–k; 84 symbols and disease OMIM accessions checked against the NIH PubMed Central manuscript PMC12318660 (OAI GetRecord). Secondary-findings review candidates use the exact condition accession and preserve unresolved variant-specific conditions.",
+    "caveats": "The table covers a minimum set of gene–condition pairs. The listed additional phenotype notes require variant-level confirmation. The project withholds uncertain scope, molecular-class and phase-dependent candidates for clinical review.",
     "how_to_use": "The list sets the FRAME of reporting, not a diagnosis. A finding in an SF gene is a reason to consult a geneticist and to check it clinically, not a conclusion that there is disease: see penetrance.json on why «pathogenic» != «will fall ill».",
-    "source_tier": "guideline_verbatim"
+    "source_tier": "guideline_verbatim",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12318660/"
   },
   "genes": {
     "APC": {
@@ -34,7 +35,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "175100"
+      ]
     },
     "BMPR1A": {
       "phenotype": {
@@ -46,7 +50,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "174900"
+      ]
     },
     "BRCA1": {
       "phenotype": {
@@ -58,7 +65,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "604370"
+      ]
     },
     "BRCA2": {
       "phenotype": {
@@ -70,7 +80,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "612555"
+      ]
     },
     "MAX": {
       "phenotype": {
@@ -82,7 +95,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "171300"
+      ]
     },
     "MEN1": {
       "phenotype": {
@@ -94,7 +110,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "131100"
+      ]
     },
     "MLH1": {
       "phenotype": {
@@ -106,7 +125,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "609310"
+      ]
     },
     "MSH2": {
       "phenotype": {
@@ -118,7 +140,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "120435"
+      ]
     },
     "MSH6": {
       "phenotype": {
@@ -130,7 +155,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "614350"
+      ]
     },
     "MUTYH": {
       "phenotype": {
@@ -142,7 +170,10 @@
         "ru": "онкология"
       },
       "inheritance": "AR",
-      "report_rule": "biallelic"
+      "report_rule": "biallelic",
+      "condition_omim": [
+        "608456"
+      ]
     },
     "NF2": {
       "phenotype": {
@@ -154,7 +185,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "101000"
+      ]
     },
     "PALB2": {
       "phenotype": {
@@ -166,7 +200,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "114480"
+      ]
     },
     "PMS2": {
       "phenotype": {
@@ -178,7 +215,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "614337"
+      ]
     },
     "PTEN": {
       "phenotype": {
@@ -190,7 +230,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "158350"
+      ]
     },
     "RB1": {
       "phenotype": {
@@ -202,7 +245,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "180200"
+      ]
     },
     "RET": {
       "phenotype": {
@@ -214,7 +260,12 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "155240",
+        "171400",
+        "162300"
+      ]
     },
     "SDHAF2": {
       "phenotype": {
@@ -226,7 +277,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "601650"
+      ]
     },
     "SDHB": {
       "phenotype": {
@@ -238,7 +292,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "115310"
+      ]
     },
     "SDHC": {
       "phenotype": {
@@ -250,7 +307,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "605373"
+      ]
     },
     "SDHD": {
       "phenotype": {
@@ -262,7 +322,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "168000"
+      ]
     },
     "SMAD4": {
       "phenotype": {
@@ -274,7 +337,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "175050"
+      ]
     },
     "STK11": {
       "phenotype": {
@@ -286,7 +352,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "175200"
+      ]
     },
     "TMEM127": {
       "phenotype": {
@@ -298,7 +367,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "171300"
+      ]
     },
     "TP53": {
       "phenotype": {
@@ -310,7 +382,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "151623"
+      ]
     },
     "TSC1": {
       "phenotype": {
@@ -322,7 +397,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "191100"
+      ]
     },
     "TSC2": {
       "phenotype": {
@@ -334,7 +412,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "613254"
+      ]
     },
     "VHL": {
       "phenotype": {
@@ -346,7 +427,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "193300"
+      ]
     },
     "WT1": {
       "phenotype": {
@@ -358,7 +442,10 @@
         "ru": "онкология"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "194070"
+      ]
     },
     "ACTA2": {
       "phenotype": {
@@ -370,7 +457,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "611788"
+      ]
     },
     "ACTC1": {
       "phenotype": {
@@ -382,7 +472,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "612098"
+      ]
     },
     "APOB": {
       "phenotype": {
@@ -394,7 +487,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "144010"
+      ]
     },
     "BAG3": {
       "phenotype": {
@@ -406,7 +502,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "613881"
+      ]
     },
     "CALM1": {
       "phenotype": {
@@ -418,7 +517,11 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "616247"
+      ],
+      "table_footnote": "Also associated with catecholaminergic polymorphic ventricular tachycardia."
     },
     "CALM2": {
       "phenotype": {
@@ -430,7 +533,11 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "616249"
+      ],
+      "table_footnote": "Also associated with catecholaminergic polymorphic ventricular tachycardia."
     },
     "CALM3": {
       "phenotype": {
@@ -442,7 +549,11 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "618782"
+      ],
+      "table_footnote": "Also associated with catecholaminergic polymorphic ventricular tachycardia."
     },
     "CASQ2": {
       "phenotype": {
@@ -454,7 +565,10 @@
         "ru": "кардио"
       },
       "inheritance": "AR",
-      "report_rule": "biallelic"
+      "report_rule": "biallelic",
+      "condition_omim": [
+        "611938"
+      ]
     },
     "COL3A1": {
       "phenotype": {
@@ -466,7 +580,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "130050"
+      ]
     },
     "DES": {
       "phenotype": {
@@ -478,7 +595,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "604765"
+      ]
     },
     "DSC2": {
       "phenotype": {
@@ -490,7 +610,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "610476"
+      ]
     },
     "DSG2": {
       "phenotype": {
@@ -502,7 +625,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "610193"
+      ]
     },
     "DSP": {
       "phenotype": {
@@ -514,7 +640,11 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "607450"
+      ],
+      "table_footnote": "Also associated with dilated cardiomyopathy."
     },
     "FBN1": {
       "phenotype": {
@@ -526,7 +656,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "154700"
+      ]
     },
     "FLNC": {
       "phenotype": {
@@ -538,7 +671,11 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "617047"
+      ],
+      "table_footnote": "Also associated with hypertrophic cardiomyopathy."
     },
     "KCNH2": {
       "phenotype": {
@@ -550,7 +687,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "613688"
+      ]
     },
     "KCNQ1": {
       "phenotype": {
@@ -562,7 +702,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "192500"
+      ]
     },
     "LDLR": {
       "phenotype": {
@@ -574,7 +717,10 @@
         "ru": "кардио"
       },
       "inheritance": "SD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "143890"
+      ]
     },
     "LMNA": {
       "phenotype": {
@@ -586,7 +732,14 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "cardiac_associated_only",
+      "condition_omim": [
+        "115200"
+      ],
+      "report_rule_note": {
+        "en": "A cardiac phenotype connection at the variant level or a qualifying novel likely pathogenic loss-of-function variant requires independent verification.",
+        "ru": "Связь конкретного варианта с кардиофенотипом или новый вероятно патогенный вариант с потерей функции требует отдельной проверки."
+      }
     },
     "MYBPC3": {
       "phenotype": {
@@ -598,7 +751,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "115197"
+      ]
     },
     "MYH11": {
       "phenotype": {
@@ -610,7 +766,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "132900"
+      ]
     },
     "MYH7": {
       "phenotype": {
@@ -622,7 +781,11 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "192600"
+      ],
+      "table_footnote": "Also associated with dilated cardiomyopathy."
     },
     "MYL2": {
       "phenotype": {
@@ -634,7 +797,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "608758"
+      ]
     },
     "MYL3": {
       "phenotype": {
@@ -646,7 +812,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "608751"
+      ]
     },
     "PCSK9": {
       "phenotype": {
@@ -658,7 +827,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "603776"
+      ]
     },
     "PKP2": {
       "phenotype": {
@@ -670,7 +842,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "609040"
+      ]
     },
     "PLN": {
       "phenotype": {
@@ -682,7 +857,11 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "609909"
+      ],
+      "table_footnote": "Also associated with hypertrophic and arrhythmogenic right ventricular cardiomyopathy."
     },
     "PRKAG2": {
       "phenotype": {
@@ -694,7 +873,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "600858"
+      ]
     },
     "RBM20": {
       "phenotype": {
@@ -706,7 +888,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "613172"
+      ]
     },
     "RYR2": {
       "phenotype": {
@@ -718,7 +903,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "604772"
+      ]
     },
     "SCN5A": {
       "phenotype": {
@@ -730,7 +918,12 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "603830",
+        "601144"
+      ],
+      "table_footnote": "Also associated with dilated cardiomyopathy."
     },
     "SMAD3": {
       "phenotype": {
@@ -742,7 +935,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "613795"
+      ]
     },
     "TGFBR1": {
       "phenotype": {
@@ -754,7 +950,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "609192"
+      ]
     },
     "TGFBR2": {
       "phenotype": {
@@ -766,7 +965,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "610168"
+      ]
     },
     "TMEM43": {
       "phenotype": {
@@ -778,7 +980,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "604400"
+      ]
     },
     "TNNC1": {
       "phenotype": {
@@ -790,7 +995,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "611879"
+      ]
     },
     "TNNI3": {
       "phenotype": {
@@ -802,7 +1010,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "613690"
+      ]
     },
     "TNNT2": {
       "phenotype": {
@@ -814,7 +1025,11 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "601494"
+      ],
+      "table_footnote": "Also associated with hypertrophic cardiomyopathy."
     },
     "TPM1": {
       "phenotype": {
@@ -826,7 +1041,10 @@
         "ru": "кардио"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "115196"
+      ]
     },
     "TRDN": {
       "phenotype": {
@@ -838,7 +1056,11 @@
         "ru": "кардио"
       },
       "inheritance": "AR",
-      "report_rule": "biallelic"
+      "report_rule": "biallelic",
+      "condition_omim": [
+        "615441"
+      ],
+      "table_footnote": "Also associated with long QT syndrome."
     },
     "TTN": {
       "phenotype": {
@@ -854,7 +1076,10 @@
       "report_rule_note": {
         "en": "ACMG SF reports TTN only for TRUNCATING variants in constitutively expressed exons, in the context of dilated cardiomyopathy. TTN is one of the largest genes in the genome and carries rare missense variation in almost everybody; reporting any P/LP here would return a finding to a large share of healthy people.",
         "ru": "ACMG SF репортит TTN только для УСЕКАЮЩИХ вариантов в конститутивно экспрессируемых экзонах, в контексте дилатационной кардиомиопатии. TTN — один из крупнейших генов, редкие миссенс-варианты есть почти у каждого; репортить здесь любой P/LP значит выдать находку большой доле здоровых людей."
-      }
+      },
+      "condition_omim": [
+        "604145"
+      ]
     },
     "ABCD1": {
       "phenotype": {
@@ -866,7 +1091,14 @@
         "ru": "метаболические"
       },
       "inheritance": "XL",
-      "report_rule": "any"
+      "report_rule": "xlinked_multiallele",
+      "condition_omim": [
+        "300100"
+      ],
+      "report_rule_note": {
+        "en": "The guideline includes hemizygous or homozygous variants and two heterozygous variants; an isolated heterozygous P/LP variant is outside the reporting rule.",
+        "ru": "Руководство включает гемизиготные и гомозиготные варианты или два гетерозиготных варианта; одиночная гетерозигота не входит в правило отчётности."
+      }
     },
     "BTD": {
       "phenotype": {
@@ -878,7 +1110,10 @@
         "ru": "метаболические"
       },
       "inheritance": "AR",
-      "report_rule": "biallelic"
+      "report_rule": "biallelic",
+      "condition_omim": [
+        "253260"
+      ]
     },
     "CYP27A1": {
       "phenotype": {
@@ -890,7 +1125,10 @@
         "ru": "метаболические"
       },
       "inheritance": "AR",
-      "report_rule": "biallelic"
+      "report_rule": "biallelic",
+      "condition_omim": [
+        "213700"
+      ]
     },
     "GAA": {
       "phenotype": {
@@ -902,7 +1140,10 @@
         "ru": "метаболические"
       },
       "inheritance": "AR",
-      "report_rule": "biallelic"
+      "report_rule": "biallelic",
+      "condition_omim": [
+        "232300"
+      ]
     },
     "GLA": {
       "phenotype": {
@@ -914,7 +1155,10 @@
         "ru": "метаболические"
       },
       "inheritance": "XL",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "301500"
+      ]
     },
     "OTC": {
       "phenotype": {
@@ -926,7 +1170,10 @@
         "ru": "метаболические"
       },
       "inheritance": "XL",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "311250"
+      ]
     },
     "ACVRL1": {
       "phenotype": {
@@ -938,7 +1185,10 @@
         "ru": "прочие"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "600376"
+      ]
     },
     "ATP7B": {
       "phenotype": {
@@ -950,7 +1200,10 @@
         "ru": "прочие"
       },
       "inheritance": "AR",
-      "report_rule": "biallelic"
+      "report_rule": "biallelic",
+      "condition_omim": [
+        "277900"
+      ]
     },
     "CACNA1S": {
       "phenotype": {
@@ -966,7 +1219,10 @@
       "report_rule_note": {
         "en": "As RYR1: only variants established for malignant hyperthermia susceptibility.",
         "ru": "Как RYR1: только варианты, установленные для предрасположенности к злокачественной гипертермии."
-      }
+      },
+      "condition_omim": [
+        "601887"
+      ]
     },
     "ENG": {
       "phenotype": {
@@ -978,7 +1234,10 @@
         "ru": "прочие"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "187300"
+      ]
     },
     "HFE": {
       "phenotype": {
@@ -990,7 +1249,10 @@
         "ru": "прочие"
       },
       "inheritance": "AR",
-      "report_rule": "hfe_c282y_hom"
+      "report_rule": "hfe_c282y_hom",
+      "condition_omim": [
+        "235200"
+      ]
     },
     "HNF1A": {
       "phenotype": "MODY3",
@@ -999,7 +1261,10 @@
         "ru": "прочие"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "600496"
+      ]
     },
     "RPE65": {
       "phenotype": {
@@ -1011,7 +1276,11 @@
         "ru": "прочие"
       },
       "inheritance": "AR",
-      "report_rule": "biallelic"
+      "report_rule": "biallelic",
+      "condition_omim": [
+        "204100",
+        "613794"
+      ]
     },
     "RYR1": {
       "phenotype": {
@@ -1027,7 +1296,10 @@
       "report_rule_note": {
         "en": "ACMG SF reports RYR1 only for variants established as causing malignant hyperthermia susceptibility — a curated list, not any pathogenic variant in the gene. RYR1 also causes myopathies whose variants are pathogenic for a different disease entirely.",
         "ru": "ACMG SF репортит RYR1 только для вариантов, установленных как вызывающие предрасположенность к злокачественной гипертермии — это курируемый список, а не любой патогенный вариант гена. RYR1 вызывает также миопатии, чьи варианты патогенны совсем для другого заболевания."
-      }
+      },
+      "condition_omim": [
+        "145600"
+      ]
     },
     "TTR": {
       "phenotype": {
@@ -1039,7 +1311,10 @@
         "ru": "прочие"
       },
       "inheritance": "AD",
-      "report_rule": "any"
+      "report_rule": "any",
+      "condition_omim": [
+        "105210"
+      ]
     }
   }
 }

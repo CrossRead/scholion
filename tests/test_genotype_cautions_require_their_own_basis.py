@@ -4,11 +4,11 @@ from __future__ import annotations
 import copy
 import json
 import shutil
-import subprocess
 import unittest
 from unittest import mock
 
 import gene_card_support
+import support
 from scholion import engine, format as fmt, i18n
 from scholion.engine import class_genotype as CG
 from scholion.format_prescription import caution_lines
@@ -85,12 +85,14 @@ class TestCautionBasis(_Demo):
         held = {**good, "interpretation_withheld": True, "severity": "caution", "factor": None,
                 "why_it_matters": None, "action": None, "mechanism": None, "uncertainty": "NO_BASIS"}
         lower = {**held, "level": "C", "gene": "LOWER_GENE", "rsid": "rsLOWER"}
-        page = gene_card_support.source()
+        page = (support.SRC / "scholion/web/index.html").read_text(encoding="utf-8")
         functions = []
-        for name in ("referenceContextHtml", "mechanismHtml", "cautionsHtml", "flagsHTML"):
+        for name in ("clinicalBasisHTML", "geneDisplayCard", "mechanismHtml", "cautionsHtml", "flagsHTML"):
             start = page.index("function " + name + "(")
             functions.append(page[start:page.index("\n}\n", start) + 2])
         script = "const assert=require('node:assert/strict'),esc=x=>String(x??''),t=(k,a)=>k+JSON.stringify(a||{});\n"
+        script += "const ScholionGeneCards=require(" + json.dumps(str(support.SRC / "scholion/web/gene-cards.js")) + ");\n"
+        script += "const geneCards=ScholionGeneCards.create({t,escape:esc,grade:String,formatDate:String,register:()=>'patient',passport:()=>'',authorNote:()=>'',clinicalBasis:clinicalBasisHTML});\n"
         script += "\n".join(functions) + "\nconst data=" + json.dumps([good, held, lower]) + ";\n"
         script += """
 const before=JSON.stringify(data);
@@ -104,6 +106,5 @@ for(const render of [cautionsHtml,flagsHTML]){
 }
 assert.equal(before,JSON.stringify(data));
 """
-        result = subprocess.run([shutil.which("node"), "-e", script], text=True, capture_output=True,
-                                stdin=subprocess.DEVNULL, timeout=10)
+        result = gene_card_support.run(script, text=True, capture_output=True, timeout=10)
         self.assertEqual(0, result.returncode, result.stderr)

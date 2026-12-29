@@ -105,7 +105,7 @@ class TestNoFaceCallsItReference(unittest.TestCase):
     def test_the_page_maps_the_state_to_a_phrase_of_its_own(self):
         from pathlib import Path
         from scholion import engine
-        m = re.search(r"assumed_ref:'([\w.]+)'", (Path(engine.__file__).resolve().parent.parent / "web" / "gene-cards.js").read_text(encoding="utf-8"))
+        m = re.search(r"confidence==='assumed_ref' \? t\('([\w.]+)'\)", (Path(engine.__file__).resolve().parent.parent / "web" / "gene-cards.js").read_text(encoding="utf-8"))
         self.assertIsNotNone(m, "the shared card no longer names a phrase for this state")
         self.assertIn(m.group(1), en.MESSAGES)
         self.assertIn(m.group(1), ru.MESSAGES)
@@ -199,7 +199,7 @@ for(const field of ['reading','result']){
  const html=card.render(p,options);
  if(html.includes('>CC<')||!html.includes('Site not read')||!html.includes('web.genome.assumed_ref'))process.exit(1);
  const read=card.render({...p,[field]:{genotype:'CC',confidence:'confirmed_ref'}},options);
- if(!read.includes('>CC<')||!read.includes('genome.confirmed_ref_short'))process.exit(2);
+ if(!read.includes('>CC<')||read.includes('genome.confirmed_ref_short'))process.exit(2);
 }
 """
         result = subprocess.run([shutil.which('node')],input=script,text=True,capture_output=True,timeout=10)

@@ -17,7 +17,7 @@ from scholion.pgs_validation import retain_saved_value, validate
 
 
 class SavedValues(unittest.TestCase):
-    def test_legacy_numbers_survive_reading_on_all_shared_surfaces(self):
+    def test_legacy_numbers_are_preserved_in_diagnostics_but_hidden_from_results(self):
         rows = [{"term": "coronary artery disease", "label": "CAD", "pgs_id": "PGS000001",
                  "percentile": 99.86, "reliable": True},
                 {"term": "lipoprotein(a) measurement", "label": "Lp(a)", "pgs_id": genomics._LPA_PGS,
@@ -39,18 +39,18 @@ class SavedValues(unittest.TestCase):
                         self.assertEqual([99.86, 91.2], [r["saved_result"]["value"] for r in stored])
                         text = fmt.prs_report(findings)
                         for row in stored:
-                            self.assertIn(row["saved_result"]["label"], text)
-                            self.assertIn(row["saved_result"]["note"], text)
+                            self.assertNotIn(row["saved_result"]["label"], text)
+                            self.assertNotIn(row["saved_result"]["note"], text)
+                        self.assertEqual([], findings["patient_view"]["categories"])
                         with mock.patch.object(system_panels, "prs_system_map", return_value={"systems": {"test": {"traits": [rows[0]["term"]]}}}):
                             poly = system_panels._polygenic_block("test", findings)
                         self.assertEqual([], poly["high"])
                         for register in ("patient", "clinician"):
                             display = "\n".join(_system_polygenic(poly, register))
-                            self.assertIn(stored[0]["saved_result"]["label"], display)
-                            self.assertIn(stored[0]["saved_result"]["note"], display)
-                        estimate = engine.lipid_genetics()["lpa"]["estimate"]
-                        self.assertEqual(91.2, estimate["saved_result"]["value"])
-                        self.assertIn(estimate["saved_result"]["note"], fmt.lipid_genetics_report(engine.lipid_genetics()))
+                            self.assertNotIn(stored[0]["saved_result"]["label"], display)
+                            self.assertNotIn(stored[0]["saved_result"]["note"], display)
+                        self.assertEqual([], poly["rows"])
+                        self.assertIsNone(engine.lipid_genetics()["lpa"]["estimate"])
                         self.assertEqual(original, target.read_bytes())
             finally:
                 restore()

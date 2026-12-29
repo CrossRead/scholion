@@ -3,6 +3,7 @@ from argparse import Namespace
 import copy
 import gzip
 import hashlib
+import os
 from pathlib import Path
 import random
 import tempfile
@@ -11,6 +12,7 @@ from unittest.mock import Mock, patch
 
 import support  # noqa: F401
 from scholion import pgs_matched_rank as rank, pgs_matched_reference as ref
+from scholion import prs, prs_recompute
 from scholion.pgs_scoring import ScoringVCF
 
 
@@ -19,7 +21,13 @@ class MatchedRank(unittest.TestCase):
         work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)
         self.root = Path(work.name)
-        self.model = self.root / "synthetic.gz"
+        # A downloaded public model has the same ID but different bytes.
+        # Exercise the real cache and stale-model checks in a private directory.
+        cache_env = patch.dict(os.environ, PRS_MCP_CACHE_DIR=str(self.root))
+        cache_env.start()
+        self.addCleanup(cache_env.stop)
+        self.model = prs._model_path(ref.MODEL, "GRCh38")
+        self.model.parent.mkdir()
         text = ("#pgs_id=PGS000319\n#HmPOS_build=GRCh38\n"
                 "hm_chr\thm_pos\teffect_allele\tother_allele\teffect_weight\tis_recessive\n"
                 + "".join(f"1\t{i}\tC\tA\t1\tfalse\n" for i in range(1, 101)))
@@ -95,6 +103,15 @@ class MatchedRank(unittest.TestCase):
         self.assertTrue(rank.needs_recalculation(row, "EUR"))
         self.assertEqual(rank.displayed(row, "EUR", False), {"reason": "reference_unavailable"})
 
+    def test_changed_cached_model_invalidates_the_matched_result(self):
+        row = self.run_profile({2, 4}, 40)
+        data = {"_meta": {"superpopulation": "EUR"}, "traits": [row]}
+        self.assertNotIn(row["term"], prs_recompute.recalculation_status(data).get("stale_terms", []))
+        self.model.write_bytes(gzip.compress(b"different scoring rows"))
+        status = prs_recompute.recalculation_status(data)
+        self.assertEqual("model_changed", status["reason"])
+        self.assertIn(row["term"], status["stale_terms"])
+
     def test_confirmed_and_withheld_research_rank_through_each_door(self):
         from scholion import cli, core, mcp_server, ouroboros_tools, server
         for alternate, stable in [(40, True), (20, False)]:
@@ -118,8 +135,10 @@ class MatchedRank(unittest.TestCase):
                     self.assertIsNone(personal.get("percentile"))
                     self.assertFalse(any(t.get("pgs_id") == ref.MODEL for t in result["high"]))
                     message = estimate["label"] if stable else estimate["note"]
-                    self.assertIn(message, render(report))
-                    self.assertIn(message, tool["content"][0]["text"])
+                    expected = self.assertIn if stable else self.assertNotIn
+                    expected(message, render(report))
+                    expected(message, tool["content"][0]["text"])
+                    self.assertEqual(stable, any(t["pgs_id"] == ref.MODEL for t in result["patient_view"]["research_traits"]))
 
 
 class PublicReference(unittest.TestCase):

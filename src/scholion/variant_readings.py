@@ -35,6 +35,44 @@ def same_genotype(a: str | None, b: str | None) -> bool:
     return bool(normalize(a)) and normalize(a) == normalize(b)
 
 
+def literal_vcf_alleles(ref: str | None, alt: str | None, raw: str) -> list[str] | None:
+    """Decode a complete VCF GT against the allele array of that very record."""
+    parts = re.split(r'[/|]', str(raw or ''))
+    values = [str(ref or '').upper(), *str(alt or '').upper().split(',')]
+    if len(parts) not in (1, 2) or not all(re.fullmatch(r'[0-9]+', part) for part in parts):
+        return None
+    indices = [int(part) for part in parts]
+    if any(index >= len(values) for index in indices):
+        return None
+    called = [values[index] for index in indices]
+    return called if all(re.fullmatch(r'[ACGT]+', value) for value in called) else None
+
+
+def literal_genotype(alleles: list[str] | None) -> str:
+    """Compact SNP letters, explicit boundaries for sequence-length alleles."""
+    if not alleles or not all(re.fullmatch(r'[ACGT]+', allele) for allele in alleles):
+        return ''
+    return ''.join(alleles) if all(len(allele) == 1 for allele in alleles) else '/'.join(alleles)
+
+
+def display_literal(value: Any) -> str:
+    """Display the measured allele spelling, keeping GT indices technical."""
+    value = str(value or '')
+    if re.fullmatch(r'(?:[0-9]+|\.)(?:[/|](?:[0-9]+|\.))?', value):
+        return ''
+    if re.fullmatch(r'[ACGT][/|][ACGT]', value, re.IGNORECASE):
+        return value.replace('/', '').replace('|', '').upper()
+    if re.fullmatch(r'[ACGT]{1,2}', value, re.IGNORECASE):
+        return value.upper()
+    return value
+
+
+def visible_genotype(value: Any) -> str:
+    """A human-facing reading, with an honest label for index-only evidence."""
+    from .i18n import t
+    return display_literal(value) or (t('finding.alleles_unresolved') if value else '')
+
+
 def sample_quality(fields: dict[str, str]) -> dict:
     """Preserve sample FORMAT values, including missing entries in ordered AD."""
     ad = fields.get('AD')

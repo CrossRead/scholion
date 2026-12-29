@@ -67,6 +67,15 @@ MESSAGES = {
     'gene_review.show': "Показать таблицу",
     'gene_review.download': "Скачать Excel",
     'gene_review.failed': "Не удалось загрузить таблицу генов",
+    'genotype_reference.vcf': 'Аллели из проверенной исходной записи VCF',
+    'genotype_reference.finding': 'Аллели из сохранённой записи о варианте',
+    'genotype_reference.position': 'Позиция в геноме: {position}',
+    'genotype_reference.record': 'Запись о варианте (dbSNP)',
+    'genotype_reference.unavailable': 'Для этой позиции нет подтверждённого набора референсных и альтернативных аллелей.',
+    'genotype_reference.depth_unknown': 'Глубина чтения не указана.',
+    'genotype_reference.quality': 'Качество генотипа (GQ): {value}',
+    'genotype_reference.resolved_position': 'Аллели проверенной позиции генома',
+    'genotype_reference.mapped_vcf': 'Исходная запись VCF, позиция из сохранённой таблицы соответствий',
     'genotype_reference.title': 'Расшифровка генотипов',
     'genotype_reference.reference_homozygous': 'референсная гомозигота',
     'genotype_reference.alternative_homozygous': 'альтернативная гомозигота',
@@ -80,6 +89,10 @@ MESSAGES = {
     'genotype_reference.scenario': 'Если генотип {genotype}',
     'meaning.association': 'Ваше чтение {genotype} содержит изученный аллель {allele}. Возможная особенность, на которую стоит обратить внимание: {summary}',
     'meaning.absent': 'Ваше чтение {genotype} не содержит аллель {allele}. В исследовании описана связь: {summary} Эта конкретная аллельная особенность не выявлена; её отсутствие не доказывает противоположного эффекта.',
+    'finding.alleles_unresolved': 'Не удалось определить точные аллели',
+    'finding.raw_genotype': 'Генотип в VCF: {value}',
+    'web.clinvar.loaded_count': 'Показано {shown} из {total} находок.',
+    'web.clinvar.show_all': 'Показать остальные находки',
     "web.gene_card.no_call": "Нет чтения",
     "store.source_patient_conflict": "Этот источник связан с другим пациентом. Выберите файл или папку текущего пациента.",
     "meaning.personal": 'Что это может означать для вас',
@@ -282,11 +295,28 @@ MESSAGES = {
     'insight.change_neutral': '{name}: {direction}. Медианы периодов: {before} → {after} {unit}.',
     'insight.rx.system_temporal_only': '{drug}: после записанного начала курса показатели этой системы изменились. Связь с действием препарата не установлена.',
     'insight.rx.no_marker': '{drug}: для этого курса не записан показатель контроля; результат лечения пока не оценён.',
+    'insight.basis.category': 'Желательный диапазон по бланку лаборатории',
+    'insight.basis.consensus': 'По всем указанным диапазонам ({basis})',
+    'insight.direction.reason.measurement_unverified': 'Одно или несколько измерений ещё не сверены с бланком либо несопоставимы.',
+    'insight.direction.reason.no_target': 'Для части измерений нет подтверждённой цели или сопоставимого референсного диапазона.',
+    'insight.direction.reason.reference_changed': 'Записанные диапазоны дают разные оценки направления изменения.',
+    'insight.direction.reason.category_unsupported': 'По категориям лаборатории нельзя установить единый сопоставимый желательный диапазон.',
+    'insight.direction.reason.unit_conflict': 'Цель и показатель записаны в разных единицах.',
+    'insight.direction.reason.invalid_bounds': 'Записанные границы неполны или противоречат друг другу.',
+    'insight.direction.reason.overlapping_ranges': 'Результаты до и после начала курса перекрываются. Отдельное изменение пока не установлено.',
+    'insight.latest_above': 'Последнее измерение всё ещё выше записанного диапазона.',
+    'insight.latest_below': 'Последнее измерение всё ещё ниже записанного диапазона.',
     'insight.basis.target': 'Записанная цель',
     'insight.basis.reference': 'Лабораторный диапазон',
     'insight.basis.unknown': 'направление не оценено',
-    'insight.direction.toward': '{basis}: приближение к границам',
-    'insight.direction.away': '{basis}: удаление от границ',
+    'insight.direction.toward.reference': 'Приближение к референсному диапазону лаборатории',
+    'insight.direction.away.reference': 'Удаление от референсного диапазона лаборатории',
+    'insight.direction.toward.category': 'Приближение к желательному диапазону по бланку лаборатории',
+    'insight.direction.away.category': 'Удаление от желательного диапазона по бланку лаборатории',
+    'insight.direction.toward.target': 'Приближение к цели, записанной врачом',
+    'insight.direction.away.target': 'Удаление от цели, записанной врачом',
+    'insight.direction.toward': '{basis}: приближение к диапазону',
+    'insight.direction.away': '{basis}: удаление от диапазона',
     'insight.direction.within': '{basis}: медианы обоих периодов в пределах границ',
     'insight.direction.unchanged': '{basis}: расстояние до границ не изменилось',
     'insight.direction.unclassified': 'изменение есть; его положительное или отрицательное значение не установлено',
@@ -703,13 +733,13 @@ MESSAGES = {
     "screen.named_header": "классы, названные и этой сборкой не удерживаемые",
     "screen.no_named": "ни одного класса сверх удерживаемых сборке не назвали — курируемый список пуст, и это утверждение о сборке",
     "screen.dropped": "списков классов без источника, не использовано: {n}",
-    "screen.finding": "в этом списке найдено то, о чём сообщают — гены: {genes}, находок: {n}",
-    "screen.and_unread": "и не прочитано {unread} из {total}",
-    "screen.clear_measured": "ничего, о чём сообщают, не найдено, и все {total} строк списка прочитаны. Это измеренный результат, а не заключение о здоровье: он говорит только о том, что этот метод увидел по этим строкам",
+    "screen.finding": "Обнаружены генетические находки для обсуждения с врачом: {genes} (вариантов: {n})",
+    "screen.and_unread": "недостаточное или неизмеренное покрытие — {unread} из {total}",
+    "screen.clear_measured": "По проверенному списку значимые находки не обнаружены. Подтверждено достаточное чтение всех {total} позиций списка.",
     "system.gen.state.file_only": "прочитано, глубина не измерена",
     "screen.and_depth_unmeasured": "и у {rows} глубина прочтения не измерена",
     "screen.clear_file_only": "ничего, о чём сообщают, не найдено по всем {total} строкам списка; у {depthless} из них ген прочитан файлом, а глубина прочтения не измерена",
-    "screen.clear_partial": "ничего, о чём сообщают, не найдено; не прочитано {unread} из {total}",
+    "screen.clear_partial": "По проверенному списку значимые находки не обнаружены. Недостаточное или неизмеренное покрытие — {unread} из {total}",
     "screen.unread_next": "что мешает прочитать остальное: {why}",
     "screen.unread.other": "{rows} по причинам, названным в самих строках",
     "screen.unread.clinvar": "{rows} не прошли разметку ClinVar — закрывает разметка файла по ClinVar",
@@ -740,7 +770,7 @@ MESSAGES = {
     "screen.why.scan_not_run": "экран на этом профиле не запускался — `scholion acmg-scan`",
     "screen.gene_row": "{gene} — {phenotype}, наследование {inheritance}",
     "screen.gene_unread": "в этом файле прочитан недостаточно",
-    "screen.gene_findings": "находок: {n}",
+    "screen.gene_findings": 'Вариантов в результате скрининга: {n}',
     "screen.scanned_on": "экран запускался {date}",
     "decision.rule_fires": "у сборки есть правило по этой паре, и прочтение выбирает строку, "
                            "отличную от нейтральной ({genes}) — какую именно, сказано ниже",
@@ -1248,8 +1278,8 @@ MESSAGES = {
                        "sch_recompute, с согласия человека.",
     "acmg.header": "**Вторичные находки — {version}** ({genes} генов, проверено {scanned})",
     "acmg.reportable": "**Требует обсуждения с генетиком: {n}**",
-    "acmg.coverage_unknown": "покрытие этих генов на этом геноме не измерялось, поэтому «ничего не найдено» здесь означает «ничего не найдено в том, что прочитано», а сколько прочитано — неизвестно. Чем это закрывается, говорит `scholion limits`.",
-    "acmg.negative_qualified": "⚠ этот ответ опирается на неполное чтение: из {genes} генов {weak} покрыты ниже {threshold} % при 10× и {unmeasured} не измерены вовсе. Отрицательный результат по непрочитанному гену — это не утверждение о гене, а утверждение о файле.",
+    "acmg.coverage_unknown": 'Покрытие генов ещё не измерено. Пока неизвестно, какую часть выбранных генов удалось проверить.',
+    "acmg.negative_qualified": 'Часть генов проверена не полностью: из {genes} генов у {weak} покрытие ниже {threshold} % при глубине 10×, для {unmeasured} покрытие неизвестно. В этих участках могут остаться необнаруженные варианты.',
     "acmg.no_reportable": "Находок, подлежащих действию, нет.",
     "acmg.no_alt_records": "Записей ClinVar по генам панели без альтернативного аллеля: {count}. Для этих записей скрининг не даёт личного результата.",
     "acmg.carriers": "Носительство (для себя не значимо, значимо для планирования "
@@ -1813,6 +1843,7 @@ python3 src/ingest/draw_checklist.py           бланк следующего �
                                       "Battery, шагов, активности + сводка тренировок и балл "
                                       "формы. Учитывать в анализе метаболического риска и "
                                       "рекомендациях по нагрузке.",
+    "tool.sch_clinvar_findings.param.limit": 'Максимальное число находок. Укажите 0, чтобы получить все находки.',
     "tool.sch_clinvar_findings.description": "Клинически значимые находки владельца из ClinVar "
                                              "× персональный VCF (genome/clinvar_hits.tsv, "
                                              "готовит annotate_clinvar.sh). "
@@ -1861,8 +1892,22 @@ python3 src/ingest/draw_checklist.py           бланк следующего �
                                   "клетку матрицы «класс входа × архитектура признака», измеренное "
                                   "покрытие и каждое утверждение, которого профиль не выдерживает.",
     "tool.sch_limits.param.bed": "true — вместо отчёта отдать гены, на которых «ничего не найдено» держаться не может, в виде BED, который лаборатория может перечитать; худший ген первым",
+    "limits.exact_bed.unknown_panel": "Неизвестная панель. Выберите ACMG, РОМГ, PGX или HLA.",
+    "limits.exact_bed.no_bam": "Для профиля нет доступного выравнивания.",
+    "limits.exact_bed.no_index": "Нет индекса выравнивания.",
+    "limits.exact_bed.no_samtools": "Для точного измерения установите samtools.",
+    "limits.exact_bed.no_reference": "Не найден индексированный референс CRAM.",
+    "limits.exact_bed.unreadable": "Не удалось прочитать выравнивание.",
+    "limits.exact_bed.build": "Сборка выравнивания не поддерживается или отличается от сборки выбранного генома.",
+    "limits.exact_bed.changed": "При измерении изменились входные файлы. Повторите экспорт.",
+    "limits.exact_bed.no_regions": "Ни один выбранный участок не удалось измерить; см. причины.",
+    "limits.exact_bed.result": "Измерено генов: {measured}/{total}. Участков с низким покрытием: {n}.",
+    "tool.sch_limits.param.exact": "Вместе с bed: измерить точные участки с низким покрытием в выбранном выравнивании; может занять время.",
+    "web.genome.exact_bed_link": "Измерить и выгрузить точные недопокрытые участки (BED)",
+    "web.genome.exact_bed_note": "Основные интервалы генов ACMG, РОМГ, фармакогенетики и HLA. Измерение может занять время; неизмеренные участки перечислены в файле.",
     "tool.sch_limits.param.panel": "вместе с bed: только гены этих панелей через запятую (ACMG, PGX, HLA …); пусто — все панели",
     "limits.bed_never_computed": "покрытие для этого профиля никогда не измерялось — прогоните сначала `scholion coverage` по своему выравниванию (нужны samtools и BAM); без этого нет и списка непрочитанного",
+    "limits.exact_bed_written": "BED записан: {path} (участков с низким покрытием: {n})",
     "limits.bed_written": "BED записан: {path} (генов: {n})",
     "limits.bed_no_coordinates": "таблица покрытия называет слабые гены, но не их интервалы, а координаты по имени гена здесь не выдумываются: {genes}. Перепрогоните `scholion coverage` — он их записывает",
     "limits.coverage_closes": "Запустите `scholion coverage` — нужны samtools и BAM, на выходе profile/callability.tsv.",
@@ -2706,7 +2751,7 @@ python3 src/ingest/draw_checklist.py           бланк следующего �
     "limits.scope.polygenic": "Полигенные признаки (много вариантов, каждый слабый): шкала плюс то, что реально измерено в анализах. Там, где есть прямое измерение, оно перевешивает шкалу, а шкала снимается с доверия, а не оспаривается.",
     "limits.scope.heritability": "Перцентиль — не вероятность, и наследственность объясняет лишь часть разброса любого из этих признаков; остальное — среда, поведение и случай. Доля разная у разных признаков и редко составляет бо́льшую половину.",
     "limits.none": "Все слои, о которых система знает, на месте и читаются. Это не обещание полноты ответов — это утверждение, что не пропало ничего из того, что эта проверка умеет искать.",
-    "limits.coverage_line": "Покрытие: измерено генов {genes}, в среднем {mean} % оснований на >=10x; панель ACMG SF — {acmg_genes} генов на {acmg_pct} %.",
+    "limits.coverage_line": "Покрытие: измерено генов {genes}, в среднем {mean} % оснований на >=10x; панель {standard} — {acmg_genes} генов на {acmg_pct} %.",
     "limits.coverage_weak_line": "Ниже 90 %: {genes}.",
     "limits.considered_closes": "подключение {tool} ({license}) — {url}; в собственных "
                                 "заметках сборки назван рассмотренным и не взятым",
@@ -2991,7 +3036,7 @@ FASTQ, BAM и индексы. Десятки гигабайт — обычное
                            "от 20:00 местного времени (МСК).",
 
     # ── полный геном: вызовы, координаты, уровни ClinVar ──────────────
-    "genome.confirmed_ref_short": "референс подтверждён вызовом в позиции (0/0)",
+    "genome.confirmed_ref_short": "Референс подтверждён чтением",
     "genome.no_coordinates_for_assembly": "в каталоге нет координаты {assembly} для {rsid}, а файл вызван против {assembly}. Между сборками здесь ничего не пересчитывается: смещение непостоянно даже внутри одной хромосомы, и пересчитанная позиция указала бы на настоящее основание, но не на то. Локус остаётся непрочитанным, пока его координата {assembly} не добавлена из первоисточника.",
     "genome.confirmed_ref": "референс подтверждён вызовом по сайту (0/0), а не выведен из "
                             "отсутствия строки",
@@ -3864,6 +3909,8 @@ FASTQ, BAM и индексы. Десятки гигабайт — обычное
     "web.prs.scale_note": "Шкала — позиция в популяции (0–100 перцентиль), НЕ вероятность болезни.",
     "web.prs.high_h": "Заметно выше среднего (скрининг)",
     "web.prs.all_h": "Все признаки по категориям",
+    "web.prs.evidence_unknown": 'Уровень не указан',
+    "web.prs.evidence_default": 'Модели без отдельной метки имеют исследовательский уровень. В подробностях указан уровень каждой модели.',
     "web.prs.legend": "Зелёный ≤20 · синий середина · оранжевый ≥80.",
     "web.prs.no_model": "нет модели",
 
@@ -3902,12 +3949,12 @@ FASTQ, BAM и индексы. Десятки гигабайт — обычное
     "web.clinvar.nothing": "Значимых находок не извлечено",
     "web.clinvar.experts": "эксперты",
     "web.clinvar.several_labs": "неск. лабораторий",
-    "web.clinvar.actionable_of": 'записей в основных категориях из {total}; это не число диагнозов',
-    "web.clinvar.intro": 'ClinVar классифицирует варианты. Ниже отдельно показаны сохранённое чтение, наследование и смысл для человека; одна классификация не устанавливает заболевание.',
+    "web.clinvar.actionable_of": 'Всего записей: {total}. Из них {primary} относятся к патогенным вариантам, реакции на лекарства, повышенному риску или защитным вариантам.',
+    "web.clinvar.intro": 'Откройте карточку гена, чтобы узнать, какой вариант обнаружен у вас и что известно о его влиянии на здоровье.',
     "web.clinvar.w_pathogenic": "патогенные",
     "web.clinvar.w_pgx": "фармакогенетика",
     "web.clinvar.w_risk": "факторы риска",
-    "web.clinvar.show_weak": "Показать слабые и неоднозначные ({n})",
+    "web.clinvar.show_weak": 'Другие ассоциации и варианты с неопределённым значением ({n})',
 
     # ── web: checking the databases for updates ──────────────────────────
     "web.updates.never": "Проверки обновлений базы ещё не записаны.",
@@ -4790,6 +4837,8 @@ MESSAGES.update({
     'prs.recompute.no_uvx': 'Для отдельного исполнителя PGS нужен uvx; установите uv до запуска.',
     'prs.recompute.ready': 'Пересчитать закреплённые модели PGS по локальным вызванным генотипам. Переиспользовать существующий VCF, при наличии подходящего BAM дочитать недостающие позиции. Исходный отчёт сохраняется до проверки полностью рассчитанной замены.',
     'prs.recompute.build_mismatch': 'VCF, BAM, координаты модели и референсная FASTA должны использовать одну подтверждённую сборку.',
+    'prs.recompute.download': 'Загрузка модели {id} · получено {mb} МБ',
+    'prs.recompute.index': 'Подготовка данных генома. Обработано записей — {count}',
     'prs.recompute.scan': 'Проверка позиций модели {id}',
     'prs.recompute.model': 'Подготовка модели {id}',
     'prs.recompute.model_missing': 'Модели {id} нет в кеше; без сети её нельзя загрузить для пересчёта.',
@@ -5072,10 +5121,27 @@ MESSAGES["folder.context_changed"] = 'Выбранный профиль изме
 MESSAGES["folder.path_timeout"] = 'Папка не ответила вовремя. Прежний выбор сохранён. Проверьте сетевую папку или выберите другую.'
 MESSAGES["folder.saving"] = 'Проверяем папку и сохраняем настройку…'
 
-MESSAGES['acmg.web_title'] = 'Вторичные находки ACMG'
-MESSAGES['acmg.web_recorded'] = 'Записанный анализ: {assembly}; sample: {sample}.'
+MESSAGES['acmg.standard.label'] = 'Стандарт вторичных находок'
+MESSAGES['acmg.standard.apply'] = 'Применить стандарт'
+MESSAGES['acmg.standard.changed'] = 'Стандарт изменён. Проверьте результаты сканирования и покрытие выбранного стандарта.'
+MESSAGES['acmg.standard.same'] = 'Этот стандарт уже выбран.'
+MESSAGES['acmg.standard.invalid'] = 'Неизвестный стандарт вторичных находок.'
+MESSAGES['acmg.standard.confirm'] = 'Подтвердите выбор стандарта.'
+MESSAGES['acmg.web_title'] = 'Вторичные находки'
+MESSAGES['acmg.web_recorded'] = 'Образец: {sample}. Сборка генома: {assembly}.'
 MESSAGES['acmg.web_other'] = 'Носительство и наблюдения для проверки'
-MESSAGES['acmg.web_load'] = 'Показать сохранённый анализ ACMG'
+MESSAGES['acmg.web_load'] = 'Показать результаты проверки'
+MESSAGES['acmg.web_apply_error'] = 'Не удалось применить стандарт. Попробуйте ещё раз.'
+MESSAGES['acmg.web_load_error'] = 'Не удалось загрузить результаты. Попробуйте ещё раз.'
+MESSAGES['acmg.web_recompute_note'] = 'Откройте пересчёт, чтобы получить актуальный результат.'
+MESSAGES['acmg.web_unavailable'] = 'Пока не удалось подтвердить результат проверки.'
+MESSAGES['acmg.web_pending'] = 'По выбранному стандарту проверка ещё не выполнена.'
+MESSAGES['acmg.web_details'] = 'Сведения об анализе и источниках'
+MESSAGES['acmg.web_no_reportable'] = 'Вариантов, требующих врачебного внимания по выбранному стандарту, не выявлено.'
+MESSAGES['acmg.web_reportable'] = 'Находок для обсуждения с врачом-генетиком: {n}'
+MESSAGES['acmg.web_gene_count'] = 'генов: {n}'
+MESSAGES['acmg.web_intro'] = 'Проверка генов, связанных с наследственными заболеваниями, по выбранному медицинскому стандарту.'
+MESSAGES['web.clinvar.results'] = 'Результаты ClinVar'
 
 # Embedded Scholion start screen in Ouroboros.
 MESSAGES.update({
@@ -5554,10 +5620,10 @@ MESSAGES.update({'web.gene_card.support_missing_fields': 'В основании 
 
 # A gene-screening state is not an unread single-variant genotype.
 MESSAGES.update({
-    'web.gene_card.screen_state.checked': 'Проверка скрининга выполнена',
-    'web.gene_card.screen_state.limited': 'Чтение имеет ограничения',
+    'web.gene_card.screen_state.checked': 'Ген проверен по стандарту',
+    'web.gene_card.screen_state.limited': 'Ген проверен с ограничениями',
     'web.gene_card.screen_state.unknown': 'Статус скрининга не установлен',
-    'web.gene_card.screen_scope': 'Сохранённый скрининг гена, а не генотип одной позиции.',
+    'web.gene_card.screen_scope': 'Скрининг известных клинически значимых вариантов гена.',
     'web.gene_card.screen_reason.low': 'В сохранённой оценке отмечено ограниченное покрытие.',
     'web.gene_card.screen_reason.not_measured': 'Покрытие не измерено.',
     'web.gene_card.screen_reason.not_in_table': 'В сохранённой таблице нет оценки покрытия этого гена.',
@@ -5590,6 +5656,7 @@ MESSAGES["web.context.changed"] = 'Профиль изменился. Откро
 MESSAGES.update({'genome.source_conflict': 'Источники расходятся в генотипе. Все чтения сохранены; автоматическая интерпретация приостановлена до сверки.', 'system.read_why.source_conflict': 'сохранённые и текущие чтения расходятся; нужна сверка источников', 'genlab.quality.source_conflict': 'Расхождение чтений генотипа'})
 MESSAGES.update({
     'web.gene_card.observations': 'Чтения генотипа и источники',
+    'web.gene_card.reading_not_verified': 'Не удалось подтвердить соответствие сохранённого чтения источнику.',
     'web.gene_card.interpretation_blocked': 'Это чтение не устанавливает влияние аллеля справочника. Описание функции гена доступно.',
 })
 
@@ -5732,6 +5799,18 @@ MESSAGES.update({
 })
 
 MESSAGES.update({
+    'reference_updates.freshness': 'Записей в локальной сверке: {total} · пора обновить: {due} · дата неизвестна: {unknown} · источник недоступен: {unavailable}',
+    'reference_updates.freshness_details': 'Даты источников и записи для пересмотра',
+    'reference_updates.group.gene_source': 'Идентичность гена и источники',
+    'reference_updates.group.gene_function': 'Функция гена',
+    'reference_updates.group.gene_context': 'Контекст гена',
+    'reference_updates.group.disease_context': 'Контекст заболевания',
+    'reference_updates.group.gene_region': 'Координаты генов',
+    'reference_updates.group.primary_research': 'Первичные исследования',
+    'reference_updates.group.protein_source': 'Записи о белках',
+    'reference_updates.group.variant_source': 'Записи о вариантах',
+    'reference_updates.group.primary_model': 'Пересмотр интерпретаций генотипов',
+    'reference_updates.group.primary_context': 'Пересмотр научного контекста',
     'reference_updates.title': 'Обновление знаний о генах и вариантах',
     'reference_updates.note': 'Проверяются только публичные справочные записи. Загрузка готовит сравнение для отдельного принятия. Проверка смысла первичных работ автоматически не возобновляется. Периодическая проверка работает, пока приложение открыто.',
     'reference_updates.state': 'Состояние',
@@ -6059,3 +6138,198 @@ MESSAGES["prs.range.family_conflict"] = 'Эквивалентные модели
 
 MESSAGES["prs.range.subset_research"] = 'Независимая исследовательская оценка по подмножеству: {estimate}; {called}/{total} исходных строк, {samples} участников референса. Полная клиническая модель требует отдельной проверки.'
 MESSAGES["prs.range.subset_insufficient"] = 'Недостаточное покрытие независимого исследовательского подмножества: {called}/{total} исходных строк.'
+
+# Condition-bound loss of function evidence.
+MESSAGES.update({
+    'pvs1.title': 'Доказательства потери функции (PVS1)',
+    'pvs1.applied': 'Проверенный экспертами критерий: {criterion}. Это одно основание для указанного заболевания.',
+    'pvs1.identity_unconfirmed': 'Для оценки PVS1 нужны точный геномный аллель и сборка.',
+    'pvs1.gene_disease_unreviewed': 'В доступном реестре нет проверенного механизма для связи этого гена и заболевания.',
+    'pvs1.gene_disease_unconfirmed': 'Связь гена и заболевания недостаточно подтверждена для PVS1.',
+    'pvs1.lof_unconfirmed': 'Для этого заболевания не установлена утрата функции как механизм.',
+    'pvs1.transcript_unconfirmed': 'Клинически значимый транскрипт не установлен.',
+    'pvs1.transcript_conflict': 'Транскрипт отличается от проверенного экспертами.',
+    'pvs1.evidence_missing': 'Для критерия нужны версионированный источник и правило.',
+    'pvs1.exon_unconfirmed': 'Функциональная значимость затронутого экзона не установлена.',
+    'pvs1.compensated': 'Доступные данные подтверждают компенсацию молекулярного эффекта.',
+    'pvs1.rescue_unresolved': 'Неясно, насколько сохраняется образование нормальной РНК или белков.',
+    'pvs1.molecular_effect_unresolved': 'Проверенный молекулярный эффект не позволяет присвоить уровень по доступному правилу.',
+    'pvs1.expert_rule_conflict': 'Молекулярные данные и экспертная оценка расходятся; критерий не присваивается.',
+    'pvs1.allele_unreviewed': 'Для этого аллеля нет проверенных данных PVS1 на уровне транскрипта в доступном реестре.',
+    'pvs1.condition_unresolved': 'Однозначное сопоставление с проверенным заболеванием невозможно.',
+})
+
+MESSAGES.update({'acmg.standard.condition_review': 'Заболевание, наследование или классификацию не удалось достаточно точно сопоставить с выбранным стандартом.', 'acmg.standard.active': 'Выбранный стандарт: {standard}'})
+
+MESSAGES.update({
+    'mt.sample.summary': 'Образец: {material}; забор: {collected}; обработка: {processed}.',
+    'mt.sample.detail': 'Сборка выравнивания: {assembly}; версия метода: {method}.',
+    'mt.sample.material': 'Материал образца',
+    'mt.sample.date': 'Дата забора (ГГГГ-ММ-ДД или ГГГГ-ММ; если неизвестна, оставьте пустой)',
+    'mt.sample.passport': 'Паспорт образца',
+    'mt.unknown': 'Неизвестно',
+    'mt.material.unknown': 'Неизвестен',
+    'mt.material.blood': 'Кровь',
+    'mt.material.saliva': 'Слюна',
+    'mt.material.buccal': 'Буккальный мазок',
+    'mt.material.muscle': 'Мышечная ткань',
+    'mt.material.urine': 'Моча',
+    'mt.material.other': 'Другой материал',
+    'mt.history.summary': 'Записано образцов по выравниванию: {samples}; версий обработки: {revisions}.',
+    'mt.history.title': 'История наблюдений',
+    'mt.compare.withheld': 'Сравнение недоступно',
+    'mt.compare.sample_unknown': 'не установлена идентичность образца',
+    'mt.compare.same_sample': 'повторная обработка того же выравнивания, не новый образец',
+    'mt.compare.material_unknown': 'материал неизвестен',
+    'mt.compare.material_differs': 'разные материалы',
+    'mt.compare.date_unknown': 'дата забора неизвестна',
+    'mt.compare.date_order_unestablished': 'порядок дат забора не установлен',
+    'mt.compare.reference_unverified': 'референс не подтверждён или различается',
+    'mt.compare.assembly_unverified': 'сборка выравнивания неизвестна или различается',
+    'mt.compare.method_differs': 'методы различаются; повторите оба расчёта одним проверенным методом',
+    'mt.compare.no_comparable_alleles': 'нет точных аллелей с достаточным чтением в обоих образцах',
+    'mt.compare.fraction': '{variant}: доля чтений {before} → {after} в ДНК образца.',
+    'mt.origin.unverified': 'Биологическое происхождение отдельно не подтверждено: ядерные копии митохондриальной ДНК и примесь не исключены. Совпадение алгоритмов на одной библиотеке не является независимым лабораторным подтверждением.',
+    'mt.research.unavailable': 'Исследовательские показатели не рассчитаны: ядерная глубина, NUMT, примесь и калибровка для этого анализа не проверены.',
+    'mt.match.matched': 'В ClinVar найден точный аллель.',
+    'mt.match.not_recorded': 'В локальной базе не найдена аннотация точного аллеля.',
+    'mt.match.ambiguous_records': 'Несколько локальных записей ClinVar требуют проверки.',
+    'mt.match.unavailable': 'Аннотация точного аллеля не проверена.',
+    'mt.match.not_assessed': 'Клиническая аннотация этой технической вставки/делеции не оценена.',
+    'mt.annotation.review.current': 'Локальная аннотация проверена в пределах трёх календарных месяцев.',
+    'mt.annotation.review.due': 'Нужна проверка локальной аннотации: с её проверки прошло больше трёх календарных месяцев.',
+    'mt.annotation.review.date_unknown': 'Дата проверки локальной аннотации неизвестна. Проверьте источник перед использованием.',
+    'mt.status.invalid_sample': 'Неверно указан материал или дата забора. Укажите материал и точный день или месяц либо оставьте дату пустой.',
+    'tool.sch_mitochondria.param.sample_material': 'Материал выбранного образца, явно указанный человеком (blood, saliva, buccal, muscle, urine, other или unknown).',
+    'tool.sch_mitochondria.param.sample_date': 'Дата забора, указанная человеком (ГГГГ-ММ или ГГГГ-ММ-ДД); пустая строка убирает неподтверждённую дату.',
+})
+
+MESSAGES.update({'y.title': 'Гаплогруппа по отцовской линии',
+ 'y.status.ready': 'Всё готово к локальному анализу.',
+ 'y.status.needs_data': 'Не загружены общедоступное Y-дерево и таблица маркеров.',
+ 'y.status.data_mismatch': 'Исходные файлы не соответствуют проверенной версии.',
+ 'y.status.offline': 'Общедоступная база недоступна в автономном режиме.',
+ 'y.status.download_failed': 'Загрузить общедоступную базу не удалось.',
+ 'y.status.needs_bam': 'Подключи BAM или CRAM.',
+ 'y.status.needs_index': 'Подключи индекс BAM или CRAM.',
+ 'y.status.needs_reference': 'Подключи соответствующий индексированный референс генома.',
+ 'y.status.needs_tools': 'Требуется локальный пакет pysam.',
+ 'y.status.source_mismatch': 'Не удалось подтвердить образец или референс.',
+ 'y.status.source_changed': 'Исходные данные изменились во время анализа. Прежний результат сохранён.',
+ 'y.status.unreadable': 'Не удалось прочитать данные выравнивания или исходные файлы.',
+ 'y.status.running': 'Локальное чтение Y-хромосомы.',
+ 'y.status.no_y_reads': 'В данных выравнивания нет Y-хромосомы.',
+ 'y.status.cancelled': 'Анализ отменён.',
+ 'y.status.analyzed': 'Результат сохранён в этом профиле.',
+ 'y.placement.classified': 'Подтверждённая по маркерам Y-гаплогруппа',
+ 'y.placement.partial': 'Подтверждена только более общая Y-гаплогруппа',
+ 'y.placement.ambiguous': 'Маркеры противоречат друг другу. Гаплогруппа не определена.',
+ 'y.placement.insufficient_coverage': 'Недостаточно качественных чтений маркеров.',
+ 'y.placement.unlinked_markers': 'Маркеры с производным аллелем находятся в несвязанной части дерева. Гаплогруппа '
+                                 'не определена.',
+ 'y.reference.md5': 'Контрольная сумма Y-референса совпадает с BAM/CRAM',
+ 'y.reference.lengths_and_marker_reference': 'Сборка проверена по длинам хромосом и аллелям маркеров. В BAM/CRAM '
+                                             'нет контрольной суммы Y.',
+ 'y.quality': '{markers} маркеров · производных {derived} · предковых {ancestral} · неоднозначных {uncertain} · '
+              'не прочитано {not_read} · расхождение с референсом {reference_mismatch}',
+ 'y.limit.lineage': 'Y-гаплогруппа описывает одну отцовскую линию. Она не определяет риск заболеваний и всё '
+                    'происхождение человека.',
+ 'y.limit.resolution': 'Точность ограничена проверенными маркерами выбранной версии дерева. Непрочитанные маркеры '
+                       'остаются неизвестными.',
+ 'y.stale': 'Есть прежний результат Y-анализа. Требуется пересчёт для выбранных исходных данных.',
+ 'y.prepare': 'Загрузить общедоступную базу YFull',
+ 'y.prepare_confirm': 'Загрузить фиксированную версию базы YFull (около 28 МБ)? Загружаются только общедоступные '
+                      'файлы.',
+ 'y.run': 'Определить Y-гаплогруппу',
+ 'y.run_confirm': 'Прочитать выбранный BAM/CRAM локально и сохранить Y-гаплогруппу в этом профиле?',
+ 'y.sources': 'Источники дерева и маркеров',
+ 'y.cancel': 'Отменить',
+ 'tool.sch_y_lineage.title': 'Отцовская линия Y',
+ 'tool.sch_y_lineage.description': 'Просмотреть локальную Y-гаплогруппу или выполнить анализ по явному согласию. '
+                                   'Подготовка общедоступной базы требует отдельного согласия. Без медицинской '
+                                   'интерпретации.',
+ 'tool.sch_y_lineage.param.confirm': 'True только после явного согласия на эту операцию.',
+ 'tool.sch_y_lineage.param.cancel': 'Отменить текущий локальный анализ.',
+ 'tool.sch_y_lineage.param.prepare_data': 'При подтверждении загружает только проверенную общедоступную базу '
+                                          'YFull.'})
+
+MESSAGES.update({'mt.overview.title': 'Что известно по вашим данным', 'mt.overview.counts': 'Вариантов в отчёте: {total} · поддержанных чтением: {supported} · требующих уточнения: {uncertain} · для обсуждения с врачом по ClinVar: {clinical_review} · со справочным контекстом Scholion: {curated_context}.', 'mt.overview.context_labs': 'Имеющиеся лабораторные наблюдения', 'mt.overview.context_note': 'Эти измерения дают контекст для оценки обмена веществ и тканей. Сами по себе они не измеряют функцию митохондрий.', 'mt.overview.no_labs': 'В профиле пока нет этих лабораторных наблюдений.', 'mt.overview.older': 'более раннее наблюдение', 'mt.overview.action': 'Анализ образца и обновление данных', 'mt.overview.technical': 'Паспорт, качество и история', 'mt.overview.variants_detail': 'Все чтения мтДНК', 'mt.overview.clinical_context': 'Варианты с изученной клинической связью', 'mt.overview.unconfirmed': 'Биологическое и клиническое значение'})
+
+MESSAGES.update({'y.explain.classified': 'По прочитанным маркерам ваша отцовская линия относится к ветви {name}.', 'y.explain.partial': 'По прочитанным маркерам установлена общая ветвь {name}. Более узкую подветвь ещё требуется уточнить.', 'y.explain.ambiguous': 'Пока нельзя однозначно определить отцовскую линию: прочитанные маркеры поддерживают несовместимые ветви дерева.', 'y.explain.insufficient_coverage': 'Пока недостаточно информативных маркеров для определения отцовской ветви.', 'y.explain.unlinked_markers': 'Часть обнаруженных маркеров не соединена с основным деревом. Отцовская ветвь пока не установлена.', 'y.explain.coverage': 'Уверенно прочитано {read} из {total} позиций дерева. Ещё {uncertain} неоднозначны, {not_read} не прочитаны с нужным качеством, {mismatch} не совпали с референсом.', 'y.explain.recompute': 'Запустите уточнённый расчёт: Scholion проверит, какие ветви поддержаны маркерами, и покажет противоречащие им чтения.', 'y.explain.review': 'Ниже показаны наиболее согласованные ветви для дальнейшей сверки. Их порядок основан на числе согласующихся и противоречащих чтений, без присвоения вероятности происхождения.', 'y.explain.resolved': 'Цепочка ветвей и маркеры, на которых основан вывод, приведены ниже.', 'y.explain.candidate_title': 'Возможные ветви для проверки', 'y.explain.candidate': '{name} · поддерживают ветвь {supporting} маркеров (из них {terminal_supporting} на самой подветви); противоречат на пути {ancestral_conflicts}; производных маркеров в других ветвях {derived_elsewhere}.', 'y.explain.technical': 'Обоснование и технические данные', 'y.explain.path': 'Путь по дереву', 'y.explain.open': 'Открыть результат отцовской линии', 'y.explain.rerun': 'Уточнить результат'})
+
+MESSAGES["web.longevity.personalized_count"] = 'Позиций с проверенным личным чтением и курируемой интерпретацией: {count} (отдельно от карточки APOE).'
+
+MESSAGES.update({"web.longevity.stat_checked": 'позиций каталога с сохранённым генотипом', "web.longevity.stat_genes": 'генов в записях каталога'})
+
+MESSAGES.update({'screen.classes_header': 'Выберите группу заболеваний. Число рядом с ней — количество генов в проверяемом списке.', 'screen.guide.purpose': 'Этот раздел проверяет наследственные варианты из выбранного списка медицински значимых генов. Например, можно отдельно посмотреть сердечно-сосудистые или онкологические заболевания.', 'screen.guide.use': 'Выберите группу. Вверху появятся итог проверки и число генов, для которых есть достаточное чтение. Ниже можно открыть карточки отдельных генов и связанные Системы организма.', 'screen.guide.result': 'Находки, требующие врачебной оценки, и участки с недостаточным чтением важно рассматривать отдельно. Для непрочитанных участков можно выгрузить список для лаборатории.', 'screen.guide.limits': 'Отсутствие значимых находок уменьшает число вопросов по проверенному списку. При этом генетические причины за его пределами и другие причины заболеваний остаются открытыми.', 'screen.guide.standard': 'Выбранный стандарт: {name}. Его можно изменить на вкладке ClinVar.', 'screen.guide.counts': 'Находок по стандарту: {findings}. Достаточное чтение подтверждено для {read} из {total} генов списка.', 'screen.guide.related_systems': 'Связанные Системы организма', 'screen.guide.system_link': '{name} · общих генов: {count}', 'screen.guide.unmapped': 'У {count} генов в этом списке пока нет отдельной связи с Системой организма; их карточки доступны ниже.', 'screen.guide.related': 'Наследственный скрининг по классу заболеваний', 'screen.guide.scan_action': 'Открыть проверку вторичных находок в ClinVar', 'web.clinvar.repair_action': 'Открыть обновление ClinVar в источниках'})
+
+MESSAGES["y.explain.no_candidates"] = 'Пока недостаточно согласованных маркеров, чтобы выделить кандидатную ветвь. Проверьте качество чтения Y-хромосомы.'
+
+MESSAGES.update({'screen.cardiac_membership': 'Ген включён в кардиологический раздел опубликованного стандарта ({standards}). Эта принадлежность относится к наследственному скринингу.', 'screen.system.screening_oncology': 'Наследственная онкология', 'screen.system.screening_metabolic': 'Наследственные заболевания обмена', 'screen.system.screening_other': 'Другие наследственные заболевания', 'screen.system.screening_metabolic_other': 'Наследственные метаболические и другие заболевания', 'screen.system.primary': 'Основная Система: {name} · генов в полном списке: {count}', 'screen.system.no_score': 'Группа включает наследственные заболевания разных органов. Для неё показывается скрининг по выбранному стандарту, без общего балла здоровья на Радаре.', 'screen.system.panel_count': 'Генов скрининга: {count}', 'screen.system.open_genome': 'Открыть тот же скрининг в разделе Геном', 'screen.system.title': 'Генетический скрининг этой Системы', 'screen.system.full_list': 'Все гены скрининга', 'screen.system.additional': 'Другие связанные Системы организма', 'screen.system.other_organ_links': 'У {count} генов пока нет отдельной органной связи. Все они включены в основную панель скрининга.'})
+
+MESSAGES["screen.system.genes_label"] = 'генов скрининга'
+
+MESSAGES["screen.system.section"] = 'Наследственный скрининг по заболеваниям'
+
+MESSAGES['web.gene_card.screen_gene'] = 'Проверенный ген'
+
+MESSAGES['web.gene_card.screen_coverage'] = 'Покрытие при глубине от 10×: {pct} %'
+MESSAGES['web.gene_card.screen_coverage_20'] = 'Покрытие при глубине от 20×: {pct} %'
+
+MESSAGES.update({'mt.combined_title': 'Митохондрии и происхождение', 'mt.combined_intro': 'Здесь собраны сведения о митохондриальной ДНК и две прямые линии происхождения — материнская и отцовская.', 'mt.overview.review_found': 'Вариантов, отмеченных для обсуждения с врачом-генетиком: {n}.', 'mt.overview.review_none': 'В проверенных вариантах с доступной классификацией ClinVar нет находок, отмеченных для обсуждения с врачом-генетиком.', 'mt.overview.review_unknown': 'Проверка по ClinVar пока недоступна.', 'mt.overview.unannotated': 'Подтверждённых чтений без найденной клинической классификации: {n}. Их значение пока не определено.', 'mt.overview.read_fraction': 'Доля чтений с вариантом: {fraction}', 'mt.overview.no_classification': 'В локальной версии ClinVar клиническая классификация не найдена.', 'mt.overview.classification_unavailable': 'Клиническая классификация пока недоступна.', 'mt.overview.no_supported': 'Подтверждённых чтений вариантов в отчёте пока нет.', 'y.explain.leading': 'Предварительная отцовская ветвь: {name}. Требуется уточнение.', 'web.gene_card.expand': 'Подробнее о гене и чтении', 'web.gene_card.collapse': 'Свернуть подробности', 'web.gene_card.reading_technical': 'Твоё чтение · подробности'})
+
+MESSAGES['mt.overview.counts'] = 'В отчёте {total} вариантов мтДНК. Подтверждены чтением: {supported}. Требуют уточнения: {uncertain}.'
+
+MESSAGES.update({'web.gene_card.screen_gene': 'Ген скрининга', 'screen.why.scan_not_run': 'Скрининг ещё не выполнен для этого профиля.', 'web.gene_card.screen_state.unknown': 'Результат скрининга пока недоступен'})
+
+MESSAGES['recompute.progress.left'] = 'в текущем этапе осталось около {time}'
+
+MESSAGES['prs.recompute.input_changed_during'] = 'Исходный геном изменился во время пересчёта. Повторите расчёт с выбранным файлом.'
+
+MESSAGES["prs.recompute.chromosomes"] = 'Дочитывание позиций из BAM, одновременно {workers} хромосомы'
+
+MESSAGES.update({
+    'prs.range.excluded': 'Остальные модели ({count}): {reasons}.',
+    'prs.range.excluded.model': '{count} — не удалось подтвердить модель или её шкалу',
+    'prs.range.excluded.reading': '{count} — недостаточно данных генома',
+    'prs.range.excluded.pending': '{count} — проверка ещё не завершена',
+    'gene.reading.variant_alleles': 'В VCF найдено позиций с отличиями: {sites}, альтернативных аллелей: {n}.',
+    'gene.reading.explicit_reference': 'Отдельных референсных записей: {ref}.',
+    'gene.reading.variant_file_reference': 'В этом участке отдельные референсные записи отсутствуют. VCF обычно хранит только отличия.',
+    'gene.reading.coverage_unknown': 'Покрытие участка по BAM ещё не измерено.',
+    'gene.reading.region_depth': 'По BAM прочитано {pct1}% оснований гена, с глубиной от 10× — {pct10}%.',
+    'gene.reading.check_coverage': 'Проверить покрытие и варианты участка',
+    'prs.range.count': 'Подтверждённых оценок: {available} из {planned} выбранных моделей',
+})
+
+MESSAGES.update({
+    'prs.range.results_count': 'Подтверждённых оценок: {count}',
+    'web.prs.stat_calculated_models': 'рассчитанных моделей',
+    'prs.panel.no_applicable_results': 'Пока нет подтверждённых оценок. Модели доступны через поиск.',
+    'prs.panel.calculated_summary': 'Признаки: {traits} · рассчитанные модели: {models}',
+    'gene.reading.coding_variants': 'Из них позиций в кодирующей части выбранного транскрипта: {count}.',
+    'gene.reading.no_coding_variants': 'Среди найденных отличий нет вариантов в кодирующей части выбранного транскрипта.',
+})
+
+MESSAGES["system.polygenic.calculated_line"] = 'Признаков с рассчитанными оценками: {scored} · заметно выше среднего: {high}'
+
+MESSAGES.update({
+    'meaning.catalogue.observed': 'Генотип {genotype}: аллель {allele} найден (копий: {copies}). {claim}',
+    'meaning.catalogue.absent': 'Генотип {genotype}: аллель {allele} в этой позиции не найден. {claim}',
+    'meaning.catalogue.clinical_limit': 'Клиническая классификация относится к указанному варианту. Для оценки заболевания учитываются наследование и другие варианты.',
+    'meaning.catalogue.research_limit': 'Связь наблюдалась в исследованной группе; по одному генотипу величину индивидуального эффекта установить нельзя.',
+})
+
+MESSAGES.update({
+    'thematic.annotation.clinical_limited': 'ClinVar · ограниченная проверка',
+    'thematic.annotation.limited_scope': 'Для этого состояния классификацию с критериями представил один заявитель ClinVar (одна звезда).',
+    'science.scope.variant_catalogue_review': 'Проверка вариантов гена',
+})
+
+MESSAGES.update({
+    'thematic.annotation.functional_assay': 'Функциональный эксперимент',
+    'thematic.annotation.functional_scope': 'Результат эксперимента с конкретным аллелем или белком.',
+    'thematic.annotation.scope_male': 'Исследованный признак относится к мужской когорте.',
+    'thematic.annotation.scope_female': 'Исследованный признак относится к женской когорте.',
+    'meaning.catalogue.functional_limit': 'Эффект измерен в экспериментальной модели; активность белка в организме человека по этому генотипу не измерена.',
+})

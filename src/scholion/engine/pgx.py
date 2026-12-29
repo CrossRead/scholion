@@ -39,6 +39,8 @@ def _marker_cards(markers: List[Dict[str, Any]], gene: str) -> List[Dict[str, An
                 card.update(genotype=reading.get("genotype"), reading=reading,
                             reading_record=reading.get("reading_record"),
                             confidence=reading.get("confidence"), depth=reading.get("depth"))
+                from ..genotype_reference import attach_reading_reference
+                attach_reading_reference(card, reading)
                 if not permits_interpretation(reading):
                     card.update(copies=None, interpretation="", function="")
         cards.append(card)
@@ -408,6 +410,7 @@ def check_drug_gene(drug: str) -> Dict[str, Any]:
     # prove that table applies to a joint phenotype. The independent scope
     # check below refuses the unsupported compound-IM state.
     _SEVERITY = {"PM": 3, "IM": 2, "RM": 2, "UM": 2, "NM": 1}
+    from ..panel_reference import gene_reference_context
     co_genes = []
     phenotype_inputs = {gene: ph}
     worst_gene, worst_ph, worst_rank = gene, phenotype, _SEVERITY.get(phenotype, 0)
@@ -422,7 +425,9 @@ def check_drug_gene(drug: str) -> Dict[str, Any]:
         phenotype_inputs[g2] = ph2
         co_genes.append({"gene": g2, "phenotype": ph2["phenotype"],
                          "phenotype_label": ph2.get("label", ""),
-                         "certainty": ph2.get("certainty")})
+                         "certainty": ph2.get("certainty"),
+                         "reference_context": gene_reference_context(g2, []),
+                         "markers_found": _marker_cards(ph2.get("found") or core.markers_for_gene(g2), g2)})
         if ph2["phenotype"] in ("unknown", "reported"):
             unresolved_co.append(g2)
         r2 = _SEVERITY.get(ph2["phenotype"], 0)
@@ -532,6 +537,7 @@ def check_drug_gene(drug: str) -> Dict[str, Any]:
         "status": "ok",
         "drug": drug,
         "gene": gene,
+        "reference_context": gene_reference_context(gene, []),
         "unresolved_genes": ([gene] if phenotype in ("unknown", "reported") else []) + unresolved_co,
         "drug_class": match.get("class", ""),
         "why": (role["text"] if applicability["status"] == "applicable"
@@ -916,7 +922,7 @@ def clinvar_for_drug(drug: str, genome_sec: Dict[str, Any], info=None) -> Dict[s
     Refreshed by the monthly ClinVar check (update_check.sh)."""
     from .. import genome as gm
     try:
-        cv = gm.clinvar_hits(limit=2000)
+        cv = gm.clinvar_hits(limit=None)
     except Exception:  # noqa
         return {"available": False, "hits": []}
     if cv.get("status") != "ok":
@@ -939,15 +945,13 @@ def clinvar_for_drug(drug: str, genome_sec: Dict[str, Any], info=None) -> Dict[s
         tier = h.get("tier")
         if by_gene and not by_drug and tier not in ("drug", "risk", "pathogenic"):
             continue
-        key = f"{rsid}|{h.get('pos')}"
+        key = tuple(h.get(k) for k in ("rsid", "chrom", "pos", "ref", "alt"))
         if key in seen:
             continue
         seen.add(key)
-        out.append({"rsid": rsid, "genotype": h.get("genotype"), "clnsig": h.get("clnsig"),
-                    "disease": h.get("disease"), "tier": tier,
-                    "personal_context": h.get("personal_context"),
-                    "gene_contexts": h.get("gene_contexts") or [],
-                    "gene": rs2gene.get(rsid), "by_drug": by_drug})
+        # Preserve the complete finding contract, including reading and reference
+        # frames. This projection adds drug context without dropping evidence.
+        out.append({**h, "gene": rs2gene.get(rsid) or h.get("gene"), "by_drug": by_drug})
     order = {"drug": 0, "pathogenic": 1, "risk": 2, "protective": 3}
     out.sort(key=lambda x: order.get(x["tier"], 5))
     return {"available": True, "count": len(out), "hits": out}

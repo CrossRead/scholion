@@ -174,7 +174,7 @@ def compare(primary, *, alternative=None, confirm=False, progress=None, stop=Non
         return dict(result, status=state, ok=state in ("preview", "compared", "scored"),
                     message=note or t("prs.compare." + state))
 
-    with container.pinned():
+    with container.pinned(), closing(rc._ScoringRun(stop, progress)) as run_index:
         pins = prs._pinned_models()
         term = next((key for key, pin in pins.items() if pin["pgs_id"] == primary), None)
         entry = pgs_catalog.record(primary) if single else None
@@ -225,11 +225,12 @@ def compare(primary, *, alternative=None, confirm=False, progress=None, stop=Non
         verified = []
         try:
             rc._check(stop)
+            run_index.observe(path)
             if bam is True:
                 files = [rc._model_file(pid, build, stop) for pid in ids]
-                missing = rc._missing(path, files, build, stop, progress)
+                missing = rc._missing(path, files, build, stop, progress, run_index=run_index)
                 if missing:
-                    path, kind = rc._augment(path, missing, build, progress, stop)
+                    path, kind = rc._augment(path, missing, build, progress, stop, run_index=run_index)
                     if kind == "no_usable_bam_calls" and raw:
                         return finish("sites_required")
                     if kind not in ("targeted_bam", "no_usable_bam_calls") or population.samples(path) != population.samples(Path(plan["vcf"])):
@@ -239,7 +240,8 @@ def compare(primary, *, alternative=None, confirm=False, progress=None, stop=Non
                 if rc._stamp(Path(plan["vcf"])) != input_stamp:
                     return finish("failed")
                 input_stamp = rc._stamp(path)
-            with closing(_client(stop)) as client, closing(prs.ScoringVCF(path)) as source:
+            source = run_index.get(path)
+            with closing(_client(stop)) as client:
                 for index, pid in enumerate(ids):
                     rc._check(stop)
                     if progress:
@@ -271,12 +273,14 @@ def compare(primary, *, alternative=None, confirm=False, progress=None, stop=Non
                 rc._check(stop)
                 if progress:
                     progress(len(ids), len(ids), ids[-1])
+                run_index.verify()
         except container.ContainerError:
             raise
         except (rc.Stopped, prs.PrsCancelled):
             result["models"] = []
             return finish("stopped", t("prs.recompute.stopped"))
         except (OSError, EOFError, ValueError, RuntimeError):
+            result["models"] = []
             return finish("failed")
         if single:
             return finish("scored" if verified else "withheld")

@@ -1,13 +1,25 @@
 # Gene card component
 
-The shared card opens with its reading and explanation visible. “Variants and effects”, database annotations and clinician details start collapsed in both languages and registers. Searching or paging through variants keeps the reader’s open section in place.
+The shared card starts compact in every web interface: gene name and function,
+the supplied personal meaning and scoped reference context, reading, confidence
+and important limits are visible in that order. The single “Gene and reading
+details” disclosure opens comparisons, mechanisms, technical readings,
+professional details and database sources. Specialist source records retain
+their own optional disclosures. The approved template is the same for every
+screen, in both registers and languages.
 
-The gene card is a reusable presentation component, owned by
-`src/scholion/web/gene-cards.js` and `gene-cards.css`. All web entry points use
-it: genome findings, ClinVar, screening, thematic panels, Radar, gene and region
-details, pharmacogenetics and visit reports. A page chooses which results to
-show; the component decides how a card presents them. No page builds its own
-card anatomy or overrides its typography.
+The gene card is a reusable presentation object, owned by
+`src/scholion/web/gene-cards.js` and `gene-cards.css`. Genome findings, ClinVar,
+secondary findings, disease screening, all genetic panels, longevity, lipids,
+Radar and Systems, gene and region details, pharmacogenetics (including
+second opinion and co-genes), mitochondrial variant and pathway reports,
+genetic lab comparisons, and visit reports call the same object. A page
+chooses the results and context to display. The component decides how every
+card presents them, including gene-only, variant, compound, and mitochondrial
+readings. The name and gene function must stay visible on every card.
+Navigation counts and symbol lists may link to a card. Raw region records and
+the downloadable physician review table remain technical tables; a gene or
+variant in the review table links to its shared card.
 
 The reading belongs to the patient selected for the request. A reference-only card
 and a variant without a usable call can show study or catalogue information under
@@ -69,13 +81,14 @@ internal profile identifiers are not displayed.
 | `assertions`, `modes`, `inheritance`, `reference` | Independent database assertions, inheritance and scoped scientific review |
 
 `geneScreen` is used only for gene-level screening, with `read`, `why`,
-`findings` and `scanStatus`. `geneRegion` is used only for gene-level interval
+`findings`, `scanStatus`, recorded `coverage` and exact `hits`. `geneRegion` is used only for gene-level interval
 results. Neither is a surrogate genotype. Compound readings keep their compound
 identity rather than being labelled as single-position zygosity.
 
 ## Component interface and extension points
 
-Use the bound instance's `render(result, options)` for one card and
+Use the bound instance's `render(result, options)` for one card,
+`mitochondrial(variant, options)` for a measured mitochondrial fraction, and
 `findings(hit, options)` for a finding with one or more gene contexts. The latter
 preserves the finding's shared reading and personal interpretation when adding
 each gene's reference annotation. `referenceExtras` renders catalogue-specific
@@ -85,8 +98,12 @@ non-card presentations; their meaning and output remain shared.
 The component owns the gene title link on single cards and grouped positions.
 It opens an exact NCBI Gene or HGNC record when the reference supplies one,
 otherwise it searches NCBI Gene by the preferred human gene symbol.
-For grouped positions it checks all available references; changing the row
-order cannot change the title destination. Conflicting direct records use the
+Every grouped position uses the same full card as a standalone finding, with
+its own identity, function and reading. Group-level region details are included
+once in the final position card’s disclosure. No view may remove the name or
+function from the card or substitute a separate summary layout. For grouped positions, the component
+checks all available references; changing the row order cannot change the
+link destination. Conflicting direct records use the
 symbol search only if the symbol is unambiguous.
 Unresolved gene sets and regions use a text title. Variant position links
 retain their local navigation.
@@ -117,7 +134,7 @@ Optional HTML slots are deliberate boundaries:
 | `annotationHtml` | Additional annotation content inside the annotation disclosure |
 | `detailHtml` | Override for composed reference/clinical details; normally supplied by the component |
 | `extraHtml` | Additional reading/inheritance details inside that disclosure |
-| `contextHtml` | Personal or screen context after the main explanation and before its limitations |
+| `contextHtml` | Existing context from the enclosing screen within the expanded details |
 | `readingHtml` | Additional reading facts, e.g. a prescription gene assessment's marker links and genotypes |
 
 Slots contain trusted application-rendered HTML, not raw user or API strings.
@@ -132,7 +149,34 @@ are part of the presentation contract.
 `gene-cards.css` follows the page's style block, preserving the cascade. It uses
 existing Crossread aliases and owns the card, support fields and comparison-slot
 styles, including responsive and print rules. It is served locally and packaged
-alongside the script; no network or additional runtime is required.
+alongside the script; no network or additional runtime is required. Parent
+view selectors must not alter card styles. The browser gallery renders an
+identical card under each supported host context and compares its markup,
+compact and expanded computed styles and initial disclosure state.
+
+A literal genotype is the meaning of a measured call in the primary reading
+badge. A SNP written as `A/G` or `A|G` has the same compact letters `AG`;
+the original notation and phase remain in the reading evidence. VCF indices
+such as `0/1`, `1|2` and `./1` are technical data and belong
+in the expanded reading details. The core supplies `display_genotype`,
+`personal_alleles`, `raw_genotype` and `allele_display_status` for saved
+ClinVar and secondary findings. For a split multiallelic record, verify the
+selected sample's original REF/ALT array and copy count before naming alleles.
+Mark ambiguous or incomplete readings explicitly. The web must not infer
+letters from a catalogue annotation or display an index as a literal call.
+CLI, MCP and the web consume the same structured evidence.
+A confirmed literal reading needs no repeated confirmation sentence. Show
+specific limitations when the VCF row is absent, a reference is only presumed,
+or the reading is conflicting, unverified or of insufficient quality. Keep the
+source, raw GT, depth and other available reading evidence in the disclosure.
+Generic statements about the absence of an allele interpretation or the
+availability of a gene description add no information to a routine card.
+
+Region readings distinguish unique VCF positions, called alternate alleles and
+measured BAM depth. A variant-only VCF may have no explicit reference calls
+even when the entire region has read coverage. The shared card offers the
+addressed coverage check and reuses a measured result for the same sample,
+alignment revision and interval.
 
 For a card change, edit the component and its stylesheet, then exercise the bound
 instance with synthetic data in both languages and registers. Verify gene-only,
@@ -228,6 +272,21 @@ Record the version or release when available and the date Scholion last
 verified the specific record against the claim. Group repeated references
 without hiding distinct submissions, conflicts or differences in scope.
 The backend supplies this provenance for every presentation.
+
+### Scoped catalogue readings
+
+Clinical catalogue records carry the exact condition-specific RCV, VCV,
+review level, allele identity and sources. One-star classifications with
+criteria and an independently Strong or Definitive gene–condition assertion
+may appear in a separately labelled limited-review category. This is a
+reference classification, not a clinical finding. Research entries specify the
+studied forward-strand effect allele and phenotype. A measured genotype can
+show whether that allele occurs in the selected sample when its assembly,
+position, REF, alternate allele and usable reading are verified. The two
+evidence scopes do not establish diagnosis, direction of an unstudied
+genotype, or treatment. Gene-region reading remains available beside the
+curated positions. A review with no qualifying variant preserves its
+gene-specific source checks and the date.
 
 ### When to offer a refresh
 
@@ -325,20 +384,21 @@ No hypothesis changes clinical findings, scores, prescriptions or eligibility.
 
 ## Genotype reference key
 
-The shared core adds `reference_context.genotype_reference` for catalogued SNPs.
+The shared core adds `reference_context.genotype_reference` for SNPs in both the primary and reviewed position catalogues; for older longevity rows with a retained position map, an exact selected-sample original VCF record and agreement with the saved genotype can supply the same reference and quality fields and for clinical findings with an established genomic assembly. For a finding outside the locus catalogue, the same sequence key uses the exact source VCF allele array when the selected sample and original call are verified, or the explicitly identified recorded variant alleles. A split record does not replace a verified original multiallelic array. Original sample depth and genotype quality travel with the verified call and are displayed in the same reading disclosure. If a sequence key cannot be established, the shared variant card explains that the reference allele set is unavailable.
 It lists explicit reference-homozygous, heterozygous and alternative-homozygous
 examples in the retained forward genomic allele frame, with the assembly and
 source verification date. GRCh37 is used only with its own verified sequence
 passport; legacy coordinates alone do not supply its allele orientation.
 Multiallelic positions retain all supported pairs, including two different
-alternative alleles. Indels, repeats, compound haplotypes and unknown positions
+alternative alleles. Exact sequence indels in original findings retain their
+sequence boundaries. Repeats, compound haplotypes and unknown positions
 are not reduced to a three-genotype SNP model. These diploid examples never
 turn a one-copy reading into a homozygote.
 
 This is a sequence reference, not a normal range, effect ranking or personal
 reading. It cannot rescue an unread, conflicted or withheld genotype. The shared
 component shows the key beside the actual reading in both registers; CLI text
-and agent results retain the same core information. It performs no downloads.
+and agent results retain the same core information. It performs no downloads. The visible reference key contains allele examples and their sources; repeated general cautions remain structured reference metadata. A ploidy explanation appears only for a relevant single-copy reading, and source-specific study limitations remain with the interpretation.
 Existing source-bound research descriptions may be displayed as explicitly
 conditional genotype examples, with their evidence level, sources and limits,
 only while their source witnesses still match. No inverse effect, normality,
@@ -388,6 +448,15 @@ status only. Periodic checks are opt-in per container and run while the local
 application is open; the CLI `--check-due` supports an external scheduler. The
 calendar interval is configurable. Viewing a card never initiates a download.
 Only public reference identifiers are requested, never personal readings.
+
+Source status also counts retained records with current, overdue, unknown and
+unavailable source dates. Gene functions, coordinates, linked database records
+and primary interpretation reviews have separate counters and example record
+IDs. The three-calendar-month review proposal is independent of the catalogue
+release stamp. When a periodic check is enabled, overdue exact linked records
+can trigger a staged source comparison even during a current catalogue release;
+the previous scientific review date remains intact.
+
 
 A complete versioned UniProt download includes FUNCTION, Natural variant and
 Mutagenesis. Exact linked HGNC, NCBI Gene, RefSeq, RefSNP, ClinVar, GenCC and CPIC
@@ -439,3 +508,33 @@ compares HGNC identity, NCBI function and GenCC submissions in addition to
 variant and publication witnesses. Removed as well as changed protein contexts
 appear in the comparison. Source dates and primary-study review dates remain
 separate; a current empty GenCC response supersedes earlier submissions.
+
+### Versioned secondary findings and loss-of-function evidence
+
+The person chooses the secondary-findings standard in the Genome screen or
+with `scholion secondary-standard acmg-sf-v3.3` (default for existing profiles)
+ or `scholion secondary-standard romg-2018-v2`. The choice belongs to the current
+profile. The two standards retain their own scan tables and source witnesses.
+After changing the standard, run `scholion acmg-scan` if the selected result is
+missing or outdated. `scholion acmg` and its corresponding assistant tool expose
+which standard was selected. Coverage is evaluated against its gene set.
+
+The ACMG standard is based on [the 2025 primary table and notes](https://pmc.ncbi.nlm.nih.gov/articles/PMC12318660/).
+The ROMG edition is the 2018 revision published in 2019
+([Table 4 and reporting rules](https://doi.org/10.25557/2073-7998.2019.02.3-23)).
+The latter roster includes 69 unique genes, with 80 condition and inheritance
+entries. Exact condition identity is required; multiple or unmatched condition
+assertions and unresolved inheritance are displayed for review. Molecular-class
+rules and phase-dependent findings remain review candidates.
+
+The common card's clinician detail displays PVS1 assessed from a versioned
+molecular-evidence registry. The applicable condition, exact allele and
+reference assembly, clinically relevant transcript, expert rule, evidence
+source, review date and grade or refusal are recorded. The initial records
+cover LDLR, BRCA1, BRCA2 and PCSK9, including premature stops, RNA evidence,
+partial rescue and a gain-of-function mechanism. Further variants require
+reviewed molecular evidence. Neither the current registry nor the decision
+branch establishes a new ClinVar clinical classification. Sources are the
+[ClinGen SVI loss-of-function framework](https://pubmed.ncbi.nlm.nih.gov/30192042/),
+[splicing update](https://pubmed.ncbi.nlm.nih.gov/37352859/) and individual
+expert-panel records linked from the card.

@@ -59,10 +59,12 @@ class TestTheGeneList(unittest.TestCase):
                 (core._read_knowledge("gencc_gene_disease.json").get("systems") or {}).values()
                 for n in (spec.get("genes") or {})}
         acmg = {n.upper() for n in core._read_knowledge("acmg_sf.json").get("genes") or {}}
+        romg = set(core._read_knowledge("romg_sf.json").get("genes") or {})
+        self.assertTrue(romg <= set(g), "the ROMG secondary findings are not in the coverage list")
         self.assertTrue(base <= set(g), "the base composition of the systems is not in the list")
         self.assertTrue(acmg <= set(g), "the ACMG secondary findings are not in the list")
         self.assertGreater(len(g), len(acmg) * 5, "the list did not grow past the old panels")
-        self.assertEqual({"ACMG", "CPIC", "PANEL"}, set(g.values()) | {"ACMG", "CPIC", "PANEL"})
+        self.assertEqual({"ACMG", "ROMG", "CPIC", "PANEL"}, set(g.values()) | {"ACMG", "ROMG", "CPIC", "PANEL"})
 
 
 class TestWhereAGeneIs(unittest.TestCase):

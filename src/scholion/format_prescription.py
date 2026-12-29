@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional  # noqa: F401
 
+from .variant_readings import visible_genotype
 from .i18n import plural as _plural, t as _t  # noqa: F401
 from .format_primitives import _LEVEL_ICON, _SEV_ICON, _clinvar_block, _context_lines, _decision_suffix, _first_sentence, _gene_coverage_note, _mark_icon, _near_suffix, _status_mark
 
@@ -65,7 +66,7 @@ def drug_check(r: Dict[str, Any]) -> str:
         for m in r["markers_found"]:
             if "copies" in m:  # computed marker
                 star = f" ({m['star']})" if m.get("star") else ""
-                lines.append(f"- `{m['rsid']}`{star} {m['genotype']} — "
+                lines.append(f"- `{m['rsid']}`{star} {visible_genotype(m['genotype'])} — "
                              + _t("drug.marker_computed", copies=m["copies"],
                                   function=m["function"]))
             elif m.get("diplotype"):
@@ -76,7 +77,7 @@ def drug_check(r: Dict[str, Any]) -> str:
                 lines.append(f"- **{m['diplotype']}** — {m.get('phenotype_text', '')}"
                              + (f" ({m['source']})" if m.get("source") else ""))
             elif m.get("rsid"):   # marker from the profile
-                lines.append(f"- `{m['rsid']}` {m['genotype']} — {m.get('interpretation', '')}")
+                lines.append(f"- `{m['rsid']}` {visible_genotype(m['genotype'])} — {m.get('interpretation', '')}")
     cvb = _clinvar_block(r.get("clinvar"))
     if cvb:
         lines.append(cvb)
@@ -102,7 +103,7 @@ def caution_lines(flags: List[Dict[str, Any]]) -> List[str]:
                                           else "prescription.genotype_h") + "**")
             lines.append("- " + _t("prescription.genotype_line", drug=fl.get("drug") or "—",
                                    gene=fl.get("gene") or "—", rsid=fl.get("rsid") or "—",
-                                   genotype=fl.get("genotype") or "—", level=fl.get("level") or "—"))
+                                   genotype=visible_genotype(fl.get("genotype")) or "—", level=fl.get("level") or "—"))
         else:
             lines.append(icon + " **" + _t("prescription.safety_h") + "**")
         if fl.get("factor"):
@@ -161,14 +162,14 @@ def _rx_genome_lines(r: Dict[str, Any]) -> List[str]:
                 # the word «important», «rs3892097 A/A» is read as the answer, and
                 # for this gene a tag SNP cannot be one.
                 lines.append(f"- **{ge['gene']}** ({lvl}{tag}): {ge.get('label','')}")
-                tm = ", ".join(f"`{m.get('rsid')}` {m.get('genotype','')}"
+                tm = ", ".join(f"`{m.get('rsid')}` {visible_genotype(m.get('genotype'))}"
                                for m in ge.get("tag_markers", []))
                 if tm:
                     lines.append("    · " + _t("prescription.tag_snps_only", list=tm))
                 if ge.get("closes"):
                     lines.append("    · " + ge["closes"])
             else:
-                mk = ", ".join(f"`{m.get('rsid')}` {m.get('genotype','')}" for m in ge.get("markers", []))
+                mk = ", ".join(f"`{m.get('rsid')}` {visible_genotype(m.get('genotype'))}" for m in ge.get("markers", []))
                 pre = _t("prescription.variants", list=mk) + "; " if mk else ""
                 lines.append(f"- **{ge['gene']}** ({lvl}{tag}): {pre}{ge.get('label','')}")
             # After the branch, not inside it. Put between the `if` and its

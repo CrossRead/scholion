@@ -50,6 +50,16 @@ class Comparison(unittest.TestCase):
             fetch.assert_not_called()
         self.client.call.assert_not_called()
 
+    def test_comparison_with_bam_reuses_index_if_no_calls_are_missing(self):
+        plan = dict(pgs_compare.rc.preflight(), bam_preparation={"available": True})
+        with patch.object(pgs_compare.rc, "preflight", return_value=plan), \
+             patch.object(pgs_compare.rc, "ScoringVCF", wraps=prs.ScoringVCF) as build, \
+             patch.object(pgs_compare.rc, "_augment") as augment:
+            result = pgs_compare.compare(self.first, confirm=True, bam=True)
+        self.assertEqual("compared", result["status"], result)
+        self.assertEqual(1, build.call_count)
+        augment.assert_not_called()
+
     def test_verified_primary_still_compares_without_replacing(self):
         progress = Mock()
         result = pgs_compare.compare(self.first, confirm=True, progress=progress)
@@ -247,7 +257,7 @@ class Page(unittest.TestCase):
 const assert=require('node:assert/strict'),t=x=>x,esc=x=>x,prsPercentile=x=>'P'+x;
 const prsApplicability=()=>'',prsModelDetails=()=>'';
 const badge=(cls,text)=>`<span class="${cls}">${text}</span>`;
-const html=renderPRS({available:true,stats:{},high:[],categories:[{traits:[{label:'test',compare_primary:'PGS000001'}]}]});
+const html=renderPRS({available:true,stats:{},high:[],categories:[{traits:[{label:'test',pgs_id:'PGS000001',compare_primary:'PGS000001',reliable:true,percentile:50}]}]});
 assert.ok(html.includes('data-prs-pair="PGS000001"'));
 const trait={label:'Synthetic',pgs_id:'PGS000002',reliable:true,percentile:3,evidence:'research',evidence_label:'Research',history_note:'P91 (PGS000001)',model_selection_note:'Use PGS000002'};
 
@@ -255,18 +265,21 @@ const changed=renderPRS({available:true,stats:{},high:[trait],categories:[{trait
 assert.equal((changed.match(/data-pgs-tier="research"/g)||[]).length,2);
 const first=prsTraitCard(trait,true,'EUR');
 assert.equal(changed.split(first).length,3,'both sections must render the identical card');
+const readyOnly=renderPRS({available:true,stats:{},high:[],categories:[{traits:[{label:'RAW UNAVAILABLE'}]}],
+ patient_view:{stats:{total:1,calculated_models:1},high:[],categories:[{traits:[trait]}]}});
+assert(readyOnly.includes('Synthetic')&&!readyOnly.includes('RAW UNAVAILABLE'));
 const lookup=renderPgsCatalog();
 assert(lookup.includes('data-pgs-search') && !lookup.includes('data-pgs-audit') && !lookup.includes('data-pgs-action="browse"'));
 const curated=renderPRS({available:true,catalogue:{total:7037},stats:{},high:[],categories:[{traits:[
   trait,{...trait,label:'Awaiting reads',reliable:false,percentile:null}]}]});
 assert(!curated.includes('7037'));
-assert(!curated.split('data-prs-unavailable')[0].includes('Awaiting reads'));
-assert(curated.split('data-prs-unavailable')[1].includes('Awaiting reads'));
+assert(!curated.includes('Awaiting reads'));
+assert(!curated.includes('data-prs-unavailable'));
 const withheld=prsTraitCard({...trait,percentile:null,reliable:false,model_agreement:{
     withheld_label:'Scores disagree',models:[{pgs_id:'PGS000002',percentile:3},{pgs_id:'PGS000001',percentile:98}]}
 },false,'EUR');
 for(const text of ['Scores disagree','P3','P98'])assert(withheld.includes(text));
-assert(!/P3|P98/.test(withheld.split('<details')[0]));
+assert(/P3/.test(withheld.split('<details')[0])&&/P98/.test(withheld.split('<details')[0]));
 assert(!withheld.includes('b-warning'));
 assert(prsTraitCard({label:'Missing'},false,'EUR').includes('web.prs.not_selected'));
 assert(prsTraitCard({label:'Pending',pgs_id:'PGS000001'},false,'EUR').includes('web.prs.unavailable'));
@@ -274,10 +287,23 @@ for(const label of ['prs.change.now','prs.change.before','prs.change.why','P91 (
 const visible=first.split('<details')[0];
 assert(visible.includes('Synthetic') && visible.includes('P3') && visible.includes('PGS000002'));
 assert(!visible.includes('Use PGS000002') && !visible.includes('P91'));
+assert(!visible.includes('data-pgs-tier="research"'));
+assert(first.split('<details')[1].includes('data-pgs-tier="research"'));
+assert.equal((changed.match(/data-pgs-evidence-note/g)||[]).length,1);
+const mixed=prsTraitCard({...trait,model_range:{available:2,min:3,max:5,label:'P3–5',count_label:'2 models',exclusion_label:'One model lacks genome readings',models:[
+    {pgs_id:'PGS000002',evidence:'research',evidence_label:'Research',role:'main',percentile:3},
+    {pgs_id:'PGS000003',evidence:'supportive',evidence_label:'Supportive',role:'main',percentile:5}
+]}},false,'EUR');
+const mixedVisible=mixed.split('<details')[0];
+assert(mixedVisible.includes('data-pgs-tier="research"') && mixedVisible.includes('data-pgs-tier="supportive"'));
+assert(mixed.includes('data-pgs-science'));
+assert(mixedVisible.includes('One model lacks genome readings'));
+assert(prsTraitCard({label:'Unknown',pgs_id:'PGS000004'},false,'EUR').includes('data-pgs-tier="unknown"'));
+
 const archived=renderPRS({available:true,stats:{},high:[],categories:[{traits:[
     {...trait,panel_paused:true,patient_models:[],paused_models:[{pgs_id:'PGS000002',note:'source mismatch'}]}]}]});
-assert(!archived.split('data-prs-paused')[0].includes('Synthetic'));
-assert(archived.includes('source mismatch'));
+assert(!archived.includes('Synthetic'));
+assert(!archived.includes('source mismatch'));
 assert.equal(prsDecision({}),'');
 
 const calls=[], nodes=[],document={createElement:()=>({dataset:{},textContent:'',append(){},add(){},setAttribute(){}})};

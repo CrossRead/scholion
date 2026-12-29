@@ -1,6 +1,7 @@
 """A mitochondrial System joins existing facts without inventing a health score."""
 from datetime import date
 import importlib
+import unittest
 from unittest import mock
 
 from scholion import core, mitochondrial_system, mitochondria
@@ -9,6 +10,20 @@ from scholion.i18n import set_lang
 from tests.test_every_door_of_the_local_server_answers import _Live
 
 L = importlib.import_module('scholion.engine.lifestyle')
+
+
+class TestMitochondrialText(unittest.TestCase):
+    def test_summary_preserves_stale_saved_context_and_missing_labs(self):
+        from scholion.i18n import t
+        context = {'message': 'saved', 'status': 'available', 'current': False,
+                   'observations': [], 'pathways': [], 'variants': [],
+                   'research': {'status': 'not_calculated'}, 'responses': [],
+                   'lifestyle': [], 'limitations': []}
+        with mock.patch.object(mitochondria, 'overview_lines', return_value=[]):
+            lines = mitochondrial_system.lines(context)
+        self.assertIn(t('mt.stale'), lines)
+        self.assertIn(t('mt.overview.no_labs'), lines)
+        self.assertIn(t('mt.research.unavailable'), lines)
 
 
 class TestMitochondrialSystem(_Live):
@@ -69,6 +84,26 @@ class TestMitochondrialSystem(_Live):
             answer = mitochondrial_system.review()
         self.assertEqual([], answer['pathways'])
         self.assertNotIn('excluded_diseases', answer)
+
+    def test_overview_exposes_all_saved_readings_and_available_labs_without_a_pathway(self):
+        lab = {"key": "ck", "name": "CK", "value": 82, "unit": "U/L",
+               "date": date.today().isoformat(), "display_recency": True}
+        supported = {"position": 1169, "ref": "G", "alt": "A", "fraction": .2,
+                     "status": "supported", "forward_alt": 12, "reverse_alt": 12, "depth": 120}
+        uncertain = {**supported, "position": 1170, "status": "uncertain"}
+        saved = {"current": True, "result": {"variants": [supported, uncertain]}}
+        with (mock.patch.object(mitochondria, "report", return_value=saved),
+              mock.patch("scholion.engine.labs.analyze_labs", return_value={"markers": [lab]})):
+            result = mitochondrial_system.review()
+        self.assertEqual([], result["pathways"])
+        self.assertEqual(2, result["overview"]["total"])
+        self.assertEqual(1, result["overview"]["supported"])
+        self.assertEqual(1, result["overview"]["uncertain"])
+        self.assertEqual("ck", result["observations"][0]["key"])
+        rendered = "\n".join(mitochondrial_system.lines(result))
+        self.assertIn("m.1169G>A", rendered)
+        self.assertIn("CK: 82 U/L", rendered)
+        self.assertIn("m.1170G>A", rendered)
 
     def test_only_current_drugs_map_to_the_system(self):
         with mock.patch.object(core, 'active_medications', return_value=[{

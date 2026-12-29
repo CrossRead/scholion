@@ -287,7 +287,9 @@ LINE_BUDGETS = {
     # Study gene-set labels and distinct symbols are counted separately.
     # Source-bound nine-position longevity references remain visible without a saved report.
     # 15.11.2026: a PGS orientation failure must not be described as a calibration-only issue.
-    "genomics": 1305,
+    # 30.12.2026: explicitly request all ClinVar findings and expose the shared
+    # verified, applicable PGS patient projection alongside the full saved context.
+    "genomics": 1315,
     # 180 → 200 on 12.09.2026: the build's age says WHY it is unknown — no
     # journal, a heading that drifted, or a read that raised — instead of
     # one word for all three.

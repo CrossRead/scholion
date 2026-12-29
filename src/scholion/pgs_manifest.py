@@ -1,8 +1,10 @@
 """Score the exact public rows used to construct a reference distribution.
 
-Only public model files and manifests are downloaded. Parquet decoding runs in
-an isolated optional interpreter; the application and its read paths remain
-standard-library-only. The manifest never travels with the package or profile.
+Only public model files and manifests are downloaded. When PyArrow is already
+installed, the confirmed calculation streams bounded Parquet batches directly;
+otherwise an isolated optional interpreter decodes them. Reading existing
+results remains standard-library-only. The manifest never travels with the
+package or profile.
 """
 from __future__ import annotations
 
@@ -20,6 +22,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 
 from . import net
@@ -36,6 +39,7 @@ POLICY = "just-prs-v4-matched-rows-v2"
 _AUTOSOMES = PRIMARY_CONTIGS - {"X", "Y", "M"}
 _COLUMNS = ("pgs_id", "scoring_row", "hm_chr", "hm_pos", "effect_allele", "other_allele", "strand_flipped",
             "panel_chrom", "panel_ref", "panel_alt", "effect_is_alt", "effect_weight", "role")
+_PREPARATION_COLUMNS = ("scoring_row", "hm_chr", "hm_pos", "panel_chrom", "panel_ref", "panel_alt")
 _DECODER = """
 import csv, sys
 import pyarrow.parquet as pq
@@ -43,7 +47,8 @@ columns = sys.argv[3:]
 file = pq.ParquetFile(sys.argv[1])
 weight_columns = [column for column in ("effect_weight", "dosage_0_weight", "dosage_1_weight", "dosage_2_weight")
                   if column in file.schema_arrow.names]
-columns = [column for column in columns if column != "effect_weight"] + weight_columns
+if "effect_weight" in columns:
+    columns = [column for column in columns if column != "effect_weight"] + weight_columns
 with open(sys.argv[2], 'w', newline='', encoding='utf-8') as out:
     writer = csv.DictWriter(out, fieldnames=columns, delimiter='\\t')
     writer.writeheader()
@@ -111,6 +116,14 @@ def download_public(url, output, check=None, expected_size=None):
                         raise ValueError("Public file size mismatch")
                 if total is None or output.tell() == total:
                     return
+        except urllib.error.HTTPError as exc:
+            exc.close()
+            if check:
+                check()
+            # Retrying the same missing or forbidden public object cannot
+            # repair it. Keep the existing resume budget for transient errors.
+            if exc.code in (400, 401, 403, 404, 410):
+                raise ValueError(f"Public score file unavailable (HTTP {exc.code})") from exc
         except (OSError, http.client.IncompleteRead):
             if check:
                 check()
@@ -153,11 +166,43 @@ def local_file(pid, manifest, cache, check=None):
     return path
 
 
+def _native_reader(path):
+    try:
+        import pyarrow.parquet as parquet  # type: ignore[import-not-found, import-untyped]
+    except (ImportError, OSError):
+        return None
+    return parquet.ParquetFile(path)
+
+
+def _native_rows(reader, check, *, preparation=False):
+    weight_columns = [name for name in ("effect_weight", *DOSAGE_COLUMNS)
+                      if name in reader.schema_arrow.names]
+    columns = list(_PREPARATION_COLUMNS) if preparation else [name for name in _COLUMNS if name != "effect_weight"] + weight_columns
+    for batch in reader.iter_batches(batch_size=8192, columns=columns):
+        if check:
+            check()
+        for row in batch.to_pylist():
+            # Match csv.DictReader's representation in the isolated decoder.
+            yield {key: "" if value is None else str(value) for key, value in row.items()}
+
+
 @contextmanager
-def decoded(path, manifest, check=None):
+def decoded(path, manifest, check=None, *, preparation=False):
+    reader = _native_reader(path) if importlib.util.find_spec("pyarrow") is not None else None
+    if reader is not None:
+        try:
+            if _sha(path) != manifest["sha256"]:
+                raise ValueError("Reference manifest changed while decoding")
+            yield _native_rows(reader, check, preparation=preparation)
+        finally:
+            reader.close()
+        if _sha(path) != manifest["sha256"]:
+            raise ValueError("Reference manifest changed while decoding")
+        return
     with tempfile.TemporaryDirectory(prefix="scholion-pgs-manifest-") as folder:
         target = Path(folder) / "rows.tsv"
-        args = ["-c", _DECODER, str(path), str(target), *_COLUMNS]
+        columns = _PREPARATION_COLUMNS if preparation else _COLUMNS
+        args = ["-c", _DECODER, str(path), str(target), *columns]
         if importlib.util.find_spec("pyarrow") is not None:
             command = [sys.executable, *args]
         else:
@@ -301,6 +346,11 @@ def _panel_dosage(ref, alt, records, ploidy, *, allow_other_snp=False):
     if not exact:
         return None, "allele_mismatch" if records else "missing_position"
     if ploidy == 2:
+        if len(exact) == 1 and len(ref) == len(alt) == 1 and ref in _BASES and alt in _BASES and ref != alt:
+            _, alts, gt = exact[0]
+            if tuple(alts) == (alt,) and len(gt) == 2 and all(type(i) is int and i in (0, 1) for i in gt):
+                dose = gt.count(1)
+                return dose, "carried" if dose else "zero"
         dose, reason = dosage(alt, ref, exact, allow_flip=False)
         if dose is not None or not allow_other_snp or len(ref) != 1 or len(alt) != 1:
             return dose, reason
@@ -539,15 +589,24 @@ def score_model(source, model, build, pid, cache, check=None):
                      record.get("fixed_subset_reference"))
 
 
-def missing_targets(source, model, build, pid, cache, stop=None):
-    """Prepare only loci used by the exact published scale, when available."""
-    from .core import _read_knowledge, profile_sex
+def preparation_manifest(model, build, pid, model_hash=None):
+    """Select the exact target set used by both preparation and its checkpoint."""
+    from .core import _read_knowledge
     manifest = descriptor(pid, build)
-    if build != "GRCh38" or manifest is None or _sha(model) != manifest["scoring_source_sha256"]:
+    if build != "GRCh38" or manifest is None or (model_hash or _sha(model)) != manifest["scoring_source_sha256"]:
         return None
     if any(ref.get("pgs_id") == pid and not ref.get("review_required")
            and (ref.get("model_sha256_by_build") or {}).get(build) == manifest["scoring_source_sha256"]
            for ref in _read_knowledge("prs_references.json").get("references", [])):
+        return None
+    return manifest
+
+
+def missing_targets(source, model, build, pid, cache, stop=None):
+    """Prepare only loci used by the exact published scale, when available."""
+    from .core import profile_sex
+    manifest = preparation_manifest(model, build, pid)
+    if manifest is None:
         return None
     try:
         path = local_file(pid, manifest, cache, stop)
@@ -558,7 +617,7 @@ def missing_targets(source, model, build, pid, cache, stop=None):
             formula = next(source_rows)["scholion_formula"]
         finally:
             source_rows.close()
-        with decoded(path, manifest, stop) as rows:
+        with decoded(path, manifest, stop, preparation=True) as rows:
             for i, (_, group, records) in enumerate(_manifest_groups(source, rows, strict_quality=formula == DOSAGE_FORMULA)):
                 if stop and i % 512 == 0:
                     stop()

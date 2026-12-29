@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional  # noqa: F401
 
+from .variant_readings import visible_genotype
 from .i18n import plural as _plural, t as _t  # noqa: F401
 from .format_primitives import _coverage_line, recompute_why, subclaim_lines
 from .genome_routes import route_text
@@ -136,6 +137,9 @@ def _gene_region_report(r: Dict[str, Any]) -> str:
     conseq = v.get("consequential")
     lines.append(_t("gene.counts", total=v.get("total", 0), coding=_t("gene.not_computed") if v.get("coding") is None else v["coding"],
                     consequential=_t("gene.not_computed") if conseq is None else conseq))
+    from .variant_readings import literal_genotype
+    def region_call(row):
+        return row.get("display_genotype") or literal_genotype(row.get("personal_alleles")) or visible_genotype(row.get("genotype"))
     rows = (v.get("coding_rows") or []) + (v.get("noncoding_rows") or []) + (v.get("unannotated_rows") or [])
     if not rows and v.get("coding") is not None:
         lines.append("_" + _t("gene.coding_none") + "_")
@@ -151,13 +155,12 @@ def _gene_region_report(r: Dict[str, Any]) -> str:
         depth = (f", {row['depth']}×" if row.get("depth") else "")
         alleles = (f" [{'/'.join(str(x) for x in ad)}]" if ad else "")
         lines.append(f"• {row['chrom']}:{row['pos']} {row['ref']}>{row['alt']} "
-                     f"{row.get('genotype') or '?'}{depth}{alleles} — {what}"
+                     f"{region_call(row) or '?'}{depth}{alleles} — {what}"
                      + (f" ({named})" if p.get("hgvs_p") and named else ""))
     if v.get("reference_calls"):
         lines += ["", _t("gene.reference_calls")]
         for row in v["reference_calls"]:
-            lines.append(f"• {row['chrom']}:{row['pos']} REF {row['ref']} · {row['genotype']} "
-                         + "/".join(row.get("personal_alleles") or [])
+            lines.append(f"• {row['chrom']}:{row['pos']} REF {row['ref']} · {region_call(row)}"
                          + (f" · {row['depth']}×" if row.get("depth") is not None else ""))
     lines.append("")
     hits = r.get("clinvar") or []
@@ -166,9 +169,9 @@ def _gene_region_report(r: Dict[str, Any]) -> str:
     else:
         lines.append(_t("gene.flagged"))
         for h in hits[:20]:
+            from .finding_context import display_call, lines as context_lines
             lines.append(f"• {h.get('chrom')}:{h.get('pos')} {h.get('rsid') or ''} "
-                         f"{h.get('genotype') or ''} — {h.get('clnsig')}")
-            from .finding_context import lines as context_lines
+                         f"{display_call(h)} — {h.get('clnsig')}")
             lines.extend('  ' + line for line in context_lines(h))
     gaps = r.get("gaps") or []
     if gaps:
@@ -289,13 +292,13 @@ def genome_report(r: Dict[str, Any]) -> str:
         observations = res.get("observations") or []
         if observations:
             why += " " + _t("genome.other_observation", genotypes=", ".join(
-                x["genotype"] for x in observations))
+                visible_genotype(x["genotype"]) for x in observations))
         line = f"⚪ {r.get('rsid')} ({r.get('gene') or '—'}, {where}) — {head}\n_{why}_"
         if r.get("catalogue_kind"):
             from .panel_reference import reference_lines
             line += "\n" + "\n".join(reference_lines(r))
         return line
-    gt = res.get("genotype", "?")
+    gt = visible_genotype(res.get("genotype")) or "—"
     # All three levels of confidence are named. `confirmed_ref` had no line at
     # all, so the STRONGEST of them printed as an empty string and the sentence
     # came out as "(, depth 25)" — a dangling comma where the reassurance should
@@ -457,20 +460,41 @@ def screen_report(r: Dict[str, Any]) -> str:
     """
     from .engine.screening import verdict_line as _line
     L = ["**" + _t("screen.title") + "**", ""]
+    L.extend((r.get("classes") or r).get("guide") or [])
     if r.get("mode") == "class":
         L.append("**" + str(r.get("class_label") or r.get("class") or "—") + "**"
                  + (" · " + _t("screen.scanned_on", date=r["scanned"]) if r.get("scanned") else ""))
-        L.append(_line(r.get("verdict") or {}))
+        L.append(r.get("verdict_text") or _line(r.get("verdict") or {}))
+        if r.get("scan_status") == "ok":
+            L.append(_t("screen.guide.counts", findings=r.get("finding_count", 0),
+                        read=r.get("read_count", 0), total=r.get("count", 0)))
+        if primary := r.get("primary_system"):
+            L.append(_t("screen.system.primary", name=primary["label"], count=primary["count"])
+                     + " · `scholion system " + primary["key"] + "`")
+        for link in r.get("systems") or []:
+            L.append(_t("screen.guide.system_link", name=link["label"], count=link["count"])
+                     + " · `scholion system " + link["key"] + "`")
+        if r.get("unmapped_genes"):
+            L.append(_t("screen.guide.unmapped", count=len(r["unmapped_genes"])))
         L.append("")
         for row in (r.get("genes") or []):
             line = "· " + _t("screen.gene_row", gene=row.get("gene"),
                              phenotype=row.get("phenotype") or "—",
                              inheritance=row.get("inheritance") or "—")
-            if row.get("findings"):
-                line += " — " + _t("screen.gene_findings", n=row["findings"])
+            if r.get("scan_status") == "ok":
+                line += " — " + _t("screen.gene_findings", n=row.get("findings", 0))
             if row.get("read") is False:
                 line += " — " + _t("screen.gene_unread")
             L.append(line)
+            coverage = row.get("screen_coverage") or {}
+            if coverage.get("pct_10x") is not None:
+                L.append("  " + _t("web.gene_card.screen_coverage", pct=coverage["pct_10x"]))
+            for hit in row.get("screen_hits") or []:
+                from .finding_context import display_call
+                context = hit.get("personal_context") or {}
+                position = hit.get("rsid") or f"{hit.get('chrom')}:{hit.get('pos')}"
+                L.append("  " + " · ".join(str(part) for part in
+                         (position, display_call(hit), context.get("summary")) if part))
             from .panel_reference import reference_lines
             L.extend("  " + detail for detail in reference_lines(row))
         L.append("")
@@ -593,7 +617,7 @@ def clinvar_report(r: Dict[str, Any]) -> str:
     if r.get("indel_caveat"):
         lines += [r["indel_caveat"], ""]
     for h in r["hits"]:
-        from .finding_context import lines as context_lines
+        from .finding_context import display_call, lines as context_lines
         from .panel_reference import reference_lines
         for context in h.get("gene_contexts") or []:
             lines.append("  " + str(context.get("gene") or ""))
@@ -606,7 +630,7 @@ def clinvar_report(r: Dict[str, Any]) -> str:
         star_mark = (" " + "★" * stars + "☆" * (4 - stars)) if isinstance(stars, int) else ""
         lowc = " ⚠️" + _t("clinvar.low_confidence") if h.get("low_confidence") else ""
         lines.append(f"{icon} `{h.get('rsid','')}` {h.get('chrom')}:{h.get('pos')} "
-                     f"{h.get('ref')}→{h.get('alt')} [{h.get('genotype','')}] — **{sig}**"
+                     f"{h.get('ref')}→{h.get('alt')} [{display_call(h)}] — **{sig}**"
                      + (f" · {cond}" if cond and cond != "." else "")
                      + star_mark + lowc)
         # What the stars MEAN, in the base's own words. The star count is a
@@ -626,6 +650,10 @@ def clinvar_report(r: Dict[str, Any]) -> str:
 
 
 def acmg_report(r: Dict[str, Any]) -> str:
+    standards = r.get("selection") or {}
+    active = standards.get("active")
+    if active:
+        r = dict(r, message=" · ".join(filter(None, [r.get("message"), _t("acmg.standard.active", standard=active)])))
     """ACMG SF secondary findings — a short list of what is actionable, with caveats."""
     st = r.get("status")
     if st in ("input_is_an_array", "input_too_narrow"):
@@ -661,7 +689,8 @@ def acmg_report(r: Dict[str, Any]) -> str:
     if rep:
         out.append("🔴 " + _t("acmg.reportable", n=len(rep)))
         for h in rep:
-            out.append(f"- **{h.get('gene')}** {h.get('rsid','')} [{h.get('zygosity')}] — "
+            from .finding_context import display_call
+            out.append(f"- **{h.get('gene')}** {h.get('rsid','')} [{display_call(h)}] — "
                        f"{h.get('phenotype','')} · {(h.get('clnsig') or '').replace('_',' ')}")
             from .finding_context import lines as context_lines
             from .panel_reference import reference_lines
@@ -683,7 +712,8 @@ def acmg_report(r: Dict[str, Any]) -> str:
     if car:
         out.append("⚪️ " + _t("acmg.carriers", n=len(car)))
         for h in car:
-            out.append(f"- {h.get('gene')} {h.get('rsid','')} [{h.get('zygosity')}] — "
+            from .finding_context import display_call
+            out.append(f"- {h.get('gene')} {h.get('rsid','')} [{display_call(h)}] — "
                        f"{h.get('phenotype','')} ({h.get('inheritance')})")
             from .finding_context import lines as context_lines
             from .panel_reference import reference_lines
@@ -717,6 +747,9 @@ def acmg_report(r: Dict[str, Any]) -> str:
                        + str((h.get("report_rule_note") or {}) if isinstance(
                            h.get("report_rule_note"), str) else
                            (h.get("report_rule_note") or ""))[:200])
+            from .panel_reference import reference_lines
+            for context in h.get("gene_contexts") or []:
+                out.extend("  " + line for line in reference_lines(context))
     return "\n".join(out)
 
 
@@ -808,14 +841,19 @@ def prs_report(r: Dict[str, Any]) -> str:
                 fields.append(row["evidence_note"])
             lines.append(" · ".join(fields))
         return "\n".join([*lines, r["disclaimer"]])
+    patient_view = r.get("patient_view")
+    if patient_view is not None:
+        r = {**r, **patient_view, "pending_models": [], "withheld_by_sex": []}
     pending = r.get("pending_models") or []
     pending_lines = ([_t("prs.panel.pending")] +
                      [f"  {row['label']} · {row['pgs_id']}" for row in pending]) if pending else []
     if not r.get("available"):
         return "\n".join([r.get("message", _t("prs.not_ready")), *pending_lines])
     s = r.get("stats", {})
+    counts = (_t("prs.panel.calculated_summary", traits=s["total"], models=s["calculated_models"])
+              if patient_view is not None else _t("prs.reliable", reliable=s.get("reliable"), total=s.get("total")))
     lines = [_t("prs.title") + " · "
-             + _t("prs.reliable", reliable=s.get("reliable"), total=s.get("total")) + " · "
+             + counts + " · "
              + _t("prs.reference", population=s.get("superpopulation", "EUR")), ""]
     if s.get("using_alternative"):
         lines.extend((_t("prs.alternative.total", count=s["using_alternative"]), ""))
@@ -870,6 +908,8 @@ def prs_report(r: Dict[str, Any]) -> str:
             lines.append(f"  {t['label']}: {ps}{warn}{ev}")
             if model_range := t.get("model_range"):
                 lines.append("    " + model_range["count_label"] + " · " + model_range["note"])
+                if model_range.get("exclusion_label"):
+                    lines.append("    " + model_range["exclusion_label"])
                 for model in model_range["models"]:
                     lines.append("    " + model["pgs_id"] + " · " +
                                  (percentile_label(model["percentile"]) if model["percentile"] is not None else _t("prs.range.pending")) +
@@ -878,6 +918,10 @@ def prs_report(r: Dict[str, Any]) -> str:
                         lines.append("      " + model["reason"])
                     if model.get("subset_research"):
                         lines.append("      " + model["subset_research"]["note"])
+            if patient_view is not None and not t.get("model_range"):
+                for model in t.get("patient_models", []):
+                    if model.get("percentile") is not None:
+                        lines.append("    " + model["pgs_id"] + " · " + percentile_label(model["percentile"]))
             if patient_note := (t.get("model_agreement") or {}).get("patient_note"):
                 lines.append("    " + patient_note)
             if t.get("panel_summary"):
@@ -912,6 +956,8 @@ def longevity_report(r: Dict[str, Any]) -> str:
     if not r.get("available"):
         return r.get("message", _t("longevity.not_ready"))
     lines = [_t("longevity.title"), r.get("count_note") or "", r.get("catalogue_note") or "", ""]
+    if "personalized_curated_positions" in (r.get("stats") or {}):
+        lines.append(_t("web.longevity.personalized_count", count=r["stats"]["personalized_curated_positions"]))
     context = r.get("health_context") or {}
     if context:
         lines.append('**' + _t("web.longevity.health_context") + '**')
@@ -956,7 +1002,7 @@ def longevity_report(r: Dict[str, Any]) -> str:
     lines.append(_t("longevity.key_markers"))
     for k in r.get("known", []):
         mk = " ✔" + _t("longevity.carries") if k.get("carries_named_allele") is True else ""
-        lines.append(f"  {k['gene']} {k['rsid']}: {k.get('genotype') or '—'}{mk}")
+        lines.append(f"  {k['gene']} {k['rsid']}: {visible_genotype(k.get('genotype')) or '—'}{mk}")
         from .panel_reference import reference_lines, interpretation_lines
         lines.extend("  " + line for line in reference_lines(k))
         lines.extend("  " + line for line in interpretation_lines(k))
@@ -978,7 +1024,7 @@ def longevity_report(r: Dict[str, Any]) -> str:
         from .panel_reference import reference_lines
         lines.extend(reference_lines(gene))
         for variant in gene.get("variants") or []:
-            lines.append("  " + str(variant.get("rsid") or "") + " · " + str(variant.get("genotype") or "—"))
+            lines.append("  " + str(variant.get("rsid") or "") + " · " + (visible_genotype(variant.get("genotype")) or "—"))
             lines.extend("  " + line for line in reference_lines(variant))
             if variant.get("pmids"):
                 lines.append("  PMID: " + ", ".join(map(str, variant["pmids"])))
@@ -1009,6 +1055,9 @@ def genome_status_report(r: Dict[str, Any]) -> str:
         state = (_t("genome_status.alignment_ready") if alignment["genotyping_ready"] else
                  _t("recompute.why." + alignment["genotyping_refusal"]))
         text += "\n\n" + _t("genome_status.alignment", kind=alignment["kind"].upper(), state=state)
+    from .y_lineage import summary_text
+    if lineage := summary_text(r.get("y_lineage") or {}):
+        text += "\n\n" + _t("y.title") + " · " + lineage
     pop = r.get("population") or {}
     return text + ("\n\n" + pop["note"] + "\n" + pop.get("scope", "") if pop.get("note") else "")
 
@@ -1216,7 +1265,7 @@ def weak_bed_report(r: Dict[str, Any]) -> str:
     sentence, because there is nothing a laboratory could read in it.
     """
     if r.get("ok") and r.get("written"):
-        return _t("limits.bed_written", path=r["written"], n=r.get("regions", 0))
+        return _t("limits.exact_bed_written" if r.get("exact") else "limits.bed_written", path=r["written"], n=r.get("regions", 0))
     if r.get("ok") and r.get("bed"):
         return r["bed"].rstrip("\n")
     return r.get("note") or ""
@@ -1245,8 +1294,9 @@ def limits_report(r: Dict[str, Any]) -> str:
     cov = r.get("coverage") or {}
     if cov.get("known"):
         L.append(_t("limits.coverage_line", genes=cov.get("genes"),
-                    mean=cov.get("mean_pct_10x"), acmg_genes=cov.get("acmg_genes"),
-                    acmg_pct=cov.get("acmg_pct_10x")))
+                    mean=cov.get("mean_pct_10x"), standard=cov.get("secondary_standard") or "ACMG SF",
+                    acmg_genes=cov.get("secondary_genes", cov.get("acmg_genes")),
+                    acmg_pct=cov.get("secondary_pct_10x", cov.get("acmg_pct_10x"))))
         # What the percentage is OVER. Without it the reader supplies the
         # assumption themselves, and they supply the flattering one.
         ib = cov.get("interval_basis") or {}
@@ -1288,7 +1338,7 @@ def lipid_genetics_report(r: Dict[str, Any]) -> str:
             L.append(f"- `{x['rsid']}` {x['gene']} — {_t('lipidgen.unread')}")
         else:
             mark = _t("lipidgen.direction_unknown" if x["carrier"] is None else "lipidgen.carrier" if x["carrier"] else "lipidgen.not_carrier")
-            L.append(f"- `{x['rsid']}` {x['gene']} {x['genotype']} — **{mark}**")
+            L.append(f"- `{x['rsid']}` {x['gene']} {visible_genotype(x['genotype'])} — **{mark}**")
         if (x.get("reading") or {}).get("conflict"):
             L.append("  " + _t("genome.source_conflict"))
         from .panel_reference import reference_lines

@@ -1,6 +1,7 @@
 """Readable facts from the shared feed, for CLI and agent transports."""
 import math
 
+from .variant_readings import visible_genotype
 from .i18n import t
 
 
@@ -108,7 +109,7 @@ def attention_report(feed: dict, clinician: bool = False) -> str:
                 bounds = str(target["value"]) if target.get("value") is not None else str(target.get("low") if target.get("low") is not None else "—") + "–" + str(target.get("high") if target.get("high") is not None else "—")
                 lines.append(t("insight.target", value=bounds, unit=target.get("unit") or ""))
             if fact.get("genotype"):
-                lines.append(f"{fact.get('gene') or ''} {fact.get('rsid') or ''}: {fact['genotype']}")
+                lines.append(f"{fact.get('gene') or ''} {fact.get('rsid') or ''}: {visible_genotype(fact['genotype'])}")
             if fact.get("percentile") is not None:
                 lines.append(t("insight.pgs", model=fact["pgs_id"], value=fact["percentile"],
                                population=fact["reference_panel_ancestry"]))

@@ -17,7 +17,7 @@ from ..i18n import t as _t
 from ..panel_notes import author_note
 from .. import core
 from ..conclusion_basis import conclusion_basis, guard_subclaims
-from ..panel_reference import interpretation_context, reference_context
+from ..panel_reference import genome_context, interpretation_context, reference_context
 from ..genome_routes import decision_route
 from . import panel_form, panel_gate
 from ._helpers import DISCLAIMER
@@ -104,7 +104,7 @@ def panel_description(key: Optional[str] = None) -> Dict[str, Any]:
     by_gene: Dict[str, List[Dict[str, Any]]] = {}
     for p in positions:
         by_gene.setdefault(str(p.get("gene") or "—").upper(), []).append(p)
-    unreadable = [{"gene": g, "reason": panel_form.one_language((u or {}).get("reason")),
+    unreadable = [{**genome_context(g), "gene": g, "reason": panel_form.one_language((u or {}).get("reason")),
                    "source": (u or {}).get("source")}
                   for g, u in (spec.get("unreadable") or {}).items()]
     # The catalogue's `_meta` notes and the spec's `source` are written to the

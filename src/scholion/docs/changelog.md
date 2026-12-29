@@ -40,6 +40,58 @@ lab values, no dates of anyone's tests. This journal records what changed in the
 
 <!-- NEW ENTRIES GO HERE -->
 
+## v0.7.21 — 30.12.2026
+
+- Gene cards show verified nucleotide or sequence alleles consistently in all views, including whole-gene readings, linked medical evidence and prescription markers. Equivalent SNP notation uses the same compact letters. VCF indices remain in reading details, and uncertainty is shown if the original alleles cannot be established. The ClinVar view lets you load every remaining finding, with the same option in command-line and agent interfaces.
+
+- Gene cards omit repetitive confirmations of routine readings and keep specific explanations for missing, conflicting or insufficient readings in view. The PGS panel has clearer spacing, a shared explanation of research-grade evidence, visible exceptions and the evidence level of each model in its details.
+
+- The polygenic results panel shows confirmed applicable models and separates the observed estimates when models disagree. Additional models are available through catalogue search. Whole-gene cards distinguish variant positions, alternate alleles and measured alignment coverage, and offer a direct check of that region, including the count of observed coding positions.
+
+- Thematic gene panels add 172 allele-specific clinical and research annotations for 106 genes after documented review of 116 genes across the panels. Cards distinguish a condition-specific ClinVar classification, a limited single-submitter classification, and a phenotype association. Verified genotype readings show whether the studied allele is present; the full gene region and sources remain accessible.
+
+### Genome reading and secondary findings
+
+- Export precise intervals below the documented coverage threshold from an indexed alignment for secondary-findings, pharmacogenetic and HLA genes. Missing reference regions or failed measurements are enumerated separately. The original whole-gene BED remains available.
+- Select the ACMG SF v3.3 standard or the published ROMG list from your profile. Each standard keeps its own screening result and reporting conditions. Results with incomplete condition identity require review. The existing ACMG list remains the default.
+- Gene cards can show condition-specific reviewed loss-of-function evidence at the applicable PVS1 strength, with the transcript, source and molecular basis. Unreviewed alleles or unresolved molecular effects have an explicit explanation. A PVS1 criterion alone establishes neither a diagnosis nor an overall variant classification.
+
+### Mitochondrial and paternal ancestry observations
+
+- Mitochondrial observations retain specimen information, processing method, quality evidence and previous measurements. Comparison of two observations requires compatible conditions and records the limits of the comparison.
+- Calculate a paternal Y-chromosome lineage from an indexed alignment using versioned public YFull reference information. Insufficient or contradictory markers are explained and previous observations remain available. This is genetic ancestry information.
+- The mitochondrial System leads with the saved maternal lineage, observed variants, reading quality and available laboratory context, including when no curated allele association is present. Specimen and analysis controls follow the findings.
+- Paternal-lineage reports explain usable marker coverage and unresolved placements in ordinary language. The refined analysis shows up to three distinct candidate paths with explicit supporting and conflicting marker counts; candidates do not establish an assigned lineage.
+- The longevity section distinguishes genotyped catalogue positions from positions with verified personal readings and curated interpretations. The navigation no longer presents the catalogue count as a measure of personal findings.
+- Disease-class screening explains findings and incomplete coverage. All genes in the cardiac classes of the supported standards belong to the cardiovascular System; the selected standard is available in its screening section. Other disease classes have dedicated screening panels accessible from Systems and Genome, with links to the related organ systems and no invented Radar score.
+- ClinVar annotation records a full input digest so unchanged genome content can be recognized after relocation. If a stored report needs annotation against updated knowledge, the recompute plan requests a scan even when the underlying file was also moved.
+
+- A single gene card now presents the same compact view and detail controls in all sections, including disease screening, Systems, pharmacogenetics, physician reports and mitochondrial findings. Gene function, personal reading, the supported interpretation and relevant limits have consistent positions. Source records and additional clinical context are available in the expanded card. The physician review table links to the same cards. The expanded genotype reference includes verified alleles, genotype examples and their source for ClinVar and other variants outside the curated position catalogue. Available read depth and genotype quality are retained from the verified original call.
+- Expanded gene cards include applicable reference examples across the primary and reviewed catalogues, pharmacogenetic findings and whole-gene readings. Redundant generic explanatory text has been removed.
+- The Today screen distinguishes movement toward a laboratory range, a desirable category documented on a laboratory report, or a clinician-recorded goal. It explains the specific reasons when direction cannot be evaluated. Exact laboratory citations in the patient’s retained raw forms are checked even if later imports use another folder. Earlier unverified archived citations can be rechecked individually when reading the existing report, with no reimport or change to the original observations.
+- The secondary-findings check appears above the ClinVar results. Applying a different standard reloads the selected report and corresponding disease classes.
+- Maternal mitochondrial findings and paternal ancestry are available in one Genome section; the mitochondrial health review remains part of the mitochondrial System.
+
+### Faster polygenic recalculation
+
+- An unchanged genome is recognized by verified content even when moved or its file metadata changes. The calculation reuses available prepared scoring positions where their identity is established.
+- Polygenic preparation batches position lookups and reuses completed checks of exactly matching inputs and models. Interrupted preparation can resume from completed model checkpoints, and existing optional Parquet support streams public reference rows without producing temporary text copies. Preparation and scoring share a temporary index while the input is unchanged. Preparation reads only the necessary columns from public reference tables, and independent BAM chromosome reads can run two at a time on suitable machines. Fully measured scores with matching sample, source, model bytes and reference row set avoid repeating the search for missing positions. A new genotype index is created only if a new score is needed. A completed BAM preparation is preserved across interruption, and completed verified model scores can be reused on restart. Updating the application preserves checked results; comparison sets with unchanged inputs and scientific definitions reuse their scores, and a scale-only correction can reuse the measured score. An unchanged unavailable reference remains explained in the results and can be retried when its data become available. Progress shows downloaded data and records processed. Time estimates describe the current phase. Previously saved scores remain available during a recalculation.
+
+### Source review and data already stored
+
+The source screen counts retained source records and scientific reviews by the date of their individual checks. Periodic source comparisons use the existing opt-in schedule and a staged review, preserving the independently recorded dates of scientific interpretations. The historical ornithine transcarbamylase case reference has been identified; it does not support a genotype-specific dosing rule.
+
+### What needs recomputing
+
+**Run `scholion acmg-scan` — when updating the secondary-finding screen or changing the selected standard.**
+The new screening conditions apply to the latest saved result.
+
+**Run `scholion genotype-sites` — when refreshing the expanded catalogue of selected genome positions.**
+An indexed alignment allows targeted genotype checks, including reference calls. The existing genome and saved results remain available during the update.
+
+**By hand — when adding a new mitochondrial observation.**
+Use the Genome screen to enter specimen details and compute a new observation when the alignment is available. Existing polygenic results, laboratory and wearable history need no recalculation solely for this release.
+
 ## v0.7.20 — 23.12.2026
 
 ### Polygenic model formulas and scientific comparability

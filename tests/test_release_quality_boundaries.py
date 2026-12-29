@@ -135,6 +135,14 @@ class AlleleSpecificReference(_Files):
 
 
 class ReferenceAssembly(unittest.TestCase):
+    def test_malformed_clinvar_generation_pointer_is_rejected(self):
+        from scholion.clinvar_reference import cached_reference
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "GRCh38").mkdir()
+            (root / "GRCh38/current.json").write_text("{", encoding="utf-8")
+            self.assertIsNone(cached_reference(root, "GRCh38"))
+
     def test_reference_uri_and_lengths_are_supported(self):
         self.assertEqual('GRCh38', header_metadata(['##reference=file:///references/GRCh38.fa'])['assembly'])
         self.assertEqual('GRCh37', header_metadata(['##reference=GRCh38', '##contig=<ID=1,length=249250621>'])['assembly'])
@@ -367,6 +375,21 @@ class ClinVarTableProvenance(unittest.TestCase):
                 personal.unlink()
                 (root / 'clinvar_meta.json').write_text(json.dumps(metadata), encoding='utf-8')
                 self.assertEqual('source_unavailable', genome.clinvar_hits()['reason'])
+
+    def test_new_content_witness_allows_relocated_identical_vcf_only(self):
+        from scholion.clinvar_reference import personal_matches, personal_witness
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            original = root / "original.vcf"
+            original.write_bytes(b"synthetic sequence")
+            witness = personal_witness(original)
+            moved = root / "moved.vcf"
+            moved.write_bytes(original.read_bytes())
+            self.assertTrue(personal_matches(moved, witness["identity"], witness["sha256"]))
+            self.assertFalse(personal_matches(moved, witness["identity"]))
+            moved.write_bytes(b"synthetic sequencX")
+            self.assertFalse(personal_matches(moved, witness["identity"], witness["sha256"]))
+
 
 
 class ClinVarRefusalPresentation(unittest.TestCase):

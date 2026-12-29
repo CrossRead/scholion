@@ -10,11 +10,127 @@ from unittest import mock
 import support  # noqa: F401
 import gene_card_support
 from scholion import core, i18n
-from scholion.genotype_reference import describe, lines
-from scholion.panel_reference import genome_context, reference_lines
+from scholion.genotype_reference import describe, finding, from_reading, lines
+from scholion.panel_reference import attach_finding_biology, genome_context, reference_lines
 
 
 class ReferenceExamples(unittest.TestCase):
+    def test_exact_known_frame_is_reused_and_nonliteral_readings_are_refused(self):
+        known = describe('rs268')
+        frame = known['frames'][0]
+        row = {'rsid': 'rs268', 'chrom': '8', 'pos': '100',
+               'ref': frame['reference'], 'alt': frame['alternatives'][0]}
+        self.assertEqual(known, finding(row, frame['assembly'].split(' / ')[0], known))
+        reading = {'source': 'vcf', 'confidence': 'called', 'variant_identity': {
+            'assembly': 'GRCh38', 'chrom': '8', 'pos': 100, 'ref': 'A', 'alternatives': ('G',)}}
+        self.assertEqual({}, from_reading('rs268', reading))
+
+    def test_clinical_finding_uncurated_alleles_use_the_same_reference_key(self):
+        from scholion import finding_context
+        row = {'gene': 'SYNTHETIC', 'rsid': 'rs999999999999', 'chrom': '2', 'pos': '100',
+               'ref': 'G', 'alt': 'A', 'genotype': '0/1', 'clnsig': 'Pathogenic'}
+        original = {'status': 'verified', 'raw_genotype': '1|2', 'alleles': ['T', 'A'],
+                    'source_reading': {'reference': 'G', 'alternatives': ['T', 'A'],
+                                       'depth': 37, 'genotype_quality': 99}}
+        with mock.patch.object(finding_context, '_source_calls', return_value={
+                finding_context._finding_key(row): original}):
+            finding_context.attach([row], personal_vcf='synthetic.vcf')
+        attach_finding_biology([row], 'GRCh38')
+        nested = row['gene_contexts'][0]
+        guide = nested['reference_context']['genotype_reference']
+        self.assertEqual(guide['frames'][0]['reference'], 'G')
+        self.assertEqual(guide['frames'][0]['alternatives'], ['T', 'A'])
+        self.assertEqual(len(guide['frames'][0]['rows']), 6)
+        self.assertEqual(guide['study_examples'], [])
+        self.assertTrue(guide['record_url'].endswith(row['rsid']))
+        self.assertIn('G/G', ' '.join(reference_lines(nested)))
+        self.assertEqual(37, row['personal_context']['source_reading']['depth'])
+        self.assertEqual('TA', row['display_genotype'])
+        if shutil.which('node'):
+            script = gene_card_support.javascript()+'const row='+json.dumps(row)+';'
+            script += 'const messages='+json.dumps(i18n.CATALOGUES)+';'
+            script += r'''
+const assert=require('node:assert/strict');
+const esc=x=>String(x??''),levelChip=String,geneticBriefHtml=()=>'';
+for(const lang of ['en','ru']){
+ const t=(key,args={})=>Object.entries(args).reduce((s,[k,v])=>s.replaceAll('{'+k+'}',v),messages[lang][key]||key);
+ const options={t,escape:esc,grade:String};
+ for(const register of ['patient','clinician']){
+   const component=ScholionGeneCards.create({...options,register:()=>register,formatDate:esc,passport:()=>'',authorNote:()=>'',clinicalBasis:()=>''});
+   const merged={...row,...row.gene_contexts[0],personal_context:row.personal_context};
+   const model=ScholionGeneCards.project(merged,options);
+   assert.equal(model.depth,37);
+   assert.equal(model.genotypeQuality,99);
+   assert.equal(model.genotype,'TA');
+   const panel=component.render(merged), clinical=component.findings(row);
+   for(const html of [panel,clinical]){
+      assert.ok(html.includes('data-genotype-reference>'));
+      assert.ok(html.includes('G/G')&&html.includes('G/T')&&html.includes('T/A')&&html.includes('A/A'));
+      assert.ok(html.includes('37')&&html.includes('99'));
+      assert.ok(html.includes(row.rsid));
+   }
+ }
+}
+'''
+            result = gene_card_support.run(script, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_resolved_non_catalogue_locus_can_describe_its_own_frame(self):
+        reading = {'source': 'vcf', 'confidence': 'called', 'genotype': 'GA',
+                   'variant_identity': {'assembly': 'GRCh38', 'chrom': '2', 'pos': 100,
+                                        'ref': 'G', 'alternatives': ['A']}}
+        self.assertEqual('G/A', from_reading('rs999999999999', reading)['frames'][0]['rows'][1]['genotype'])
+        self.assertEqual({}, from_reading('rs999999999999', {**reading, 'conflict': True}))
+        self.assertEqual({}, from_reading('rs999999999999', {**reading, 'confidence': 'assumed_ref'}))
+        from scholion.personal_meaning import attach
+        row = attach({'gene': 'SYNTHETIC', 'rsid': 'rs999999999999', 'reading': reading,
+                      'reference_context': {'gene_function': 'Synthetic'}})
+        self.assertTrue(row['reference_context']['genotype_reference']['frames'])
+
+    def test_legacy_map_requires_verified_current_sample_original_call(self):
+        import gzip
+        import tempfile
+        from pathlib import Path
+        from scholion import genome, finding_context
+        from scholion.genotype_reference import attach_mapped_longevity_readings
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            connected = folder / 'calls.vcf.gz'
+            connected.touch()
+            prepared = folder / 'longevity_sites.vcf.gz'
+            with gzip.open(prepared, 'wt', encoding='utf-8') as stream:
+                stream.write('#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSYN\n')
+                stream.write('2\t100\t.\tG\tA\t50\tPASS\t.\tGT:DP\t0/1:37\n')
+            (folder/'longevity_rsmap.json').write_text(json.dumps({'2:100':'rs123'}), encoding='utf-8')
+            rows = [{'rsid':'rs123', 'genotype':'GA', 'reference_context':{}}]
+            witness = {'status':'verified','raw_genotype':'0/1','alleles':['G','A'],
+                       'source_reading':{'reference':'G','alternatives':['A'],'depth':37,'genotype_quality':99}}
+            with mock.patch.object(genome,'vcf_path',return_value=connected), \
+                 mock.patch.object(genome,'_index_usable',return_value=True), \
+                 mock.patch.object(genome,'assembly_of',return_value='GRCh38'), \
+                 mock.patch.object(genome,'samples_of',return_value=['SYN']), \
+                 mock.patch.object(genome,'sample_index',return_value=0), \
+                 mock.patch.object(finding_context,'_source_calls',return_value={('2','100','G','A'):witness}), \
+                 mock.patch.object(core,'patient_source_allowed',return_value=True):
+                attach_mapped_longevity_readings(rows)
+                self.assertEqual(rows[0]['reference_context']['genotype_reference']['frames'][0]['reference'],'G')
+                self.assertEqual(rows[0]['depth'],37)
+                wrong = [{'rsid':'rs123','genotype':'AA','reference_context':{}}]
+                attach_mapped_longevity_readings(wrong)
+                self.assertEqual({}, wrong[0]['reference_context'])
+                foreign = [{'rsid':'rs123','genotype':'GA','reference_context':{}}]
+                with mock.patch.object(genome,'samples_of',side_effect=[['SYN'],['OTHER']]):
+                    attach_mapped_longevity_readings(foreign)
+                self.assertEqual({}, foreign[0]['reference_context'])
+
+    def test_recorded_variant_frame_is_independent_of_personal_reading(self):
+        row = {'chrom': '2', 'pos': 100, 'ref': 'GA', 'alt': 'G', 'genotype': '0/1'}
+        guide = finding(row, 'GRCh38')
+        self.assertEqual([item['genotype'] for item in guide['frames'][0]['rows']], ['GA/GA', 'GA/G', 'G/G'])
+        self.assertEqual([], guide['study_examples'])
+        self.assertEqual({}, finding(row, None))
+        self.assertEqual({}, finding({**row, 'alt': '<DEL>'}, 'GRCh38'))
+
     def test_reversed_reference_changes_the_examples_not_their_clinical_rank(self):
         for ref, alt in [('C', 'G'), ('G', 'C')]:
             with mock.patch.object(core, 'loci', return_value={'loci': {
@@ -92,7 +208,7 @@ class ReferenceExamples(unittest.TestCase):
                 output = '\n'.join(reference_lines(row))
                 self.assertIn(guide['title'], output)
                 self.assertIn('C/C', output)
-                self.assertIn(guide['notice'], output)
+                self.assertNotIn(guide['notice'], output)
                 self.assertEqual(lines({}), [])
 
     @unittest.skipUnless(shutil.which('node'), 'requires the actual shared component')
@@ -113,7 +229,8 @@ for(const register of ['patient','clinician']) {
   const before=JSON.stringify(row);const html=component.render(row);
   assert.ok(html.includes('data-genotype-reference'));
   assert.ok(html.includes('C/C')&&html.includes('C/T')&&html.includes('T/T'));
-  assert.ok(html.includes(row.reference_context.genotype_reference.notice));
+  assert.ok(!html.includes(row.reference_context.genotype_reference.notice));
+  assert.ok(!html.includes(row.reference_context.genotype_reference.ploidy_notice));
   assert.ok(!html.includes('gene-card-genotype">CC<'));
   assert.equal(cards.project(row).genotype,'');
   assert.equal(JSON.stringify(row),before);

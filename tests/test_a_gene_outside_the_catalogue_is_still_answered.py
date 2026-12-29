@@ -177,6 +177,22 @@ class GeneOutsideTheCatalogue(unittest.TestCase):
         self.assertEqual(r["variants"]["consequential"], 1)   # R6C, not the silent one
 
     @unittest.skipUnless(support.IN_SOURCE_REPO, "needs the source tree")
+    def test_region_card_keeps_full_original_allele_frame_before_splitting(self):
+        row = _row(61, "C", "A,T")
+        row[8], row[9] = "GT:DP:GQ", "1/2:31:99"
+        r = self._report([row])
+        variants = r["variants"]["coding_rows"]
+        self.assertEqual(len(variants), 2)
+        for variant in variants:
+            self.assertEqual(variant["display_genotype"], "AT")
+            self.assertEqual(variant["depth"], 31)
+            self.assertEqual(variant["genotype_quality"], 99)
+            guide = variant["genotype_reference"]
+            self.assertEqual(guide["frames"][0]["reference"], "C")
+            self.assertEqual(guide["frames"][0]["alternatives"], ["A", "T"])
+            self.assertEqual(len(guide["frames"][0]["rows"]), 6)
+
+    @unittest.skipUnless(support.IN_SOURCE_REPO, "needs the source tree")
     def test_without_an_alignment_the_answer_says_so_instead_of_implying_coverage(self):
         r = self._report([_row(61, "C", "T")])
         self.assertIsNone(r["coverage"]["source"])

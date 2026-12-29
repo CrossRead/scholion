@@ -87,7 +87,8 @@ def thematic_readings(key: str, register: str) -> dict[str, Any]:
         special = (position['reference_context'].get('reference_identity') or position).get('personal_call_supported') is False
         position["reading"] = _intake_reading(position["rsid"], state, 'indel_unsupported' if special else None,
                                               recorded=recorded.get(position["rsid"]),
-                                              verify_missing=not has_bam)
+                                              verify_missing=not has_bam or (bool(position.get('catalogue_kind'))
+                                                                     and position.get('personal_call_supported') is True))
     from ..personal_meaning import attach as attach_meaning
     from .labs import analyze_labs
     measured={m['key']:m for m in analyze_labs()['markers']}

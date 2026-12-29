@@ -496,6 +496,7 @@ def analyze_labs(markers: Optional[List[str]] = None) -> Dict[str, Any]:
     results = []
     positions = _positions_by_marker()
     systems = _marker_systems_all()
+    known = core.lab_markers().get("markers", {})
     review_batch: dict = {}
     for k in keys:
         m = data.get(k)
@@ -516,7 +517,7 @@ def analyze_labs(markers: Optional[List[str]] = None) -> Dict[str, Any]:
         # verdict. The row is in the series and on the chart — losing it was the
         # defect this whole mechanism exists to repair — but «above normal» is a
         # claim, and a rule nobody has reviewed is not a basis for one.
-        _spec = core.lab_markers().get("markers", {}).get(k) or {}
+        _spec = known.get(k) or {}
         proposed_rule = _spec.get("status") == "proposed"
         flag = _flag_value(m, latest["value"], latest.get("censored"))
         if flag == "norange" and latest.get("censored") and (c["ref_low"] is not None or c["ref_high"] is not None):
@@ -603,7 +604,7 @@ def analyze_labs(markers: Optional[List[str]] = None) -> Dict[str, Any]:
             # The system whose panel holds the marker (task 168): the card of
             # a system is reached from the marker, so the key travels with it,
             # read from the one domain file rather than resolved by each face.
-            "system": _marker_systems().get(k),
+            "system": next(iter(systems.get(k, [])), None),
             # The genetics of this marker (task 199 G): the curated positions
             # whose expectation names it, static; the state is the card's.
             "positions": positions.get(k) or [],

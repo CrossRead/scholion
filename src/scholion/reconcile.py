@@ -239,6 +239,23 @@ class CitedForms:
         self.markers = markers
         self.files: dict = {}
         self.pages: dict = {}
+        self.archived_locators: dict = {}
+
+    def archived_root(self, raw):
+        """Resolve each absolute citation once within this patient's review."""
+        if not isinstance(raw, str):
+            return None
+        if raw not in self.archived_locators:
+            source = Path(raw)
+            root = None
+            if source.is_absolute():
+                path = source.resolve()
+                archive_root = core.raw_dir("lab").resolve()
+                if (path.is_relative_to(archive_root) and core.patient_source_allowed("raw", archive_root)
+                        and core.patient_source_allowed("labs_docs", path)):
+                    root = archive_root
+            self.archived_locators[raw] = root
+        return self.archived_locators[raw]
 
     def _read(self, path, digest):
         if ingest_labs._content_hash(path) != digest:
@@ -277,6 +294,13 @@ class CitedForms:
         try:
             root = self.root.resolve()
             path = (root / raw).resolve()
+            # Imports retained in the current patient's declared raw/lab slot
+            # remain exact citations even when new forms are read elsewhere.
+            # Only an absolute recorded locator may select this second root.
+            if not path.is_relative_to(root):
+                archive_root = self.archived_root(raw)
+                if archive_root is not None and core.patient_source_allowed("raw", archive_root):
+                    root = archive_root
             if (not path.is_relative_to(root) or path.suffix.casefold() != ".pdf"
                     or not path.is_file() or not core.patient_source_allowed("labs_docs", path)):
                 return {}
@@ -289,7 +313,7 @@ class CitedForms:
         if not text or max(pages) > text.count("\f") + 1:
             return {}
         from . import lab_cells
-        link = {"file": _rel(path, root), "pages": pages,
+        link = {"file": _rel(path, root) if root == self.root.resolve() else str(path), "pages": pages,
                 "failure": lab_cells.refusal(text, key, pages[0])}
         if getattr(text, "problem", ""):
             return link

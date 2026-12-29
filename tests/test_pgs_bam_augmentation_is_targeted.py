@@ -1,6 +1,7 @@
 """Actual all-site calling replaces failed calls and touches only missing sites."""
 from __future__ import annotations
 
+from contextlib import closing
 from pathlib import Path
 import shutil
 import subprocess
@@ -61,6 +62,72 @@ class TargetedBAM(unittest.TestCase):
                 self.assertEqual(1, dosage('G', 'A', source.get('1', '90'))[0])
             finally:
                 source.close()
+
+    @unittest.skipUnless(shutil.which('bcftools') and shutil.which('samtools'), 'optional native genome tools absent')
+    def test_parallel_chromosomes_match_serial_and_abort_together(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            reference = root / 'reference.fa'
+            reference.write_text('>1\n' + 'A' * 100 + '\n>2\n' + 'C' * 100 + '\n', encoding='utf-8')
+            sam = root / 'synthetic.sam'
+            sam.write_text('@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:100\n@SQ\tSN:2\tLN:100\n'
+                           '@RG\tID:SYNTHETIC\tSM:SYNTHETIC\n' + ''.join(
+                f'read{chrom}-{i}\t0\t{chrom}\t1\t60\t50M\t*\t0\t0\t' + base * 50 + '\t' + 'I' * 50 + '\tRG:Z:SYNTHETIC\n'
+                for chrom, base in [('1', 'A'), ('2', 'C')] for i in range(30)), encoding='utf-8')
+            bam = root / 'synthetic.bam'
+            for command in (['samtools', 'faidx', str(reference)], ['samtools', 'view', '-b', '-o', str(bam), str(sam)],
+                            ['samtools', 'index', str(bam)]):
+                subprocess.run(command, check=True, capture_output=True, stdin=subprocess.DEVNULL)
+            vcf = root / 'calls.vcf'
+            vcf.write_text('##fileformat=VCFv4.2\n##reference=GRCh38\n##contig=<ID=1,length=100>\n##contig=<ID=2,length=100>\n'
+                           '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n'
+                           '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSYNTHETIC\n'
+                           '1\t2\t.\tA\tG\t50\tPASS\t.\tGT\t0/1\n'
+                           '2\t2\t.\tC\tT\t50\tPASS\t.\tGT\t0/1\n', encoding='utf-8')
+            targets = {('1', 10), ('2', 10)}
+            with mock.patch('scholion.gene_region.bam_path', return_value=bam), \
+                 mock.patch('scholion.gene_region.reference_path', return_value=reference), \
+                 mock.patch.dict(sites._CHR1, {100: 'GRCh38'}), \
+                 mock.patch('scholion.prs_recompute.os.cpu_count', return_value=8):
+                serial, _ = prs_recompute._augment(vcf, targets, 'GRCh38', None, None,
+                                                    run=lambda commands: prs_recompute._run_cancellable(commands, None))
+                progress = []
+                parallel, mode = prs_recompute._augment(vcf, targets, 'GRCh38',
+                                                        lambda *row: progress.append(row), None)
+                self.assertEqual(mode, 'targeted_bam')
+                self.assertEqual([row[0] for row in progress], [0, 1, 2])
+                with closing(ScoringVCF(serial)) as a, closing(ScoringVCF(parallel)) as b:
+                    self.assertEqual(a.sample, b.sample)
+                    coordinates = [(str(chrom), str(pos)) for chrom in (1, 2) for pos in (2, 10)]
+                    for strict in (True, False):
+                        self.assertEqual(a.get_many(coordinates, strict_quality=strict),
+                                         b.get_many(coordinates, strict_quality=strict))
+                # Compare all native VCF records as well, including quality and allele order.
+                def records(path):
+                    return subprocess.run(['bcftools', 'view', '-H', str(path)], check=True,
+                                          capture_output=True, stdin=subprocess.DEVNULL).stdout
+                self.assertEqual(records(serial), records(parallel))
+                from scholion import container
+                barrier = threading.Barrier(2)
+                terminated = threading.Event()
+                pinned = container.capture()['profile']
+                before = sorted(parallel.parent.parent.glob('pgs-scoring-*'))
+                def worker(commands, stop):
+                    self.assertEqual(container.bound_path('profile'), Path(pinned))
+                    bed = Path(commands[0][commands[0].index('-R') + 1])
+                    barrier.wait(timeout=3)
+                    if bed.stem == '1':
+                        return {'rc': 1, 'stderr': 'synthetic native failure'}
+                    while not stop():
+                        time.sleep(.01)
+                    terminated.set()
+                    raise prs_recompute.Stopped()
+                with mock.patch.object(prs_recompute, '_run_cancellable', side_effect=worker):
+                    with self.assertRaisesRegex(ValueError, 'synthetic native failure'):
+                        prs_recompute._augment(vcf, targets, 'GRCh38', None, None)
+                self.assertTrue(terminated.is_set())
+                self.assertEqual(sorted(parallel.parent.parent.glob('pgs-scoring-*')), before)
+                self.assertFalse(list(parallel.parent.parent.glob('.pgs-sites-*')))
 
     @unittest.skipUnless(shutil.which('bcftools') and shutil.which('samtools'), 'optional native genome tools absent')
     def test_male_x_recalls_haploid_and_par_with_matching_sample(self):

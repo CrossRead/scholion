@@ -251,3 +251,34 @@ class TestTheCuratedBookIsGatedRowByRow(unittest.TestCase):
         self.assertEqual(["bar", "foo"], S._aliases({"en": " Foo", "ru": "Bar "}))
         self.assertEqual(["foo"], S._aliases("Foo"))
         self.assertEqual([""], S._aliases(None))
+
+
+class CompleteScreeningSystemMapping(unittest.TestCase):
+    def test_all_active_standard_classes_are_available_in_their_primary_system(self):
+        from scholion import core, secondary_findings
+        from scholion.engine import screening, system_panels
+        from scholion.engine import genomics
+        for standard in secondary_findings.STANDARD_FILES:
+            with self.subTest(standard=standard), mock.patch.object(secondary_findings, "active_id", return_value=standard):
+                core.reset_cache()
+                with core.reading_session(), mock.patch.object(genomics, "acmg_findings", return_value={"status": "not_run"}):
+                    rows = screening.disease_classes()["held"]
+                    composition = {row["gene"] for row in system_panels.composition("cardio")["genes"]}
+                    panels = {row["key"] for row in system_panels.on_demand_panels() if row.get("screening")}
+                    for row in rows:
+                        primary = row["primary_system"]
+                        self.assertEqual(row["count"], primary["count"])
+                        if row["key"] == "cardiac":
+                            self.assertTrue(set(row["genes"]) <= composition)
+                            link = next(link for link in row["systems"] if link["key"] == "cardio")
+                            self.assertEqual(set(row["genes"]), set(link["genes"]))
+                        else:
+                            self.assertIn(primary["key"], panels)
+                            card = system_panels.system(primary["key"], "clinician")
+                            self.assertEqual("ok", card["status"])
+                            self.assertEqual("clinician", card["register"])
+                            self.assertTrue(card["on_demand"])
+                            self.assertEqual(row["count"], card["screening_context"]["count"])
+                            self.assertEqual(set(row["genes"]), {g["gene"] for g in card["screening_context"]["genes"]})
+                            self.assertNotIn("score", card)
+        core.reset_cache()

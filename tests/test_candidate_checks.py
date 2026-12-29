@@ -91,7 +91,7 @@ class CandidateChecks(unittest.TestCase):
             'associations-and-insights', 'proposals-visit-and-assistant',
         }
         self.assertEqual(required_families, set(report['families']))
-        self.assertEqual(['mitochondria'], report['families']['mitochondrial-bam']['scenarios'])
+        self.assertEqual(['mitochondria', 'y-lineage'], report['families']['mitochondrial-bam']['scenarios'])
         extra = check_registry.report(support.ROOT, {**contract.PARITY, 'GET /api/new': 'new'},
                                       contract.PLUGIN)
         self.assertFalse(extra['ok'])
@@ -190,6 +190,42 @@ class CandidateChecks(unittest.TestCase):
         self.assertFalse(result['release_acceptance'])
         self.assertEqual(2, result['level'])
         self.assertGreater(result['seconds'], 0)
+
+    def test_reviewed_structural_dependencies_allow_date_and_backlog_changes(self):
+        runner = self.put('src/tools/run_tests.py', 'print("synthetic check")')
+        test = self.put('tests/test_reviewed_structure.py', '# reviewed synthetic test')
+        command = [sys.executable, 'src/tools/run_tests.py', '--suite-only', 'tests.test_reviewed_structure']
+        definition = {'level': 2, 'guards': {'src/tools/run_tests.py': evidence.digest(runner),
+                       'tests/test_reviewed_structure.py': evidence.digest(test)},
+                      'directories': ['src/scholion/web'], 'files': []}
+        first = {'day_utc': '2026-12-29', 'day_local': '2026-12-29', 'runtime': 'same'}
+        second = {**first, 'day_utc': '2026-12-30', 'day_local': '2026-12-30'}
+        out = self.base / 'scope.json'
+        with mock.patch.object(evidence, 'STRUCTURAL_CHECKS', {'tests.test_reviewed_structure': definition}):
+            with mock.patch.object(evidence, 'context', return_value=first):
+                self.assertEqual(0, evidence.record(self.root, out, command, 2, [], self.env))
+            record = json.loads(out.read_text(encoding='utf-8'))
+            self.assertEqual('reviewed_structural', record['scope']['kind'])
+            self.put('backlog/open.md', 'unrelated backlog')
+            with mock.patch.object(evidence, 'context', return_value=second):
+                self.assertTrue(evidence.verify(self.root, record, self.env)['reusable'])
+                self.put('src/scholion/web/measurements.js', 'changed actual dependency')
+                self.assertFalse(evidence.verify(self.root, record, self.env)['reusable'])
+                self.put('src/scholion/web/measurements.js', 'module.exports={};\n')
+                self.put('tests/test_reviewed_structure.py', '# new unreviewed implementation')
+                result = evidence.verify(self.root, record, self.env)
+                self.assertFalse(result['reusable'])
+                self.assertIn('Reviewed dependency boundary changed', result['reasons'])
+
+    def test_unknown_or_calendar_sensitive_check_refuses_reuse_across_day(self):
+        out = self.base / 'calendar.json'
+        first = {'day_utc': '2026-12-29', 'day_local': '2026-12-30'}
+        with mock.patch.object(evidence, 'context', return_value=first):
+            self.assertEqual(0, evidence.record(self.root, out, [sys.executable, '-c', 'print("ok")'], 2, [], self.env))
+        record = json.loads(out.read_text(encoding='utf-8'))
+        self.assertTrue(record['scope']['calendar_sensitive'])
+        with mock.patch.object(evidence, 'context', return_value={**first, 'day_local': '2026-12-31'}):
+            self.assertFalse(evidence.verify(self.root, record, self.env)['reusable'])
 
     def test_content_change_with_preserved_mtime_invalidates_evidence(self):
         _, _, record = self.make_record()

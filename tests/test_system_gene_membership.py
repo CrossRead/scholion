@@ -10,6 +10,13 @@ from scholion.i18n import lang, set_lang
 
 
 class SystemGeneMembership(unittest.TestCase):
+    def test_existing_cardiac_membership_keeps_its_reviewed_source(self):
+        gene = {'systems': ['cardio'], 'positions': {}, 'reason': 'reviewed',
+                'sources': ['https://example.test']}
+        with patch.object(core, '_read_knowledge', return_value={'genes': {'SYNTHETIC': gene}}), \
+             patch('scholion.secondary_findings.cardiac_membership', return_value={'SYNTHETIC': []}):
+            self.assertEqual(gene, memberships.catalogue()['genes']['SYNTHETIC'])
+
     def test_catalogue_links_resolve_to_the_exact_gene_and_system(self):
         domains = {entry['key'] for entry in system_panels.domains()}
         annotations = core._read_knowledge('thematic_variant_annotations.json')['variants']

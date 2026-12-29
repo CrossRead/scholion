@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
+from .variant_readings import visible_genotype
 from .i18n import plural as _plural, t as _t
 from .format_primitives import _PRIO_ICON, _flag_icon, _level_counts_line, genotype_conclusion_lines, subclaim_lines
 from .genome_routes import route_text
@@ -39,7 +40,7 @@ def _system_gene_row(r: Dict[str, Any], register: str) -> str:
                               *membership["sources"]])
     if r.get("unit") == "position" and r.get("reading") and r.get("study_match"):
         reading = r["reading"]
-        call = (_t("system.row.genotype", genotype=reading["genotype"],
+        call = (_t("system.row.genotype", genotype=visible_genotype(reading["genotype"]),
                    confidence=reading["confidence"], depth=reading["depth"])
                 if reading["confirmed"] else _t("gene_review.no_reading"))
         return "\n   ".join([
@@ -141,7 +142,7 @@ def _system_gene_row(r: Dict[str, Any], register: str) -> str:
         detail = []
         g = r.get("genotype") or {}
         if g.get("genotype"):
-            detail.append(_t("system.row.genotype", genotype=g["genotype"],
+            detail.append(_t("system.row.genotype", genotype=visible_genotype(g["genotype"]),
                              confidence=g.get("confidence") or "—",
                              depth=g.get("depth") if g.get("depth") is not None else "—"))
         for a in r.get("assertions") or []:
@@ -172,7 +173,7 @@ def _system_polygenic(poly: Any, register: str) -> List[str]:
     if poly.get("status") != "ok":
         L.append("   " + str(poly.get("why") or ""))
         return L
-    L.append("   " + _t("system.polygenic.line", mapped=poly.get("mapped") or 0,
+    L.append("   " + _t("system.polygenic.calculated_line" if poly.get("result_only") else "system.polygenic.line", mapped=poly.get("mapped") or 0,
                         scored=poly.get("scored") or 0, high=len(poly.get("high") or [])))
     for r in poly.get("rows") or []:
         line = "   · " + _t("system.polygenic.row", label=r.get("label"),
@@ -202,7 +203,7 @@ def _system_polygenic(poly: Any, register: str) -> List[str]:
                 detail.append(_t("system.polygenic.model_changed", previous=r["model_changed_from"]))
             line += "".join("\n     _" + d + "_" for d in detail)
         L.append(line)
-    if poly.get("unscored"):
+    if not poly.get("result_only") and poly.get("unscored"):
         L.append("   " + _t("system.polygenic.unscored", traits=", ".join(poly["unscored"])))
     L.append("   _" + (poly.get("caveat") or _t("system.polygenic.caveat")) + "_")
     return L
@@ -292,7 +293,7 @@ def hypotheses_lines(gen: Dict[str, Any], full: bool) -> List[str]:
             out.append("   _" + _t("system.hyp.missing", parts=", ".join(
                 _t("system.hyp.name." + m) for m in pp["missing"])) + "_")
     for p in es:
-        g = (p.get("genotype") or {}).get("genotype") or _t("system.state." + str(p.get("state")))
+        g = visible_genotype((p.get("genotype") or {}).get("genotype")) or _t("system.state." + str(p.get("state")))
         out.append("· " + _t("system.hyp.value_e", gene=p.get("gene"), rsid=p.get("rsid") or "",
                              genotype=g))
     return out
@@ -328,6 +329,16 @@ def system_report(r: Dict[str, Any]) -> str:
     reg = r.get("register") or "patient"
     L = ["**" + _t("system.title", label=r.get("label") or r.get("key")) + "** · "
          + _t("system.register." + reg), "", r.get("verdict_line") or ""]
+    if r.get("screening_classes"):
+        L.append(_t("screen.guide.related"))
+        for row in r["screening_classes"]:
+            L.append(_t("screen.guide.system_link", name=row["label"], count=row["count"])
+                     + " · `scholion screen " + row["key"] + "`")
+    if r.get("screening_context"):
+        from .format_genome import screen_report
+        L.append(screen_report(r["screening_context"]))
+        if r.get("on_demand"):
+            return "\n".join([*L, _t("screen.system.no_score")])
     if r.get("on_demand"):
         # A panel without a radar domain (task 199 F): the reason first, then
         # the positions the way a system's genetic half prints, and nothing
@@ -591,7 +602,8 @@ def _test_row(s: Dict[str, Any]) -> str:
 def systems_report(r: Dict[str, Any]) -> str:
     """The systems, one line each: the two halves and what acts on it."""
     if r.get("cards"):
-        return "\n\n".join(system_report(card) for card in r["cards"].values())
+        cards = {**r["cards"], **(r.get("screening_cards") or {})}
+        return "\n\n".join(system_report(card) for card in cards.values())
     L = ["**" + _t("systems.title") + "**", ""]
     acting: Dict[str, int] = {}
     for p in r.get("prescriptions") or []:
@@ -623,6 +635,10 @@ def systems_report(r: Dict[str, Any]) -> str:
             g += "; " + _t("systems.polygenic", scored=poly.get("scored") or 0, mapped=poly["mapped"])
         L.append("· **" + str(s.get("label")) + "** (`" + str(s.get("key")) + "`) — " + labs
                  + "; " + g + "; " + _t("systems.acting", n=acting.get(s.get("key"), 0)))
+    for row in r.get("on_demand") or []:
+        if row.get("screening"):
+            L.append("· **" + row["label"] + "** (`" + row["key"] + "`) — " +
+                     _t("screen.system.panel_count", count=row["genes"]))
     L += ["", _t("systems.hint")]
     if r.get("disclaimer"):
         L += ["", "_" + r["disclaimer"] + "_"]

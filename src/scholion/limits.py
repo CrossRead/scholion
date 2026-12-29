@@ -170,7 +170,7 @@ def interval_basis() -> Dict[str, Any]:
             "note": _t("limits.interval_basis_unknown")}
 
 
-def weak_regions_bed(panels: Optional[List[str]] = None) -> Dict[str, Any]:
+def weak_regions_bed(panels: Optional[List[str]] = None, *, exact: bool = False) -> Dict[str, Any]:
     """The genes a negative conclusion cannot rest on, as a BED — or a refusal.
 
     «Zero pathogenic findings across the ACMG genes» is honest exactly as far as
@@ -193,6 +193,9 @@ def weak_regions_bed(panels: Optional[List[str]] = None) -> Dict[str, Any]:
     BED built this way is a worklist of genes to look at again — not a map of
     the bases that were missed.
     """
+    if exact:
+        from .coverage_gaps import exact_regions_bed
+        return exact_regions_bed(panels)
     rows = callability()
     if not rows:
         return {"ok": False, "reason": "never_computed",
@@ -228,7 +231,12 @@ def coverage_summary() -> Dict[str, Any]:
         return {"known": False,
                 "why": _t("limits.coverage_unknown"),
                 "closes": _t("limits.coverage_closes")}
-    acmg = [r for r in rows.values() if r["panel"].upper().startswith("ACMG")]
+    from . import secondary_findings
+    acmg_genes = secondary_findings.catalogue(secondary_findings.DEFAULT).get("genes") or {}
+    acmg = [r for gene, r in rows.items() if gene in acmg_genes or r["panel"].upper().startswith("ACMG")]
+    standard = secondary_findings.active_id()
+    selected_genes = secondary_findings.catalogue(standard).get("genes") or {}
+    selected = acmg if standard == secondary_findings.DEFAULT else [r for gene, r in rows.items() if gene in selected_genes]
     weak = sorted((g for g, r in rows.items() if r["pct_10x"] < WEAK_10X),
                   key=lambda g: rows[g]["pct_10x"])
     def _mean(sel, field):
@@ -237,6 +245,8 @@ def coverage_summary() -> Dict[str, Any]:
             "interval_basis": interval_basis(),
             "mean_pct_10x": _mean(list(rows.values()), "pct_10x"),
             "acmg_genes": len(acmg), "acmg_pct_10x": _mean(acmg, "pct_10x"),
+            "secondary_standard": standard, "secondary_genes": len(selected),
+            "secondary_total": len(selected_genes), "secondary_pct_10x": _mean(selected, "pct_10x"),
             "weak": [{"gene": g, "pct_10x": rows[g]["pct_10x"],
                       "rel_to_panel": rows[g]["rel_to_panel"]} for g in weak[:20]],
             "weak_total": len(weak)}

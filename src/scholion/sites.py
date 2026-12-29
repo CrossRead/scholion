@@ -27,6 +27,8 @@ Standard library only; `bcftools` is an external program.
 """
 from __future__ import annotations
 
+from collections import OrderedDict
+from threading import Lock
 import hashlib
 import json
 import os
@@ -102,9 +104,10 @@ def refusal(req: Optional[Dict[str, Optional[str]]] = None) -> Optional[str]:
     req = req if req is not None else requirements()
     if not req.get("vcf"):
         return "no_vcf"
-    if not req.get("bam"):
+    bam_path = req.get("bam")
+    if not bam_path:
         return "no_bam"
-    bam = Path(req["bam"])
+    bam = Path(bam_path)
     from . import cram
     if not any(p.is_file() for p in cram.indexes(bam)):
         return "no_index"
@@ -313,6 +316,51 @@ def verify_position(loc: Dict[str, Any], assembly: str, bam: Path) -> Dict[str, 
                                 "mtime_ns": stat.st_mtime_ns, "ctime_ns": stat.st_ctime_ns}}
 
 
+# Reuse addressed calls only while the selected sample, alignment, its index,
+# reference sequence, and exact locus identity are still the same.
+_position_reads: OrderedDict = OrderedDict()
+_position_reads_lock = Lock()
+
+
+def cached_verify_position(loc: Dict[str, Any], assembly: str, bam: Path) -> Dict[str, Any]:
+    import copy
+    from . import cram, gene_region
+    from .genome import locus_alleles, locus_position
+
+    try:
+        binding = _reference_binding()
+        reference = gene_region.reference_path()
+        paths = [bam, *cram.indexes(bam), reference, Path(str(reference) + ".fai")] if reference else []
+        stamps: list[tuple[Any, ...]] = []
+        for path in paths:
+            try:
+                stat = path.stat()
+                stamps.append((str(path.resolve()), stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns))
+            except FileNotFoundError:
+                stamps.append((str(path.resolve()), None))
+        witness = tuple(stamps)
+    except OSError:
+        return verify_position(loc, assembly, bam)
+    if not binding or not witness:
+        return verify_position(loc, assembly, bam)
+    identity = locus_alleles(loc, assembly)
+    key = (json.dumps(binding, sort_keys=True), witness, assembly, str(identity.get("chrom")),
+           locus_position(loc, assembly), identity.get("ref"), identity.get("alt"),
+           tuple(identity.get("reading_alternatives") or ()), id(verify_position))
+    with _position_reads_lock:
+        if key in _position_reads:
+            _position_reads.move_to_end(key)
+            return copy.deepcopy(_position_reads[key])
+    result = verify_position(loc, assembly, bam)
+    if result.get("genotype"):
+        with _position_reads_lock:
+            _position_reads[key] = copy.deepcopy(result)
+            _position_reads.move_to_end(key)
+            if len(_position_reads) > 1024:
+                _position_reads.popitem(last=False)
+    return result
+
+
 def _reference_binding() -> Dict[str, Any]:
     from . import gene_region, genome
     from .variant_readings import digest
@@ -461,7 +509,7 @@ def genotype(progress: Optional[Progress] = None, out: Optional[str] = None,
             # Without `-v`: a reference call is the whole point of the file.
             r = run([["bcftools", "mpileup", "-R", str(bed), "-f", ref, "-a", "FORMAT/DP",
                       "-Ou", bam],
-                     ["bcftools", "call", "-m", "-Oz", "-o", str(part)]])
+                     ["bcftools", "call", "-m", "--keep-unseen-allele", "-a", "FORMAT/GQ", "-Oz", "-o", str(part)]])
             if r.get("rc"):
                 return {"ok": False, "status": "failed", "step": build["prefix"] + chrom,
                         "rc": r.get("rc"), "error": str(r.get("stderr") or "")[-600:]}

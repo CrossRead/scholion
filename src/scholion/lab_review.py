@@ -77,6 +77,26 @@ def _gate(key, marker, point, result=None, *, batch=None):
             batch["profile"] = core.metrics_json().get("profile") or {}
         digest = token(key, unit, point, profile=batch["profile"])
         result.update(batch["checks"].get(digest, {}))
+        # An earlier review could have refused to open an archived citation
+        # solely because the import folder changed. Recheck that exact stored
+        # document in the patient's declared raw slot, without reimporting the
+        # history or trusting a different report. Share the PDF within a read.
+        proof = result.get("verification") or {}
+        if result.get("reason") == "unverified" and proof.get("file") is False and not proof.get("reports"):
+            from .reconcile import CitedForms
+            if "archived_citations" not in batch:
+                batch["archived_citations"] = CitedForms(None, core.lab_markers()["markers"])
+            checker = batch["archived_citations"]
+            try:
+                if checker.archived_root(record.get("path")):
+                    checked = checker.check(key, point, unit)
+                    if checked:
+                        reviewed = lab_cells.review(key, point, checked)
+                        if reviewed.get("verification", {}).get("measurement"):
+                            result.clear()
+                            result.update(reviewed)
+            except (OSError, RuntimeError, ValueError):
+                pass
     if isinstance(record, dict) and (record.get("ordered_results") or record.get("competing_reports")):
         return "conflict", None
     if key == "pdw" and unit and core.unit_identity(unit) != "fL":

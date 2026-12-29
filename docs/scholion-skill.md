@@ -180,7 +180,7 @@ other doors exist:
 - **A Python entry point.** `import scholion.ouroboros_tools` → `get_tools()`.
 
 Before a write, follow the consent and source rules in INSTRUCTION.md.
-`sch_mitochondria` runs and saves a local BAM analysis only after explicit
+`sch_mitochondria` and `sch_y_lineage` run and save local BAM analyses only after explicit
 confirmation. Never record an inference as a measurement or prescribe therapy.
 
 `scholion doc connecting-an-agent` explains each.

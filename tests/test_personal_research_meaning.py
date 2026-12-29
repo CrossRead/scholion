@@ -78,6 +78,41 @@ class ResearchMeaning(unittest.TestCase):
             self.assertEqual('research_context', meaning['scope'])
             self.assertEqual(row['reference_context']['variant_context'], meaning['summary'])
 
+    def test_exact_catalogue_allele_read_has_personal_scope_but_no_clinical_upgrade(self):
+        entry = {'gene': 'SYNTHETIC', 'kind': 'research', 'ref': 'C', 'alt': 'T', 'effect_allele': 'C',
+                 'chrom': '1', 'pos': 100, 'checked_on': '2026-12-30', 'trait': 'Synthetic measurement',
+                 'personal_call_supported': True, 'summary': 'The C allele was associated with the measurement.',
+                 'sources': ['https://pubmed.ncbi.nlm.nih.gov/12345678/']}
+        row = {'gene': 'SYNTHETIC', 'rsid': 'rs999999999', 'level': 'C', 'interpretation_applicable': False,
+               'reference_context': {'catalogue_annotation': {'claim': entry['summary']}},
+               'reading': {'confidence': 'called', 'genotype': 'CT', 'depth': 30, 'source': 'vcf',
+                           'assembly': 'GRCh38', 'read_pos': 100, 'interpretation_applicable': False,
+                           'variant_identity': {'assembly': 'GRCh38', 'chrom': 'chr1', 'pos': 100, 'ref': 'C'}}}
+        with mock.patch('scholion.panel_reference.catalogue_records', return_value={row['rsid']:entry}):
+            observed = describe(row)
+            self.assertEqual('catalogue_allele_observation', observed['scope'])
+            self.assertEqual((1, 'C'), (observed['copies'], observed['observed_allele']))
+            self.assertFalse(observed['clinical_eligibility_upgrade'])
+            for flags in ({'confidence': 'assumed_ref'}, {'depth': 2}, {'variant_identity': {}},
+                          {'genotype': 'GG'}, {'conflict': {'kind': 'source_disagreement'}}):
+                changed = {**row, 'reading': {**row['reading'], **flags}}
+                self.assertNotEqual('catalogue_allele_observation', describe(changed)['scope'])
+            explicit = {**row, 'reading': {**row['reading'], 'genotype': 'TT', 'source': 'bam'}}
+            self.assertEqual(0, describe(explicit)['copies'])
+            entry['applies_to_sex'] = 'female'
+            with mock.patch.object(core, 'profile_sex', return_value='male'):
+                self.assertNotEqual('catalogue_allele_observation', describe(row)['scope'])
+            entry.pop('applies_to_sex')
+
+        clinical = {**entry, 'kind': 'clinical', 'classification': 'Pathogenic', 'stars': 2,
+                    'rcv': 'RCV000000001.1', 'conditions': [{'name':'Synthetic condition'}]}
+        row['reference_context']['catalogue_annotation']['claim'] = 'Scoped ClinVar classification.'
+        with mock.patch('scholion.panel_reference.catalogue_records', return_value={row['rsid']:clinical}):
+            observed = describe(row)
+            self.assertEqual('T', observed['observed_allele'])
+            self.assertEqual('E', observed['level'])
+            self.assertFalse(observed['clinical_eligibility_upgrade'])
+
     def test_changed_identity_invalidates_the_authored_genotype_comparison(self):
         with mock.patch('scholion.personal_meaning.record', return_value={'record_digest': 'changed'}):
             result = describe(self.row())

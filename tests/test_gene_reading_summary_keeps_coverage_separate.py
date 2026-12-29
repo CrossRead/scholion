@@ -85,6 +85,28 @@ class ReadingSummary(unittest.TestCase):
         self.assertEqual([], result["gaps"])
         self.assertIsNone(original["coverage"]["source"])
 
+    def test_variant_file_separates_positions_alleles_and_reference_rows(self):
+        for language in ("en", "ru"):
+            with mock.patch.dict("os.environ", {"SCHOLION_LANG": language}):
+                from scholion.i18n import t
+                r = self.report([20, 30], {"total": 58, "variant_sites": 56, "coding_sites": 0})["reading_summary"]
+                self.assertIn(t("gene.reading.variant_alleles", n=58, sites=56), r["vcf_message"])
+                self.assertIn(t("gene.reading.variant_file_reference"), r["vcf_message"])
+                self.assertEqual(t("gene.reading.no_coding_variants"), r["coding_message"])
+                self.assertNotIn(t("gene.reading.explicit_reference", ref=0), r["vcf_message"])
+
+    def test_explicit_coverage_is_reused_without_rescanning_and_is_sample_specific(self):
+        from pathlib import Path
+        measured = self.report([30, 30])["coverage"]
+        with mock.patch.object(gene_region, "bam_path", return_value=Path("/tmp/synthetic-region.bam")) as bam, \
+             mock.patch.object(gene_region, "_coverage", return_value=measured) as read:
+            self.assertIsNone(gene_region._region_coverage(LOC, measure=False))
+            self.assertEqual(measured, gene_region._region_coverage(LOC, measure=True))
+            self.assertEqual(measured, gene_region._region_coverage(LOC, measure=False))
+            bam.return_value = Path("/tmp/other-synthetic-region.bam")
+            self.assertIsNone(gene_region._region_coverage(LOC, measure=False))
+            read.assert_called_once()
+
     def test_region_refusal_does_not_hide_previously_read_catalogue_positions(self):
         response = {'status': 'ok', 'gene': 'SYNTHETIC', 'loci': [
             {'status': 'ok', 'rsid': 'rs1', 'gene': 'SYNTHETIC', 'result': {'genotype': 'AG'}}],
@@ -117,7 +139,8 @@ class ReadingSummary(unittest.TestCase):
         self.assertEqual(['A', 'G'], variants['unannotated_rows'][0]['personal_alleles'])
         text = fmt.genome_report(result)
         self.assertIn('REF A', text)
-        self.assertIn('0/0', text)
+        self.assertEqual('0/0', variants['reference_calls'][0]['raw_genotype'])
+        self.assertIn('AA', text)
         self.assertFalse(result['reading_summary']['reference_identity_confirmed'])
 
     def test_reference_link_uses_the_actual_assembly_and_interval(self):

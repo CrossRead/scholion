@@ -403,7 +403,8 @@ def _clinical_findings_by_gene() -> Dict[str, Any]:
     except Exception as exc:                                         # noqa: BLE001
         ac = {"status": "unavailable", "reason": type(exc).__name__}
     if ac.get("status") == "ok":
-        genes = {str(g).upper() for g in (core._read_knowledge("acmg_sf.json").get("genes") or {})}
+        from .. import secondary_findings
+        genes = {str(g).upper() for g in (secondary_findings.catalogue().get("genes") or {})}
         for h in ac.get("hits") or []:
             if not isinstance(h, dict):
                 continue
@@ -818,7 +819,7 @@ def _polygenic_block(key: str, findings: Optional[Dict[str, Any]] = None) -> Dic
     from ..pgs_validation import supports_high_rank
     models = (core._read_knowledge("prs_models.json") or {}).get("models") or {}
     by_term: Dict[str, Dict[str, Any]] = {}
-    for cat in findings.get("categories") or []:
+    for cat in (findings.get("patient_view") or findings).get("categories") or []:
         for t_ in (cat or {}).get("traits") or []:
             term = str((t_ or {}).get("term") or t_.get("trait") or "").strip().lower()
             if term:
@@ -854,6 +855,7 @@ def _polygenic_block(key: str, findings: Optional[Dict[str, Any]] = None) -> Dic
     scored = {r["trait"] for r in rows}
     return {"status": "ok", "rows": rows, "high": high, "mapped": len(traits),
             "scored": len(rows), "unscored": [x for x in traits if x not in scored],
+            "result_only": "patient_view" in findings,
             "caveat": _t("system.polygenic.caveat")}
 
 
@@ -1431,7 +1433,7 @@ def _next(dom: Dict[str, Any], gen: Dict[str, Any], labs: Dict[str, Any],
 
 # ---- registers --------------------------------------------------------------
 _PATIENT_ROW = ("unit", "origin", "gene", "rsid", "mode", "moi", "classification", "state", "kind",
-                "classifications", "moi_codes", "scan_status",
+                "classifications", "moi_codes", "scan_status", "coverage", "clinvar", "variant_records",
                 "text", "pending", "pending_why", "findings", "not_a_finding_why",
                 "needs_confirmation", "level", "level_short", "ladder", "carrier", "clinical_carrier", "caveat", "read", "read_state", "presumed", "closes_text", "depth_note", "read_why", "read_why_text", "expect_check", "local_note", "group",
                 "link", "link_text", "route", "under_load", "file_says", "file_says_text",
@@ -1492,6 +1494,14 @@ def system(key: str, register: str = "patient") -> Dict[str, Any]:
             return {**panel_description(key), "reference_only": True, "register": register}
         return {"status": "unknown_register", "key": key, "register": register,
                 "registers": list(REGISTERS)}
+    from .screening import PRIMARY_SYSTEMS, system_card
+    if key in PRIMARY_SYSTEMS.values() and key != "cardio":
+        if register not in REGISTERS:
+            return {"status": "unknown_register", "key": key, "register": register,
+                    "registers": list(REGISTERS)}
+        screening_card = system_card(key, register)
+        if screening_card is not None:
+            return screening_card
     dom = _domain(key)
     if dom is None:
         spec = (_on_demand().get("panels") or {}).get((key or "").strip().lower())
@@ -1551,6 +1561,10 @@ def system(key: str, register: str = "patient") -> Dict[str, Any]:
         attach(result, by_key)
     from .. import system_gene_membership
     system_gene_membership.attach(dom["key"], result["genetics"])
+    from .screening import screen, system_classes
+    result["screening_classes"] = system_classes(dom["key"])
+    if dom["key"] == "cardio":
+        result["screening_context"] = screen("cardiac")
     return result
 
 
@@ -1578,6 +1592,12 @@ def composition(key: str) -> Dict[str, Any]:
         if g and src and g not in seen and p.get("mode") in MODES:
             seen.add(g)
             rows.append({"gene": g, "origin": "curated", "source": src, "mode": p["mode"]})
+    if key == "cardio":
+        from ..secondary_findings import cardiac_membership
+        for gene, standards in cardiac_membership().items():
+            if gene not in seen:
+                rows.append({"gene": gene, "origin": "secondary_screening",
+                             "source": ", ".join(s["version"] for s in standards), "mode": "monogenic"})
     return {"key": key, "status": "composed" if rows else "not_composed", "genes": rows,
             "excluded": sorted(excluded), "base_version": base.get("version")}
 

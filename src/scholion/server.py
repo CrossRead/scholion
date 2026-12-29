@@ -517,6 +517,9 @@ class Handler(BaseHTTPRequestHandler):
                     if (q.get("format") or [""])[0] == "grid":
                         return self._json(gene_review_table.grid(result))
                 return self._json(result)
+            if p == "/api/y-lineage":
+                from . import y_lineage
+                return self._json(y_lineage.report())
             if p == "/api/mitochondria":
                 from . import mitochondria
                 return self._json(mitochondria.report())
@@ -539,9 +542,10 @@ class Handler(BaseHTTPRequestHandler):
                 # is the file itself, named for the person who will receive it.
                 from . import limits as _lim
                 panels = [x.strip() for v in q.get("panel", []) for x in v.split(",") if x.strip()]
-                res = _lim.weak_regions_bed(panels)
+                exact = (q.get("exact") or [""])[0] == "1"
+                res = _lim.weak_regions_bed(panels, exact=True) if exact else _lim.weak_regions_bed(panels)
                 if (q.get("download") or [""])[0] == "1" and res.get("ok") and res.get("bed"):
-                    return self._download(res["bed"], "scholion_weak_genes.bed")
+                    return self._download(res["bed"], "scholion_exact_gaps.bed" if exact else "scholion_weak_genes.bed")
                 return self._json(res)
             if p == "/api/evidence-levels":
                 from .engine import panel_gate as _pg
@@ -578,7 +582,7 @@ class Handler(BaseHTTPRequestHandler):
             if p == "/api/acmg":
                 return self._json(engine.acmg_findings())
             if p == "/api/clinvar":
-                return self._json(engine.clinvar_findings())
+                return self._json(engine.clinvar_findings(int((q.get("limit") or ["200"])[0])))
             if p == "/api/prs":
                 return self._json(engine.prs_findings())
             if p == "/api/lipid-genetics":
@@ -671,11 +675,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(lifecycle.erase(str(body.get("id") or ""),
                                                   confirm=str(body.get("confirm") or ""),
                                                   digest=str(body.get("digest") or ""), surface="web"))
+            if u.path == "/api/y-lineage":
+                from . import y_lineage
+                return self._json(y_lineage.analyze(body.get("confirm") is True, body.get("cancel") is True,
+                                                   body.get("prepare_data") is True))
             if u.path == "/api/mitochondria":
                 from . import mitochondria
                 return self._json(mitochondria.analyze(body.get("confirm") is True,
                                                      body.get("cancel") is True,
-                                                     annotations_only=body.get("annotations_only") is True))
+                                                     annotations_only=body.get("annotations_only") is True,
+                                                     sample_material=body.get("sample_material"),
+                                                     sample_date=body.get("sample_date")))
             if u.path == "/api/reference-updates":
                 from . import reference_updates
                 from .net import reference_error
@@ -744,6 +754,12 @@ class Handler(BaseHTTPRequestHandler):
                 r = store.mark_brief_reviewed(body.get("block", ""))
                 core.reset_cache()
                 return self._json(r)
+            if u.path == "/api/secondary-standard":
+                from .secondary_findings import choose
+                if body.get("confirm") is not True:
+                    return self._json({"ok": False, "reason": "confirmation_required",
+                                       "message": _t("acmg.standard.confirm")}, 400)
+                return self._json(choose(str(body.get("standard") or "")))
             if u.path == "/api/choose-genome":
                 # The one question about the genome that a program may not answer
                 # for the person, asked where they are already looking at the

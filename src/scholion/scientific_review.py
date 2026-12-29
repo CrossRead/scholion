@@ -174,6 +174,11 @@ def context_review(gene: str, rsid: str, context: dict[str, Any], *,
                          list(w['selector']) == gene_record.get('selector') and
                          w['digest'] == gene_record.get('record_digest') for w in witnesses):
             rows[0]['reviewed_on'] = source_review['reviewed_on']
+    if not rsid and source_review and source_review.get('variant_catalogue_review'):
+        review = core._localize_tree(source_review['variant_catalogue_review'], lang())
+        rows.append({'scope': 'variant_catalogue_review', 'label': t('science.scope.variant_catalogue_review'),
+                     'status': 'reviewed_sources', 'summary': review['summary'],
+                     'sources': review['sources'], 'reviewed_on': review['reviewed_on']})
     if rsid:
         book = _book('variant_scientific_review.json')
         catalogue_gene = context.get('variant_catalogue_gene') or gene

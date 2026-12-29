@@ -295,23 +295,36 @@ def reuse_complete_score(row, source, model_file, build, population):
     witness = row.get("scoring_validation")
     if not isinstance(witness, dict):
         return None
-    record = model(row.get("pgs_id"))
-    coverage = _coverage(record)
-    if (not coverage or witness.get("algorithm") != ALGORITHM
+    if (witness.get("algorithm") != ALGORITHM
             or not scoring_verified(row) or witness.get("genome_build") != build
             or witness.get("input_sha256") != source.sha256 or witness.get("sample") != source.sample
             or row.get("reference_panel_ancestry") != population
-            or row.get("reference_validation", {}).get("kind") == "independent_called_reference"):
+            or witness.get("absent_positions_imputed") != 0):
         return None
-    # Reuse a partial sum only when its input and precise scored set agree.
-    if not matched_reference(row, record):
-        return None
-    if witness.get("absent_positions_imputed") != 0 or issue(row) not in (None, "reference_revision_changed"):
+    exact = witness.get("matched_reference") or {}
+    if exact.get("sex_records") and exact.get("reference_sex") != core.profile_sex():
         return None
     try:
         if _sha(model_file) != witness.get("model_sha256"):
             return None
     except OSError:
+        return None
+    # A currently verified percentile and exact input/source need no new allele
+    # reading. This also covers independent reference and non-manifest models.
+    current = validate(row, expected_build=build, expected_ancestry=population)
+    if current.get("reliable") and issue(row) is None:
+        out = dict(current)
+        out["reference_validation"] = dict(out["reference_validation"], score_reused=True)
+        # Score reuse is provenance, not part of the scientific snapshot.
+        return out
+    record = model(row.get("pgs_id"))
+    coverage = _coverage(record)
+    if not coverage or row.get("reference_validation", {}).get("kind") == "independent_called_reference":
+        return None
+    # Reuse a partial sum only when its input and precise scored set agree.
+    if not matched_reference(row, record):
+        return None
+    if issue(row) not in (None, "reference_revision_changed"):
         return None
     result = calibration(row, population)
     if not result or not result["reliable"]:

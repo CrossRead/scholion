@@ -80,6 +80,25 @@ def _verified_digest(path, identity):
     return digest
 
 
+def personal_matches(path, recorded, digest=None):
+    """A relocated source is admissible only with the recorded exact content hash."""
+    source = Path(path).resolve(strict=True)
+    current = _file_identity(source)
+    if all(current.get(key) == value for key, value in recorded.items()):
+        return True
+    if not digest or current.get("st_size") != recorded.get("st_size"):
+        return False
+    return _verified_digest(source, tuple(sorted(current.items()))) == digest
+
+
+def personal_witness(path):
+    before = _file_identity(path)
+    digest = _digest(path)
+    if before != _file_identity(path):
+        raise OSError("Personal VCF changed during verification")
+    return {"identity": before, "sha256": digest}
+
+
 def cached_reference(cache, assembly=None):
     """Resolve one complete generation; retain compatibility with legacy caches."""
     root = Path(cache).expanduser().resolve()
@@ -179,7 +198,9 @@ def promote_generation(cache_work, cache, work, genome, sample):
 
 
 if __name__ == '__main__':
-    if sys.argv[1] == '--cached':
+    if sys.argv[1] == '--personal-witness':
+        print(json.dumps(personal_witness(Path(sys.argv[2]))))
+    elif sys.argv[1] == '--cached':
         print(cached_reference(sys.argv[2], sys.argv[3]) or '')
     elif sys.argv[1] == '--sample':
         header = Path(sys.argv[2]).read_text(encoding='utf-8').splitlines()

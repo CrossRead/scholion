@@ -76,7 +76,8 @@ def _reading(rsid: str) -> dict:
     comparable = confirmed and (permits_interpretation(reading) or literal)
     return {'genotype': genotype, 'alleles': alleles, 'comparable': comparable,
             'confidence': confidence, 'source': reading.get('source'), 'assembly': reading.get('assembly'),
-            'depth': reading.get('depth'), 'gq': reading.get('genotype_quality'), 'confirmed': confirmed,
+            'depth': reading.get('depth'), 'gq': reading.get('genotype_quality'),
+            'genotype_quality': reading.get('genotype_quality'), 'confirmed': confirmed,
             'detail': reading.get('note') or result.get('message'),
             **({'reading_record': reading['reading_record']}
                if confirmed and reading.get('reading_record') else {})}
@@ -154,6 +155,8 @@ def attach_system_positions(system: str, genetics: dict) -> None:
 def system_positions(system: str, existing: set[tuple[str, str]]) -> list[dict]:
     """Source-scoped cards alongside the system's existing clinical panel."""
     from .panel_reference import genome_context
+    from .genotype_reference import attach_reading_reference
+    from .personal_meaning import reading_of
 
     rows = []
     for spec in reference_rows():
@@ -165,12 +168,14 @@ def system_positions(system: str, existing: set[tuple[str, str]]) -> list[dict]:
         summary = core._localized(spec['summary'], lang())
         context = {**row['reference_context'], 'variant_context': summary,
                    'variant_status': 'described', 'level': spec['level']}
-        rows.append({**row, 'gene': gene, 'rsid': rsid, 'level': spec['level'], 'reference_context': context,
+        card = {**row, 'gene': gene, 'rsid': rsid, 'level': spec['level'], 'reference_context': context,
                      'unit': 'position', 'reading': {**reading, 'read': reading['confirmed'],
                          'note': reading['detail'] or (None if reading['confirmed'] else t('gene_review.no_reading'))},
                      'personal_meaning': {'scope': 'research_context', 'status': 'reference_only',
                          'level': spec['level'], 'summary': summary, 'sources': list(spec['sources'])},
-                     **_study_fields(spec, reading), 'clinical_eligibility_upgrade': False})
+                     **_study_fields(spec, reading), 'clinical_eligibility_upgrade': False}
+        attach_reading_reference(card, reading_of(card))
+        rows.append(card)
     return rows
 
 

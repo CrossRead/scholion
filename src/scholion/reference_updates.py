@@ -7,6 +7,7 @@ comparison never pretends to be a new review of a primary scientific claim.
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
+from functools import lru_cache
 import json
 import os
 from pathlib import Path
@@ -85,6 +86,89 @@ def _job() -> dict:
     return job
 
 
+
+_FRESHNESS_FILES = (
+    ("gene_source_review.json", "genes", "reviewed_on", "gene_source"),
+    ("gene_curation.json", "genes", "checked_on", "gene_function"),
+    ("gene_function_context.json", "genes", "retrieved", "gene_context"),
+    ("gene_function_context.json", "disease_contexts", "checked_on", "disease_context"),
+    ("gene_reference_regions.json", "genes", "retrieved", "gene_region"),
+    ("research_interpretations.json", "variants", "checked_on", "primary_research"),
+)
+
+
+def _freshness_counts(rows, today: date) -> dict:
+    from .scientific_review import source_refresh_status
+    counts = {"current": 0, "due": 0, "date_unknown": 0, "unavailable": 0}
+    examples: list[dict] = []
+    for identifier, stamp, unavailable in rows:
+        state = "unavailable" if unavailable else source_refresh_status(stamp, today)
+        counts[state] += 1
+        if state != "current" and len(examples) < 5:
+            examples.append({"id": identifier, "checked_on": stamp, "state": state})
+    return {"total": sum(counts.values()), **counts, "examples": examples}
+
+
+def _mapping_dates(rows, date_field: str):
+    for identifier, entry in (rows or {}).items():
+        yield identifier, entry.get(date_field), False
+
+
+def _variant_dates(data: dict):
+    fields = data.get("record_fields") or []
+    stamp = (data.get("_meta") or {}).get("updated")
+    if fields:
+        identifier_column = fields.index("id")
+        date_column = fields.index("source_compared_on") if "source_compared_on" in fields else None
+        for row in data.get("records") or []:
+            yield row[identifier_column], row[date_column] if date_column is not None else stamp, False
+    else:
+        for row in data.get("records") or []:
+            yield row.get("id"), row.get("source_compared_on", stamp), False
+
+
+@lru_cache(maxsize=2)
+def _freshness_cached(signatures: tuple, today: date) -> dict:
+    del signatures
+    data = variant_data.catalogue()
+    summaries = {}
+    for filename, collection, field, label in _FRESHNESS_FILES:
+        summaries[label] = _freshness_counts(
+            _mapping_dates(core._read_knowledge_raw(filename).get(collection), field), today)
+    meta_stamp = (data.get("_meta") or {}).get("updated")
+    summaries["protein_source"] = _freshness_counts(
+        ((key, row.get("context_compared_on", meta_stamp), False)
+         for key, row in (data.get("proteins") or {}).items()), today)
+    summaries["variant_source"] = _freshness_counts(_variant_dates(data), today)
+    for collection, identifier, label in (("models", "model_id", "primary_model"),
+                                          ("supported_contexts", "context_id", "primary_context")):
+        summaries[label] = _freshness_counts(
+            ((row.get(identifier), row.get("checked_on") or row.get("source_checked_on"), False)
+             for row in data.get(collection) or []), today)
+    checks = data.get("source_checks") or {}
+    providers: dict[str, list[tuple[str, str | None, bool]]] = {}
+    for key, row in checks.items():
+        provider = row.get("provider") or key.split(":", 1)[0]
+        providers.setdefault(provider, []).append((key, row.get("compared_on"), row.get("status") == "unavailable"))
+    return {"as_of": today.isoformat(), "interval_months": 3, "collections": summaries,
+            "linked_sources": {key: _freshness_counts(rows, today) for key, rows in sorted(providers.items())},
+            "scope": "retained_records_and_review_dates", "primary_review_renewed": False}
+
+
+def freshness_audit(today: date | None = None) -> dict:
+    """Count exact retained records locally, without a source request on view."""
+    names = {row[0] for row in _FRESHNESS_FILES} | {variant_data.ANNOTATIONS}
+    paths = {core.knowledge_path(name) for name in names} | {core._KNOWLEDGE_DIR / variant_data.ANNOTATIONS}
+    signatures: list[tuple] = []
+    for path in sorted(paths):
+        try:
+            stat = path.stat()
+            signatures.append((str(path), stat.st_ino, stat.st_mtime_ns, stat.st_size))
+        except OSError:
+            signatures.append((str(path), None))
+    return _freshness_cached(tuple(signatures), today or date.today())
+
+
 def status() -> dict:
     """Read-only. Neither a card nor a status request starts an update."""
     config = {"enabled": False, "interval_months": 3, **_read("schedule.json")}
@@ -98,6 +182,7 @@ def status() -> dict:
     return {"source": SOURCE_ID, "job": _job(), "schedule": config, "history": history,
             "source_release": metadata.get("release"),
             "source_compared_on": metadata.get("updated"),
+            "freshness_audit": freshness_audit(),
             "primary_reviews_automatically_renewed": False,
             "network_on_view": False, "runs_while_application_open": True}
 
@@ -473,7 +558,20 @@ def check_due(today: date | None = None, *, background: bool = False) -> dict:
         year, month = divmod(months, 12)
         due = date(year, month + 1, min(checked.day, monthrange(year, month + 1)[1]))
         if checked <= today <= due:
-            return {"source": SOURCE_ID, "status": "current", "next_due_after": due.isoformat()}
+            # A current catalogue stamp cannot renew an independently checked record.
+            # Respect an explicitly configured interval longer than the default.
+            exact_due = False
+            if config["interval_months"] <= 3 and (variant_data.catalogue_metadata()).get("check_linked_sources"):
+                linked = freshness_audit(today)["linked_sources"]
+                exact_due = any(row["due"] or row["date_unknown"] or row["unavailable"]
+                                for row in linked.values())
+            if not exact_due:
+                return {"source": SOURCE_ID, "status": "current", "next_due_after": due.isoformat()}
+            try:
+                if datetime.fromisoformat(job.get("started_on", "")).date() >= today:
+                    return {"source": SOURCE_ID, "status": "retry_later"}
+            except (TypeError, ValueError):
+                pass
     except (ValueError, TypeError):
         pass
     return start() if background else preview()

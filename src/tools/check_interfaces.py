@@ -82,6 +82,7 @@ READS = (
     Scenario('mitochondrial-system-clinician', ('system', 'mitochondria', '--register', 'clinician'),
              'GET /api/system', {'key': 'mitochondria', 'register': 'clinician'}, 'key=mitochondria&register=clinician'),
     Scenario('mitochondria', ('mitochondria',), 'GET /api/mitochondria', {}),
+    Scenario('y-lineage', ('y-lineage',), 'GET /api/y-lineage', {}),
     Scenario('sources', ('sources',), 'GET /api/sources', {}, web_field='data_sources'),
     Scenario('recompute-preview', ('recompute',), 'GET /api/recompute', {}),
 )

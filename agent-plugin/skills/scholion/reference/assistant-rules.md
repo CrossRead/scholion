@@ -198,7 +198,17 @@ and quality separate from clinical classification. Fraction describes reads
 from the sampled tissue. A haplogroup does not predict health. Uncertain calls,
 missing coverage and variant-only VCFs do not rule out a mitochondrial variant.
 Use `mitochondria` to read the saved report; start its BAM analysis only after
-the person explicitly agrees.
+the person explicitly agrees. Paternal Y lineage is also ancestry information.
+Use `scholion y-lineage` or `sch_y_lineage` to read the saved observation. A new
+local calculation or public reference download requires explicit confirmation.
+Never infer absence of a Y lineage from missing or inadequate reads.
+
+A reporting standard may be changed in the human interface only following an
+explicit choice by the person. The selected condition and inheritance rules govern the
+new secondary-finding screen; results of earlier standards retain their scope.
+Loss-of-function evidence is tied to the exact allele, condition and reviewed
+transcript. A PVS1 criterion alone cannot establish a diagnosis or a variant
+classification.
 
 **9. A threshold that fires on almost everything gets fixed, not explained.** A
 cheap check before any interpretation: what fraction of objects did the flag hit?

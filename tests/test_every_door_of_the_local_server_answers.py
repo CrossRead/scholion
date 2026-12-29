@@ -57,6 +57,8 @@ POST_BODIES = {
     "/api/prs/compare": {"primary": "PGS000061", "confirm": False},
     "/api/reference-updates": {"action": "schedule", "enabled": False, "interval_months": 3},
     "/api/mitochondria": {},
+    "/api/y-lineage": {},
+    "/api/secondary-standard": {"standard": "acmg-sf-v3.3", "confirm": True},
     "/api/insight-snapshot": {},  # Preview is read-only; confirmation tested separately.
     # An empty path is the «clear the choice» call, and it is the only body that
     # is safe to send at a profile the test does not own.

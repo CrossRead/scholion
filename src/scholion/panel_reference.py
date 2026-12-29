@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
+from .variant_readings import display_literal
 from . import core
 from .i18n import CATALOGUES, lang, t
 from .genetic_patterns import reference_patterns
@@ -186,6 +187,9 @@ def reference_context(spec: Dict[str, Any], level: Any, *, catalogue_details: bo
             "variant_context": description or t("reference.variant_unknown"),
             "variant_source": source, "variant_status": "described" if description else "not_curated",
             "notice": t("reference.notice")}
+    from .pvs1 import catalogue_reference, evaluate
+    assessed = evaluate(gene, spec)
+    context["pvs1"] = catalogue_reference(gene, str(spec.get("rsid") or "")) if assessed["reason"] == "identity_unconfirmed" else assessed
     return _scientific_context(gene, str(spec.get("rsid") or ""), context)
 
 
@@ -231,6 +235,8 @@ def reference_lines(row: Dict[str, Any]) -> List[str]:
         if hypothesis.get("level_scope") == "mechanism_reference_not_personal_variant":
             lines.append(t("genlab.mechanism_level"))
         lines.extend([hypothesis["summary"], hypothesis["limitations"], hypothesis["source"]])
+    from .pvs1 import lines as pvs1_lines
+    lines.extend(pvs1_lines(context.get("pvs1") or {}))
     if context.get("limitations"):
         lines.append(context["limitations"])
     if context.get('clinical_review'):
@@ -395,6 +401,8 @@ def attach_finding_biology(rows: List[Dict[str, Any]], assembly: str | None = No
     reference = core._read_knowledge("panel_reference_context.json")
     phenotypes = reference.get("clinvar_phenotypes") or {}
     variants = reference.get("variants") or {}
+    from .pvs1 import evaluate as evaluate_pvs1
+    from .genotype_reference import finding as finding_reference
     for row in rows:
         raw = str(row.get("rsid") or "")
         rsid = raw if raw.startswith("rs") and raw[2:].isdigit() else ""
@@ -411,9 +419,12 @@ def attach_finding_biology(rows: List[Dict[str, Any]], assembly: str | None = No
         # A RefSNP can name several substitutions at one coordinate. New
         # reference-only studies describe the selected pair, not its neighbours.
         has_selected_pair = (variants.get(rsid) or {}).get("reference_level")
-        matches = not has_selected_pair or _matches_catalogue_allele(row, loci.get(rsid) or {}, assembly)
+        catalogue_pair_matches = _matches_catalogue_allele(row, loci.get(rsid) or {}, assembly)
+        matches = not has_selected_pair or catalogue_pair_matches
         context_rsid = rsid if matches else ""
         contexts = []
+        row['genotype_reference'] = finding_reference(row, assembly)
+        row['assembly'] = assembly
         for gene in genes:
             item = genome_context(gene, context_rsid)
             item["rsid"] = rsid
@@ -430,16 +441,31 @@ def attach_finding_biology(rows: List[Dict[str, Any]], assembly: str | None = No
                 # Keep the variant card when the row lacks a matching study.
                 item["reference_context"].update(variant_status="not_curated",
                                                  variant_context=t("reference.variant_unknown"))
-            item.update({key: row.get(key) for key in ("genotype", "chrom", "pos", "ref", "alt")})
-            if context_rsid and _matches_catalogue_allele(row, loci.get(rsid) or {}, assembly):
+            reference = item['reference_context']
+            reference['genotype_reference'] = finding_reference(
+                row, assembly, reference.get('genotype_reference') if catalogue_pair_matches else None)
+            item.update({key: row.get(key) for key in ("chrom", "pos", "ref", "alt", "assembly")})
+            # The same verified finding call travels into every nested gene
+            # context. A numeric index cannot be a personal-meaning binding.
+            call = row.get("personal_context") or {}
+            display = (call.get("display_genotype") or "") if "display_genotype" in call else display_literal(row.get("genotype"))
+            item.update(genotype=display or None, display_genotype=display,
+                        raw_genotype=call.get("raw_genotype") or row.get("genotype"),
+                        personal_alleles=call.get("personal_alleles") or [])
+            if context_rsid and catalogue_pair_matches:
                 from .personal_meaning import attach as attach_meaning
-                # Preserve the finding reader's observation. Numeric GT alone
-                # is not decoded into a research genotype by this projection.
-                item['reading'] = row.get('reading') or {key: row.get(key) for key in (
-                    'genotype', 'depth', 'filter', 'confidence', 'assembly', 'variant_identity', 'reading_record')}
+                reading = dict(row.get('reading') or {key: row.get(key) for key in (
+                    'depth', 'filter', 'confidence', 'assembly', 'variant_identity', 'reading_record')})
+                reading.update(genotype=display if call.get("allele_display_status") == "verified" else None,
+                               raw_genotype=item["raw_genotype"])
+                item['reading'] = reading
                 attach_meaning(item)
+            item["reference_context"]["pvs1"] = evaluate_pvs1(gene, row, assembly)
             contexts.append(item)
         row["gene_contexts"] = contexts
+        row["pvs1"] = [dict(context["reference_context"]["pvs1"], gene=context["gene"]) for context in contexts]
+        if not contexts:
+            row["pvs1"] = [evaluate_pvs1("", row, assembly)]
 
 
 def _scientific_context(gene: str, rsid: str, context: Dict[str, Any]) -> Dict[str, Any]:
@@ -456,6 +482,9 @@ def _scientific_context(gene: str, rsid: str, context: Dict[str, Any]) -> Dict[s
             context.update(level=row["level"], variant_status="described",
                            variant_context=core._localized(row["summary"], lang()),
                            variant_source=row["sources"][0])
+    if rsid and "pvs1" not in context:
+        from .pvs1 import catalogue_reference
+        context["pvs1"] = catalogue_reference(gene, rsid)
     return {**context, 'scientific_review': context_review(gene, rsid, context, study=study),
             'genotype_reference': genotype_reference(rsid, gene)}
 
@@ -569,7 +598,9 @@ def _annotate_catalogue_position(row: dict[str, Any]) -> dict[str, Any]:
     if not entry or entry["gene"] != row.get("gene"):
         return row
     context = row["reference_context"]
-    clinical = entry["kind"] == "clinical"
+    clinical = entry["kind"] in ("clinical", "clinical_limited")
+    limited = entry["kind"] == "clinical_limited"
+    functional = entry.get("effect_model") == "functional_allele_assay"
     classification = entry.get("classification", "")
     conditions = entry.get("conditions") or []
     condition = (entry.get("condition") or {}).get("label") or " · ".join(c["name"] for c in conditions)
@@ -578,13 +609,20 @@ def _annotate_catalogue_position(row: dict[str, Any]) -> dict[str, Any]:
         "thematic.annotation." + classification.lower().replace("/", "_").replace(" ", "_")),
         disease=condition)
         if clinical else entry["summary"])
+    if limited:
+        claim += " " + t("thematic.annotation.limited_scope")
     details = [str(value) for value in (
         (entry.get("inheritance") or {}).get("label"),
         entry.get("mechanism"),
         t("thematic.annotation." + entry["reading_note"]) if entry.get("reading_note") else None,
-        t("thematic.annotation.clinical_scope" if clinical else "thematic.annotation.research_scope"),
+        t("thematic.annotation.clinical_scope" if clinical else
+          "thematic.annotation.functional_scope" if functional else "thematic.annotation.research_scope"),
     ) if value]
-    annotation = {**entry, "title": t("thematic.annotation." + entry["kind"]), "claim": claim,
+    if entry.get("applies_to_sex") in ("female", "male"):
+        details.append(t("thematic.annotation.scope_" + entry["applies_to_sex"]))
+    details.extend(association["summary"] for association in entry.get("additional_associations") or []
+                   if isinstance(association.get("summary"), str))
+    annotation = {**entry, "title": t("thematic.annotation.functional_assay" if functional else "thematic.annotation." + entry["kind"]), "claim": claim,
                   "details": details}
     # ClinVar review status is not Scholion evidence. The external annotation
     # gets no independent Scholion interpretation. The research rows have

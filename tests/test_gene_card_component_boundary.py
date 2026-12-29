@@ -41,6 +41,110 @@ class ComponentOwnership(unittest.TestCase):
         self.assertNotRegex(css, r"https?://|@import|#[0-9a-fA-F]{3,8}\b")
 
     @unittest.skipUnless(shutil.which("node"), "requires the shipped browser component")
+    def test_ordinary_reading_omits_boilerplate_but_keeps_real_limits(self):
+        script = gene_card_support.javascript()
+        script += 'const messages='+json.dumps(i18n.CATALOGUES)+';'
+        script += r'''
+const assert=require('node:assert/strict');
+const escape=x=>String(x??'');
+for(const lang of ['ru','en']){
+ const t=(k,a={})=>Object.entries(a).reduce((s,[key,v])=>s.replaceAll('{'+key+'}',v),messages[lang][k]||k);
+ const options={t,escape,grade:String};
+ const base={gene:'SYNTHETIC',rsid:'rs1',reference_context:{gene_function:'Function'}};
+ const reading={genotype:'AA',confidence:'confirmed_ref',note:t('genome.confirmed_ref'),depth:31,raw_genotype:'0/0',interpretation_applicable:false};
+ let html=ScholionGeneCards.render({...base,reading},options);
+ assert.ok(html.includes('>AA<')&&html.includes('31')&&html.includes('0/0'));
+ for(const key of ['genome.confirmed_ref','genome.confirmed_ref_short','web.gene_card.interpretation_blocked'])assert.ok(!html.includes(t(key)),key);
+ html=ScholionGeneCards.render({...base,reading:{...reading,note:t('genome.confirmed_ref')+'. Low depth detail',depth:3,low_depth:true}},options);
+ assert.ok(html.includes('Low depth detail'));
+ assert.ok(!html.includes(t('genome.confirmed_ref')));
+ const missing=ScholionGeneCards.render({...base,reading:{genotype:'AA',confidence:'assumed_ref',note:'Unrecorded site'}},options);
+ assert.ok(missing.includes(t('web.genome.assumed_ref'))&&missing.includes('Unrecorded site')&&!missing.includes('>AA<'));
+ const conflict=ScholionGeneCards.render({...base,reading:{...reading,conflict:true}},options);
+ assert.ok(conflict.includes(t('genome.source_conflict')));
+}
+'''
+        result=gene_card_support.run(script,capture_output=True,text=True,timeout=30)
+        self.assertEqual(0,result.returncode,result.stderr)
+
+    @unittest.skipUnless(shutil.which("node"), "requires the shipped browser component")
+    def test_full_reading_contract_survives_group_finding_and_region_adapters(self):
+        from scholion.genotype_reference import from_reading
+        reading = {"source": "vcf", "confidence": "called", "genotype": "GA",
+                   "raw_genotype": "0/1", "depth": 31, "genotype_quality": 99,
+                   "variant_identity": {"assembly": "GRCh38", "chrom": "2", "pos": 100,
+                                        "ref": "G", "alternatives": ["A"]}}
+        guide = from_reading("rs123", reading)
+        row = {"gene": "SYNTHETIC", "rsid": "rs123", "chrom": "2", "pos": 100,
+               "genotype": "GA", "display_genotype": "GA", "raw_genotype": "0/1",
+               "depth": 31, "genotype_quality": 99, "assembly": "GRCh38",
+               "reading_source": "vcf", "reference_context": {"gene_function": "Function"},
+               "genotype_reference": guide}
+        script = gene_card_support.javascript()
+        script += "const row="+json.dumps(row)+";const messages="+json.dumps(i18n.CATALOGUES)+";"
+        script += r'''
+const assert=require('node:assert/strict');
+const escape=x=>String(x??'');
+let language='en',register='patient';
+const t=(k,a={})=>Object.entries(a).reduce((s,[key,v])=>s.replaceAll('{'+key+'}',v),messages[language][k]||k);
+const component=ScholionGeneCards.create({t,escape,grade:String,formatDate:String,
+ register:()=>register,passport:()=>'',authorNote:()=>'',clinicalBasis:()=>''});
+for(language of ['en','ru'])for(register of ['patient','clinician']){
+ const forms=[component.render(row),component.positions([row]),
+   component.findings({...row,gene_contexts:[{gene:row.gene,reference_context:row.reference_context}]}),
+   component.render({...row,reading:{genotype:'GA',depth:31,genotype_quality:99,raw_genotype:'0/1'}})];
+ for(const html of forms){
+   const before=html.split('<details class="gene-card-expansion"')[0];
+   const detail=html.split('<section class="gene-card-technical">')[1];
+   assert.ok(before.includes('>GA<')&&!before.includes('0/1'));
+   assert.ok(detail.includes('data-genotype-reference>'));
+   for(const value of ['G/G','G/A','A/A','31','99','GRCh38','0/1','https://www.ncbi.nlm.nih.gov/snp/rs123'])assert.ok(detail.includes(value),value);
+   assert.ok(!html.includes('data-genotype-reference-unavailable'));
+ }
+ const noReference=component.render({...row,genotype_reference:{}});
+ assert.ok(noReference.includes('data-genotype-reference-unavailable'));
+ const gene=component.render({gene:row.gene,reference_context:row.reference_context});
+ assert.ok(!gene.includes('data-genotype-reference'));
+}
+'''
+        result=gene_card_support.run(script,capture_output=True,text=True,timeout=30)
+        self.assertEqual(0,result.returncode,result.stderr)
+
+    @unittest.skipUnless(shutil.which("node"), "requires the shipped browser component")
+    def test_gene_level_screening_and_mitochondrial_reads_use_the_same_card(self):
+        script = gene_card_support.javascript()
+        script += 'const messages=' + json.dumps({k: i18n.CATALOGUES[k] for k in ("en", "ru")}) + ';'
+        script += r"""
+const assert=require('node:assert/strict');
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let language='en';
+const t=(k,a={})=>Object.entries(a).reduce((s,[key,v])=>s.replaceAll('{'+key+'}',v),messages[language][k]||k);
+const component=ScholionGeneCards.create({t,escape:esc,grade:String,formatDate:String,
+ register:()=> 'patient',passport:()=>'',authorNote:()=>'',clinicalBasis:()=>''});
+const row={gene:'SYNTHETIC',unit:'gene',origin:'base',read:true,scan_status:'ok',read_state:'file_only',
+ clinvar:{status:'ok'},coverage:{pct_20x:80},findings:1,reference_context:{gene_function:'Shared role'}};
+for(language of ['en','ru']){
+ const a=component.render(row);
+ const b=component.render(row,{geneScreen:{read:false,scanStatus:'ok',coverage:row.coverage,findings:1}});
+ const base=s=>s.match(/<div class="gene-card-grid">[\s\S]*?(?=<details)/)[0];
+ assert.equal(base(a),base(b));
+ assert.ok(a.includes(t('web.gene_card.screen_state.limited')));
+ assert.ok(a.includes(t('web.gene_card.screen_coverage_20',{pct:80})));
+ const variant={position:3243,ref:'A',alt:'G',fraction:0.2,depth:100,forward_alt:10,reverse_alt:10,
+  label:'Supported',clinvar:{gene:'MT-TL1',id:123,classification:'Pathogenic'},reference_context:{gene_function:'Shared role',
+   genotype_reference:{frames:[{assembly:'GRCh38',rows:[{genotype:'A/A',label:'Diploid example'}]}]}}};
+ const h=component.mitochondrial(variant,{language});
+ for(const token of ['data-gene-card','data-gene-expand','data-reading-kind="mitochondrial"','Shared role',new Intl.NumberFormat(language,{style:'percent'}).format(.2),'m.3243A&gt;G','clinvar/variation/123/']) assert.ok(h.includes(token),token);
+ assert.ok(!h.includes('class="gene-card-genotype"'));
+ assert.ok(!h.includes('data-genotype-reference'));
+ assert.ok(!h.includes(t('finding.zygosity.homozygous')));
+ assert.ok(!/<details[^>]*\bopen(?:\s|>)/.test(h));
+}
+"""
+        result = gene_card_support.run(script, capture_output=True, text=True, timeout=30)
+        self.assertEqual(0, result.returncode, result.stderr)
+
+    @unittest.skipUnless(shutil.which("node"), "requires the shipped browser component")
     def test_bound_component_preserves_state_slots_and_input_across_consumers(self):
         script = "const cards=require(" + json.dumps(str(WEB / "gene-cards.js")) + ");\n"
         script += "const messages=" + json.dumps({k: i18n.CATALOGUES[k] for k in ("en", "ru")}) + ";\n"
@@ -77,9 +181,11 @@ for(language of ['en','ru']) for(register of ['patient','clinician']){
   summary:'Hypothesis for the recorded genotype.',comparator:'Comparator from the study.',mechanism:'Mechanism from the study.',
   limitations:'Limitation from the study.'}};
  const ordered=component.render(sourced,{contextHtml:context});
- const sequence=[t('meaning.personal'),sourced.personal_meaning.summary,sourced.personal_meaning.comparator,
-  sourced.personal_meaning.mechanism,'Measured context',sourced.personal_meaning.limitations,'gene-card-grid'];
+ const sequence=[t('meaning.personal'),sourced.personal_meaning.summary,
+  sourced.personal_meaning.limitations,'gene-card-grid','data-gene-expand',
+  sourced.personal_meaning.comparator,sourced.personal_meaning.mechanism,'Measured context'];
  assert.ok(sequence.every((value,i)=>ordered.includes(value)&&(!i||ordered.indexOf(sequence[i-1])<ordered.indexOf(value))));
+ assert.match(ordered,/<details class="gene-card-expansion" data-gene-expand><summary/);
  assert.equal(ordered.split(sourced.personal_meaning.comparator).length,2);
  const catalogued=component.render({...row,reference_context:{...row.reference_context,
    variant_knowledge:{gene_id:'HGNC:1',gene:'GENE',models:[{effect:'Specific effect'}]}}});
@@ -118,11 +224,11 @@ for(language of ['en','ru']) for(register of ['patient','clinician']){
  const options={rowOptions:p=>({extraHtml:'<b>'+p.rsid+' detail</b>'})};
  const grouped=component.positions([row,next,{...row}],options);
  assert.equal(count(grouped,'data-gene-positions="SYNTHETIC"'),1);
- assert.equal(count(grouped,'Supplied function'),1);
+ assert.equal(count(grouped,'Supplied function'),2);
  assert.equal(count(grouped,'data-position="rs123"'),1);
  const search='https://www.ncbi.nlm.nih.gov/gene/?term='+encodeURIComponent('SYNTHETIC[PREF] AND 9606[taxid]');
- assert.equal(count(grouped,'href="'+search+'"'),1);
- assert.ok(grouped.indexOf(search)<grouped.indexOf('data-position="rs123"'));
+ assert.equal(count(grouped,'href="'+search+'"'),2);
+ assert.ok(grouped.indexOf('data-position="rs123"')<grouped.indexOf(search));
  assert.ok(!grouped.includes('data-gene-open'));
  assert.ok(grouped.includes('data-rs-open="rs123"'));
  const direct={...row,gene:'CYP2C19',reference_context:{gene_source:'https://www.ncbi.nlm.nih.gov/gene/1557'}};
@@ -131,7 +237,7 @@ for(language of ['en','ru']) for(register of ['patient','clinician']){
  const earlier={...next,gene:direct.gene};
  for(const rows of [[direct,earlier],[earlier,direct]]){
   const html=component.positions(rows);
-  assert.equal(count(html,'href="https://www.ncbi.nlm.nih.gov/gene/1557"'),1);
+  assert.equal(count(html,'href="https://www.ncbi.nlm.nih.gov/gene/1557"'),2);
  }
  const disagreement=component.positions([direct,{...earlier,reference_context:{gene_source:'https://www.ncbi.nlm.nih.gov/gene/1234'}}]);
  assert.ok(disagreement.includes(encodeURIComponent('CYP2C19[PREF] AND 9606[taxid]')));
@@ -140,9 +246,10 @@ for(language of ['en','ru']) for(register of ['patient','clinician']){
  assert.ok(component.render(alias).includes(encodeURIComponent('ARNTL[PREF] AND 9606[taxid]')+'" target="_blank"'));
  const region={...row,gene:'HHEX-IDE',reference_context:{gene_source_scope:'genomic_annotation'}};
  assert.ok(component.render(region).includes('<div class="gene-card-name"><strong>HHEX-IDE</strong></div>'));
- for(const piece of ['>AG<','>CC<','PMID:123','PMID:456','rs123 detail','rs124 detail',t('web.gene_card.position')])
+ for(const piece of ['>AG<','>CC<','PMID:123','PMID:456','rs123 detail','rs124 detail',t('web.gene_card.identity')])
   assert.ok(grouped.includes(piece),piece);
- assert.equal(count(component.positions([row,next],{functionAbove:'Supplied function'}),'Supplied function'),0);
+ assert.equal(count(component.positions([row,next],{functionAbove:'Supplied function'}),'Supplied function'),2);
+ assert.ok(component.render(row,{positionOnly:true}).includes('class="gene-card-name"'));
  assert.equal(count(component.positions([row,{...row,interpretation:next.interpretation}]),'data-position="rs123"'),2);
  const different=component.positions([row,{...next,reference_context:{gene_function:'Different function'}}]);
  assert.equal(count(different,'Supplied function'),1);

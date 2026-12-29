@@ -85,6 +85,51 @@ class Recalculation(unittest.TestCase):
             prepare.assert_not_called()
         self.assertEqual(self.original, self.path.read_bytes())
 
+    def test_scan_and_score_share_one_private_index_then_discard_it(self):
+        from scholion.pgs_scoring import ScoringVCF
+        built = []
+        def make(*args, **kwargs):
+            result = ScoringVCF(*args, **kwargs)
+            built.append(Path(result.temp.name))
+            return result
+        progress = mock.Mock()
+        with mock.patch.object(prs_recompute, "ScoringVCF", side_effect=make), \
+             mock.patch.object(prs, "ScoringVCF", side_effect=AssertionError("index rebuilt")):
+            result = self.run_calculation(progress=progress)
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(1, len(built))
+        self.assertFalse(built[0].exists())
+        self.assertTrue(any(not c.args[1] and c.args[2] for c in progress.call_args_list))
+        self.assertEqual(0.2, json.loads(self.path.read_bytes())["traits"][0]["score"])
+
+    def test_cancel_during_indexing_preserves_the_original_report(self):
+        cancelled = False
+        def tick(done, total, item):
+            nonlocal cancelled
+            if not total:
+                cancelled = True
+        result = self.run_calculation(progress=tick, stop=lambda: cancelled)
+        self.assertEqual("stopped", result["status"])
+        self.assertEqual(self.original, self.path.read_bytes())
+
+    def test_new_snapshot_replaces_index_and_same_path_change_aborts(self):
+        run = prs_recompute._ScoringRun(None, None)
+        self.addCleanup(run.close)
+        a = run.get(self.vcf)
+        self.assertIs(a, run.get(self.vcf))
+        snapshot = self.root / "augmented.vcf"
+        snapshot.write_bytes(self.vcf.read_bytes().replace(b'0/1', b'1/1'))
+        b = run.get(snapshot)
+        self.assertFalse(Path(a.temp.name).exists())
+        self.assertEqual([1, 1], b.get("1", "1")[0][2])
+        stamp = snapshot.stat()
+        replacement = self.root / "replacement"
+        replacement.write_bytes(self.vcf.read_bytes())
+        os.utime(replacement, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+        os.replace(replacement, snapshot)
+        with self.assertRaises(ValueError):
+            run.get(snapshot)
+
     def test_full_operation_scores_flattens_backs_up_and_does_not_repeat_on_update(self):
         with mock.patch.object(prs_recompute, '_augment') as augment:
             result = self.run_calculation()
@@ -99,6 +144,46 @@ class Recalculation(unittest.TestCase):
         self.assertFalse(recalculation_status(stored['traits'])['required'])
         self.assertEqual(self.old['traits'][0]['percentile'], row['previous_result']['percentile'])
         self.assertFalse(any(s.get('key') == 'scholion prs' for s in recompute.plan(text='')['steps']))
+
+    def test_completed_model_checkpoint_is_reused_without_publishing_partial_report(self):
+        stop = False
+        original_record = prs_recompute._CompletedScores.record
+        def record(cache, row):
+            nonlocal stop
+            original_record(cache, row)
+            stop = True
+        with mock.patch.object(prs_recompute._CompletedScores, "record", record):
+            first = self.run_calculation(stop=lambda: stop)
+        self.assertEqual("stopped", first["status"])
+        self.assertEqual(self.original, self.path.read_bytes())
+        self.assertTrue((self.profile / ".pgs-completed-scores.json").is_file())
+        with mock.patch.object(prs, "_score_row", side_effect=AssertionError("completed model re-scored")):
+            second = self.run_calculation()
+        self.assertTrue(second["ok"], second)
+        self.assertEqual(0.2, json.loads(self.path.read_text(encoding="utf-8"))["traits"][0]["score"])
+
+    def test_verified_result_on_update_needs_no_index_scan_or_scoring(self):
+        first = self.run_calculation()
+        self.assertTrue(first["ok"], first)
+        before = json.loads(self.path.read_text(encoding="utf-8"))
+        self.assertFalse(prs_recompute.recalculation_status(before)["required"])
+        # Exercise the real release journal across a version update. The
+        # current scientific witness, not the previous engine version, wins.
+        for version in ("0.7.19", "0.7.20"):
+            before["_meta"]["engine"] = version
+            self.path.write_text(json.dumps(before), encoding="utf-8")
+            core.reset_cache()
+            plan = recompute.plan(since=version, prs_only=True)
+            self.assertEqual([], plan["steps"])
+        with mock.patch.object(prs_recompute, "ScoringVCF", side_effect=AssertionError("existing input re-indexed")), \
+             mock.patch.object(prs, "_score_row", side_effect=AssertionError("existing model re-scored")), \
+             mock.patch.object(prs_recompute, "_augment", side_effect=AssertionError("BAM read again")):
+            second = self.run_calculation()
+        self.assertTrue(second["ok"], second)
+        self.assertEqual(1, second["reused_traits"])
+        after = json.loads(self.path.read_text(encoding="utf-8"))
+        self.assertEqual(before["traits"][0]["score"], after["traits"][0]["score"])
+        self.assertEqual(before["traits"][0]["percentile"], after["traits"][0]["percentile"])
 
     def test_unavailable_calibration_keeps_scored_diagnostics_and_never_p100(self):
         sidecar = Sidecar()

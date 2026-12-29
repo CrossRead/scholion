@@ -48,7 +48,7 @@ def _state(rule: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     if copies is None:
         return None
     return {"state": ("absent", "het", "hom")[min(copies, 2)], "genotype": got["genotype"],
-            "source": got.get("source") or "vcf"}
+            "source": got.get("source") or "vcf", "reading": got}
 
 
 def _one(value: Any) -> str:
@@ -60,6 +60,7 @@ def _one(value: Any) -> str:
 def cautions(classes: List[str], drug: str = "") -> List[Dict[str, Any]]:
     """Safety flags for a prescription of these classes, in the shape of the
     person's own flags (`pgx._own_safety_flags`), so the renderer prints both."""
+    from ..panel_reference import genome_context
     out = []
     for rule in _table():
         if rule.get("class") not in (classes or []):
@@ -73,6 +74,7 @@ def cautions(classes: List[str], drug: str = "") -> List[Dict[str, Any]]:
                     "drug": drug, "class": rule["class"], "gene": rule.get("gene"),
                     "rsid": rule["rsid"], "genotype": st["genotype"], "state": st["state"],
                     "genotype_source": st["source"], "level": rule.get("level"),
+                    "reading": st["reading"], "reference_context": genome_context(rule.get("gene") or "", rule["rsid"])["reference_context"],
                     "factor": _one(rule.get("summary")) if supported else None,
                     "why_it_matters": _one(rule.get("why")) if supported else None,
                     "action": _one(rule.get("action")) if supported else None, "source": basis["source"],

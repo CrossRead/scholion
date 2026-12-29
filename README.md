@@ -11,7 +11,7 @@ Use the local web application, the command line, or an assistant connected throu
 MCP, a skill or an Ouroboros plugin. They share the same analysis core and selected
 profile. English and Russian interfaces are included.
 
-**Current source version: 0.7.20.** See [published releases](https://github.com/CrossRead/scholion/releases)
+**Current source version: 0.7.21.** See [published releases](https://github.com/CrossRead/scholion/releases)
 and [PyPI](https://pypi.org/project/scholion/) for the version available to install.
 Scholion is not a medical device, does not diagnose and does not change treatment.
 
@@ -357,7 +357,7 @@ selected profile. The host's own model setup is separate from the local engine.
 See [the connection guide](https://github.com/CrossRead/scholion/blob/main/docs/CONNECTING-AN-AGENT.md#the-embedded-ouroboros-interface)
 and the [plugin setup guide](https://github.com/CrossRead/scholion/blob/main/ouroboros_plugin/README.md).
 
-For a classic checkout, `scholion/ouroboros_tools.py` registers 42 `sch_*` tools. Install
+For a classic checkout, `scholion/ouroboros_tools.py` registers 43 `sch_*` tools. Install
 the engine in the interpreter used by Ouroboros, then place this import shim in
 its tools package, replacing `<ouroboros>` with the checkout path:
 
@@ -476,6 +476,9 @@ Reference lookups and downloads have narrower, explicit network behaviour:
   downloads of pinned public weights use `ftp.ebi.ac.uk`, and exact public
   matched-row reference manifests use `huggingface.co` at a pinned revision.
   These requests do not send a person's genotype or computed score.
+- With explicit consent, paternal lineage can fetch pinned public YFull files from
+  `raw.githubusercontent.com`. Source links include `github.com` and
+  `www.ensembl.org`. Personal reads and genotype results remain local.
 - The first matched-row PGS000319 calculation downloads a fixed public reference
   from `zenodo.org`, population labels from `1000genomes.s3.amazonaws.com` and
   three public genotype records from `rest.ensembl.org`. Every profile requests
@@ -488,7 +491,8 @@ Reference lookups and downloads have narrower, explicit network behaviour:
 - The version check can contact `pypi.org` with the package name, at most once a
   day unless explicitly requested again. Installing an update requires permission.
 - Explicit method links include `doi.org` and `www8.garmin.com`. Publication
-  citations link to `pubmed.ncbi.nlm.nih.gov` when you choose to open them.
+  citations link to `pubmed.ncbi.nlm.nih.gov`, and public Gene and ClinVar
+  source records link to `www.ncbi.nlm.nih.gov` when you choose to open them.
   Laboratory reference entries also link to LOINC. Opening a source link is
   separate from local calculation.
 - Source preparation tools can download public inputs from NCBI, Ensembl, UCSC,

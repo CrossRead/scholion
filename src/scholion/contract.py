@@ -42,6 +42,8 @@ PARITY: Dict[str, str] = {
     "GET /api/gene-knowledge": "gene-knowledge",
     "GET /api/genome-status": "genome-status",
     "GET /api/mitochondria": "mitochondria",
+    "GET /api/y-lineage": "y-lineage",
+    "POST /api/y-lineage": "y-lineage",
     "POST /api/mitochondria": "mitochondria",
     "GET /api/genome-updates": "genome-updates",
     "GET /api/version": "version",
@@ -103,6 +105,7 @@ PARITY: Dict[str, str] = {
     "POST /api/focus/log": "focus-log",
     "POST /api/pick-folder": "set-folder",
     "POST /api/choose-genome": "choose-genome",
+    "POST /api/secondary-standard": "secondary-standard",
     "POST /api/brief-reviewed": "brief-reviewed",
     "POST /api/wearable-primary": "profile",
     "POST /api/ingest-wearable": "ingest-wearable",
@@ -333,6 +336,7 @@ PLUGIN: Dict[str, str] = {
     "medications": "sch_medications",
     "genome-status": "sch_genome_status",
     "mitochondria": "sch_mitochondria",
+    "y-lineage": "sch_y_lineage",
     "genome-updates": "sch_genome_status",
     "selfcheck": "sch_selfcheck",
     "reconcile": "sch_selfcheck",
@@ -391,6 +395,7 @@ NO_PLUGIN: Dict[str, str] = {
     # hold, and a model picking for them would be picking what everything else
     # is then read out of.
     "choose-genome": "a write, and the choice is the person's own",
+    "secondary-standard": "a write, the person chooses the secondary-findings standard",
     # A model may write the wording of a brief; it may not certify that the
     # wording still holds against numbers that arrived after it. That sentence is
     # the person's, and a tool that let a model sign it would put the assistant's
@@ -501,7 +506,7 @@ OPEN_WORLD: Dict[str, Dict[str, Any]] = {
 }
 
 #: The writes that replace rather than add.
-DESTRUCTIVE = frozenset({"sch_update", "sch_recompute", "sch_mitochondria"})
+DESTRUCTIVE = frozenset({"sch_update", "sch_recompute", "sch_mitochondria", "sch_y_lineage"})
 
 
 def tool_commands(tool: str) -> List[str]:
@@ -552,7 +557,7 @@ TOOLLESS_KINDS = ("writes", "person_starts", "reached_through", "for_the_person"
 TOOLLESS: Dict[str, Any] = {
     "add-lab": ("writes", ()), "add-med": ("writes", ()), "remove-med": ("writes", ()),
     "add-metric": ("writes", ()), "set-folder": ("writes", ()), "init": ("writes", ()),
-    "demo": ("writes", ()), "choose-genome": ("writes", ()), "redact": ("writes", ()),
+    "demo": ("writes", ()), "choose-genome": ("writes", ()), "secondary-standard": ("writes", ()), "redact": ("writes", ()),
     "brief-reviewed": ("writes", ()), "import-labs": ("writes", ()),
     "import-fhir": ("writes", ()),
     "ingest-garmin": ("writes", ()), "ingest-wearable": ("writes", ()),
@@ -856,7 +861,7 @@ WRITES = {
     "lab-draw", "marker",
     # Task 183: both rebuild what the person's own documents and alignment
     # already hold; neither decides a value.
-    "recompute", "genotype-sites", "coverage", "mitochondria",
+    "recompute", "genotype-sites", "coverage", "mitochondria", "y-lineage",
     # 0.5.2: installs a newer build into the environment — the program, not the data.
     "update",
     # Found when the reasons for a missing tool became checkable: each of the
@@ -865,7 +870,7 @@ WRITES = {
     # question» about a command that records which file is the person's genome.
     # `acmg-scan` writes the table the screen reads; `choose-genome` writes the
     # choice; `brief-reviewed` writes the person's statement that a brief holds.
-    "acmg-scan", "choose-genome", "brief-reviewed",
+    "acmg-scan", "choose-genome", "secondary-standard", "brief-reviewed",
 }
 
 # Creates a value that came from nobody's document. None of these is a tool, and
@@ -878,7 +883,7 @@ AUTHORS = {
     "init", "demo", "set-folder",
     # Which file is the genome is a fact only the person holds; the command
     # records their answer, and no document states it.
-    "choose-genome",
+    "choose-genome", "secondary-standard",
 }
 
 # The third kind, and it was forced by a person rather than by a test. The owner
@@ -927,7 +932,7 @@ DICTATED = {"focus-log", "target", "lab-draw", "marker", "brief-reviewed"}
 TRANSCRIBES = {"ingest-labs", "ingest-studies", "ingest-garmin", "ingest-wearable",
                "insight-snapshot",  # saves existing deterministic facts, never authors measurements
                "import-labs", "import-fhir",
-               "redact", "recompute", "genotype-sites", "coverage", "mitochondria",
+               "redact", "recompute", "genotype-sites", "coverage", "mitochondria", "y-lineage",
                # Rebuilds a table out of the person's own variant file, like the
                # two beside it; decides no value.
                "acmg-scan"}

@@ -22,14 +22,17 @@ class GeneScreeningCards(unittest.TestCase):
         states = {name: ('fine', 'low', 'not_measured', 'gene_not_in_table')[i % 4]
                   for i, name in enumerate(names)}
         cases = []
-        with mock.patch('scholion.limits.callability', return_value={}), \
+        coverage = {name: {"pct_10x": 97.5, "chrom": "1", "start": 10, "end": 20}
+                    for name in names if states[name] == "fine"}
+        with mock.patch('scholion.limits.callability', return_value=coverage), \
              mock.patch('scholion.engine.genomics.gene_coverage',
                         side_effect=lambda gene, rows=None: {'state': states[gene]}):
             for language in ('en', 'ru'):
                 i18n.set_lang(language)
                 for status in ('ok', 'not_run', 'metadata_unverified'):
                     with mock.patch('scholion.engine.genomics.acmg_findings', return_value={
-                            'status': status, 'hits': [{'gene': names[0]}], 'coverage': {}}):
+                            'status': status, 'hits': [{'gene': names[0], 'rsid': 'rs123',
+                                'personal_context': {'genotype': 'AG', 'summary': 'Synthetic finding'}}], 'coverage': {}}):
                         for group in screening.disease_classes()['held']:
                             data = screening.screen(group['key'])
                             cases.append({'data': data, 'messages': i18n.CATALOGUES[language]})
@@ -58,7 +61,14 @@ for(const c of cases){
   assert.ok(!card.includes(t('web.gene_card.reference_reading')));
   const state=r.scan_status!=='ok'||g.read==null?'unknown':g.read?'checked':'limited';
   assert.ok(card.includes(t('web.gene_card.screen_state.'+state)),g.gene+' '+state);
-  if(r.scan_status==='ok')assert.ok(card.includes(t('screen.gene_findings',{n:g.findings})),g.gene);
+  if(r.scan_status==='ok'){
+   assert.ok(card.includes(t('screen.gene_findings',{n:g.findings})),g.gene);
+   if(g.screen_coverage)assert.ok(card.includes(t('web.gene_card.screen_coverage',{pct:97.5})));
+   if(g.screen_hits.length)assert.ok(card.includes('rs123')&&card.includes('AG')&&card.includes('Synthetic finding'));
+  }else{
+   assert.equal(g.screen_coverage,null);assert.deepEqual(g.screen_hits,[]);
+   assert.ok(!card.includes('Synthetic finding'));
+  }
   if(g.read_why==='coverage_low')assert.ok(card.includes(t('web.gene_card.screen_reason.low')));
  }
  assert.equal(JSON.stringify(r),before);

@@ -1,9 +1,13 @@
 /* The same public factory used by the page, with explicit synthetic slots. */
 function systemGalleryServices(){
  const empty=()=>'';
+ const geneCards=ScholionGeneCards.create({t,escape:esc,grade:x=>`<span class="badge">${esc(x)}</span>`,formatDate:esc,
+  register:()=> 'patient',passport:empty,authorNote:empty,clinicalBasis:empty});
  return {t,esc,fmtNum:x=>String(x??'—'),fmtDate:x=>String(x||''),measurementLabel:empty,
   levelChip:x=>`<span class="badge">${esc(x)}</span>`,selected:()=>false,
   flags:{ok:{cls:'b-ok',key:'ok'}},badge:(cls,text)=>`<span class="badge ${esc(cls)}">${esc(text)}</span>`,
+  geneReadingLabel:row=>ScholionGeneCards.readingLabel(row,t),geneDisplayCard:(...args)=>geneCards.render(...args),
+  mitochondrialGeneCard:(v,options)=>geneCards.mitochondrial(v,{language:typeof language==="string"?language:"en",...options}),
   geneticComparisonHTML:empty,genSummaryHtml:empty,geneticCatalogueFold:empty,panelLabsHtml:empty,
   fib4Html:empty,sparkline:empty,bodyMassMetric:()=>false,genTableHtml:empty,systemPolygenicHtml:empty,
   thematicPanelLinks:empty,correctionRoutesHtml:empty,visibleTestProposals:rows=>rows||[],

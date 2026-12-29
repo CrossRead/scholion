@@ -436,14 +436,14 @@ def _model_build(pgs_id: str, build: str, *, require_identity: bool = False) -> 
             "model_trait_id": header.get("trait_efo")}
 
 
-def _score_row(m, row: dict, source: ScoringVCF, build: str, population: str) -> dict:
+def _score_row(m, row: dict, source: ScoringVCF, build: str, population: str, *, model_file=None) -> dict:
     """Replace the sidecar's sum with called-allele scoring before calibration."""
     got = dict(row)
     pid = str(got.get("pgs_id") or "")
     if not re.fullmatch(r"PGS\d+", pid):
         raise ValueError("Invalid PGS identifier")
     from .prs_recompute import _model_file
-    model = _model_file(pid, build, None)
+    model = model_file if model_file is not None else _model_file(pid, build, None)
     got["sidecar_diagnostic_score"] = got.get("score")
     from . import pgs_manifest
     from .pgs_scoring import _sha
@@ -522,7 +522,8 @@ def alternative_models(pin: dict, population: str, *, replacements_only: bool = 
                 (entry.get("comparison_only") or (main is not None and entry["pgs_id"] not in main)))}
 
 
-def _score_alternatives(m, row, source, build, population, pin, available, previous, saved_scores=None):
+def _score_alternatives(m, row, source, build, population, pin, available, previous, saved_scores=None,
+                        prepared_models=None, reused_models=None, record_score=None):
     """Retain the pin when its percentile is usable, otherwise try reviewed models."""
     primary = row["chosen"]
     results = [primary]
@@ -536,11 +537,15 @@ def _score_alternatives(m, row, source, build, population, pin, available, previ
             continue
         try:
             from .prs_recompute import _model_file
-            model = _model_file(pid, build, None)
+            model = (prepared_models or {}).get(pid) or _model_file(pid, build, None)
             saved = (saved_scores or {}).get(pid)
-            result = reuse_complete_score(saved, source, model, build, population) if saved else None
+            result = (reused_models or {}).get(pid)
+            if result is None and saved:
+                result = reuse_complete_score(saved, source, model, build, population)
             if result is None:
-                result = _score_row(m, {"pgs_id": pid}, source, build, population)
+                result = _score_row(m, {"pgs_id": pid}, source, build, population, model_file=model)
+                if record_score is not None:
+                    record_score(result)
         except PrsCancelled:
             raise
         except (RuntimeError, OSError, ValueError, EOFError):
@@ -807,7 +812,8 @@ def report(vcf_path: str, traits=None, superpopulation=None,
            only=None, normalize: bool = True, models_per_trait: int = 3,
            profile: str = "curated", include_children: bool = False,
            pick: str = "server", min_match_rate=None, fallback: bool = False,
-           progress=None, stop=None, available_alternatives=None, previous_models=None, saved_scores=None) -> dict:
+           progress=None, stop=None, available_alternatives=None, previous_models=None, saved_scores=None,
+           prepared_models=None, run_index=None, reused_traits=None, record_score=None) -> dict:
     """Normalise the VCF once → compute_prs_by_trait(interpret) for each trait.
 
     only — a list of substrings to filter traits (a quick test on a single one).
@@ -882,6 +888,8 @@ def report(vcf_path: str, traits=None, superpopulation=None,
             except Exception as e:  # noqa
                 geno = None
                 _log(_t("prs.normalise_failed", error=e))
+        if run_index is not None:
+            source = run_index.lazy(vcf_path)
         for i, t in enumerate(traits, 1):
             pin = pins.get(t.get("term")) or {}
             label = pin.get("label") or t.get("label")
@@ -899,9 +907,12 @@ def report(vcf_path: str, traits=None, superpopulation=None,
                         source = ScoringVCF(vcf_path)
                     pid = pin["pgs_id"]
                     from .prs_recompute import _model_file
-                    model = _model_file(pid, build, stop)
+                    model = (prepared_models or {}).get(pid) or _model_file(pid, build, stop)
                     saved = (saved_scores or {}).get(pid)
-                    pinned_chosen = reuse_complete_score(saved, source, model, build, superpopulation) if saved else None
+                    reused_models = (reused_traits or {}).get(t["term"])
+                    pinned_chosen = (reused_models or {}).get(pid)
+                    if pinned_chosen is None and saved:
+                        pinned_chosen = reuse_complete_score(saved, source, model, build, superpopulation)
                     if pinned_chosen is None:
                         from . import net
                         if (has_independent_reference(pid, build, superpopulation)
@@ -915,7 +926,9 @@ def report(vcf_path: str, traits=None, superpopulation=None,
                                 if not net.offline() or not reference_model(pid):
                                     raise
                                 raw = {"pgs_id": pid}
-                        pinned_chosen = _score_row(m, raw, source, build, superpopulation)
+                        pinned_chosen = _score_row(m, raw, source, build, superpopulation, model_file=model)
+                        if record_score is not None:
+                            record_score(pinned_chosen)
                     if pin.get("trait_id") and not model_matches_outcome(pinned_chosen, pin["trait_id"]):
                         raise ValueError(_t("prs.validation.model_outcome_mismatch", model=pin["pgs_id"]))
                     row.update(status="ok", chosen=pinned_chosen, selection="pinned",
@@ -926,7 +939,8 @@ def report(vcf_path: str, traits=None, superpopulation=None,
                         if alternatives:
                             _score_alternatives(m, row, source, build, superpopulation,
                                                 pin, available_alternatives,
-                                                (previous_models or {}).get(t["term"]), saved_scores)
+                                                (previous_models or {}).get(t["term"]), saved_scores, prepared_models,
+                                                reused_models, record_score)
                     out.append(row)
                     continue
                 efo = t.get("efo_id")
@@ -1028,7 +1042,7 @@ def report(vcf_path: str, traits=None, superpopulation=None,
                 # silence looks exactly like a trait that was never in it.
                 "withheld_by_sex": withheld}
     finally:
-        if source is not None:
+        if source is not None and run_index is None:
             source.close()
         m.close()
 

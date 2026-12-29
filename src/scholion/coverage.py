@@ -78,6 +78,7 @@ def genes() -> Dict[str, str]:
                 out.setdefault(g, tag)
     try:
         add(core._read_knowledge("acmg_sf.json").get("genes") or {}, "ACMG")
+        add(core._read_knowledge("romg_sf.json").get("genes") or {}, "ROMG")
     except Exception:                                                # noqa: BLE001
         pass  # quiet: a list left out leaves its genes unmeasured; gene_coverage says gene_not_in_table
     try:

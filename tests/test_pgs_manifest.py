@@ -295,7 +295,7 @@ class Manifest(unittest.TestCase):
     def test_targeted_manifest_missing_scan_ignores_outside_rows(self):
         from contextlib import contextmanager
         @contextmanager
-        def decoded(_path, _receipt, _check=None):
+        def decoded(_path, _receipt, _check=None, *, preparation=False):
             yield iter(self.rows())
         self.vcf.write_text(self.vcf.read_text(encoding="utf-8").replace('1\t1\t.\tA\tG\t50\tPASS\t.\tGT\t0/1\n', '').replace('1\t3\t.\tA\tG\t50\tPASS\t.\tGT\t0/1\n', ''), encoding="utf-8")
         source = ScoringVCF(self.vcf)
@@ -306,6 +306,22 @@ class Manifest(unittest.TestCase):
                 self.assertEqual(result['variants_matched'], 1)
         finally:
             source.close()
+
+    def test_complete_exact_manifest_witness_does_not_require_new_preparation(self):
+        from scholion.prs_recompute import _complete_preparation_witness
+        from scholion.pgs_orientation import ModelOrientation
+        row = self.score()
+        witness = row["scoring_validation"]
+        digest = _sha(self.model)
+        review = ModelOrientation(digest, "GRCh38", self.pid)
+        args = (witness["input_sha256"], witness["sample"], "GRCh38", digest, self.manifest, review, None)
+        self.assertEqual(witness["matched_reference"]["read_records"], self.manifest["n_rows"])
+        self.assertTrue(_complete_preparation_witness(row, *args))
+        row["scoring_validation"]["matched_reference"]["read_records"] -= 1
+        self.assertFalse(_complete_preparation_witness(row, *args))
+        row = self.score()
+        row["scoring_validation"]["matched_reference"]["sha256"] = "0" * 64
+        self.assertFalse(_complete_preparation_witness(row, *args))
 
     def test_previous_comparison_values_survive_reference_change(self):
         from scholion.pgs_results import _historical_models
@@ -369,13 +385,43 @@ class Manifest(unittest.TestCase):
         archive = self.model.with_name('public.parquet'); archive.write_bytes(b'fixture')
         self.manifest['sha256'] = _sha(archive)
         code = 'import sys; open(sys.argv[2], "w").write("scoring_row\\n1\\n")'
-        with patch.object(manifest, '_DECODER', code), patch.object(manifest.importlib.util, 'find_spec', return_value=True):
+        with patch.object(manifest, '_DECODER', code), patch.object(manifest.importlib.util, 'find_spec', return_value=True), \
+                patch.object(manifest, '_native_reader', return_value=None):
             with manifest.decoded(archive, self.manifest) as rows:
                 self.assertEqual(list(rows), [{'scoring_row': '1'}])
             self.manifest['sha256'] = '0' * 64
             with self.assertRaisesRegex(ValueError, 'changed while decoding'):
                 with manifest.decoded(archive, self.manifest):
                     self.fail('Tampered manifest was accepted')
+
+    def test_native_parquet_batches_match_the_isolated_decoder(self):
+        try:
+            import pyarrow as pa
+            import pyarrow.parquet as pq
+        except ImportError:
+            self.skipTest("optional PyArrow is unavailable")
+        archive = self.model.with_name("exact.parquet")
+        row = dict(pgs_id=self.pid, scoring_row=0, hm_chr="1", hm_pos=10,
+                   effect_allele="A", other_allele=None, strand_flipped=False,
+                   panel_chrom="1", panel_ref="G", panel_alt="A", effect_is_alt=True,
+                   effect_weight=0.125, role="scored")
+        pq.write_table(pa.Table.from_pylist([row, {**row, "scoring_row": 1}]), archive)
+        receipt = dict(self.manifest, sha256=_sha(archive))
+        with manifest.decoded(archive, receipt) as rows:
+            direct = list(rows)
+        with patch.object(manifest, "_native_reader", return_value=None):
+            with manifest.decoded(archive, receipt) as rows:
+                isolated = list(rows)
+        self.assertEqual(direct, isolated)
+        expected = [{key: row[key] for key in manifest._PREPARATION_COLUMNS} for row in direct]
+        for native in (True, False):
+            from contextlib import nullcontext
+            context = nullcontext() if native else patch.object(manifest, "_native_reader", return_value=None)
+            with context, manifest.decoded(archive, receipt, preparation=True) as rows:
+                self.assertEqual(list(rows), expected)
+        with self.assertRaisesRegex(ValueError, "changed while decoding"):
+            with manifest.decoded(archive, dict(receipt, sha256="0" * 64)):
+                self.fail("unverified public manifest was accepted")
 
     def test_explicit_recalculation_refreshes_the_checked_model_file(self):
         import gzip
@@ -419,12 +465,14 @@ class Manifest(unittest.TestCase):
                 row = dict(result, term='Synthetic', reference_manifest_attempt={'status': status, 'revision': 'a' * 40})
                 self.assertIn('reference_manifest_' + status, validate(row)['calibration']['reasons'])
                 check = recalculation_status([row], 'EUR')
-                self.assertEqual(check['required'], status == 'unavailable')
+                self.assertFalse(check['required'])
+                self.assertTrue(check['source_review_required'])
         # A new upstream release may replace an incompatible formula's reference.
-        changed = dict(result, term='Synthetic', reference_manifest_attempt={'status': 'formula_mismatch', 'revision': 'b' * 40})
-        check = recalculation_status([changed], 'EUR')
-        self.assertTrue(check['required'])
-        self.assertEqual('reference_revision_changed', check['reason'])
+        for status in ('unavailable', 'formula_mismatch'):
+            changed = dict(result, term='Synthetic', reference_manifest_attempt={'status': status, 'revision': 'b' * 40})
+            check = recalculation_status([changed], 'EUR')
+            self.assertTrue(check['required'])
+            self.assertEqual('reference_revision_changed', check['reason'])
         result['scoring_validation']['matched_reference']['sex_ploidy_unverified'] = 1
         self.assertIn('reference_sex_ploidy_unverified', validate(result)['calibration']['reasons'])
 
@@ -509,7 +557,7 @@ class Manifest(unittest.TestCase):
         rows = self.rows()
         rows[0].update(hm_chr="X", hm_pos="5000000", panel_chrom="X")
         @contextmanager
-        def decoded(_path, _receipt, _check=None):
+        def decoded(_path, _receipt, _check=None, *, preparation=False):
             yield iter(rows)
         base = self.vcf.read_text(encoding="utf-8").replace("1\t1\t.\tA\tG", "X\t5000000\t.\tA\tG")
         for gt, expected in (("0/0", {("X", 5000000)}), ("0/1", set()), ("1", set())):
@@ -544,6 +592,20 @@ class Manifest(unittest.TestCase):
         self.assertEqual(revision.issue(result), 'reference_revision_changed')
         result['reference_validation'] = {'checked': True, 'source': 'other'}
         self.assertEqual(revision.issue(result), 'reference_revision_changed')
+
+    def test_missing_download_is_not_retried_but_transient_failure_recovers(self):
+        import io
+        from urllib.error import HTTPError
+        url = 'https://example.test/score'
+        with patch.object(manifest.urllib.request, 'urlopen', side_effect=HTTPError(url, 404, '', {}, None)) as fetch:
+            with self.assertRaisesRegex(ValueError, 'HTTP 404'):
+                manifest.download_public(url, io.BytesIO())
+            self.assertEqual(1, fetch.call_count)
+        output = io.BytesIO()
+        with patch.object(manifest.urllib.request, 'urlopen',
+                          side_effect=[HTTPError(url, 503, '', {}, None), io.BytesIO(b'ab')]):
+            manifest.download_public(url, output, expected_size=2)
+        self.assertEqual(b'ab', output.getvalue())
 
     def test_partial_http_object_resumes_from_the_exact_byte(self):
         import io

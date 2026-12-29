@@ -176,4 +176,5 @@ class LiveMeasurements(unittest.TestCase):
             self.assertEqual([], result['high'])
             self.assertIn('VCF', trait['reading_note'])
             self.assertIn('BAM', trait['reading_note'])
-            self.assertIn(trait['reading_note'], fmt.prs_report(result))
+            self.assertNotIn(trait['reading_note'], fmt.prs_report(result))
+            self.assertEqual([], result['patient_view']['categories'])

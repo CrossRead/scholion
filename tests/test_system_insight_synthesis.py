@@ -31,6 +31,41 @@ class SystemSynthesisTests(TestCase):
         self.assertEqual(group['trajectory']['status'], 'toward')
         self.assertEqual(len(group['facts']), 4)
 
+    def test_verified_different_intervals_can_agree_on_direction(self):
+        points = self.points()
+        points[0]['ref_high'] = 5
+        result = assess_direction({'before': 9, 'after': 7, 'latest': {'value': 7}}, self.row(), points)
+        self.assertEqual(result['status'], 'toward')
+        self.assertTrue(result['variable_bounds'])
+        self.assertEqual(result['latest_side'], 'above')
+        self.assertIsNone(result['high'])
+        self.assertEqual(len(result['reference_bounds']), 2)
+
+    def test_desirable_lab_category_is_not_a_clinician_target(self):
+        table = [{'label': 'желательный уровень', 'ref_low': None, 'ref_high': 5.2, 'relation': '<'},
+                 {'label': 'пограничный уровень', 'ref_low': 5.2, 'ref_high': 6.2, 'relation': 'range'},
+                 {'label': 'высокий уровень', 'ref_low': 6.2, 'ref_high': None, 'relation': '>'}]
+        points = [{**p, 'reference_withheld': True, 'ref_low': None, 'ref_high': None,
+                   'reference_table': table, 'verification': {'measurement': True, 'reference': 'category'}}
+                  for p in self.points()]
+        row = {**self.row(), 'ref_low': None, 'ref_high': None, 'reference_withheld': True}
+        answer = assess_direction({'before': 7, 'after': 5.9, 'latest': {'value': 5.9}}, row, points)
+        self.assertEqual((answer['status'],answer['basis'],answer['latest_side']), ('toward','category','above'))
+        points[-1]['verification'] = {'measurement': False, 'reference': 'unverified'}
+        blocked = assess_direction({'before': 7, 'after': 5.9}, row, points)
+        self.assertEqual(blocked['basis'], 'measurement_unverified')
+        points[-1]['verification'] = {'measurement': True, 'reference': 'category'}
+        points[-1]['reference_table'] = [{'label': 'unknown', 'ref_high': 5.2, 'relation': '<'}]
+        self.assertEqual(assess_direction({'before': 7, 'after': 5.9}, row, points)['basis'], 'category_unsupported')
+
+    def test_latest_reference_flag_does_not_relabel_historical_draw(self):
+        from scholion.engine.insight_events import _fact
+        row = {**self.row(), 'reference_withheld': True}
+        point = {**self.points()[0]}
+        fact = _fact('ldl', point, row)
+        self.assertFalse(fact['reference_withheld'])
+        self.assertEqual(fact['ref_high'], 6)
+
     def test_changed_reference_is_not_a_health_direction(self):
         points = self.points()
         points[0]['ref_high'] = 10

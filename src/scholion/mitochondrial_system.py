@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from . import core, mitochondria
 from .i18n import t
 from .trend_qualification import observation_day
+from .panel_reference import gene_reference_context
 
 
 def _observation(row: dict) -> dict:
@@ -25,13 +26,15 @@ def review() -> dict:
     from .engine.labs import analyze_labs
     from .engine.lifestyle import lifestyle
     from .engine.goals import goal_dashboard
-    from .engine.system_panels import _medications_layer
+    from .engine.system_panels import _medications_layer, domains
     from .insight_context import _lifestyle_context
     from .reported_response import events
     labs = {m["key"]: m for m in analyze_labs().get("markers") or []}
     saved = mitochondria.report()
     result = saved.get("result") or {}
     available = result.get("variants") or []
+    domain = next(d for d in domains() if d["key"] == "mitochondria")
+    contextual_labs = [_observation(labs[k]) for k in domain["markers"] if k in labs]
     testimony = events()
     rows = []
     for path in core._read_knowledge("mitochondrial_context.json").get("pathways") or []:
@@ -53,6 +56,7 @@ def review() -> dict:
                     if not any(m["name"] == medication["name"] for m in medications):
                         medications.append({**medication, "context_system": system_key})
             rows.append({"key": path["key"], "gene": path["gene"], "variant": variant,
+                         "reference_context": gene_reference_context(path["gene"], []),
                          "title": t("mt.system.path." + path["key"]),
                          "level": path["level"], "level_scope": t("mt.system.evidence_scope"),
                          "summary": t("mt.system.meaning." + path["key"]),
@@ -69,6 +73,13 @@ def review() -> dict:
     return {"status": "available" if result else "not_analyzed", "current": saved.get("current", False),
             "message": t("mt.system.saved" if result else "mt.system.not_analyzed"),
             "haplogroup": result.get("haplogroup"), "quality": result.get("quality"),
+            "overview": result.get("overview") or (mitochondria.observation_overview(result) if result else None),
+            "clinvar": result.get("clinvar"), "research": result.get("research"),
+            "analysis_status": saved.get("status"), "can_analyze": saved.get("can_analyze", False),
+            "freshness_reasons": saved.get("freshness_reasons") or [],
+            "observations": contextual_labs,
+            "passport": result.get("passport"), "history": result.get("history", []),
+            "comparisons": result.get("comparisons", []),
             "variants": available, "pathways": rows,
             "medications": _medications_layer("mitochondria"),
             "lifestyle": _lifestyle_context(goal_dashboard().get("phenotype") or [], lifestyle(), "mitochondria"),
@@ -104,6 +115,17 @@ def attach(system: dict, by_key: dict) -> None:
 def lines(context: dict) -> list[str]:
     """The assistant and CLI get the same reference context and observations."""
     out = [context["message"]]
+    if context["status"] == "available":
+        if not context["current"]:
+            out.append(t("mt.stale"))
+        out.extend(mitochondria.overview_lines(context))
+    out.append(t("mt.overview.context_labs"))
+    for m in context["observations"]:
+        out.append(f"{m['name']}: {m.get('censored') or ''}{m['value']} "
+                   f"{m['unit_display'] or m['unit']} ({m['date']})"
+                   + (" · " + t("mt.overview.older") if m.get("display_recency") is False else ""))
+    if not context["observations"]:
+        out.append(t("mt.overview.no_labs"))
     for p in context["pathways"]:
         v = p["variant"]
         out += [f"{p['gene']} m.{v['position']}{v['ref']}>{v['alt']} — {v['fraction'] * 100:.2f}%",
@@ -115,6 +137,14 @@ def lines(context: dict) -> list[str]:
             out.append(f"{m['name']}: {m['value']} {m['unit_display'] or m['unit']} ({m['date']})")
         out += [e["detail"]["summary"] for e in p["reported_responses"]]
         out += p["sources"]
+    if context["status"] == "available":
+        out.append(t("mt.variants"))
+        out.extend(mitochondria.variant_lines(context["variants"]))
+        if not context["variants"]:
+            out.append(t("mt.variant_none"))
+        out.append(t("mt.origin.unverified"))
+        if (context.get("research") or {}).get("status") == "not_calculated":
+            out.append(t("mt.research.unavailable"))
     out += [e["detail"]["summary"] for e in context["responses"]]
     for row in context["lifestyle"]:
         if row.get("note"):

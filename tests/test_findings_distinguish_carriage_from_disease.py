@@ -41,6 +41,136 @@ class FindingMeaning(unittest.TestCase):
             self.assertFalse(p['diagnosis_established'])
             self.assertEqual(1, p['alternative_copies'])
 
+    def test_scalar_and_indel_calls_expose_literal_reading_without_changing_legacy_gt(self):
+        for raw, ref, alt, expected in (('0/1', 'G', 'A', 'GA'),
+                                         ('1|0', 'G', 'A', 'AG'),
+                                         ('0/0', 'G', 'A', 'GG'),
+                                         ('1', 'G', 'A', 'A'),
+                                         ('0/1', 'G', 'GA', 'G/GA'),
+                                         ('0/2', 'G', 'A', ''),
+                                         ('./1', 'G', 'A', ''),
+                                         ('0/1', 'G', '<DEL>', '')):
+            with self.subTest(raw=raw, ref=ref, alt=alt):
+                rows = [hit(raw, ref=ref, alt=alt)]
+                self.annotate(rows)
+                row = rows[0]
+                self.assertEqual(raw, row['genotype'])
+                self.assertEqual(expected, row['display_genotype'])
+                self.assertEqual(expected, row['personal_context']['display_genotype'])
+                self.assertEqual(raw, row['personal_context']['raw_genotype'])
+                self.assertNotEqual(raw, context.display_call(row))
+
+    def test_original_multiallelic_calls_are_not_replaced_by_split_ref_indices(self):
+        from unittest.mock import patch
+        rows = [hit('0/1', ref='G', alt='A')]
+        context._source_calls_indexed.cache_clear()
+        self.addCleanup(context._source_calls_indexed.cache_clear)
+        vcf_row = ['2', '100', '.', 'G', 'T,A', '50', 'PASS', '.', 'GT:DP', '1|2:30', '0/0:30']
+        with patch.object(genome, 'sample_index', return_value=0), \
+             patch.object(genome, '_vcf_stamp', return_value=('same-file',)), \
+             patch.object(genome, 'contig_name', side_effect=lambda path, chrom: chrom), \
+             patch.object(genome, '_have_bcftools', return_value=False), \
+             patch.object(genome, '_query_region', return_value=[vcf_row]), \
+             patch.object(context, '_reference', return_value={'GENE': [assertion()]}):
+            context.attach(rows, personal_vcf='synthetic.vcf')
+        result = rows[0]['personal_context']
+        self.assertEqual('TA', result['display_genotype'])
+        self.assertEqual('1|2', result['raw_genotype'])
+        self.assertEqual(1, result['alternative_copies'])
+        self.assertEqual('verified', result['allele_display_status'])
+        self.assertEqual('0/1', rows[0]['genotype'])
+        self.assertIn('TA', clinvar_report({'status': 'ok', 'count': 1, 'hits': rows}))
+        self.assertNotIn('0/1', clinvar_report({'status': 'ok', 'count': 1, 'hits': rows}))
+
+        # A second conflicting source call must not be rendered as letters.
+        context._source_calls_indexed.cache_clear()
+        with patch.object(genome, 'sample_index', return_value=0), \
+             patch.object(genome, '_vcf_stamp', return_value=('changed-file',)), \
+             patch.object(genome, 'contig_name', side_effect=lambda path, chrom: chrom), \
+             patch.object(genome, '_have_bcftools', return_value=False), \
+             patch.object(genome, '_query_region', return_value=[vcf_row, [*vcf_row[:9], '0/2:30']]), \
+             patch.object(context, '_reference', return_value={'GENE': [assertion()]}):
+            context.attach(rows, personal_vcf='synthetic.vcf')
+        self.assertEqual('', rows[0]['display_genotype'])
+        self.assertEqual('unresolved', rows[0]['personal_context']['allele_display_status'])
+
+    def test_indexed_source_matches_exact_sample_and_fails_closed(self):
+        context._source_calls_indexed.cache_clear()
+        self.addCleanup(context._source_calls_indexed.cache_clear)
+        good = ['2', '100', '.', 'G', 'T,A', '50', 'PASS', '.', 'GT:DP:GQ:FT',
+                '0/0:30:60:PASS', '1|2:31:70:PASS']
+        rejected_filter = [*good[:6], 'FAIL', *good[7:]]
+        rejected_sample = [*good[:10], '1|2:31:70:FAIL']
+        elsewhere = ['2', '101', *good[2:]]
+        raw = '\n'.join('\t'.join(row) for row in
+                        [good, rejected_filter, rejected_sample, elsewhere, ['invalid']])
+        bad_position = hit(pos='invalid')
+        row = hit()
+        with mock.patch.object(genome, 'sample_index', return_value=1) as column, \
+             mock.patch.object(genome, '_vcf_stamp', return_value=('revision-a',)) as stamp, \
+             mock.patch.object(genome, 'contig_name', side_effect=lambda path, chrom: chrom), \
+             mock.patch.object(genome, '_have_bcftools', return_value=True), \
+             mock.patch.object(genome, '_index_usable', return_value=True), \
+             mock.patch.object(genome, 'engine_pin', return_value='bcftools'), \
+             mock.patch.object(context.subprocess, 'run', return_value=mock.Mock(returncode=0, stdout=raw)) as reader, \
+             mock.patch.object(context, '_reference', return_value={'GENE': [assertion()]}):
+            context.attach([row, bad_position], personal_vcf='synthetic-indexed.vcf')
+            result = row['personal_context']
+            self.assertEqual(('TA', '1|2', 1), (result['display_genotype'], result['raw_genotype'], result['alternative_copies']))
+            self.assertEqual(70, result['source_reading']['genotype_quality'])
+            self.assertTrue(any('70' in line for line in context.lines(row)))
+            self.assertIn('2:100-100', reader.call_args.args[0])
+            self.assertEqual({}, context._source_calls([bad_position], 'synthetic-indexed.vcf'))
+
+            # A positive call cannot survive an input revision or an unsuccessful reader.
+            stamp.return_value = ('revision-b',)
+            reader.return_value = mock.Mock(returncode=1, stdout=raw)
+            self.assertEqual({}, context._source_calls([row], 'synthetic-indexed.vcf'))
+            reader.side_effect = OSError('unavailable')
+            self.assertEqual({}, context._source_calls([row], 'synthetic-indexed.vcf'))
+            reader.side_effect = None
+            reader.return_value = mock.Mock(returncode=0, stdout=raw)
+            stamp.side_effect = [('revision-c',), ('changed-during-read',)]
+            self.assertEqual({}, context._source_calls([row], 'synthetic-indexed.vcf'))
+            stamp.side_effect = None
+            column.return_value = None
+            self.assertEqual({}, context._source_calls([row], 'synthetic-indexed.vcf'))
+
+    def test_mismatch_in_original_copy_count_and_condition_scope_stays_explicit(self):
+        called = {'status': 'verified', 'raw_genotype': '0/1', 'alleles': ['G', 'A'],
+                  'source_reading': {'reference': 'G', 'alternatives': ['A']}}
+        row = hit('', zygosity='hom')
+        reading = context._reading(row, called)
+        self.assertFalse(reading['allele_identity_supported'])
+        self.assertEqual('', reading['display_genotype'])
+        self.assertNotIn('source_reading', reading)
+        self.assertEqual('AG', context.display_call({'genotype': 'A/G'}))
+        catalogue = {'_meta': {'version': 'synthetic', 'source': 'https://example.test'},
+                     'genes': {'GENE': {'conditions': [{'omim': '123456', 'phenotype': 'Disease', 'inheritance': 'AR'}]}}}
+        row = hit(scope_condition='123456', report_rule='biallelic', inheritance='AR')
+        self.assertEqual(['AR'], context._inheritance(row, {}, catalogue)['modes'])
+        with mock.patch('scholion.variant_annotations.needs_source_review', return_value=True):
+            context.attach([row], catalogue)
+        self.assertEqual('reference_review', row['personal_context']['status'])
+
+    def test_nested_gene_context_never_promotes_the_original_vcf_index(self):
+        from scholion import panel_reference
+        from scholion import personal_meaning
+        row = hit('0/1', gene='SNUPN', rsid='rs123', depth=40)
+        with mock.patch.object(context, '_source_calls', return_value={
+                context._finding_key(row): {'status': 'verified', 'raw_genotype': '0/1', 'alleles': ['G', 'A']}}):
+            context.attach([row], personal_vcf='synthetic.vcf')
+        with mock.patch.object(panel_reference, '_matches_catalogue_allele', return_value=True), \
+             mock.patch.object(personal_meaning, 'attach') as attach:
+            panel_reference.attach_finding_biology([row], 'GRCh38')
+        item = row['gene_contexts'][0]
+        self.assertEqual('GA', item['genotype'])
+        self.assertEqual('0/1', item['raw_genotype'])
+        self.assertEqual('GA', item['reading']['genotype'])
+        self.assertEqual('0/1', item['reading']['raw_genotype'])
+        self.assertEqual('GA', attach.call_args.args[0]['reading']['genotype'])
+        self.assertEqual('0/1', row['genotype'])
+
     def test_two_rows_are_not_assumed_to_be_in_trans_even_when_each_is_phased(self):
         for other in ('0/1', '0|1', '1/1'):
             rows = [hit(), hit(other, pos='200')]; self.annotate(rows)
@@ -94,7 +224,8 @@ class FindingMeaning(unittest.TestCase):
             text = context.lines(rows[0])
             self.assertEqual(2, len(text))
             self.assertIn(rows[0]['personal_context']['inclusion_reason'], text)
-            self.assertIn('0/1', text[1])
+            self.assertIn('GA', text[1])
+            self.assertNotIn('0/1', text[1])
             self.assertNotIn(rows[0]['personal_context']['summary'], text)
         rows = [{**hit(), 'clnsig': 'External classification', 'tier': 'unknown_source_category'}]
         self.annotate(rows)
@@ -109,6 +240,43 @@ class FindingMeaning(unittest.TestCase):
         self.assertEqual('', row['personal_context']['genotype'])
         row['reportable'] = 'needs_variant_class'; context.attach([row], cat)
         self.assertEqual('variant_class_review', row['personal_context']['status'])
+
+    def test_one_reading_reuses_clinvar_snapshot_without_sharing_profiles_or_mutable_rows(self):
+        from scholion import core
+        report = {'status': 'ok', 'count': 1, 'hits': [hit()]}
+        with mock.patch.object(genome, '_clinvar_hits_unmemoized', return_value=report) as fetch, \
+             mock.patch.object(genome, 'vcf_path', return_value=Path('synthetic.vcf')), \
+             mock.patch.object(core, 'profile_dir', return_value=Path('profile-one')):
+            with core.reading_session():
+                first = genome.clinvar_hits(limit=None)
+                first['hits'][0]['gene'] = 'MUTATED'
+                second = genome.clinvar_hits(limit=None)
+                self.assertEqual('GENE', second['hits'][0]['gene'])
+                self.assertEqual(1, fetch.call_count)
+                with mock.patch.object(core, 'profile_dir', return_value=Path('profile-two')):
+                    genome.clinvar_hits(limit=None)
+                self.assertEqual(2, fetch.call_count)
+            genome.clinvar_hits(limit=None)
+            self.assertEqual(3, fetch.call_count)
+
+    def test_all_findings_option_retains_rows_across_core_cli_and_tool(self):
+        from scholion import cli, engine, ouroboros_tools
+        report = {'status': 'ok', 'count': 2, 'hits': [hit(), hit(pos='200')]}
+        with mock.patch('scholion.engine.genomics._array_only_input', return_value=None), \
+             mock.patch('scholion.engine.genomics._input_boundary', return_value=None), \
+             mock.patch('scholion.engine.genomics._penetrance_block', return_value={}), \
+             mock.patch.object(genome, 'clinvar_normalisation', return_value={'left_aligned': True}), \
+             mock.patch.object(genome, 'clinvar_hits', return_value=report) as fetch:
+            out = engine.clinvar_findings(0)
+            self.assertEqual(2, len(out['hits']))
+            fetch.assert_called_with(limit=None)
+            parsed = cli.build_parser().parse_args(['clinvar', '--limit', '0'])
+            result, _ = cli._cmd_clinvar(parsed)
+            self.assertEqual(2, len(result['hits']))
+            fetch.assert_called_with(limit=None)
+            _, structured = ouroboros_tools._h_clinvar.both(limit=0)
+            self.assertEqual(2, len(structured['hits']))
+            fetch.assert_called_with(limit=None)
 
     def test_pagination_cannot_hide_the_second_allele_from_the_context(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -209,11 +377,14 @@ class FindingMeaning(unittest.TestCase):
         from scholion.engine.pgx import clinvar_for_drug
         from scholion.format_primitives import _clinvar_block
         from scholion.panel_reference import attach_finding_biology
-        rows = [hit(gene='SNUPN', tier='pathogenic')]
-        context.attach(rows); attach_finding_biology(rows)
-        with mock.patch.object(genome, 'clinvar_hits', return_value={'status': 'ok', 'hits': rows}), \
+        rows = [hit(gene='SNUPN', tier='pathogenic'), hit(gene='SNUPN', tier='pathogenic', alt='T')]
+        context.attach(rows); attach_finding_biology(rows, 'GRCh38')
+        with mock.patch.object(genome, 'clinvar_hits', return_value={'status': 'ok', 'hits': rows}) as lookup, \
                 mock.patch('scholion.engine.pgx._rsids_for_genes', return_value={'rsSynthetic': 'SNUPN'}):
             result = clinvar_for_drug('Synthetic drug', {'genes': [{'gene': 'SNUPN'}]})
+        lookup.assert_called_once_with(limit=None)
+        self.assertEqual(len(result['hits']), 2)
+        self.assertEqual([r['genotype_reference'] for r in rows], [r['genotype_reference'] for r in result['hits']])
         self.assertEqual(rows[0]['personal_context'], result['hits'][0]['personal_context'])
         text = _clinvar_block(result)
         self.assertIn(rows[0]['personal_context']['summary'], text)
@@ -226,7 +397,7 @@ class FindingMeaning(unittest.TestCase):
     def test_findings_and_clinvar_render_the_engine_context_without_red_carrier_badges(self):
         page = gene_card_support.source()
         functions = []
-        for name in ('findingContextHtml', 'geneticPreviewHtml', 'geneticBriefHtml', 'genomeGeneTable', 'genomeFindings', 'renderClinvar', 'renderACMG', 'rxCard'):
+        for name in ('geneticPreviewHtml', 'geneticBriefHtml', 'genomeGeneTable', 'genomeFindings', 'renderClinvar', 'renderACMG', 'rxCard'):
             start = page.index('function '+name+'(')
             functions.append(page[start:page.index('\n}', start)+2])
         for language in ('en', 'ru'):
@@ -251,7 +422,7 @@ const mechanismHtml=()=>'',passportHtml=()=>'',authorNoteHtml=()=>'',clinicalBas
 const SEV={unknown:{cls:'b-unknown',key:'common.unknown'}},rxFold=(a,b,c)=>c||'';
 const flagsHTML=()=>'',doseHTML=()=>'',ctxCount=()=>0,contextHtml=()=>'';
 """+'\n'.join(functions)+"""
-console.log(JSON.stringify([geneFindingCards(xg),genomeFindings(cv,null,null,null),renderClinvar(cv),renderACMG({status:'ok',carriers:cv.hits}),rxCard({status:'ok',drug:'Synthetic drug',clinvar:cv})]));
+console.log(JSON.stringify([geneFindingCards(xg),genomeFindings(cv,null,null,null),renderClinvar(cv),renderACMG({status:'ok',carriers:cv.hits}),rxCard({status:'ok',drug:'Synthetic drug',clinvar:cv}),renderClinvar({...cv,count:2})]));
 """
             script = gene_card_support.javascript() + script
             result = gene_card_support.run(script, input=json.dumps(payload),
@@ -264,6 +435,7 @@ console.log(JSON.stringify([geneFindingCards(xg),genomeFindings(cv,null,null,nul
             self.assertIn(i18n.t('web.gene_card.review_stars', n=0), visible)
             self.assertIn(xg['clinvar_phenotype']['source'], xg_html)
             self.assertNotIn('no_assertion_criteria_provided', xg_html)
+            self.assertIn('data-clinvar-show-all', findings_html.pop())
             for html in findings_html:
                 self.assertIn(rows[0]['personal_context']['summary'], html)
                 self.assertIn(i18n.t('finding.zygosity.heterozygous'), html)

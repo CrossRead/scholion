@@ -31,7 +31,7 @@ def build(web: Path, destination: Path) -> Path:
 <label>Language <select id="language"><option>en</option><option>ru</option></select></label>
 <label>Register <select id="register"><option>patient</option><option>clinician</option></select></label>
 <label>Theme <select id="theme"><option>light</option><option>dark</option></select></label>
-<div id="cards"></div><div id="measurements"></div><div id="systems"></div></main>
+<div id="cards"></div><div id="card-contexts"></div><div id="measurements"></div><div id="systems"></div></main>
 <script src="gene-cards.js"></script><script src="gallery-cases.js"></script>''' + measurement + systems + '''
 <script>const MESSAGES=''' + messages + ''';</script><script src="gallery.js"></script></body></html>'''
     target = destination / 'index.html'

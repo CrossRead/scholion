@@ -111,6 +111,16 @@ weeks, held out of git by a file-extension rule rather than by a decision.
 That is a definition, not a wish. If something in `work/` cannot be restored by a
 command, it is in the wrong place and must move to `raw/` or `profile/`.
 
+**PGS checkpoints.** The selected profile holds private, disposable preparation
+and completed-score checkpoints (`.pgs-preparation.sqlite`, `.pgs-prepared-sites.json`,
+`.pgs-completed-scores.json`). The first records exact model-position checks, the
+second identifies a verified content-addressed scoring VCF and index, and the
+third retains individually verified calculations for resuming the same input.
+The published profile report is replaced only after the requested operation
+completes. A changed genome, sample, model, reference row set or required
+reading invalidates the relevant checkpoint. The scoring VCFs referenced by
+saved results remain in the genome data directory.
+
 **3. `raw/` is never modified, only added to.**
 A report form that arrived, a device export, raw reads — these are sources.
 Rewriting a source is not allowed: then there is no way to find out that the
@@ -207,6 +217,17 @@ Duplicates that will disappear on their own: `<SAMPLE>.full.vcf.gz` sitting in t
 places at 185 MB each. After the move one copy remains — in `genome/`.
 
 ---
+
+### Polygenic preparation checkpoints
+
+The private profile may contain `.pgs-preparation.sqlite`, a bounded cache of
+completed missing-position scans. The key binds the exact scoring VCF digest,
+sample, genome build, sex, model bytes, orientation review and applicable public
+reference manifest. The cache stores missing coordinates only and never copies
+a genome, score weight file or alignment. Identical inputs can reuse completed
+scans after interruption; another input invalidates the old checkpoints.
+The cache is limited to approximately 64 MiB and is reproducible from the
+connected genome and public model sources.
 
 ## What is already fixed in the code
 
@@ -349,3 +370,46 @@ of the exact alternate allele. It is optional and is never downloaded by this
 analysis. Large rearrangements and mitochondrial DNA copy number require
 different methods. See the [ClinGen mitochondrial interpretation
 specifications](https://pubmed.ncbi.nlm.nih.gov/32906214/) for clinical use.
+
+The mitochondrial record includes a specimen passport. Enter the sample material
+and collection date in the Genome view or pass `--sample-material blood` and
+`--sample-date YYYY-MM` (or `YYYY-MM-DD`). The corresponding MCP parameters are
+`sample_material` and `sample_date`. Leave these unknown if the original sample
+information is unavailable. The processing date, source identity, reference,
+method and annotation version are recorded separately. Reprocessing adds a
+versioned observation only when a scientific result or specimen information
+changes. Comparisons use the same exact observed allele, compatible method,
+reference, material and established collection dates. A missing call is never
+counted as a reference genotype, and a change in read fraction is not a clinical
+change. The report explicitly records unexcluded NUMTs, contamination and the
+absence of independent specimen validation. A local ClinVar exact allele match
+has its own clinical annotation scope. It is kept separate from biological
+origin and research metrics.
+
+## Paternal Y lineage
+
+Genome → Mitochondria and ancestry → Paternal Y lineage uses a local indexed BAM or CRAM, the matching
+indexed GRCh37/38 reference and the optional `scholion[genome]` extra. With a
+person's explicit confirmation, download the pinned public reference using
+`scholion y-lineage --prepare-data --yes` or the **Download** button. The source
+reference is [YFull YTree](https://github.com/YFullTeam/YTree) 13.05.0 (CC BY 4.0) as
+adapted by [ybyra](https://github.com/tpinotti/ybyra/tree/79315bdc02c77e6b719b39fc54f44c8b7b7b6e7a/trees/yfull).
+The exact source commit, release, license and checksums are kept in the method
+record. Assets are downloaded at runtime and SHA-256 verified. The download
+requests only fixed public URLs. No genomic records are sent. Configure a
+shared public-data folder with `SCHOLION_YDNA_DATA` if needed.
+
+Run `scholion y-lineage --yes` with consent or use **Determine Y lineage** in
+Genome. MCP exposes equivalent preview, preparation and analysis via
+`sch_y_lineage`. Only non-pseudoautosomal SNPs of the verified reference are
+used. Placement needs concordant adequately deep observations of marker alleles
+with mapping and base quality of at least 30 and both read orientations. Missing
+markers are unknown. Disconnected tree branches and unresolved conflicting
+reads prevent a more specific placement. The result is stored in the current
+profile as `y_lineage.json` and shown on Overview when available. A change to the
+source or tree invalidates its currency until reanalysis. Cancel with
+`scholion y-lineage --cancel`. For Windows, use a compatible Linux environment
+for the optional genome dependencies. Y lineage describes one paternal line,
+without a medical risk score or an estimate of overall ancestry.
+
+The selected secondary-findings standard is stored in `secondary_findings.json` in the profile. It selects the corresponding screening table and its provenance; previous standards retain their independent results.

@@ -130,7 +130,7 @@ _h_gene_knowledge = _reported(_gene_knowledge, _gene_knowledge_text)
 _h_prescription = _reported(lambda drug="": engine.check_new_prescription(drug),
                             lambda r: fmt.prescription_check(r))
 _h_metrics = _reported(lambda: engine.metrics_summary(), lambda r: fmt.metrics_report(r))
-_h_clinvar = _reported(lambda: engine.clinvar_findings(), lambda r: fmt.clinvar_report(r))
+_h_clinvar = _reported(lambda limit=200: engine.clinvar_findings(limit), lambda r: fmt.clinvar_report(r))
 
 
 _h_lifestyle = _reported(lambda cgm_report='': engine.lifestyle(cgm_report),
@@ -327,9 +327,10 @@ def _h_flag_rate(ctx: "ToolContext") -> str:
     return fmt.prevalence_report(_pv.report())
 
 
-def _mitochondrial_data(confirm: bool = False, cancel: bool = False):
+def _mitochondrial_data(confirm: bool = False, cancel: bool = False, sample_material: str | None = None,
+                        sample_date: str | None = None):
     from . import mitochondria
-    return mitochondria.analyze(confirm, cancel)
+    return mitochondria.analyze(confirm, cancel, sample_material=sample_material, sample_date=sample_date)
 
 
 def _mitochondrial_report(data):
@@ -338,6 +339,19 @@ def _mitochondrial_report(data):
 
 
 _h_mitochondria = _reported(_mitochondrial_data, _mitochondrial_report)
+
+
+def _y_lineage_data(confirm: bool = False, cancel: bool = False, prepare_data: bool = False):
+    from . import y_lineage
+    return y_lineage.analyze(confirm, cancel, prepare_data)
+
+
+def _y_lineage_report(data):
+    from . import y_lineage
+    return y_lineage.markdown(data)
+
+
+_h_y_lineage = _reported(_y_lineage_data, _y_lineage_report)
 
 
 def _h_array(ctx: "ToolContext") -> str:
@@ -485,12 +499,12 @@ def _h_rules_or_levels(ctx: "ToolContext", levels=False) -> str:
 
 
 
-def _h_limits(ctx: "ToolContext", bed: bool = False, panel: str = "") -> str:
+def _h_limits(ctx: "ToolContext", bed: bool = False, panel: str = "", exact: bool = False) -> str:
     from scholion import limits as _lim  # noqa: E402
-    a = _args(ctx, {"bed": bed, "panel": panel})
+    a = _args(ctx, {"bed": bed, "panel": panel, "exact": exact})
     if a.get("bed"):
         panels = [x.strip() for x in str(a.get("panel") or "").split(",") if x.strip()]
-        return fmt.weak_bed_report(_lim.weak_regions_bed(panels))
+        return fmt.weak_bed_report(_lim.weak_regions_bed(panels, exact=a.get("exact") is True))
     return fmt.limits_report(_lim.report())
 
 
@@ -680,7 +694,7 @@ _TOOLS = (
     ("sch_check_prescription", ("drug",), ["drug"], _h_prescription),
     ("sch_health_metrics", (), [], _h_metrics),
     ("sch_lifestyle", ("cgm_report",), [], _h_lifestyle),
-    ("sch_clinvar_findings", (), [], _h_clinvar),
+    ("sch_clinvar_findings", ("limit",), [], _h_clinvar),
     ("sch_prs", ("compare", "alternative", "confirm", "search", "offset", "explore", "bam", "remember", "history", "review_catalog", "background", "job", "stop"), [], _h_prs),
     ("sch_longevity", (), [], _h_longevity),
     ("sch_goal", (), [], _h_goal),
@@ -690,7 +704,7 @@ _TOOLS = (
     ("sch_overview", ("snapshot", "visit_sheet", "include_reference", "period", "agenda_ids", "compact", "visit_systems", "visit_panels", "visit_focus"), [], _h_overview),
     ("sch_insight_snapshot", ("confirm",), [], _h_insight_snapshot),
     ("sch_second_opinion", (), [], _h_second_opinion),
-    ("sch_limits", ("bed", "panel"), [], _h_limits),
+    ("sch_limits", ("bed", "panel", "exact"), [], _h_limits),
     ("sch_rules", ("levels",), [], _h_rules_or_levels),
     ("sch_sources", (), [], _h_sources),
     ("sch_lab_draw", ("day", "reason", "between"), ["day"], _h_lab_draw),
@@ -714,16 +728,17 @@ _TOOLS = (
     ("sch_recompute", ("confirm", "stop"), [], _h_recompute),
     ("sch_medications", (), [], _h_medications),
     ("sch_genome_status", ("updates",), [], _h_genome_status),
-    ("sch_mitochondria", ("confirm", "cancel"), [], _h_mitochondria),
+    ("sch_mitochondria", ("confirm", "cancel", "sample_material", "sample_date"), [], _h_mitochondria),
+    ("sch_y_lineage", ("confirm", "cancel", "prepare_data"), [], _h_y_lineage),
     ("sch_selfcheck", ("full",), [], _h_selfcheck),
     ("sch_capabilities", (), [], _h_capabilities),
 )
 
 # The JSON type of every parameter. Kept next to the tools rather than inside the
 # catalogue: a type is a contract with the model's function-calling, not a phrase.
-_PARAM_TYPE = {"bam": "boolean", "remember": "boolean", "history": "boolean", "review_catalog": "boolean", "background": "boolean", "cancel": "boolean", "force": "boolean", "archive_preview": "boolean", "dry_run": "boolean", "refresh": "boolean", "atenolol": "boolean", "late_meal": "boolean", "confirm": "boolean", "stop": "boolean",
+_PARAM_TYPE = {"prepare_data": "boolean", "bam": "boolean", "remember": "boolean", "history": "boolean", "review_catalog": "boolean", "background": "boolean", "cancel": "boolean", "force": "boolean", "archive_preview": "boolean", "dry_run": "boolean", "refresh": "boolean", "atenolol": "boolean", "late_meal": "boolean", "confirm": "boolean", "stop": "boolean",
                "offset": "integer", "limit": "integer",
-               "bed": "boolean", "catalogue": "boolean", "updates": "boolean", "full": "boolean",
+               "bed": "boolean", "exact": "boolean", "catalogue": "boolean", "updates": "boolean", "full": "boolean",
                "levels": "boolean", "compact": "boolean", "snapshot": "boolean", "visit_sheet": "boolean", "include_reference": "boolean"}
 
 

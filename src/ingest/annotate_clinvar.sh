@@ -48,6 +48,7 @@ if [[ -z "$VCF" || ! -f "$VCF" ]]; then
   echo "❌ No personal VCF found in $GENOME_DIR. Build it first (call_full_vcf.sh)." >&2
   exit 1
 fi
+VCF="$("$PYTHON" -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).resolve(strict=True))' "$VCF")"
 SIZE=$(stat -f%z "$VCF" 2>/dev/null || stat -c%s "$VCF" 2>/dev/null || echo 0)
 if [ "$SIZE" -lt 10000000 ]; then
   echo "❌ A suspiciously small VCF was picked ($VCF, $SIZE bytes) — this looks like a derived" >&2
@@ -58,7 +59,7 @@ SAMPLE="$(basename "$VCF" | sed 's/\..*//')"
 FINAL_VCF="$GENOME_DIR/$SAMPLE.clinvar.vcf.gz"
 FINAL_TSV="$GENOME_DIR/clinvar_hits.tsv"
 
-for tool in bcftools tabix curl; do
+for tool in bcftools tabix; do
   command -v "$tool" >/dev/null 2>&1 || { echo "❌ $tool is required (brew install bcftools htslib curl)"; exit 1; }
 done
 
@@ -79,6 +80,8 @@ trap 'exit 143' TERM
 OUT_VCF="$WORK/$SAMPLE.clinvar.vcf.gz"
 OUT_TSV="$WORK/clinvar_hits.tsv"
 CLINVAR_VCF="$CACHE_WORK/clinvar.vcf.gz"
+# A full content witness allows later verification after a path or inode change.
+"$PYTHON" "$HELPER" --personal-witness "$VCF" > "$WORK/personal.witness.json"
 bcftools view -h "$VCF" > "$WORK/personal.header"
 ASSEMBLY="$("$PYTHON" "$HELPER" "$WORK/personal.header")"
 SAMPLE_NAME="$("$PYTHON" "$HELPER" --sample "$WORK/personal.header" "${SCHOLION_GENOME_SAMPLE:-}")"
@@ -94,12 +97,20 @@ if [ -f "$CACHED" ]; then
     CACHED_BUILD="$("$PYTHON" "$HELPER" "$WORK/cached.header" 2>/dev/null || true)"
   fi
 fi
-if [ "$CACHED_BUILD" = "$ASSEMBLY" ]; then
-  HTTP_CODE="$(curl -fsSL -z "$CACHED" -o "$CLINVAR_VCF" -w '%{http_code}' "$CLINVAR_URL")"
-  # A successful conditional request may leave the destination absent (304).
-  if [ "$HTTP_CODE" = "304" ]; then cp "$CACHED" "$CLINVAR_VCF"; fi
+if [ "${SCHOLION_CLINVAR_LOCAL_ONLY:-0}" = "1" ]; then
+  if [ "$CACHED_BUILD" != "$ASSEMBLY" ]; then
+    echo "No matching local ClinVar reference. Previous results preserved." >&2
+    exit 2
+  fi
+  cp "$CACHED" "$CLINVAR_VCF"
 else
-  curl -fsSL -o "$CLINVAR_VCF" "$CLINVAR_URL"
+  command -v curl >/dev/null 2>&1 || { echo "curl is required for a reference download." >&2; exit 1; }
+  if [ "$CACHED_BUILD" = "$ASSEMBLY" ]; then
+    HTTP_CODE="$(curl -fsSL -z "$CACHED" -o "$CLINVAR_VCF" -w '%{http_code}' "$CLINVAR_URL")"
+    if [ "$HTTP_CODE" = "304" ]; then cp "$CACHED" "$CLINVAR_VCF"; fi
+  else
+    curl -fsSL -o "$CLINVAR_VCF" "$CLINVAR_URL"
+  fi
 fi
 gzip -t "$CLINVAR_VCF"
 bcftools view -h "$CLINVAR_VCF" > "$WORK/clinvar.header"
@@ -200,11 +211,14 @@ from pathlib import Path
 work, date, today, count, url, assembly, personal, sample = sys.argv[1:]
 root = Path(work)
 info = os.stat(personal)
+witness = json.loads((root / "personal.witness.json").read_text(encoding="utf-8"))
+current = {key: getattr(info, key) for key in witness["identity"]}
+if current != witness["identity"]:
+    raise SystemExit("Personal VCF changed during annotation; previous results preserved.")
 meta = {"clinvar_date": date, "synced": today, "hits": int(count), "url": url,
         "assembly": assembly, "sample": sample, "personal_assembly": assembly, "clinvar_assembly": assembly,
         "table_sha256": hashlib.sha256((root / "clinvar_hits.tsv").read_bytes()).hexdigest(),
-        "personal_identity": {key: getattr(info, key) for key in
-                              ("st_dev", "st_ino", "st_size", "st_mtime_ns", "st_ctime_ns")}}
+        "personal_identity": current, "personal_sha256": witness["sha256"]}
 (root / "clinvar_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 PYMETA
 # Keep the old generation for rollback if any promotion fails. Metadata is last,

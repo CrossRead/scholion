@@ -24,6 +24,8 @@ PKG = support.SRC / "scholion"
 #: module.name → what the key is. «path» entries hold a person's data and key
 #: it by the file it came from; «program» entries hold nothing about a person.
 KEYED = {
+    "gene_region._region_depths": ("path", "resolved profile, BAM/index revision and exact gene interval; CRAM reference revision"),
+    "sites._position_reads": ("path", "sample-bound BAM/VCF revisions and alignment/index/reference identity, exact locus"),
     "reference_updates._ACTIVE": ("path", "resolved per-container reference update directory; guarded by its lock"),
     "knowledge_provenance._RAW_CACHE": ("path", "resolved knowledge file path; mtime, size and reader identity checked before reuse"),
     "core._JSON_CACHE": ("path", "the file's path and its modification time"),
@@ -50,6 +52,9 @@ KEYED = {
 #: lru_cache functions → the parameter that names the file, or «package» for a
 #: function of no arguments that reads only the catalogue every container shares.
 LRU = {
+    "core._drug_pattern": "pat",  # Exact catalogue pattern, no patient medication or result.
+    "finding_context._source_calls_indexed": "path",  # Exact VCF path, sample column, revision, loci and profile.
+    "reference_updates._freshness_cached": "signatures",  # Resolved knowledge paths and file identities; review day is separate.
     "clinvar_reference._verified_digest": "path",  # File path and stat witness for public ClinVar bytes.
     "variant_annotations._load": "path",
     "variant_annotations._metadata": "path",

@@ -284,11 +284,37 @@
   .srcbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
   .srcchip{font-size:var(--t-xs);color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-s);padding:4px 10px;display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;line-height:1.4}
   .srcchip b{color:var(--ink-2);font-weight:600}
-  .prs-cat{margin-bottom:16px}
-  .prs-cat-h{font-weight:650;font-size:var(--t-s);color:var(--ink-2);margin:12px 0 6px;border-bottom:1px solid var(--border);padding-bottom:4px}
-  .prs-models{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0}
-  .prs-model{display:inline-flex;align-items:baseline;gap:5px;font-size:var(--t-s)}
-  .prs-card{min-width:0;overflow-wrap:anywhere}
+  .prs-cat{display:grid;gap:var(--sp3);margin:0 0 var(--sp5)}
+  .prs-cat-h{font-weight:650;font-size:var(--t-m);color:var(--ink-2);margin:var(--sp3) 0 0;border-bottom:1px solid var(--border);padding-bottom:var(--sp2)}
+  .prs-list{display:grid;gap:var(--sp3);margin:var(--sp3) 0 var(--sp4)}
+  .prs-card{display:grid;gap:var(--sp3);min-width:0;padding:var(--sp4);margin:0;overflow-wrap:anywhere;line-height:1.5}
+  .prs-card+.prs-card{margin-top:var(--sp3)}
+  .prs-list>.prs-card,.prs-cat>.prs-card{margin:0}
+  .prs-card-head{padding:0;border:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:var(--sp3)}
+  .prs-card-heading{min-width:0}
+  .prs-card-heading h4{margin:0;color:var(--ink);font-size:var(--t-m);font-weight:650;line-height:1.4}
+  .prs-card-category{display:block;margin-top:4px;font-size:var(--t-xs);line-height:1.4;color:var(--muted)}
+  .prs-card-result{min-width:0;max-width:18rem;justify-self:end}
+  .prs-card-result .badge{white-space:normal;line-height:1.4;padding:6px 12px;font-size:var(--t-s);overflow-wrap:anywhere;max-width:100%}
+  .prs-card-result .badge .dot{flex:0 0 7px}
+  .prs-range-context{display:grid;gap:var(--sp1);min-width:0}
+  .prs-card .cr-caption,.prs-card .why{margin:0;line-height:1.5;font-size:var(--t-s)}
+  .prs-range-count{font-weight:600;color:var(--ink-2)}
+  .prs-models{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:var(--sp2);list-style:none;padding:0;margin:0;min-width:0}
+  .prs-model{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;min-width:0;padding:8px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-s);font-size:var(--t-s);line-height:1.45}
+  .prs-model>a{font-weight:600;white-space:nowrap}
+  .prs-model-rank{font-weight:650;font-variant-numeric:tabular-nums}
+  .prs-tier{font-size:var(--t-xs);font-weight:500;line-height:1.4;overflow-wrap:anywhere;max-width:100%}
+  .prs-tier[data-pgs-tier="clinical"],.prs-tier[data-pgs-tier="supportive"]{border-color:var(--accent);color:var(--accent);background:var(--surface)}
+  .prs-evidence-note{margin:var(--sp3) 0;color:var(--ink-2);line-height:1.5;font-size:var(--t-s)}
+  .prs-card details.prs-technical{margin:0;border-top:1px solid var(--border);padding-top:var(--sp2)}
+  .prs-card details.prs-technical>summary{color:var(--accent);font-weight:600;padding:8px 0;line-height:1.4}
+  .prs-technical-body{display:grid;gap:var(--sp2);min-width:0;padding-top:var(--sp2)}
+  .prs-technical-body>details{margin:0}
+  .prs-technical-body [data-pgs-science] p{margin:var(--sp2) 0}
+  .prs-technical-body [data-pgs-science] li{margin:4px 0}
+  @media(max-width:540px){.prs-card{padding:var(--sp3);gap:var(--sp2)}.prs-card-head{grid-template-columns:1fr;gap:var(--sp2)}.prs-card-result{max-width:100%;justify-self:start}.prs-models{grid-template-columns:1fr}}
+  @media print{.prs-card{break-inside:avoid}.prs-model{background:transparent}}
   [data-prs-pair]{flex:0 0 100%;min-width:0;margin-bottom:var(--cr-space-2)}
   [data-prs-pair] .cr-btn{max-width:100%;height:auto;white-space:normal;padding:.35rem .65rem;font-size:var(--t-s)}
   [data-prs-output]:not(:empty){margin:.4rem 0;padding:.65rem;background:var(--cr-surface-sunken);border-radius:var(--cr-radius-m);overflow-wrap:anywhere}
@@ -583,56 +609,40 @@
     .gen-find>b{min-width:0}
     h2.section{margin-top:var(--sp5)}
   }
-  .intake-view section{margin:24px 0}
-  .intake-view .cr-h1{margin:20px 0 12px}
-  .intake-view .cr-h2{margin:0 0 8px}
-  .intake-view p{line-height:1.6}
-  .intake-view summary{display:grid;grid-template-columns:150px 90px 100px 1fr;gap:12px;align-items:center;padding:12px 16px;cursor:pointer;list-style:none}
-  .intake-view summary::-webkit-details-marker{display:none}
-  .intake-view summary>span:first-child::before{content:'▸ ';color:var(--muted)}
-  .intake-view details[open]>summary>span:first-child::before{content:'▾ '}
-  .intake-view details+details{border-top:1px solid var(--border)}
-  .intake-view summary:hover{background:var(--hover)}
-  .intake-view summary:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
-  .intake-detail{padding:0 16px 12px;overflow-wrap:anywhere}
-  .intake-detail .pnl{margin:0;border:0;padding:0;background:transparent}
-  @media(max-width:600px){
-    .intake-view summary{grid-template-columns:1fr auto;gap:8px;padding:12px}
-    .intake-view .toolbar{flex-wrap:wrap}
-  }
-  @media print{
-    .intake-view .toolbar{display:none}
-    .intake-view details{break-inside:avoid}
-    .intake-view .cr-card--flush{overflow:visible}
-  }
+  .intake-view>section{margin:24px 0}
+  .intake-view>.cr-h1{margin:20px 0 12px}
+  .intake-view>section>.cr-h2{margin:0 0 8px}
+  .intake-view>p{line-height:1.6}
+  @media(max-width:600px){.intake-view>.toolbar{flex-wrap:wrap}}
+  @media print{.intake-view>.toolbar{display:none}}
   .visit-sheet{max-width:1100px}
-  .visit-sheet .cr-table th,.visit-sheet .cr-table td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}
-  .visit-sheet .cr-table{table-layout:fixed}
+  .visit-sheet .cr-table th:not([data-gene-card] *),.visit-sheet .cr-table td:not([data-gene-card] *){white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+  .visit-sheet .cr-table:not([data-gene-card] *){table-layout:fixed}
   .visit-sheet .cr-card{margin:12px 0;overflow-wrap:anywhere}
-  .visit-sheet .cr-source{overflow-wrap:anywhere;white-space:normal}
+  .visit-sheet .cr-source:not([data-gene-card] *){overflow-wrap:anywhere;white-space:normal}
   .visit-focus-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 16px;margin:12px 0 20px}
   .visit-focus-options label{display:flex;align-items:flex-start;gap:8px}
   .visit-genetic-table th:nth-child(1){width:18%}
   .visit-genetic-table th:nth-child(2){width:22%}
   @media screen and (max-width:640px){
-    .visit-sheet .cr-table,.visit-sheet .cr-table tbody{display:block}
-    .visit-sheet .cr-table thead{display:none}
-    .visit-sheet .cr-table tr{display:block;border-bottom:1px solid var(--border);padding:8px}
-    .visit-sheet .cr-table th{display:block;background:transparent;border:0;padding:4px}
-    .visit-sheet .cr-table td{display:grid;grid-template-columns:100px minmax(0,1fr);gap:8px;border:0;padding:4px}
-    .visit-sheet .cr-table td::before{content:attr(data-label);font-size:var(--t-xs);color:var(--muted)}
-    .visit-sheet .cr-table td[data-label]{white-space:normal}
+    .visit-sheet .cr-table:not([data-gene-card] *),.visit-sheet .cr-table tbody:not([data-gene-card] *){display:block}
+    .visit-sheet .cr-table thead:not([data-gene-card] *){display:none}
+    .visit-sheet .cr-table tr:not([data-gene-card] *){display:block;border-bottom:1px solid var(--border);padding:8px}
+    .visit-sheet .cr-table th:not([data-gene-card] *){display:block;background:transparent;border:0;padding:4px}
+    .visit-sheet .cr-table td:not([data-gene-card] *){display:grid;grid-template-columns:100px minmax(0,1fr);gap:8px;border:0;padding:4px}
+    .visit-sheet .cr-table td:not([data-gene-card] *)::before{content:attr(data-label);font-size:var(--t-xs);color:var(--muted)}
+    .visit-sheet .cr-table td[data-label]:not([data-gene-card] *){white-space:normal}
   }
   @media print{
     .visit-sheet{font-size:10pt;line-height:1.35}
-    .visit-sheet p,.visit-sheet ul{margin-bottom:8px}
-    .visit-sheet h2,.visit-sheet h3{break-after:avoid;margin:14px 0 8px;font-size:14pt}
+    .visit-sheet p:not([data-gene-card] *),.visit-sheet ul:not([data-gene-card] *){margin-bottom:8px}
+    .visit-sheet h2:not([data-gene-card] *),.visit-sheet h3:not([data-gene-card] *){break-after:avoid;margin:14px 0 8px;font-size:14pt}
     .visit-sheet .card,.visit-sheet .cr-card{padding:10px;margin:8px 0}
-    .visit-sheet .why{font-size:9pt;line-height:1.35}
+    .visit-sheet .why:not([data-gene-card] *){font-size:9pt;line-height:1.35}
     .visit-sheet .visit-actions{display:none!important}
     .visit-sheet .cr-table-wrap{overflow:visible;border:0}
-    .visit-sheet .cr-table{font-size:9pt}
-    .visit-sheet .cr-table tr{break-inside:avoid}
+    .visit-sheet .cr-table:not([data-gene-card] *){font-size:9pt}
+    .visit-sheet .cr-table tr:not([data-gene-card] *){break-inside:avoid}
     .visit-sheet .visit-reference{break-before:page}
     .visit-sheet .cr-card{break-inside:avoid}
   }
@@ -909,8 +919,8 @@ function cautionsHtml(list){
       <b>${esc(c.factor||'')}</b></div>
     <div class="why">${esc(c.why_it_matters||'')}</div>
     ${c.action?`<div class="why"><b>${esc(t('web.caution.action'))}</b> ${esc(c.action)}</div>`:''}
-    ${c.interpretation_withheld?`<div class="why">${esc(c.uncertainty||'')}</div>`:mechanismHtml(c)}
-    <div class="meta">${esc(t('web.caution.basis',{drug:c.drug||'—',gene:c.gene||'—',rsid:c.rsid||'—',genotype:c.genotype||'—',level:c.level||'—'}))}</div>
+    ${c.interpretation_withheld?`<div class="why">${esc(c.uncertainty||'')}</div>`:c.gene?'':mechanismHtml(c)}
+    ${c.gene?geneDisplayCard(c):`<div class="meta">${esc(t('web.caution.basis',{drug:c.drug||'—',gene:c.gene||'—',rsid:c.rsid||'—',genotype:ScholionGeneCards.readingLabel(c,t)||'—',level:c.level||'—'}))}</div>`}
     ${c.interpretation_withheld||!c.mechanism||!c.source?`<div class="meta">${esc(t('web.caution.source',{source:c.source||'—'}))}</div>`:''}</div>`).join('')+count;
 }
 function pageHead(title,question,facts){
@@ -1004,7 +1014,7 @@ const _net={started:0,done:0};
 // describe a running job are never remembered. A reader gets a copy.
 const _apiCache=new Map();
 let _answerEpoch=0;
-const NO_CACHE=[/\/api\/reference-updates/,/\/api\/update-status/,/\/api\/recompute(\/status)?(\?|$)/,/\/api\/version\/check/,/\/api\/diag/,/\/api\/ping/,/\/api\/mitochondria/];
+const NO_CACHE=[/\/api\/reference-updates/,/\/api\/update-status/,/\/api\/recompute(\/status)?(\?|$)/,/\/api\/version\/check/,/\/api\/diag/,/\/api\/ping/,/\/api\/mitochondria/,/\/api\/y-lineage/,/\/api\/limits\/bed\?exact=1/];
 const viewLifecycle=ScholionViewLifecycle.create({
   context:()=>({profile:_profileIdentity,revision:_profileRevision,language:LANG,mode:DISPLAY_MODE,epoch:_answerEpoch}),
   dispose:()=>{destroyGoalCharts();if(_loaderTimer){clearInterval(_loaderTimer);_loaderTimer=null;}}
@@ -1491,6 +1501,9 @@ const systemViews=ScholionSystemViews.create({
   fmtDate:(...args)=>fmtDate(...args),
   measurementLabel:(...args)=>measurementLabel(...args),
   levelChip:(...args)=>levelChip(...args),
+  geneDisplayCard:(...args)=>geneDisplayCard(...args),
+  geneReadingLabel:row=>ScholionGeneCards.readingLabel(row,t),
+  mitochondrialGeneCard:(v,options)=>geneCards.mitochondrial(v,{language:LANG,...options}),
   geneticComparisonHTML:(...args)=>geneticComparisonHTML(...args),
   genSummaryHtml:(...args)=>genSummaryHtml(...args),
   geneticCatalogueFold:(...args)=>geneticCatalogueFold(...args),
@@ -1509,7 +1522,7 @@ const systemViews=ScholionSystemViews.create({
   systemLinkHtml:(...args)=>systemLinkHtml(...args),
   noteHtml:(...args)=>noteHtml(...args),
   visitReportGenes:(...args)=>visitReportGenes(...args),
-  flags:FLAG,selected:id=>visitSelection.has(id)
+  flags:FLAG,language:()=>LANG,selected:id=>visitSelection.has(id)
 });
 
 function insightFactHTML(...args){
@@ -1617,6 +1630,7 @@ async function viewOverview(root){
         <p class="meta">${esc(radar.heuristic_note||t('radar.heuristic'))}</p></section></div>
       <section id="today-insights" aria-live="polite"><h2 class="cr-h2">${esc(t('insight.title'))}</h2><p class="cr-caption loading-context" role="status">${esc(t('web.insight.loading'))}</p></section></div>
     <div id="today-clinical"></div>
+    <div id="today-y-lineage"></div>
     ${responseForm(radar.domains||[])}
     <h2 class="cr-h2 section">${esc(t('web.phenotype.title'))}</h2>
 
@@ -1638,6 +1652,8 @@ async function viewOverview(root){
     if(!valid())return;
     $("#today-clinical",root).innerHTML=clinicalSummaryHTML(o.clinical_estimates);
     wireSystems($("#today-clinical",root),[]);
+    const lin=o.y_lineage;
+    if(lin&&lin.status!=='not_analyzed')$("#today-y-lineage",root).innerHTML=`<section class="cr-card card"><h3 class="cr-h3">${esc(t('y.title'))}</h3><p>${esc(lin.current?([lin.explanation?.candidate_summary,lin.explanation?.conclusion||t('y.placement.'+lin.status)].filter(Boolean).join(' ')):t('y.stale'))}${lin.current&&lin.name&&!lin.explanation?' · '+esc(lin.name):''}</p><p class="cr-caption">${esc(t('y.limit.lineage'))}</p><a href="#genome/y-lineage" data-genome-pane="y-lineage">${esc(t('y.explain.open'))}</a></section>`;
     const box=$('#today-insights',root);if(o.error){box.innerHTML=`<p role="alert">${esc(o.error)}</p>`;return;}
     const parts=[];if(o.subject_id)parts.push(t('web.header.subject',{subject:o.subject_id}));
     parts.push(plural(o.medications_count,'count.prescriptions'));if(o.genome_gaps.length)parts.push(plural(o.genome_gaps.length,'count.genes_unread'));
@@ -2250,12 +2266,19 @@ function pgxCard(d){
   if(d.status!=='ok')return `<div class="cr-card card muted">${esc(d.message||t('web.common.error'))}</div>`;
   const lv=LEVEL[d.level]||LEVEL.unknown;
   const online=d.resolved_by==='rxnorm';
-  const markers=(d.markers_found||[]).filter(m=>m.rsid||m.diplotype).map(m=>geneDisplayCard({...m,gene:m.gene||d.gene,summary:m.interpretation||m.phenotype_text||m.function||'',reading_note:m.source},{compound:!!m.diplotype,contextHtml:m.copies!=null?`<p>${esc(t('drug.marker_computed',{copies:m.copies,function:m.function}))}</p>`:''})).join('');
+  const geneCardsForDrug=gene=>{
+    const rows=(gene.markers_found||[]).filter(m=>m.rsid||m.diplotype);
+    if(!rows.length)return geneDisplayCard({gene:gene.gene,reference_context:gene.reference_context,
+      read:false},{assessment:gene.phenotype_label||''});
+    return rows.map((m,index)=>geneDisplayCard({...m,gene:m.gene||gene.gene,
+      summary:m.interpretation||m.phenotype_text||m.function||'',reading_note:m.source},
+    {compound:!!m.diplotype,contextHtml:(!index&&gene!==d&&gene.phenotype_label?'<p>'+esc(t('drug.co_phenotype',{gene:gene.gene,phenotype:gene.phenotype,label:gene.phenotype_label}))+'</p>':'')+(m.copies!=null?'<p>'+esc(t('drug.marker_computed',{copies:m.copies,function:m.function}))+'</p>':'')})).join('');
+  };
+  const markers=geneCardsForDrug(d)+(d.co_genes||[]).map(g=>`<section data-co-phenotype>${geneCardsForDrug(g)}</section>`).join('');
   return `<div class="cr-card card">
     <div class="row"><b style="font-size:18px">${esc(d.drug)}</b> → ${esc(t('web.drug.gene'))} <b>${esc(d.gene)}</b> <span class="muted">(${esc(d.drug_class)})</span> ${badge(lv.cls,t(lv.key))}${online?' '+badge('b-unknown',t('web.drug.resolved_online')):''}</div>
     <div class="meta mt-2">${esc(t('drug.why_gene',{text:d.why}))}</div>
     <div style="margin-top:6px">${esc(t('web.drug.phenotype_label'))} <b>${esc(d.phenotype)}</b> — <span class="muted">${esc(d.phenotype_label)}</span></div>
-    ${(d.co_genes||[]).map(g=>`<div class="meta mt-2" data-co-phenotype>${esc(t('drug.co_phenotype',{gene:g.gene,phenotype:g.phenotype,label:g.phenotype_label||''}))}</div>`).join('')}
     <div style="margin-top:12px"><b>${esc(t('web.drug.discuss'))}</b> ${esc(d.recommendation)}</div>
     ${d.conclusion_basis?.status==='complete'?mechanismHtml(d):''}
     ${d.cpic_basis?.status==='incomplete'?`<div class="why muted" data-quote-withheld>${esc(t('drug.guidance.quote_withheld',{reason:d.cpic_basis.reason||''}))}</div>`:''}
@@ -2295,7 +2318,7 @@ function doseHTML(dc){
 function prescriptionGeneCard(ge){
   const lvl=ge.cpic_level===t('web.rx.curated_value')?esc(t('source.local')):('CPIC '+esc(ge.cpic_level));
   const markers=ge.computable?[]:(ge.markers||[]);
-  const calls=markers.filter(m=>/^rs\d+$/.test(m.rsid)).map(m=>`<li><a href="#variant/${esc(m.rsid)}" data-rs-open="${esc(m.rsid)}">${esc(m.rsid)}</a> ${esc(m.genotype||'')}</li>`).join('');
+  const calls=markers.filter(m=>/^rs\d+$/.test(m.rsid)).map(m=>`<li><a href="#variant/${esc(m.rsid)}" data-rs-open="${esc(m.rsid)}">${esc(m.rsid)}</a> ${esc(ScholionGeneCards.readingLabel(m,t))}</li>`).join('');
   const assessment=ge.computable?`${t('web.rx.your_phenotype')} ${ge.phenotype}`:calls?t('web.rx.your_variants'):'';
   const cv=ge.coverage||{}, cvTxt=cv.state&&cv.state!=='fine'?coverageLine(cv):'';
   return geneDisplayCard({...ge,summary:ge.label,reading_note:cvTxt},{assessment,
@@ -2413,16 +2436,18 @@ function flagsHTML(flags){
   const bold=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
   return flags.filter(f=>!lower.includes(f)).map(f=>{
     const red=f.severity==='red_flag';
+    const mechanismInCard=ScholionGeneCards.cautionMechanismInCard(f);
     const rows=[['prescription.safety_factor',f.factor],
                 ['prescription.safety_why',f.why_it_matters],
                 ['prescription.safety_pro',f.what_is_known_in_favour],
                 ['prescription.safety_unknown',f.uncertainty],
                 ['prescription.safety_action',f.action],
-                ['system.row.mechanism',f.mechanism],
-                ['prescription.safety_source',f.source]]
+                ['system.row.mechanism',mechanismInCard?'':f.mechanism],
+                ['prescription.safety_source',mechanismInCard?'':f.source]]
       .filter(x=>x[1]).map(x=>`<li style="margin:3px 0">${bold(t(x[0],{text:x[1]}))}</li>`).join('');
     return `<div class="cr-card card" style="margin-bottom:14px;border-left:4px solid var(--${red?'critical':'warning'})">
-      <div class="row"><b>${esc(t(f.interpretation_withheld?'conclusion.caution_header':f.origin==='genotype'?'prescription.genotype_h':'prescription.safety_h'))}</b>${f.medication?` <span class="muted">· ${esc(f.medication)}</span>`:''}${f.origin==='genotype'?` <span class="muted">· ${esc(t('prescription.genotype_line',{drug:f.drug||'—',gene:f.gene||'—',rsid:f.rsid||'—',genotype:f.genotype||'—',level:f.level||'—'}))}</span>`:''}</div>
+      <div class="row"><b>${esc(t(f.interpretation_withheld?'conclusion.caution_header':f.origin==='genotype'?'prescription.genotype_h':'prescription.safety_h'))}</b>${f.medication?` <span class="muted">· ${esc(f.medication)}</span>`:''}${f.origin==='genotype'&&!f.gene?` <span class="muted">· ${esc(t('prescription.genotype_line',{drug:f.drug||'—',gene:f.gene||'—',rsid:f.rsid||'—',genotype:ScholionGeneCards.readingLabel(f,t)||'—',level:f.level||'—'}))}</span>`:''}</div>
+      ${f.origin==='genotype'&&f.gene?geneDisplayCard(f):''}
       <ul style="margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.5">${rows}</ul>
     </div>`;
   }).join('')+count;
@@ -2599,7 +2624,7 @@ function systemPolygenicHtml(poly, register){
   if(!poly||!poly.status||poly.status==='no_genetic_half') return '';
   let b=`<div class="row-l" style="margin-top:8px"><b>${esc(t('system.polygenic.title'))}</b></div>`;
   if(poly.status!=='ok') return b+`<div class="row-l muted">${esc(poly.why||'')}</div>`;
-  b+=`<div class="row-l">${esc(t('system.polygenic.line',{mapped:poly.mapped||0,scored:poly.scored||0,high:(poly.high||[]).length}))}</div>`;
+  b+=`<div class="row-l">${esc(t(poly.result_only?'system.polygenic.calculated_line':'system.polygenic.line',{mapped:poly.mapped||0,scored:poly.scored||0,high:(poly.high||[]).length}))}</div>`;
   (poly.rows||[]).forEach(r=>{
     b+=`<div class="list-item" style="padding:10px 14px;margin-bottom:6px"><div>${esc(t('system.polygenic.row',{label:r.label,percentile:r.model_range?.label||r.model_agreement?.withheld_label||r.saved_result?.label||prsPercentile(r.percentile),reliable:t(r.reliable?'system.polygenic.reliable':'system.polygenic.unreliable')}))}</div>`;
     if(r.saved_result?.note) b+=`<div class="cr-caption">${esc(r.saved_result.note)}</div>`;
@@ -2615,7 +2640,7 @@ function systemPolygenicHtml(poly, register){
     }
     b+=`</div>`;
   });
-  if((poly.unscored||[]).length) b+=`<div class="row-l muted">${esc(t('system.polygenic.unscored',{traits:poly.unscored.join(', ')}))}</div>`;
+  if(!poly.result_only&&(poly.unscored||[]).length) b+=`<div class="row-l muted">${esc(t('system.polygenic.unscored',{traits:poly.unscored.join(', ')}))}</div>`;
   return b+`<div class="row-l muted"><i>${esc(poly.caveat||t('system.polygenic.caveat'))}</i></div>`;
 }
 // The genetic half as a TABLE, by chain link where the system has links and by
@@ -2742,7 +2767,8 @@ function pnlStateBadge(p){
   if(p.presumed) return badge('b-unknown',t('system.gen.state.presumed'),p.read_why_text||'');
   if(p.read!==true) return badge('b-unknown',t('system.panel.state.unread'),p.read_why_text||p.read_why||'');
   const st=p.state||'None';
-  const reading=(p.genotype?.genotype?p.genotype.genotype+' · ':'')+t('system.panel.state.'+st);
+  const call=ScholionGeneCards.readingLabel(p,t);
+  const reading=(call?call+' · ':'')+t('system.panel.state.'+st);
   // Read from the file, the depth unverified: the state keeps its colour and a
   // second, muted badge says what is not known about it.
   if(p.depth_note) return badge(st==='hom'||st==='hemi'?'b-warning':st==='het'?'b-near':'b-unknown',reading)
@@ -2883,10 +2909,6 @@ function levelNoteHtml(r){
 }
 function geneRowDetail(r){
   let out='';
-  const g=r.genotype||{};
-  if(g.observations?.length) out+=`<div class="why muted">${esc(t('genome.other_observation',{genotypes:g.observations.map(x=>x.genotype).join(', ')}))}</div>`;
-  if(r.allele_note) out+=`<div class="why muted">${esc(r.allele_note)}</div>`;
-  if(g.genotype) out+=`<div class="why muted">${esc(t('system.row.genotype',{genotype:g.genotype,confidence:g.confidence||'—',depth:g.depth!=null?g.depth:'—'}))}</div>`;
   (r.assertions||[]).forEach(a=>{out+=`<div class="why muted">${esc(t('system.row.assertion',{disease:a.disease_label||a.disease||'—',classification:a.classification_label||a.classification||'—',moi:a.moi_label||a.moi||'—',submitter:a.submitter||'—',date:a.curated_on||'—'}))}</div>`;});
   if(r.signature==='clinician') out+=`<div class="why muted">${esc(t('system.row.signature_clinician',{date:r.signed_on||'—'}))}</div>`;
   if(r.source) out+=`<div class="why muted">${esc(t('decision.source',{source:r.source}))}</div>`;
@@ -3026,7 +3048,7 @@ async function viewPanel(key,reading=null,focusGene=null){
     ${key!=='author_list'?`<button class="cr-btn cr-btn--ghost ghost" data-panel="author_list">${esc(t('panel.author_list'))}</button>`:''}
     <div class="meta">${esc(t('panel.source',{updated:fmtDate(r.catalogue_updated)||'—'}))}</div>
     ${(r.genes||[]).map(g=>`<h2 class="cr-h2 section" data-panel-gene-detail="${esc(g.gene)}" tabindex="-1">${esc(g.gene)}</h2>${positions(g)}`).join('')}
-    ${(r.unreadable||[]).map(u=>`<h2 class="cr-h2 section" data-panel-gene-detail="${esc(u.gene)}" tabindex="-1">${esc(u.gene)}</h2><div class="why">${esc(t('panel.unreadable',{reason:u.reason||'—',source:u.source||'—'}))}</div>`).join('')}
+    ${(r.unreadable||[]).map(u=>`<h2 class="cr-h2 section" data-panel-gene-detail="${esc(u.gene)}" tabindex="-1">${esc(u.gene)}</h2>${geneDisplayCard({...u,read:false,reading_note:t('panel.unreadable',{reason:u.reason||'—',source:u.source||'—'})},{register:'clinician'})}`).join('')}
     <div class="meta mt-4">${esc(r.disclaimer||'')}</div></div>`;
   $('#pnl-back').onclick=()=>viewSystem(key,DISPLAY_MODE);
   if(focusGene){
@@ -3065,6 +3087,15 @@ function bindPanelRegionDetails(root,report){
 }
 function bindPanelGeneReadings(root,report={}){
   bindPanelRegionDetails(root,report);
+  root.querySelectorAll('[data-gene-region-check]').forEach(button=>button.onclick=()=>{
+    const card=button.closest('[data-gene-card]');
+    const detail=card.querySelector('[data-panel-region]');
+    if(!detail)return;
+    card.querySelector('[data-gene-expand]').open=true;
+    detail.open=true;
+    detail.querySelector('[data-read-gene]')?.click();
+    detail.scrollIntoView({block:'nearest'});
+  });
   root.querySelectorAll('[data-read-gene]').forEach(button=>button.onclick=async()=>{
     const details=button.closest('details[data-panel-region]');
     const slot=details.querySelector('[data-gene-reading-result]');
@@ -3077,6 +3108,14 @@ function bindPanelGeneReadings(root,report={}){
       const region=answer.region_report||answer;
       slot.innerHTML=geneRegionCard(region,answer.loci||[]).replace('id="gc-close"','data-close-gene');
       preview.hidden=region.status==='ok';
+      if(region.status==='ok'){
+        const card=details.closest('[data-gene-card]');
+        const summary=card.querySelector('[data-region-coverage]');
+        if(summary&&region.reading_summary?.coverage_message){
+          summary.textContent=region.reading_summary.coverage_message;
+          if(region.coverage?.source==='bam')card.querySelector('[data-gene-region-check]')?.remove();
+        }
+      }
       const close=$('[data-close-gene]',slot);
       if(close)close.onclick=()=>{slot.innerHTML='';preview.hidden=false;};
     }catch(error){if(slot.isConnected)slot.innerHTML=errorHtml(error.message);}
@@ -3118,7 +3157,7 @@ async function viewSystem(key, register, focus){
     lab.score!=null?factHtml(`${lab.score}<small class="muted">/100</small>`,t('web.system.fact_score'),scoreCls(lab.score)):'',
     lab.total?factHtml(`${lab.measured||0}<small class="muted">/${lab.total}</small>`,t('web.system.fact_measured'),''):'',
     st.length?factHtml(`${found}<small class="muted">/${st.length}</small>`,t('web.system.fact_found'),''):'',
-    factHtml(String(((r.questions||{}).rows||[]).length),t('web.second.fact_questions'),''),
+    r.on_demand&&r.screening_context?factHtml(String(r.screening_context.count||0),t('screen.system.genes_label'),''):factHtml(String(((r.questions||{}).rows||[]).length),t('web.second.fact_questions'),''),
   ];
   v.innerHTML=`<div class="syscard">
     <div class="toolbar">
@@ -3130,7 +3169,8 @@ async function viewSystem(key, register, focus){
       ${st.length?`<button class="cr-btn cr-btn--ghost ghost" data-panel="${esc(r.key)}" title="${esc(t('web.panel.open_hint'))}">${esc(t('web.panel.open'))}</button>`:''}
     </div>
     ${pageHead(r.label||key,'',facts)}
-    ${systemCardHtml(r)}
+    ${systemScreeningHtml(r)}
+    ${r.on_demand&&r.screening_context?'':systemCardHtml(r)}
     <div class="meta mt-4">${esc(r.disclaimer||'')}</div>
   </div>`;
   $('#sys-back',v).onclick=()=>mount(current);
@@ -3636,19 +3676,21 @@ async function viewSecond(root){
     }
     return h+`</div>`;
   }).join('');
+  const screeningRows=[];
   for(const panel of sys.on_demand||[]){
-    quietRows.push(`<tr data-system="${esc(panel.key)}" data-sysblock="${esc(panel.key)}"><td><b>${esc(panel.label)}</b></td>`
-      +`<td class="v">${esc(plural(panel.positions||0,'count.positions'))}</td><td class="d">${esc(t('web.panels.genetic'))}</td></tr>`);
+    const row=`<tr data-system="${esc(panel.key)}" data-sysblock="${esc(panel.key)}"><td><b>${esc(panel.label)}</b></td>`
+      +`<td class="v">${esc(panel.screening?plural(panel.genes||0,'count.genes'):plural(panel.positions||0,'count.positions'))}</td><td class="d">${esc(t('web.panels.genetic'))}</td></tr>`;
+    (panel.screening?screeningRows:quietRows).push(row);
   }
+  if(screeningRows.length)blocks+=`<section class="sysblock quiet"><div class="sys-h"><span class="name">${esc(t('screen.system.section'))}</span></div>
+    <div class="tblwrap"><table class="cr-table cr-table--compact dt">${screeningRows.join('')}</table></div></section>`;
   if(quietRows.length) blocks+=`<div class="sysblock quiet"><div class="sys-h"><span class="name">${esc(t('web.second.quiet_h'))}</span> <span class="muted">· ${quietRows.length}</span></div>`
     +`<div class="tblwrap"><table class="cr-table cr-table--compact dt">${quietRows.join('')}</table></div></div>`;
   const silent=(sys.systems||[]).filter(s=>!speaks(s));
   const silentLine=silent.length?`<div class="meta mb-3">${esc(t('web.second.systems_silent',{systems:silent.map(s=>s.label).join(', ')}))}</div>`:'';
   // `phenotype_label` is both the human form AND the one that carries the
   // qualifier («ultrarapid metaboliser — ASSUMED»); the code would lose both.
-  const drugs=d.drug_flags.map(x=>{const lv=LEVEL[x.level]||LEVEL.unknown;
-    const ph=x.phenotype_label||String(x.phenotype||'').replace(/_/g,' ');
-    return `<div class="list-item"><div class="row">${badge(lv.cls,t(lv.key))}<b>${esc(x.drug)}</b> · ${esc(x.gene)}</div><div class="why" title="${esc(t('web.guide.term_pgx_body'))}"><b>${esc(ph)}</b></div>${noteHtml(x.recommendation)}</div>`;}).join('');
+  const drugs=d.drug_flags.map(pgxCard).join('');
   const rest=pending.filter(x=>!usedTests.has(x.id));
   const tests=rest.map(s=>testItem(s).outerHTML).join('');
   const testsEmpty=emptyHtml(t(usedTests.size?'web.second.tests_all_placed':'web.tests.none_pending'));
@@ -4186,11 +4228,13 @@ function genomeCard(r){
   return geneDisplayCard(r,{contextHtml:context});
 }
 function prsPercentile(p){return p==null?'—':Number(p.toFixed(2))>=100?'≥P99.99':Number(p.toFixed(2))<=0?'≤P0.01':'P'+String(Number(p.toFixed(2)));}
-function prsEvidence(tr){
-  if(!tr.evidence_label)return '';
-  return tr.evidence==='research'
-    ?`<span class="srcchip" data-pgs-tier="research">${esc(tr.evidence_label)}</span>`
-    :`<span class="cr-caption">${esc(tr.evidence_label)}</span>`;
+function prsEvidence(tr,showResearch=true){
+  if(!showResearch&&tr.evidence==='research')return '';
+  if(!tr.evidence_label&&!tr.pgs_id)return '';
+  return `<span class="srcchip prs-tier" data-pgs-tier="${esc(tr.evidence||'unknown')}">${esc(tr.evidence_label||t('web.prs.evidence_unknown'))}</span>`;
+}
+function prsEvidenceLegend(){
+  return `<p class="prs-evidence-note" data-pgs-evidence-note>${esc(t('web.prs.evidence_default'))}</p>`;
 }
 function prsDecision(tr){
   const notes=[[tr.history_note,'before'],[tr.model_selection_note,'why'],[tr.model_comparison_note,'comparison']];
@@ -4220,6 +4264,7 @@ function prsModelDetails(tr){
 }
 // ---- render helpers (they return HTML) for the combined "Genome" tab ----
 function renderPgsCatalog(report){
+  const results=report?.patient_view||report;
   return `<section class="cr-card card mb-2" data-pgs-catalog><h3 class="cr-h3">${esc(t('prs.catalog.title'))}</h3>
     <form data-pgs-search><label>${esc(t('prs.catalog.query'))} <input class="cr-input" type="search" required maxlength="160" placeholder="ApoB · PGS001804"></label>
     <button class="cr-btn" type="submit">${esc(t('prs.catalog.find'))}</button></form>
@@ -4227,7 +4272,7 @@ function renderPgsCatalog(report){
     <button class="cr-btn cr-btn--ghost" data-pgs-action="history" type="button">${esc(t('prs.catalog.history'))}</button>
     <button class="cr-btn cr-btn--ghost" data-pgs-action="review" type="button">${esc(t('prs.catalog.review'))}</button></details>
     <div data-pgs-output aria-live="polite"></div></section>
-    ${(report?.research_traits||[]).map(row=>prsTraitCard(row,false,report?.stats?.superpopulation)).join('')}`;
+    ${results?.research_traits?.length?prsEvidenceLegend()+`<p class="cr-caption">${esc(t('prs.range.definition'))}</p><div class="prs-list">${results.research_traits.map(row=>prsTraitCard(row,false,results?.stats?.superpopulation)).join('')}</div>`:''}`;
 }
 function prsComparisonButton(tr){
   if(tr.paused_models?.some(m=>m.pgs_id===tr.compare_primary))return '';
@@ -4247,7 +4292,7 @@ function prsScientificDetails(range,modelLink){
   }).join('');
   return `<details class="fold" data-pgs-science><summary>${esc(t('prs.range.evidence'))}</summary>${rows}</details>`;
 }
-function prsTraitCard(tr,screening,population){
+function prsTraitCard(tr,screening,population,pending=false){
   const modelLink=id=>`<a href="https://www.pgscatalog.org/score/${esc(id)}/" target="_blank" rel="noopener">${esc(id)}</a>`;
   const agreement=tr.model_agreement;
   const range=tr.model_range;
@@ -4259,42 +4304,42 @@ function prsTraitCard(tr,screening,population){
     :current?badge(tr.panel_summary||tr.research_only?'b-near':tr.percentile>=80?'b-warning':tr.percentile<=20?'b-good':'b-near',prsPercentile(tr.percentile),t('web.guide.term_prs_body'))
     :badge('b-unknown',t(!tr.pgs_id?'web.prs.not_selected':tr.reading?.sufficient===false&&!tr.panel_paused?'web.prs.reads_short':'web.prs.unavailable'));
   const ranks=new Map((agreement?.models||[]).map(m=>[m.pgs_id,m.percentile]));
+  const modelEvidence=m=>m.evidence_label?m:(m.pgs_id===tr.pgs_id?tr:m);
+  const showResearch=models.some(m=>modelEvidence(m).evidence!=='research');
   const modelList=models.map(m=>{
     const rank=range?m.percentile:current&&m.pgs_id===tr.pgs_id?tr.percentile:ranks.get(m.pgs_id);
-    const value=(range||!separate)&&(models.length>1||range&&!range.available)&&rank!=null?' · '+esc(prsPercentile(rank)):'';
-    const tier=prsEvidence(m.evidence_label?m:(m.pgs_id===tr.pgs_id?tr:m));
-    return `<span class="prs-model">${modelLink(m.pgs_id)}${value} ${tier}${range&&m.role==='research'?' · '+esc(t('prs.range.research')):''}${tr.component_model===m.pgs_id?' · '+esc(t('prs.panel.insulin_component')):''}</span>`;
+    const value=(models.length>1||range&&!range.available)&&rank!=null?`<span class="prs-model-rank">${esc(prsPercentile(rank))}</span>`:'';
+    const tier=prsEvidence(modelEvidence(m),showResearch);
+    const role=range&&m.role==='research'?t('prs.range.research'):tr.component_model===m.pgs_id?t('prs.panel.insulin_component'):'';
+    return `<li class="prs-model">${modelLink(m.pgs_id)}${value}${tier}${role?`<span class="cr-caption">${esc(role)}</span>`:''}</li>`;
   }).join('');
+  const modelLevels=!range?models.map(m=>`<p class="cr-caption">${modelLink(m.pgs_id)} ${prsEvidence(modelEvidence(m))}</p>`).join(''):'';
+  const rangeNote=range&&range.available<2?range.note:'';
   const notes=[tr.saved_result?.note,tr.reliability_note,tr.calibration_note].filter(Boolean)
     .map(note=>`<p class="cr-caption">${esc(note)}</p>`).join('');
-  const paused=[...(tr.paused_models||[]),...(tr.unavailable_models||[])].map(m=>`<p class="cr-caption">${modelLink(m.pgs_id)} · ${esc(m.note||m.evidence_label)}</p>`).join('');
-  return `<div class="list-item prs-card" data-prs-trait="${esc(tr.term||tr.label)}">
-    <div class="row"><b>${esc(tr.label)}</b> ${result} <span class="muted">${esc(tr.category||'')}</span></div>
-    ${range?`<p class="cr-caption" data-pgs-range>${esc(range.count_label)} · ${esc(range.note)}${separate?' · '+esc(agreement.withheld_label):''}</p>`:''}
+  const paused=[...(tr.paused_models||[]),...(tr.unavailable_models||[])].map(m=>`<p class="cr-caption">${modelLink(m.pgs_id)} ${prsEvidence(m)}${m.note?' · '+esc(m.note):''}</p>`).join('');
+  return `<article class="list-item prs-card" data-prs-trait="${esc(tr.term||tr.label)}">
+    <header class="prs-card-head"><div class="prs-card-heading"><h4>${esc(tr.label)}</h4>${tr.category?`<span class="prs-card-category">${esc(tr.category)}</span>`:''}</div><div class="prs-card-result">${result}</div></header>
+    ${range?`<div class="prs-range-context" data-pgs-range><p class="cr-caption prs-range-count">${esc(range.count_label)}</p>${range.exclusion_label?`<p class="cr-caption" data-pgs-exclusions>${esc(range.exclusion_label)}</p>`: ''}${rangeNote?`<p class="cr-caption">${esc(rangeNote)}</p>`:''}</div>`:''}
     ${matched?.note?`<p class="why">${esc(matched.note)}</p>`:''}
     ${!matched&&tr.calibration?.reasons?.includes('reference_needs_full_reading')?`<p class="why">${esc(t('prs.validation.reference_needs_full_reading'))}</p>`:''}
     ${agreement?.patient_note?`<p class="why">${esc(agreement.patient_note)}</p>`:''}
     ${tr.panel_summary?`<p class="why">${esc(tr.panel_summary)} · ${modelLink(tr.pgs_id)}</p>`:''}
     ${screening?`<div class="why">${esc(t('web.prs.above_average',{pop:population}))}${tr.effect_size?' · '+esc(tr.effect_size):''}</div>`:''}
-    ${modelList?`<div class="prs-models"${separate?' data-pgs-discordant':''}>${modelList}</div>`:''}
-    <details class="fold" data-prs-technical><summary>${esc(t('web.prs.technical'))}</summary>
+    ${modelList?`<ul class="prs-models"${separate?' data-pgs-discordant':''}>${modelList}</ul>`:''}
+    ${pending?prsComparisonButton(tr):''}
+    <details class="fold prs-technical" data-prs-technical><summary>${esc(t('web.prs.technical'))}</summary><div class="prs-technical-body">
       ${current&&tr.history_note?`<p class="cr-caption">${esc(t('prs.change.now'))} · ${modelLink(tr.pgs_id)} · ${esc(prsPercentile(tr.percentile))}</p>`:''}
       ${tr.saved_result&&!tr.saved_result.withdrawn&&!tr.source_conflict?`<p class="cr-caption">${esc(t('prs.saved.short'))} · ${esc(tr.saved_result.value)}</p>`:''}
-      ${separate?(agreement.models||[]).map(m=>`<p class="cr-caption">${modelLink(m.pgs_id)} · ${esc(prsPercentile(m.percentile))}</p>`).join(''):''}
-      ${notes}${paused}${prsDecision(tr)}${prsScientificDetails(range,modelLink)}${prsApplicability(tr)}${prsModelDetails(tr)}${prsComparisonButton(tr)}
-    </details></div>`;
+      ${modelLevels}${notes}${paused}${prsDecision(tr)}${prsScientificDetails(range,modelLink)}${prsApplicability(tr)}${tr.reading||tr.stability||tr.informativeness?prsModelDetails(tr):''}${pending?'':prsComparisonButton(tr)}
+    </div></details></article>`;
 }
 function renderPRS(d){
-  const pending=(d?.pending_models||[]).filter(tr=>!tr.panel_paused);
-  const paused=[...(d?.pending_models||[]),...(d?.categories||[]).flatMap(c=>c.traits)].filter(tr=>tr.panel_paused);
-  const pausedList=paused.length?`<details class="fold" data-prs-paused><summary>${esc(t('web.prs.paused'))} · ${paused.length}</summary>${paused.map(tr=>prsTraitCard(tr,false,d?.stats?.superpopulation)).join('')}</details>`:'';
-  const pendingList=pending.length?`<details class="fold" data-pgs-pending><summary>${esc(t('prs.panel.pending'))} · ${pending.length}</summary>
-    ${pending.map(row=>`<div class="list-item"><b>${esc(row.label)}</b> · <a href="https://www.pgscatalog.org/score/${esc(row.pgs_id)}/" target="_blank" rel="noopener">${esc(row.pgs_id)}</a>
-      <span class="cr-caption">${esc(row.category)} ${prsEvidence(row)}</span>${prsComparisonButton(row)}</div>`).join('')}</details>`:'';
   const plan=`<button class="cr-btn cr-btn--ghost" type="button" data-recompute-open>${esc(t('prs.panel.run'))}</button>`;
   const catalogLink=`<button class="cr-btn cr-btn--ghost" type="button" data-genome-pane="pgs-research">${esc(t('prs.catalog.title'))}</button>`;
-  if(!d||!d.available)return `<div class="cr-card card muted">${esc(d?.message||t('web.prs.not_ready'))} ${pending.length?plan:''} ${catalogLink}</div>${pendingList}${pausedList}`;
-  const s=d.stats;
+  if(!d||!d.available)return `<div class="cr-card card muted">${esc(d?.message||t('web.prs.not_ready'))} ${plan} ${catalogLink}</div>`;
+  const results=d.patient_view||d;
+  const s=results.stats;
   // Twelve percentiles a centimetre below «Full genome (VCF): no data» read as a
   // contradiction. Both are true — a polygenic score is a stored result, computed
   // once from a file that need not still be attached — and the reader has no way
@@ -4314,26 +4359,26 @@ function renderPRS(d){
   // the badge for the first time has to leave the page to learn that it is a
   // position in a population and not a probability — so the badge says it where
   // it stands. The wording is the Guide's own, not a second one written here.
-  const screeningTraits=new Set(d.high.map(tr=>tr.term||tr.label));
+  const screeningTraits=new Set(results.high.map(tr=>tr.term||tr.label));
   const card=tr=>prsTraitCard(tr,screeningTraits.has(tr.term||tr.label),s.superpopulation||'EUR');
-  const high=d.high.map(card).join('');
-  const assessed=tr=>tr.reliable&&tr.percentile!=null&&!tr.panel_paused;
-  const cats=d.categories.map(c=>({...c,traits:c.traits.filter(assessed)})).filter(c=>c.traits.length).map(c=>`<div class="prs-cat"><div class="prs-cat-h">${esc(c.category)}</div>${c.traits.map(card).join('')}</div>`).join('');
-  const missing=d.categories.flatMap(c=>c.traits).filter(tr=>!assessed(tr)&&!tr.panel_paused);
-  const missingList=missing.length?`<details class="fold" data-prs-unavailable><summary>${esc(t('prs.panel.unavailable'))} · ${missing.length}</summary>${missing.map(card).join('')}</details>`:'';
+  const high=results.high.map(card).join('');
+  const assessed=tr=>!!d.patient_view||tr.model_range?.available>0||tr.reliable&&tr.percentile!=null&&!tr.panel_paused||tr.model_agreement?.models?.length>0;
+  const cats=results.categories.map(c=>({...c,traits:c.traits.filter(assessed)})).filter(c=>c.traits.length).map(c=>`<div class="prs-cat"><div class="prs-cat-h">${esc(c.category)}</div>${c.traits.map(card).join('')}</div>`).join('');
   const recalculate=d.recalculation&&d.recalculation.required
     ?`<div class="cr-card card mb-2"><b>${esc(d.recalculation.title)}</b><p>${esc(d.recalculation.note)}</p><button class="cr-btn cr-btn--ghost" data-recompute-open>${esc(t('prs.recalculate.open'))}</button></div>`:'';
   return `${recalculate||plan}${catalogLink}${prov}${populationNote}${panelNote}<div class="stat">
       <div class="s"><b>${s.total}</b><span>${esc(t('web.prs.stat_traits'))}</span></div>
-      <div class="s"><b>${s.reliable}</b><span>${esc(t('web.prs.stat_reliable'))}</span></div>
+      <div class="s"><b>${s.calculated_models??s.reliable}</b><span>${esc(t('web.prs.stat_calculated_models'))}</span></div>
       <div class="s"><b>${s.high}</b><span>${esc(t('web.prs.stat_high'))}</span></div>
     </div>
     ${s.using_alternative?`<p class="cr-caption">${esc(t('prs.alternative.total',{count:s.using_alternative}))}</p>`:''}
     <div class="meta mb-2">${esc(d.disclaimer)} ${esc(t('prs.verified_definition'))}</div>
-    ${high?`<div class="so-h">${esc(t('web.prs.high_h'))}</div><p class="cr-caption">${esc(d.high_note||'')}</p>${high}`:''}
+    ${prsEvidenceLegend()}
+    <p class="cr-caption">${esc(t('prs.range.definition'))}</p>
+    ${high?`<div class="so-h">${esc(t('web.prs.high_h'))}</div><p class="cr-caption">${esc(d.high_note||'')}</p><div class="prs-list">${high}</div>`:''}
     <div class="so-h">${esc(t('web.prs.all_h'))}</div>
     <div class="muted" style="font-size:12.5px;margin-bottom:8px">${esc(t('web.prs.legend'))}</div>
-    ${cats}${missingList}${pendingList}${pausedList}`;
+    ${cats||`<p class="cr-caption">${esc(t('prs.panel.no_applicable_results'))}</p>`}`;
 }
 // What the tab found, in sentences. It used to print a gene, an rsID, a genotype
 // and `note` — a field these rows do not carry, so the explanation line was empty
@@ -4377,8 +4422,10 @@ function renderLongevity(d,prs){
   const known=`${described.length?`<div class="so-h">${esc(t('web.longevity.context_h'))} · ${described.length}</div>${genomeGeneTable(described)}`:''}
     ${uncurated.length?`<details class="fold longevity-disclosure"><summary class="cr-btn">${esc(t('web.longevity.uncurated_h'))} · ${uncurated.length}</summary><p class="cr-caption">${esc(d.catalogue_note||'')}</p>${genomeGeneTable(uncurated)}</details>`:''}`;
   const genes=(d.significant_genes||[]).map(g=>`<details class="fold"><summary><b>${esc(g.gene)}</b> · ${g.variants.length}</summary>${g.gene_contexts?.length?genomeGeneTable(g.gene_contexts):geneDisplayCard(g)}${genomeGeneTable(g.variants)}</details>`).join('');
-  const exact=model&&[...(prs?.categories||[]).flatMap(c=>c.traits||[]), ...(prs?.research_traits||[]), ...(prs?.pending_models||[])]
+  const pgsResults=prs?.patient_view||prs;
+  const exact=model&&[...(pgsResults?.categories||[]).flatMap(c=>c.traits||[]), ...(pgsResults?.research_traits||[])]
     .find(row=>row.pgs_id===model.pgs_id);
+  const longevityResult=prs?.patient_view?exact:exact||model;
   const contextLinks=(context.systems||[]).map(system=>`<a class="cr-btn cr-btn--ghost" href="#system/${esc(system.key)}" data-system="${esc(system.key)}">${esc(system.label)} · ${esc(system.genes.join(', '))}</a>`);
   if(link)contextLinks.push(`<a class="cr-btn cr-btn--ghost" href="#estimate-${esc(link.key)}" data-system="${esc(link.system)}" data-clinical-key="${esc(link.key)}">${esc(t('web.longevity.phenoage'))}</a>`);
   const st=d.stats;
@@ -4388,13 +4435,14 @@ function renderLongevity(d,prs){
       <div class="s"><b>${st.significant_genes??'—'}</b><span>${esc(t('web.longevity.stat_genes'))}</span></div>
     </div>
     <p class="cr-caption">${esc(d.count_note||'')}</p>
+    ${st.personalized_curated_positions!=null?`<p><strong>${esc(t('web.longevity.personalized_count',{count:st.personalized_curated_positions}))}</strong></p>`:''}
     ${contextLinks.length?`<nav class="row mb-2" aria-label="${esc(t('web.longevity.health_context'))}">${contextLinks.join('')}</nav>`:''}
     ${lipidRows.length?`<section class="mb-2" data-lpl-triglycerides><h2 class="so-h">${esc(t('web.longevity.lipid_genes'))}</h2>
       ${genomeGeneTable(lipidRows)}
       ${context.triglycerides?measurements.render(context.triglycerides,'lab'):`<p class="cr-caption">${esc(t('web.longevity.triglycerides_missing'))}</p>`}
     </section>`:''}
-    ${model?`<section class="cr-card mb-2" data-longevity-pgs><h2 class="cr-h2">${esc(t('web.longevity.polygenic'))}</h2>
-      ${prsTraitCard(exact||model,false,prs?.stats?.superpopulation)}
+    ${longevityResult?`<section class="cr-card mb-2" data-longevity-pgs><h2 class="cr-h2">${esc(t('web.longevity.polygenic'))}</h2>
+      ${prsTraitCard(longevityResult,false,prs?.stats?.superpopulation)}
       <p class="cr-caption">${esc(model.evidence_note||'')}</p>
       <button class="cr-btn cr-btn--ghost" type="button" data-genome-pane="risks">${esc(t('web.genome.nav_risks'))}</button></section>`:''}
     ${apCard}
@@ -4433,29 +4481,23 @@ function renderLipidGenetics(d){
     ${waiting?`<div class="so-h">${esc(t('lipidgen.waiting_h'))}</div>${waiting}`:''}
     <div class="so-h">${esc(t('lipidgen.lpa.h'))}</div>${lpa}${est}`;
 }
-function findingContextHtml(h){
-  const p=h.personal_context;
-  if(!p)return '';
-  const condition=h.disease||h.phenotype;
-  const reason=`<p class="cr-body-s" data-finding-reason>${esc(p.inclusion_reason||'')}${condition?` <span class="cr-caption">${esc(t('finding.condition'))}: ${esc(diseaseText(condition))}</span>`:''}</p>`;
-  if(p.status==='classification_only')return reason+`<div class="cr-caption">${esc(t('finding.reading_only',{genotype:p.genotype||'—',zygosity:p.zygosity_label}))}</div>`;
-  const sources=[...new Set([p.inheritance?.source,...(p.inheritance?.assertions||[]).map(a=>a.source)].filter(x=>/^https:\/\//.test(x||'')))];
-  return reason+`<p class="cr-caption">${esc(t('finding.reading_line',{genotype:p.genotype||'—',zygosity:p.zygosity_label,inheritance:p.inheritance_label}))}</p><p class="cr-caption" data-finding-personal>${esc(p.summary||'')}</p><details class="fold"><summary>${esc(t('finding.details'))}</summary><p class="cr-caption">${esc(p.scope_note||'')}</p><p class="cr-caption">${esc(p.limitations||'')}</p><p class="cr-caption">${esc(p.inheritance?.snapshot||'')}</p>${sources.map(s=>`<a href="${esc(s)}" target="_blank" rel="noopener noreferrer">${esc(s)}</a>`).join('<br>')}</details>`;
-}
 function renderClinvar(cv){
   // The message from the engine already says what has not been run and where the
   // route is written down. The old second sentence repeated it and named a script
   // that does not exist in an installed package.
   if(!cv||cv.status==='not_run')return `<div class="cr-card card muted">${esc((cv&&cv.message)||t('web.clinvar.not_run'))}</div>`;
-  if(cv.status==='table_unverified')return `<div class="cr-card card muted">${esc(cv.message||'')}</div>`;
-  if(cv.status!=='ok'||!cv.count)return `<div class="cr-card card muted">${esc(t('web.clinvar.nothing'))}${cv.message?': '+esc(cv.message):''}.</div>`;
+  if(cv.status==='table_unverified')return `<div class="cr-card card muted"><p>${esc(cv.message||'')}</p><button class="cr-btn cr-btn--ghost" data-genome-pane="src">${esc(t('web.clinvar.repair_action'))}</button></div>`;
+  if(cv.status!=='ok')return `<div class="cr-card card muted">${esc(cv.message||t('web.common.error'))}</div>`;
+  if(!cv.count)return `<div class="cr-card card muted">${esc(t('web.clinvar.nothing'))}${cv.message?': '+esc(cv.message):''}.</div>`;
   const TCLS={pathogenic:'b-warning',drug:'b-warning',risk:'b-warning',protective:'b-good',association:'b-unknown',uncertain:'b-unknown'};
   const byTier={};(cv.hits||[]).forEach(h=>{(byTier[h.tier]=byTier[h.tier]||[]).push(h);});
   const hitHTML=h=>geneFindingCards(h);
   const tmeta={};(cv.tiers||[]).forEach(x=>tmeta[x.key]=x);
   const noiseN=(cv.counts.association||0)+(cv.counts.uncertain||0);
-  let html=`<div class="cr-card card mb-3"><div class="row"><b>${cv.actionable}</b> <span class="muted">${esc(t('web.clinvar.actionable_of',{total:cv.count}))}</span></div>
-    <div class="meta mt-1">${t('web.clinvar.intro',{pathogenic:'<b>'+esc(t('web.clinvar.w_pathogenic'))+'</b>',pgx:'<b>'+esc(t('web.clinvar.w_pgx'))+'</b>',risk:'<b>'+esc(t('web.clinvar.w_risk'))+'</b>',n:noiseN})}</div></div>`;
+  let html=`<div class="cr-card card mb-3"><h3 class="cr-h3">${esc(t('web.clinvar.results'))}</h3>
+    <p>${esc(t('web.clinvar.actionable_of',{total:cv.count,primary:cv.actionable??(cv.count-noiseN)}))}</p>
+    <p class="cr-caption">${esc(t('web.clinvar.intro'))}</p>
+    ${(cv.hits||[]).length<cv.count?`<p>${esc(t('web.clinvar.loaded_count',{shown:(cv.hits||[]).length,total:cv.count}))}</p><button class="cr-btn cr-btn--ghost" data-clinvar-show-all>${esc(t('web.clinvar.show_all'))}</button><p class="cr-caption" data-clinvar-load-status aria-live="polite"></p>`:''}</div>`;
   ['pathogenic','drug','risk','protective'].forEach(k=>{
     const items=byTier[k];if(!items||!items.length)return;const m=tmeta[k]||{};
     html+=`<div class="so-h">${esc(m.label||k)} <span class="muted">· ${items.length} · ${esc(m.hint||'')}</span></div>`+items.map(hitHTML).join('');
@@ -4574,7 +4616,7 @@ function genomeFindings(cv, prs, lng, lip){
     push(h.tier === 'pathogenic' ? 'crit' : 'warn', isRsid(h.rsid) ? h.rsid : [h.chrom, h.pos].filter(Boolean).join(':'),
          p?.status === 'carrier_context' ? 'b-unknown' : 'b-warning', p&&h.tier==='pathogenic'?p.label:'ClinVar: '+sig,
          h.disease?[t('finding.condition'),diseaseText(h.disease)].join(': '):'', (h.tier==='pathogenic'?'ClinVar: '+sig:'ClinVar') + (h.stars ? ' · ' + h.stars + '★' : ''),
-         isRsid(h.rsid) ? h.rsid : '', (h.gene_contexts || []).map(c=>({...c,genotype:h.genotype})), h);
+         isRsid(h.rsid) ? h.rsid : '', (h.gene_contexts || []).map(c=>({...c,personal_context:h.personal_context})), h);
   });
   // 2. the inherited half of the lipid profile
   if (lip && lip.status === 'ok') {
@@ -4587,11 +4629,11 @@ function genomeFindings(cv, prs, lng, lip){
     });
     const l = (lip.lpa || {});
     if (!l.measured && l.what_to_do)
-      push('warn', 'LPA', 'b-warning', t('lipidgen.unread'), l.what_to_do,
+      push('warn', '', 'b-warning', 'Lp(a) · '+t('lipidgen.unread'), l.what_to_do,
            t('web.genome.nav_lipids'));
     else if (l.measured && l.measured.above)
-      push('crit', 'LPA', 'b-critical',
-           t('lipidgen.lpa.above', {ref: l.measured.ref_high}),
+      push('crit', '', 'b-critical',
+           'Lp(a) · '+t('lipidgen.lpa.above', {ref: l.measured.ref_high}),
            t('lipidgen.lpa.measured', {value: l.measured.value, unit: l.measured.unit,
                                        date: l.measured.date}),
            t('web.genome.nav_lipids'));
@@ -4621,6 +4663,10 @@ function genomeFindings(cv, prs, lng, lip){
 function geneRegionCard(d,panelPositions=null){
   const loc=d.location||{}, v=d.variants||{}, cov=d.coverage||{};
   const head=`<div class="row"><b>${esc(d.gene||'')}</b><button class="cr-btn cr-btn--ghost ghost" id="gc-close" style="margin-left:auto">${esc(t('web.common.close'))}</button></div>`;
+  if(panelPositions===null&&d.reference_context){
+    const body=geneRegionCard(d,[]).replace('id="gc-close"','hidden');
+    return head+geneDisplayCard(d,{geneRegion:d,regionDetails:{bodyHtml:body}});
+  }
   const list=rows=>rows.map(x=>`<div class="why">${esc(x)}</div>`).join('');
   const coverage=cov.source==='bam'
     ? ['gene','cds'].filter(k=>cov[k]).map(k=>t('gene.coverage_line',{what:t(k==='gene'?'gene.whole':'gene.cds'),
@@ -4628,17 +4674,14 @@ function geneRegionCard(d,panelPositions=null){
     : [t('gene.coverage_missing',{why:cov.why||t('gene.coverage_not_computed')})];
   const reference=d.reference_region&&d.reference_region.url?`<a href="${esc(d.reference_region.url)}" target="_blank" rel="noopener noreferrer">${esc(t('gene.reference_link'))}</a>`:'';
   if(d.status && d.status!=='ok'){
-    return `<div class="cr-card card" style="margin-bottom:14px">${head}${!panelPositions && d.reference_context?geneDisplayCard(d,{geneRegion:d}):''}${list([d.message||'',...(d.searched||[]),d.fix||''].filter(Boolean))}<section data-gene-region-reading><div class="gene-card-label">${esc(t('web.gene_card.reading'))}</div>${list(coverage)}</section>${reference}</div>`;
+    return `<div>${head}${list([d.message||'',...(d.searched||[]),d.fix||''].filter(Boolean))}<section data-gene-region-reading><div class="gene-card-label">${esc(t('web.gene_card.reading'))}</div>${list(coverage)}</section>${reference}</div>`;
   }
-  const functionAbove=d.reference_context?.function_status==='not_curated'?'':d.reference_context?.gene_function;
   const variantTable=rows=>genePositionCards(rows.map(row=>({...row,gene:d.gene,reference_context:row.reference_context||d.reference_context,
-    genotype:(row.personal_alleles||[]).join('/')||row.genotype,protein:row.protein?.hgvs_p||row.protein?.kind,
-    reading:{genotype:(row.personal_alleles||[]).join('/')||row.genotype,depth:row.depth}})),{functionAbove});
+    protein:row.protein?.hgvs_p||row.protein?.kind})));
   const section=(key,rows)=>rows?.length&&!panelPositions
     ? `<details class="fold"><summary>${esc(t(key,{n:rows.length}))}</summary>${variantTable(rows)}</details>`:'';
   const hits=d.clinvar||[];
-  return `<div class="cr-card card" style="margin-bottom:14px">${head}
-    ${!panelPositions && d.reference_context ? geneDisplayCard(d,{geneRegion:d}) : ''}
+  return `<div>${head}
     <section data-gene-region-reading><div class="gene-card-label">${esc(t('web.gene_card.reading'))}</div>
     ${list([`${loc.chrom}:${loc.start}–${loc.end} (${loc.strand}) · ${loc.assembly} · ${loc.transcript||'—'}`,
       t('gene.coords_from',{source:loc.source_file||loc.source||'—'}),...coverage,
@@ -4674,14 +4717,14 @@ function geneCard(d, cv, lng, lip, sys){
   const regionDetails=region?{bodyHtml:geneRegionCard(region,loci).replace('id="gc-close"','hidden')}:null;
   const rows=loci.map(x=>({...x,gene:x.gene||d.gene,reading:x.result}));
   const scoped=rows.some(x=>x.catalogue_kind);
-  const positions=scoped?cataloguePositionCards(rows,{functionAbove:d.reference_context?.gene_role||d.reference_context?.gene_function})
+  const positions=scoped?cataloguePositionCards(rows,{regionDetails})
     :genePositionCards(rows,{showGene:true,regionDetails});
   const related=[['web.genome.nav_clinvar',cvRows.map(h=>geneFindingCards(h)).join('')],
     ['web.genome.nav_longevity',genomeGeneTable(lngRows)],['web.genome.nav_lipids',genomeGeneTable(lipRows)]]
     .filter(([,html])=>html).map(([key,html])=>`<details class="fold"><summary>${esc(t(key))}</summary>${html}</details>`).join('');
   if(region){
     const regionCard=()=>geneDisplayCard(d,{geneRegion:region,regionDetails});
-    return close+(scoped?regionCard()+positions:positions||regionCard())+inSystems+related;
+    return close+(positions||regionCard())+inSystems+related;
   }
   return close+(positions?positions+inSystems:geneDisplayCard(d,{contextHtml:inSystems}))+related;
 }
@@ -4706,43 +4749,70 @@ function renderScreen(scr){
   const chips=(c.held||[]).map(r=>`<button class="cr-btn cr-btn--ghost ghost sc-cls" data-cls="${esc(r.key)}">${esc(r.label||r.key)} · ${r.count}</button>`).join(' ');
   const named=(c.named||[]).map(r=>`<div class="list-item"><b>${esc(r.label||r.key)}</b> · ${r.count} — <span class="muted">${esc(r.source||'')}</span></div>`).join('');
   return `<div class="cr-card card"><div class="row"><b>${esc(t('screen.title'))}</b></div>
+    ${(c.guide||[]).map(line=>`<p>${esc(line)}</p>`).join('')}
+    ${c.panel_version?`<p class="cr-caption">${esc(t('screen.guide.standard',{name:c.panel_version}))}</p>`:''}
     <div class="meta" style="margin:8px 0">${esc(t('screen.classes_header'))}</div>
     <div class="drugchips">${chips}</div>
     <div id="sc-box" style="margin-top:14px"></div>
     ${named?`<details class="fold"><summary>${esc(t('screen.named_header'))}</summary>${named}</details>`:''}
     ${c.refused?`<div class="why muted">${esc(t('screen.dropped',{n:c.refused}))}</div>`:''}</div>`;
 }
-function screenClassHtml(r){
-  return `<div class="lsact" style="margin-bottom:10px">${esc(screenVerdictLine(r.verdict))}</div>`
-    +(r.genes||[]).map(g=>geneDisplayCard(g,{geneScreen:{read:g.read,why:g.read_why||r.verdict?.why,findings:g.findings,scanStatus:r.scan_status},extraHtml:`<p>${esc(g.phenotype||'—')}</p>`})).join('');
+function screenClassHtml(r, systemKey=''){
+  const primary=r.primary_system;
+  const linked=(r.systems||[]).filter(x=>x.key!==systemKey&&x.key!==primary?.key);
+  return `<div class="lsact" style="margin-bottom:10px">${esc(r.verdict_text||screenVerdictLine(r.verdict))}</div>
+    ${r.scan_status==='ok'?`<p>${esc(t('screen.guide.counts',{findings:r.finding_count,read:r.read_count,total:r.count}))}</p>`:`<button class="cr-btn cr-btn--ghost" type="button" data-genome-pane="clin">${esc(t('screen.guide.scan_action'))}</button>`}
+    ${primary&&primary.key!==systemKey?`<p><button class="cr-btn act" data-system="${esc(primary.key)}">${esc(t('screen.system.primary',{name:primary.label,count:primary.count}))}</button></p>`:''}
+    ${linked.length?`<p><b>${esc(t('screen.system.additional'))}</b></p><div class="row">${linked.map(x=>`<button class="cr-btn cr-btn--ghost" data-system="${esc(x.key)}">${esc(t('screen.guide.system_link',{name:x.label,count:x.count}))}</button>`).join('')}</div>`:''}
+    ${(r.unmapped_genes||[]).length?`<p class="cr-caption">${esc(t('screen.system.other_organ_links',{count:r.unmapped_genes.length}))}</p>`:''}`
+    +(r.genes||[]).map(g=>geneDisplayCard(g,{geneScreen:{read:g.read,why:g.read_why||r.verdict?.why,findings:g.findings,scanStatus:r.scan_status,coverage:g.screen_coverage,hits:g.screen_hits},extraHtml:`<p>${esc(g.phenotype||'—')}</p>`})).join('');
 }
+function systemScreeningHtml(r){
+  const screening=r.screening_context;
+  if(!screening)return '';
+  const summary=screening.verdict_text||screenVerdictLine(screening.verdict);
+  const full=screenClassHtml(screening,r.key);
+  return `<section class="layer" data-system-screening><h3 class="cr-h3">${esc(t('screen.system.title'))}</h3>
+    <p class="cr-caption">${esc(t('screen.guide.standard',{name:screening.classes?.panel_version||'—'}))}</p>
+    ${r.on_demand?`<p>${esc(r.why_no_domain||'')}</p>${full}`:
+      `<p>${esc(summary)}</p><details class="fold"><summary>${esc(t('screen.system.full_list'))} · ${esc(screening.count||0)}</summary>${full}</details>`}
+    <button class="cr-btn cr-btn--ghost" data-genome-pane="screen" data-screen-class="${esc(screening.class)}">${esc(t('screen.system.open_genome'))}</button></section>`;
+}
+
 function weakBedHtml(r){
-  if(!r) return '';
+  const exact=`<div class="cr-card card" style="margin-top:10px"><button class="cr-btn cr-btn--ghost" type="button" data-exact-bed>${esc(t('web.genome.exact_bed_link'))}</button><p class="cr-caption">${esc(t('web.genome.exact_bed_note'))}</p><p role="status" data-exact-bed-status></p></div>`;
+  if(!r) return exact;
   if(r.ok && r.regions) return `<div class="cr-card card" style="margin-top:10px">
       <div>${esc(t('web.genome.weak_bed',{n:r.regions}))}</div>
       <div class="meta" style="margin-top:6px"><a href="/api/limits/bed?download=1" download>${esc(t('web.genome.weak_bed_link'))}</a>
-        <span class="muted">· ${esc((r.genes||[]).slice(0,8).join(', '))}${(r.genes||[]).length>8?' …':''}</span></div></div>`;
-  if(!r.ok && r.note) return `<div class="cr-card card muted" style="margin-top:10px">${esc(r.note)}</div>`;
-  return '';
+        <span class="muted">· ${esc((r.genes||[]).slice(0,8).join(', '))}${(r.genes||[]).length>8?' …':''}</span></div></div>`+exact;
+  if(!r.ok && r.note) return `<div class="cr-card card muted" style="margin-top:10px">${esc(r.note)}</div>`+exact;
+  return exact;
 }
 function renderACMG(r){
   const prov=r.table_provenance||{}, k=r.knowledge_status||{};
-  let html=`<h3 class="cr-h3">${esc(t('acmg.web_title'))}</h3>`;
-  if(r.message)html+=`<p>${esc(r.message)}</p>`;
+  let html=`<h3 class="cr-h3">${esc(t('acmg.web_title'))}</h3><p>${esc(t('acmg.web_intro'))}</p>`;
+  const selection=r.selection;
+  if(selection?.available?.length){
+    html+=`<div class="cr-row"><label>${esc(t('acmg.standard.label'))} <select class="cr-input" data-secondary-standard>${selection.available.map(s=>`<option value="${esc(s.id)}" ${s.id===selection.active?'selected':''}>${esc(s.version)} · ${esc(t('acmg.web_gene_count',{n:s.gene_count}))}</option>`).join('')}</select></label><button class="cr-btn cr-btn--ghost" data-secondary-apply>${esc(t('acmg.standard.apply'))}</button></div><p role="status" data-secondary-status></p>`;
+  }
   if(r.status==='ok'){
-    html+=`<p class="cr-caption">${esc(t('acmg.web_recorded',{assembly:prov.assembly||'—',sample:prov.sample||'—'}))}</p>`;
-    html+=`<p class="cr-caption">${esc(t('acmg.source_versions',{clinvar:k.clinvar_file_date||'—',catalogue:k.catalogue_version||'—',rules:k.rules_version||'—',date:k.scanned||'—'}))}</p>`;
     const rows=items=>items.map(h=>geneFindingCards(h)).join('');
-    if(r.clinvar_scope_note)html+=`<p class="cr-caption">${esc(r.clinvar_scope_note)}</p>`;
     const reportable=r.reportable||[];
-    html+=`<p>${esc(reportable.length?t('acmg.reportable',{n:reportable.length}):t('acmg.no_reportable'))}</p>`+rows(reportable);
-    if(r.coverage?.note)html+=`<p class="cr-caption">${esc(r.coverage.note)}</p>`;
+    html+=`<p><strong>${esc(reportable.length?t('acmg.web_reportable',{n:reportable.length}):t('acmg.web_no_reportable'))}</strong></p>`+rows(reportable);
+    if(r.coverage?.note)html+=`<p>${esc(r.coverage.note)}</p>`;
     const other=[...(r.carriers||[]),...(r.needs_variant_class||[]),...(r.needs_phase||[]),...(r.filtered||[])];
     if(other.length)html+=`<details class="fold"><summary>${esc(t('acmg.web_other'))} (${other.length})</summary>${rows(other)}</details>`;
-  }else if((r.saved_hits||[]).length){
-    html+=`<details class="fold"><summary>${esc(t('acmg.saved_history'))} (${r.saved_hits.length})</summary>${r.saved_hits.map(h=>geneFindingCards(h)).join('')}</details>`;
+    html+=`<details class="fold"><summary>${esc(t('acmg.web_details'))}</summary>
+      <p class="cr-caption">${esc(t('acmg.web_recorded',{assembly:prov.assembly||'—',sample:prov.sample||'—'}))}</p>
+      <p class="cr-caption">${esc(t('acmg.source_versions',{clinvar:k.clinvar_file_date||'—',catalogue:k.catalogue_version||'—',rules:k.rules_version||'—',date:k.scanned||'—'}))}</p>
+      ${r.clinvar_scope_note?`<p class="cr-caption">${esc(r.clinvar_scope_note)}</p>`:''}</details>`;
+  }else{
+    html+=`<p><strong>${esc(t(r.status==='not_run'?'acmg.web_pending':'acmg.web_unavailable'))}</strong></p>`;
+    if(r.message)html+=`<details class="fold"><summary>${esc(t('acmg.web_details'))}</summary><p class="cr-caption">${esc(r.message)}</p></details>`;
+    if((r.saved_hits||[]).length)html+=`<details class="fold"><summary>${esc(t('acmg.saved_history'))} (${r.saved_hits.length})</summary>${r.saved_hits.map(h=>geneFindingCards(h)).join('')}</details>`;
   }
-  if(r.recalculation)html+=`<p class="cr-caption">${esc(t('acmg.saved_action',{command:r.recalculation.command}))}</p><button class="cr-btn cr-btn--ghost" data-acmg-recompute>${esc(t('web.recompute.open'))}</button>`;
+  if(r.recalculation)html+=`<p>${esc(t('acmg.web_recompute_note'))}</p><button class="cr-btn cr-btn--ghost" data-acmg-recompute>${esc(t('web.recompute.open'))}</button>`;
   return html;
 }
 
@@ -4755,48 +4825,62 @@ function mitochondriaHtml(data){
   if(r){
     const g=r.haplogroup, q=r.quality, variants=r.variants;
     const date=r.clinvar.date?' '+t('mt.clinvar.date',{date:r.clinvar.date}):'';
+    const passport=r.passport||{};
+    const sampleText=x=>t('mt.sample.summary',{material:t('mt.material.'+(x?.material||'unknown')),
+      collected:x?.collection_date||t('mt.unknown'),processed:x?.processed_at||t('mt.unknown')});
     details=`
       <section class="cr-card card mt-2">
+        <h3 class="cr-h3">${esc(t('mt.variants'))}</h3>
+        ${variants.filter(v=>v.status==='supported').map(v=>geneCards.mitochondrial(v,{language:LANG,
+          classificationNote:t(r.clinvar.status==='matched_locally'?'mt.overview.no_classification':'mt.overview.classification_unavailable')})).join('')||`<p>${esc(t('mt.overview.no_supported'))}</p>`}
+        <details class="fold"><summary>${esc(t('mt.overview.variants_detail'))} (${variants.length})</summary>
+        <p class="cr-caption">${esc(t('mt.variant_threshold',{fraction:100*q.minimum_fraction,depth:q.minimum_usable_depth}))}</p>
+        ${systemViews.mitochondrialVariantTableHtml(variants)}
+        <p class="cr-caption">${esc(t('mt.clinvar.'+r.clinvar.status)+date)}</p>
+        <p class="cr-caption">${esc(t('mt.origin.unverified'))}</p>
+        <p class="cr-caption">${esc(t('mt.research.unavailable'))}</p></details>
+      </section>
+      <section class="cr-card card mt-2">
+        <h3 class="cr-h3">${esc(t('mt.sample.passport'))}</h3>
+        <p>${esc(sampleText(passport))}</p>
+        <p class="cr-caption">${esc(t('mt.sample.detail',{assembly:passport.alignment_assembly||t('mt.unknown'),method:passport.method_revision||t('mt.unknown')}))}</p>
+        <p class="cr-caption">${esc(t('mt.annotation.review.'+(passport.annotation_review||'date_unknown')))}</p>
+        <details class="fold"><summary>${esc(t('mt.history.title'))}</summary>
+          <p>${esc(t('mt.history.summary',{samples:(r.history||[]).length,revisions:(r.history||[]).reduce((n,x)=>n+x.revisions.length,0)}))}</p>
+          ${(r.history||[]).map(h=>`<details class="fold"><summary>${esc(sampleText(h.sample))}</summary>${h.revisions.map(v=>`<p>${esc(sampleText(v.passport))} · ${esc(t('mt.sample.detail',{assembly:v.passport.alignment_assembly||t('mt.unknown'),method:v.passport.method_revision||t('mt.unknown')}))}</p>`).join('')}</details>`).join('')}
+          ${(r.comparisons||[]).map(c=>`<p>${esc((c.previous_date||t('mt.unknown'))+' · '+(c.reasons.length?t('mt.compare.withheld')+': '+c.reasons.map(k=>t('mt.compare.'+k)).join('; '):''))}</p>${c.read_fractions.map(v=>`<p>${esc(t('mt.compare.fraction',{variant:'m.'+v.position+v.ref+'>'+v.alt,before:(100*v.previous_fraction).toFixed(2)+'%',after:(100*v.current_fraction).toFixed(2)+'%'}))}</p>`).join('')}`).join('')}
+        </details>
+      </section>
+      <section class="cr-card card mt-2">
         <h3 class="cr-h3">${esc(t('mt.lineage'))}</h3>
-        <p><strong>${esc(t('mt.lineage_value',{group:g.name||t('mt.lineage_unresolved')}))}</strong></p>
         <p class="cr-caption">${esc(t('mt.haplogroup.'+g.status))} · ${esc(g.tree)}</p>
       </section>
       <section class="cr-card card mt-2">
         <h3 class="cr-h3">${esc(t('mt.quality'))}</h3>
-        <p><strong>${esc(t('mt.quality_value',{covered:q.at_min_depth,total:q.positions,minimum:q.minimum_usable_depth,median:q.median_depth}))}</strong></p>
         <p class="cr-caption">${esc(t('mt.quality_detail',{gap:q.longest_gap,baseq:q.min_baseq,mapq:q.min_mapq}))}</p>
         <p class="cr-caption">${esc(t('mt.reference.'+r.reference_verification))}</p>
       </section>
-      <section class="cr-card card mt-2">
-        <h3 class="cr-h3">${esc(t('mt.variants'))}</h3>
-        <p class="cr-caption">${esc(t('mt.variant_threshold',{fraction:100*q.minimum_fraction,depth:q.minimum_usable_depth}))}</p>
-        ${variants.length?`<div style="overflow:auto"><table class="cr-table mito-table">
-          <thead><tr>${['variant','fraction','support','annotation'].map(k=>`<th scope="col">${esc(t('mt.'+k+'_column'))}</th>`).join('')}</tr></thead>
-          <tbody>${variants.map(v=>{
-            const c=v.clinvar;
-            const label=c?`<br><span class="cr-caption">ClinVar · ${c.id&&/^\d+$/.test(c.id)?`<a href="https://www.ncbi.nlm.nih.gov/clinvar/variation/${c.id}/" target="_blank" rel="noopener noreferrer">${esc(c.label)}</a>`:esc(c.label)}${c.gene?' · '+esc(c.gene):''}${c.review_label?' · '+esc(c.review_label):''}</span>`:'';
-            const fraction=new Intl.NumberFormat(LANG==='ru'?'ru':'en',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2}).format(v.fraction);
-            return `<tr><th scope="row" data-label="${esc(t('mt.variant_column'))}">m.${esc(v.position)}${esc(v.ref)}&gt;${esc(v.alt)}</th><td data-label="${esc(t('mt.fraction_column'))}">${esc(fraction)}</td>
-              <td data-label="${esc(t('mt.support_column'))}">${esc(t('mt.strand_reads',{alt:v.forward_alt+v.reverse_alt,depth:v.depth,forward:v.forward_alt,reverse:v.reverse_alt}))}</td>
-              <td data-label="${esc(t('mt.annotation_column'))}">${esc(v.label)}${v.discuss?`<br><strong>${esc(t('mt.review_candidate'))}</strong>`:''}${label}</td></tr>`;
-          }).join('')}</tbody></table></div>`:`<p>${esc(t('mt.variant_none'))}</p>`}
-        <p class="cr-caption">${esc(t('mt.clinvar.'+r.clinvar.status)+date)}</p>
-      </section>`;
+`;
   }
   return `<section class="cr-card card">
     <h2 class="cr-h2">${esc(t('mt.title'))}</h2>
     <p>${esc(t('mt.intro'))}</p><a class="cr-btn cr-btn--ghost" href="#system/mitochondria" data-system="mitochondria">${esc(t('mt.system.open_system'))}</a>
     <p role="status">${esc(r&&data.status==='ready'&&data.current?t('mt.status.analyzed'):data.message)}</p>
     ${r&&!data.current?`<p class="cr-caption">${esc(t(annotationOnly?'mt.annotation_stale':'mt.stale'))}</p>`:''}
+    ${r?systemViews.mitochondrialOverviewHtml(r):''}
+    </section>${details}<section class="cr-card card mt-2"><details class="fold" ${!r||data.job?.status==='running'?'open':''}><summary>${esc(t('mt.overview.action'))}</summary>
     ${data.missing?.length&&data.status==='needs_tools'?`<p>${esc(t('mt.missing',{items:data.missing.join(', ')}))}</p>`:''}
     ${data.status==='needs_bam'?`<form data-mito-bam>
       <label class="cr-label" for="mito-bam-path">${esc(t('mt.bam_path'))}</label>
       <div class="row"><input class="cr-input" id="mito-bam-path" type="text" required>
       <button class="cr-btn act" type="submit">${esc(t('mt.attach_bam'))}</button></div>
       <p data-mito-attach-status role="status"></p></form>`:''}
+    ${data.can_analyze&&data.job?.status!=='running'&&!annotationOnly?`<label class="cr-label" for="mito-sample-material">${esc(t('mt.sample.material'))}</label>
+      <select id="mito-sample-material" class="cr-input">${['unknown','blood','saliva','buccal','muscle','urine','other'].map(m=>`<option value="${esc(m)}" ${m===(data.selected_sample?.material||'unknown')?'selected':''}>${esc(t('mt.material.'+m))}</option>`).join('')}</select>
+      <label class="cr-label" for="mito-sample-date">${esc(t('mt.sample.date'))}</label><input class="cr-input" id="mito-sample-date" type="text" placeholder="YYYY-MM-DD" value="${esc(data.selected_sample?.collection_date||'')}">`:''}
     ${data.job?.status==='running'?`<p data-mito-status role="status">${esc(data.job.cancel_requested?t('mt.cancelling'):data.job.label||t('mt.running'))}</p><button class="cr-btn cr-btn--ghost" type="button" data-mito-cancel ${data.job.cancel_requested?'disabled':''}>${esc(t('mt.cancel'))}</button>`:data.can_analyze?`<button class="cr-btn act" type="button" data-mito-run>${esc(t(annotationOnly?'mt.annotation_refresh':'mt.run'))}</button><p data-mito-status role="status"></p>`:''}
     <details class="fold"><summary>${esc(t('mt.setup'))}</summary><p>${esc(t('mt.setup_hint'))}</p><p>${sourceLinks}</p></details>
-    </section>${details}<section class="cr-card card mt-2">
+    </details></section><section class="cr-card card mt-2">
       <h3 class="cr-h3">${esc(t('mt.meaning'))}</h3><ul>${(data.limits||[]).map(limit=>`<li>${esc(limit)}</li>`).join('')}</ul>
     </section>`;
 }
@@ -4814,21 +4898,20 @@ async function viewGenome(root){
   // gene appeared in four places without any of them saying so. One pane at a
   // time, findings first, maintenance last.
   const n = x => x==null?'':`<span class="cnt">${esc(x)}</span>`;
-  const longevityCount=lng?.available?lng.stats?.genotyped:null;
   const thematicPanels=(panels?.systems||[]).filter(p=>p.thematic);
   const panes=[
     ['find', t('web.genome.nav_findings'), '', ()=>genomeFindings(cv,prs,lng,lip)],
-    ['risks',t('web.genome.nav_risks'), n(prs&&prs.available?prs.stats.total:null), ()=>renderPRS(prs)],
+    ['risks',t('web.genome.nav_risks'), n(prs&&prs.available?(prs.patient_view?.stats.total??prs.stats.total):null), ()=>renderPRS(prs)],
     ['pgs-research',t('prs.panel.explore'),'',()=>renderPgsCatalog(prs)],
-    ['long', t('web.genome.nav_longevity'), longevityCount==null?'':n(t('web.longevity.positions',{count:longevityCount})), ()=>renderLongevity(lng,prs)],
-    ['mito',t('mt.title'),'',()=>'<div data-mito-results></div>'],
+    ['long', t('web.genome.nav_longevity'), '', ()=>renderLongevity(lng,prs)],
+    ['mito',t('mt.combined_title'),'',()=>`<section class="cr-card card"><h2 class="cr-h2">${esc(t('mt.combined_title'))}</h2><p>${esc(t('mt.combined_intro'))}</p><div class="row"><button class="cr-btn cr-btn--ghost" data-lineage-jump="mt">${esc(t('mt.title'))}</button><button class="cr-btn cr-btn--ghost" data-lineage-jump="y">${esc(t('y.title'))}</button></div></section><div data-mito-results></div><div data-mito-context></div><div data-y-lineage-results></div>`],
     ['panels',t('thematic.title'),'',()=>`<section class="subnav subnav--panels" aria-labelledby="gene-panel-heading">
       <h2 class="subnav-title" id="gene-panel-heading">${esc(t('thematic.title'))}</h2>
       <div class="subnav-items">${thematicPanels.map(p=>`<button class="cr-btn" type="button" data-system="${esc(p.key)}"
         aria-label="${esc(p.label)} · ${esc(t('thematic.genes',{n:p.genes}))}">${esc(p.label)}${n(p.genes)}</button>`).join('')}</div>
       <p class="cr-caption">${esc(t('thematic.reference_note'))}</p></section>`],
-    ['clin', t('web.genome.nav_clinvar'), n(cv&&cv.status==='ok'?cv.count:null), ()=>renderClinvar(cv)+`<div class="cr-card card mt-2" id="acmg-result"><button class="cr-btn cr-btn--ghost" id="acmg-load">${esc(t('acmg.web_load'))}</button></div>`],
-    ['screen',t('web.genome.nav_screen'), '', ()=>renderScreen(scr)+weakBedHtml(wb)],
+    ['clin', t('web.genome.nav_clinvar'), n(cv&&cv.status==='ok'?cv.count:null), ()=>`<section class="cr-card card mb-3" id="acmg-result"><h3 class="cr-h3">${esc(t('acmg.web_title'))}</h3><button class="cr-btn cr-btn--ghost" data-acmg-load>${esc(t('acmg.web_load'))}</button></section><div data-clinvar-results>${renderClinvar(cv)}</div>`],
+    ['screen',t('web.genome.nav_screen'), '', ()=>`<div data-screen-classes>${renderScreen(scr)}</div>`+weakBedHtml(wb)],
     ['lip',  t('web.genome.nav_lipids'), '', ()=>renderLipidGenetics(lip)||`<div class="cr-card card muted">${esc(t('web.genome.db_after_script'))}</div>`],
     ['locus',t('web.genome.nav_locus'), '', ()=>`<div class="row"><input class="cr-input" id="g-in" placeholder="${esc(t('web.genome.locus_placeholder'))}" style="flex:1 1 240px"><button class="cr-btn act" id="g-go">${esc(t('web.genome.find'))}</button></div>
       <div class="drugchips" id="g-chips"></div><div id="g-result"></div>`],
@@ -4846,11 +4929,18 @@ async function viewGenome(root){
         <span class="muted small">${esc(t('web.genome.updates_note'))}</span></div>`}
       <div id="upd-box">${renderUpdates(upd)}</div><section class="cr-card card" data-reference-updates></section>`],
   ];
+  let screenRevision=0;
   const bindScreen=()=>root.querySelectorAll('.sc-cls').forEach(b=>b.onclick=async()=>{
     const box=$('#sc-box',root); if(!box)return;
+    const revision=++screenRevision;
+    root.querySelectorAll('.sc-cls').forEach(button=>button.setAttribute('aria-pressed',String(button===b)));
     showLoader(box);
-    const r=await api('/api/screen?class='+encodeURIComponent(b.getAttribute('data-cls')));
-    box.innerHTML=screenClassHtml(r);
+    try{
+      const r=await api('/api/screen?class='+encodeURIComponent(b.getAttribute('data-cls')));
+      if(viewLifecycle.current(root)&&revision===screenRevision)box.innerHTML=screenClassHtml(r);
+    }catch(error){
+      if(viewLifecycle.current(root)&&revision===screenRevision)box.innerHTML=errorHtml(error.message);
+    }
   });
   const gfacts=[
     factHtml(st.ready?'✓':'—',st.ready?t('web.genome.db_connected'):t('web.genome.db_not_connected'),st.ready?'c-good':'c-muted'),
@@ -4873,6 +4963,31 @@ async function viewGenome(root){
     ${panes.filter(([id])=>id!=='panels').map(paneHtml).join('')}
     ${sb}`;
 
+  const exactBedButton=$('[data-exact-bed]',root);
+  if(exactBedButton)exactBedButton.onclick=async()=>{
+    const status=$('[data-exact-bed-status]',root);
+    exactBedButton.disabled=true;
+    status.textContent=t('web.common.loading');
+    try{
+      const result=await api('/api/limits/bed?exact=1');
+      if(!viewLifecycle.current(root))return;
+      status.textContent=result.error||result.note||t('web.common.error');
+      if(!result.ok||!result.bed)return;
+      const url=URL.createObjectURL(new Blob([result.bed],{type:'text/plain;charset=utf-8'}));
+      const download=document.createElement('a');
+      download.href=url;
+      download.download='scholion_exact_gaps.bed';
+      root.appendChild(download);
+      download.click();
+      download.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch(error){
+      if(viewLifecycle.current(root))status.textContent=error.message;
+    }finally{
+      exactBedButton.disabled=false;
+    }
+  };
+
   const reviewForm=$('[data-gene-review]',root);
   const reviewResult=$('[data-gene-review-result]',root);
   reviewForm.onsubmit=async event=>{
@@ -4885,7 +5000,12 @@ async function viewGenome(root){
       const data=await api('/api/gene-knowledge?'+query+'&format=grid');
       if(!viewLifecycle.current(root))return;
       if(!data.headers)throw new Error();
-      const cells=(row,tag)=>row.map(value=>`<${tag}>${esc(value)}</${tag}>`).join('');
+      const cells=(row,tag)=>row.map((value,index)=>{
+        if(tag==='td'&&index===1)return `<td><a href="#gene/${encodeURIComponent(value)}" data-gene-open="${esc(value)}">${esc(value)}</a></td>`;
+        const rsid=tag==='td'&&index===2?String(value).match(/^rs\d+/i)?.[0]:'';
+        if(rsid)return `<td><a href="#variant/${esc(rsid)}" data-rs-open="${esc(rsid)}">${esc(value)}</a></td>`;
+        return `<${tag}>${esc(value)}</${tag}>`;
+      }).join('');
       reviewResult.innerHTML=`<p class="cr-caption">${esc(data.notice)}</p>
         ${data.unknown.length?`<p>${esc(t('gene_review.unknown'))} ${esc(data.unknown.join(', '))}</p>`:''}
         ${data.rows.length?`<p><a class="cr-btn act" download href="/api/gene-knowledge?${esc(query)}&amp;format=xlsx">${esc(t('gene_review.download'))}</a></p>`:''}
@@ -4904,6 +5024,25 @@ async function viewGenome(root){
     if(result.error)throw new Error(result.error);
     await loadReferences();
   };
+  const renderFreshness=audit=>{
+    if(!audit)return '';
+    const groups={...audit.collections,...audit.linked_sources};
+    const totals={total:0,due:0,date_unknown:0,unavailable:0};
+    for(const row of Object.values(groups)){
+      for(const key of Object.keys(totals))totals[key]+=row[key];
+    }
+    const label=row=>esc(t('reference_updates.freshness',{
+      total:row.total,due:row.due,unknown:row.date_unknown,unavailable:row.unavailable
+    }));
+    const details=Object.entries(groups).map(([name,row])=>{
+      const title=MSG['reference_updates.group.'+name]||name;
+      const examples=row.examples.map(item=>esc(item.id+' · '+(item.checked_on||'—')));
+      return `<p class="cr-caption"><strong>${esc(title)}</strong> · ${label(row)}
+        ${examples.length?`<br>${examples.join('<br>')}`:''}</p>`;
+    }).join('');
+    return `<p class="cr-caption">${label(totals)}</p>
+      <details><summary>${esc(t('reference_updates.freshness_details'))}</summary>${details}</details>`;
+  };
   const paintReferences=async(data)=>{
     if(!viewLifecycle.current(root))return;
     const job=data.job||{}, schedule=data.schedule||{};
@@ -4912,6 +5051,7 @@ async function viewGenome(root){
     referenceBox.innerHTML=`<h3 class="cr-h3">${esc(t('reference_updates.title'))}</h3>
       <p class="cr-caption">${esc(t('reference_updates.note'))}</p>
       <p role="status">${esc(t('reference_updates.state'))}: ${esc(job.status||'—')} · ${esc(data.source_release||'—')} · ${esc(data.source_compared_on||'—')}</p>
+      ${renderFreshness(data.freshness_audit)}
       ${job.stage?`<p class="cr-caption">${esc(job.stage)} · ${esc(job.entries||0)} · ${esc(job.reference_done||0)}/${esc(job.reference_total||0)}</p>`:''}
       ${job.error?errorHtml(job.error):''}
       <div data-reference-diff></div>
@@ -4957,19 +5097,82 @@ async function viewGenome(root){
   };
   loadReferences();
 
-  $('#acmg-load',root).onclick=async()=>{
-    const box=$('#acmg-result',root);showLoader(box);
-    try{box.innerHTML=renderACMG(await api('/api/acmg'));const button=$('[data-acmg-recompute]',box);if(button)button.onclick=openRecompute;}
-    catch(error){box.innerHTML=errorHtml(error.message);}
-  };
+  const clinvarBox=$('[data-clinvar-results]',root);
+  clinvarBox.addEventListener('click',async event=>{
+    const button=event.target.closest('[data-clinvar-show-all]');
+    if(!button||button.disabled||!viewLifecycle.current(root))return;
+    button.disabled=true;
+    const status=$('[data-clinvar-load-status]',clinvarBox);
+    status.textContent=t('web.common.loading');
+    try{
+      const result=await api('/api/clinvar?limit=0');
+      if(result.error||result.status!=='ok')throw Error(result.message||t('web.common.error'));
+      if(viewLifecycle.current(root))clinvarBox.innerHTML=renderClinvar(result);
+    }catch(error){
+      if(viewLifecycle.current(root)){status.textContent=error.message;button.disabled=false;}
+    }
+  });
+  const acmgBox=$('#acmg-result',root);
+  let acmgLoaded=false, acmgBusy=false;
+  async function refreshScreenClasses(){
+    ++screenRevision;
+    const box=$('[data-screen-classes]',root);
+    showLoader(box);
+    try{
+      const result=await api('/api/screen');
+      if(result.error)throw Error(result.error);
+      if(viewLifecycle.current(root)){box.innerHTML=renderScreen(result);bindScreen();}
+    }catch(error){
+      if(viewLifecycle.current(root))box.innerHTML=errorHtml(t('web.common.error'));
+    }
+  }
+  async function loadACMG(){
+    if(acmgBusy||!viewLifecycle.current(root))return;
+    acmgBusy=true;
+    acmgBox.innerHTML=`<h3 class="cr-h3">${esc(t('acmg.web_title'))}</h3><div data-acmg-loading></div>`;
+    showLoader($('[data-acmg-loading]',acmgBox));
+    try{
+      const result=await api('/api/acmg');
+      if(result.error)throw Error(result.error);
+      if(!viewLifecycle.current(root))return;
+      acmgBox.innerHTML=renderACMG(result);
+      acmgLoaded=true;
+      const button=$('[data-acmg-recompute]',acmgBox);if(button)button.onclick=openRecompute;
+      const apply=$('[data-secondary-apply]',acmgBox);
+      if(apply)apply.onclick=async()=>{
+        const select=$('[data-secondary-standard]',acmgBox);
+        const status=$('[data-secondary-status]',acmgBox);
+        apply.disabled=true;select.disabled=true;
+        status.textContent=t('web.common.loading');
+        try{
+          const result=await post('/api/secondary-standard',{standard:select.value,confirm:true});
+          if(!result.ok)throw Error(result.message||result.error||t('acmg.standard.invalid'));
+          if(!viewLifecycle.current(root))return;
+          await Promise.all([loadACMG(),...(result.changed?[refreshScreenClasses()]:[])]);
+        }catch(error){
+          if(viewLifecycle.current(root)){apply.disabled=false;select.disabled=false;status.textContent=t('acmg.web_apply_error');}
+        }
+      };
+    }catch(error){
+      if(viewLifecycle.current(root)){
+        acmgLoaded=false;
+        acmgBox.innerHTML=`<h3 class="cr-h3">${esc(t('acmg.web_title'))}</h3><p>${esc(t('acmg.web_load_error'))}</p><button class="cr-btn cr-btn--ghost" data-acmg-load>${esc(t('acmg.web_load'))}</button>`;
+        $('[data-acmg-load]',acmgBox).onclick=loadACMG;
+      }
+    }finally{acmgBusy=false;}
+  }
+  $('[data-acmg-load]',acmgBox).onclick=loadACMG;
   const tabs=Array.from(root.querySelectorAll('.subnav [role="tab"]'));
   const mitoBox=$('[data-mito-results]',root);
-  let mitoLoaded=false, mitoTimer=null, mitoRevision=0;
+  let mitoLoaded=false, mitoTimer=null, mitoRevision=0,mitoWasRunning=false;
   const paintMito=data=>{
     if(!viewLifecycle.current(root))return;
     const revision=++mitoRevision;
     if(mitoTimer)clearTimeout(mitoTimer);
     mitoBox.innerHTML=mitochondriaHtml(data);
+    const running=data.job?.status==='running';
+    if(mitoWasRunning&&!running){forgetAnswers();mitoContextLoaded=false;loadMitoContext();}
+    mitoWasRunning=running;
     const stop=$('[data-mito-cancel]',mitoBox);
     if(stop)stop.onclick=async()=>{
       stop.disabled=true;
@@ -5013,8 +5216,9 @@ async function viewGenome(root){
       try{
         const annotationOnly=data.freshness_reasons?.length===1&&data.freshness_reasons[0]==='annotation';
         if(!await confirmAction(t(annotationOnly?'mt.annotation_confirm':'mt.confirm'))||!viewLifecycle.current(root))return;
+        const sample=annotationOnly?{}:{sample_material:$('#mito-sample-material',mitoBox)?.value||'unknown',sample_date:$('#mito-sample-date',mitoBox)?.value||''};
         paintMito({...data,job:{status:'running',label:t(annotationOnly?'mt.stage.annotation':'mt.stage.reference')}});
-        const result=await post('/api/mitochondria',{confirm:true,annotations_only:annotationOnly});
+        const result=await post('/api/mitochondria',{confirm:true,annotations_only:annotationOnly,...sample});
         if(result.error)throw new Error(result.error);
         paintMito(result);
       }catch(error){
@@ -5036,6 +5240,60 @@ async function viewGenome(root){
       if(viewLifecycle.current(root))mitoBox.innerHTML=errorHtml(error.message);
     }
   };
+  const yBox=$('[data-y-lineage-results]',root),mitoContextBox=$('[data-mito-context]',root);
+  let yRevision=0,yTimer=null,mitoContextLoaded=false;
+  const loadMitoContext=async()=>{
+    if(mitoContextLoaded)return;
+    mitoContextLoaded=true;showLoader(mitoContextBox);
+    try{
+      const result=await api('/api/system?key=mitochondria');
+      if(result.error||!result.mitochondrial_context)throw Error(t('web.common.error'));
+      if(viewLifecycle.current(root))mitoContextBox.innerHTML=`<section class="cr-card card mt-2">${systemViews.mitochondrialClinicalContextHtml(result.mitochondrial_context)}</section>`;
+    }catch(error){mitoContextLoaded=false;if(viewLifecycle.current(root))mitoContextBox.innerHTML=errorHtml(error.message);}
+  };
+  root.querySelectorAll('[data-lineage-jump]').forEach(button=>button.onclick=()=>{
+    (button.dataset.lineageJump==='y'?yBox:mitoBox).scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  function drawYLineage(data){
+    if(!viewLifecycle.current(root))return;
+    const r=data.result,p=r?.placement,running=data.job?.status==='running';
+    const ex=r?.explanation;
+    if(yTimer)clearTimeout(yTimer);
+    yBox.innerHTML=`<section class="cr-card card"><h2 class="cr-h2">${esc(t('y.title'))}</h2>
+      ${r?`${ex?.candidate_summary?`<p><strong>${esc(ex.candidate_summary)}</strong></p>`:''}<p>${esc(ex?.conclusion||t('y.placement.'+p.status))}</p>
+      ${!data.current?`<p class="cr-caption">${esc(t('y.stale'))}</p>`:''}
+      <p>${esc(ex?.quality_summary||t('y.quality',r.quality))}</p><p>${esc(ex?.action||'')}</p>
+      ${ex?.candidates?.length?`<h3 class="cr-h3">${esc(t('y.explain.candidate_title'))}</h3>
+        ${ex.candidates.map(c=>`<div class="row-l"><p>${esc(t('y.explain.candidate',c))}</p>
+        ${c.branch_evidence?.length?`<details class="fold"><summary>${esc(t('y.explain.path'))}</summary>${c.branch_evidence.map(b=>`<p>${esc(b.name)} · +${esc(b.derived)} / −${esc(b.ancestral)}</p>`).join('')}</details>`:''}</div>`).join('')}`:''}
+      ${ex?.path?.length?`<p><b>${esc(t('y.explain.path'))}</b> · ${esc(ex.path.join(' → '))}</p>`:''}
+      <details class="fold"><summary>${esc(t('y.explain.technical'))}</summary><p>${esc(t('y.quality',r.quality))}</p>
+        <p class="cr-caption">${esc(t('y.reference.'+r.reference_verification))} · ${esc(r.assembly)}</p></details>`:`<p>${esc(data.message)}</p>`}
+      ${running?`<p role="status">${esc(data.message)}</p>`: ''}
+      <p class="cr-caption">${esc(t('y.limit.lineage'))} ${esc(t('y.limit.resolution'))}</p>
+      <details class="fold"><summary>${esc(t('y.sources'))}</summary><p>${esc(data.tree)} · ${esc(data.license)} · <a href="${esc(data.source)}" target="_blank" rel="noopener noreferrer">YFull</a> · <a href="${esc(data.adapted_source)}" target="_blank" rel="noopener noreferrer">ybyra</a></p></details>
+      ${running?`<button class="cr-btn" data-y-action="cancel">${esc(t('y.cancel'))}</button>`:data.data_status!=='ready'?`<button class="cr-btn act" data-y-action="prepare">${esc(t('y.prepare'))}</button>`:data.can_analyze?`<button class="cr-btn act" data-y-action="run">${esc(t(r?'y.explain.rerun':'y.run'))}</button>`:''}
+      <p role="status" data-y-status></p></section>`;
+    if(running)yTimer=setTimeout(()=>{if(viewLifecycle.current(root))loadYLineage();},1500);
+    const button=$('[data-y-action]',yBox);
+    if(button)button.onclick=async()=>{
+      const action=button.dataset.yAction;
+      if(action!=='cancel'&&!await confirmAction(t('y.'+(action==='prepare'?'prepare_confirm':'run_confirm'))))return;
+      if(!viewLifecycle.current(root))return;
+      button.disabled=true;
+      try{
+        const revision=++yRevision;
+        if(action==='run')drawYLineage({...data,message:t('y.status.running'),job:{status:'running'}});
+        const next=await post('/api/y-lineage',action==='cancel'?{cancel:true}:{confirm:true,prepare_data:action==='prepare'});
+        if(revision===yRevision)drawYLineage(next);
+      }catch(error){if(viewLifecycle.current(root))$('[data-y-status]',yBox).textContent=error.message;}
+    };
+  }
+  async function loadYLineage(){
+    const revision=++yRevision;
+    try{const data=await api('/api/y-lineage');if(yRevision===revision)drawYLineage(data);}
+    catch(error){if(viewLifecycle.current(root))yBox.innerHTML=errorHtml(error.message);}
+  }
   const showPane=id=>{
     tabs.forEach(tab=>{
       const active=tab.dataset.pane===id;
@@ -5044,7 +5302,8 @@ async function viewGenome(root){
     });
     root.querySelectorAll('.gpane').forEach(p=>{p.hidden=(p.id!=='gp-'+id);});
     $('[data-genome-overview]',root).hidden=(id==='mito');
-    if(id==='mito')loadMito();
+    if(id==='clin'&&!acmgLoaded)loadACMG();
+    if(id==='mito'){loadMito();loadMitoContext();loadYLineage();}
   };
   tabs.forEach((tab,index)=>{
     tab.onclick=()=>showPane(tab.dataset.pane);
@@ -5820,10 +6079,15 @@ document.addEventListener('click',async e=>{
   const genomePane=e.target.closest('[data-genome-pane]');
   if(genomePane){
     e.preventDefault();
-    const pane=genomePane.dataset.genomePane;
+    const paternal=genomePane.dataset.genomePane==='y-lineage';
+    const pane=paternal?'mito':genomePane.dataset.genomePane;
     const tab=TABS.findIndex(x=>x[0]==='web.tab.genome');
     await mount(tab);
-    if(current===tab)document.querySelector(`[data-pane="${CSS.escape(pane)}"]`)?.click();
+    if(current===tab){
+      document.querySelector(`[data-pane="${CSS.escape(pane)}"]`)?.click();
+      if(paternal)document.querySelector('[data-y-lineage-results]')?.scrollIntoView({block:'start'});
+      if(genomePane.dataset.screenClass)document.querySelector(`[data-cls="${CSS.escape(genomePane.dataset.screenClass)}"]`)?.click();
+    }
     return;
   }
   const geneLink=e.target.closest('[data-gene-open],[data-rs-open]');

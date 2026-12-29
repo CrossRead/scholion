@@ -11,6 +11,15 @@ function renderGallery(options={}){
   document.querySelector('#language').value=language;document.querySelector('#register').value=register;
   document.querySelector('#theme').value=options.theme||'light';
   document.querySelector('#cards').innerHTML=ScholionGalleryCases.cases.map(c=>`<section data-case="${c.id}"><h2>${esc(c.id)}</h2>${cards.render(c.row,c.options)}</section>`).join('');
+  // Every host context receives the exact same card, so inherited page
+  // styling cannot silently change the card on another screen.
+  const example=ScholionGalleryCases.cases[0].row;
+  const contexts=['genome','longevity','lipids','clinvar','screening','thematic','syscard','sysblock','intake-view','visit-sheet','today-view','pharmacogenetics','locus'];
+  document.querySelector('#card-contexts').innerHTML=contexts.map(name=>
+    `<section data-card-context="${name}" class="${name}"><h2>${name}</h2>${cards.render(['clinvar','screening','pharmacogenetics','visit-sheet'].includes(name)?
+      {...example,genotype:'0/1',display_genotype:'AG'}:
+      ['longevity','lipids','thematic','syscard'].includes(name)?
+      {...example,genotype:'A/G'}:example)}</section>`).join('');
   document.querySelector('#systems').innerHTML=typeof ScholionSystemViews==='undefined'?'':renderSystemGallery();
   document.querySelector('#measurements').innerHTML=typeof ScholionMeasurements==='undefined'?'':renderMeasurementGallery();
 }

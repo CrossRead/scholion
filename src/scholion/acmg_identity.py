@@ -9,7 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from . import core
+from . import core, secondary_findings as standards
 from .i18n import t
 
 RULES_VERSION = '1'
@@ -37,7 +37,7 @@ class DigestReader:
 
 
 def catalogue_digest() -> str:
-    data = core._read_knowledge_raw('acmg_sf.json')
+    data = standards.catalogue(raw=True)
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
@@ -116,8 +116,8 @@ def saved_rows(table: Path) -> list[dict]:
 
 def state() -> dict:
     from . import acmg_scan, genome
-    table = next((b / acmg_scan.OUT_NAME for b in core.genome_bases()
-                  if (b / acmg_scan.OUT_NAME).is_file()), None)
+    table = next((b / standards.table_name() for b in core.genome_bases()
+                  if (b / standards.table_name()).is_file()), None)
     if table is None:
         return {'status': 'missing'}
     meta = acmg_scan.read_meta(table)
@@ -125,18 +125,23 @@ def state() -> dict:
         reason = acmg_scan.table_refusal(table, meta, genome.vcf_path(), table.read_bytes())
     except OSError:
         reason = 'table_changed'
+    current_knowledge = knowledge(meta) if meta else {'status': 'unverified'}
+    if (reason in ('source_verification_needed', 'clinvar_verification_needed')
+            and current_knowledge.get('status') == 'update_required'):
+        reason = 'knowledge_changed'
     return {'status': 'current' if reason is None else 'unverified', 'reason': reason,
             'operation': 'verify' if reason in ('source_verification_needed',
                                                 'clinvar_verification_needed') else 'scan',
-            'knowledge': knowledge(meta) if meta else {'status': 'unverified'}}
+            'knowledge': current_knowledge}
 
 
 def verify(out_dir=None, progress=None) -> dict:
     """Explicitly bind unchanged content to a new local witness; preserve the table."""
     from . import acmg_scan, genome
-    table = (Path(out_dir) / acmg_scan.OUT_NAME if out_dir else next(
-        (b / acmg_scan.OUT_NAME for b in core.genome_bases()
-         if (b / acmg_scan.OUT_NAME).is_file()), core.genome_bases()[0] / acmg_scan.OUT_NAME))
+    standard = standards.active_id()
+    name = standards.table_name(standard)
+    table = (Path(out_dir) / name if out_dir else next(
+        (b / name for b in core.genome_bases() if (b / name).is_file()), core.genome_bases()[0] / name))
     meta = acmg_scan.read_meta(table)
     personal = genome.vcf_path()
     def refusal(reason):
@@ -175,7 +180,7 @@ def verify(out_dir=None, progress=None) -> dict:
             return refusal('clinvar_verification_needed')
         if genome.vcf_path() != personal or genome.sample_index(str(personal)) != column:
             return refusal('sample_changed')
-        if meta.get('catalogue_sha256') != catalogue_digest():
+        if standards.active_id() != standard or meta.get('catalogue_sha256') != catalogue_digest():
             return refusal('knowledge_changed')
         if json.dumps(acmg_scan.read_meta(table), sort_keys=True) != old_meta or table.read_bytes() != old_table:
             return refusal('table_changed')
@@ -184,7 +189,7 @@ def verify(out_dir=None, progress=None) -> dict:
         if identity != acmg_scan.source_identity(personal):
             return refusal('source_changed')
         meta.update(personal_identity=identity, personal_path=str(Path(personal).resolve()))
-        acmg_scan._atomic_bytes(table.parent / acmg_scan.META_NAME,
+        acmg_scan._atomic_bytes(table.parent / standards.meta_name(standard),
                                (json.dumps(meta, ensure_ascii=False, indent=2)+'\n').encode())
     except (OSError, ValueError, IndexError):
         return refusal('source_unavailable')

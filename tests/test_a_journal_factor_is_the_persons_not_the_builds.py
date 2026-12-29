@@ -89,6 +89,8 @@ class TestTheFaces(_Profile):
     def test_the_tool_carries_factors(self):
         self.declare([{"key": "beta_blocker", "type": "bool"}])
         from scholion import ouroboros_tools as ot
+        ot.unpin_session()
+        self.addCleanup(ot.unpin_session)
         tools = {t.name: t for t in ot.get_tools()}
         self.assertIn("factors", tools["sch_focus_log"].schema["parameters"]["properties"])
         with mock.patch("scholion.upgrade.session_note", return_value=""):

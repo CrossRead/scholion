@@ -1,41 +1,51 @@
-"""The second entry: no prescription, a class of disease.
+"""Screen a disease class using the selected standard and sourced panels.
 
-A clinician answered the question «is the prescription the way you think about
-it» with «yes, but»: when the history and the examination say a person is well,
-what is wanted is the genes for the conditions where inheritance carries most of
-the weight — hereditary syndromes, oncology, autoimmune, neurodegenerative,
-metabolic, endocrine.
-
-That is a different entry, not a correction of the first. The prescription
-entry DERIVES its gene list from the drug; here nothing derives it — the list is
-fixed in advance, which is the thing this project declined to invent when it
-declined to invent panels. The refusal stands and costs nothing, because a
-published list already travels inside this build: the ACMG secondary-findings
-panel, 84 genes, each with its condition, its inheritance and its category, and
-a citation for the whole table. Its categories are the classes this entry can
-answer for. Everything else is named as absent — by class, out loud, so that a
-class a clinician asked about and this build does not hold is a visible gap
-rather than a screen that looks complete.
-
-The judgement has the same three shapes as the first entry and one more, because
-here reading is the whole question: something reportable was found; nothing was
-found and every gene of the class was read; nothing was found and part of the
-class was not read — which is not the same sentence; or the screen has not been
-run at all. The third of those is the one this module exists for. «Nothing found»
-over a gene nobody read is a statement about the file, and on a screening screen
-it is read as health.
+Coverage and reportable findings stay separate. A screen with unread genes
+cannot rule out a finding there. Shared System links use the same gene sets.
 """
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .. import core
+from ..i18n import t
 from . import panel_form
 #: The four answers and their sentences live in `panel_form` since task 171:
 #: this entry was the reference for them, and the other two now say the same
 #: sentence through the same code. The names keep this address.
 from .panel_form import VERDICTS, one_language as _one_language  # noqa: F401
+
+# Cardiac findings belong to the cardiovascular System. Multiorgan standards
+# have dedicated screening panels rather than assigning an artificial organ score.
+PRIMARY_SYSTEMS = {"cardiac": "cardio", "oncology": "screening_oncology",
+                   "metabolic": "screening_metabolic", "other": "screening_other",
+                   "metabolic or other": "screening_metabolic_other"}
+
+
+def _primary_system(category: str, count: int) -> dict | None:
+    key = PRIMARY_SYSTEMS.get(category)
+    if not key:
+        return None
+    label = t("radar.domain.cardio") if key == "cardio" else t("screen.system." + key)
+    return {"key": key, "label": label, "count": count}
+
+
+def screening_panels() -> list[dict]:
+    return [{"key": primary["key"], "label": primary["label"], "positions": row["count"],
+             "genes": row["count"], "screening": True, "on_demand": True,
+             "why_no_domain": t("screen.system.no_score"), "class": row["key"]}
+            for row in disease_classes()["held"]
+            if (primary := row.get("primary_system")) and primary["key"] != "cardio"]
+
+
+def system_card(key: str, register: str) -> dict | None:
+    category = next((name for name, system in PRIMARY_SYSTEMS.items()
+                     if system == key and system != "cardio"), None)
+    if category is None:
+        return None
+    return {"status": "ok", "key": key, "label": t("screen.system." + key),
+            "register": register, "on_demand": True, "why_no_domain": t("screen.system.no_score"),
+            "screening_context": screen(category)}
 
 
 def _panel() -> Dict[str, Any]:
@@ -47,14 +57,8 @@ def _panel() -> Dict[str, Any]:
     next. The key is the English spelling, the label is whichever the reader
     speaks, and a class is looked up by either.
     """
-    import json
-    path = core.PKG / "knowledge" / "acmg_sf.json" if hasattr(core, "PKG") \
-        else Path(__file__).resolve().parents[1] / "knowledge" / "acmg_sf.json"
-    try:
-        with open(path, encoding="utf-8") as fh:
-            return json.load(fh)
-    except Exception:                                                # noqa: BLE001
-        return core._read_knowledge("acmg_sf.json") or {}
+    from .. import secondary_findings
+    return secondary_findings.catalogue(raw=True)
 
 
 def _curated() -> Dict[str, Any]:
@@ -64,6 +68,33 @@ def _curated() -> Dict[str, Any]:
         return {}
 
 
+def _system_links(genes: list[str], membership: dict, domains: dict) -> tuple[list[dict], list[str]]:
+    """Only explicit, sourced system memberships; the screening gene set stays intact."""
+    links: dict[str, list[str]] = {}
+    unmapped = []
+    for gene in genes:
+        systems = [key for key in (membership.get(gene) or {}).get("systems", []) if key in domains]
+        if not systems:
+            unmapped.append(gene)
+        for key in systems:
+            links.setdefault(key, []).append(gene)
+    return ([{"key": key, "label": domains[key], "genes": sorted(members), "count": len(members)}
+             for key, members in sorted(links.items(), key=lambda item: (-len(item[1]), item[0]))], unmapped)
+
+
+def _guide() -> list[str]:
+    return [t("screen.guide." + key) for key in ("purpose", "use", "result", "limits")]
+
+
+def system_classes(system_key: str) -> list[dict]:
+    """The reverse link, using exactly the same overlap exposed by screening."""
+    return [{"key": row["key"], "label": row["label"], "count": link["count"],
+             "genes": link["genes"], "source": row["source"]}
+            for row in disease_classes()["held"]
+            for link in row["systems"] if link["key"] == system_key]
+
+
+@core.memo_in_reading
 def disease_classes() -> Dict[str, Any]:
     """The classes this build can screen, and the ones it is asked about and cannot.
 
@@ -71,12 +102,15 @@ def disease_classes() -> Dict[str, Any]:
     do not, reads as the whole of what there is to ask.
     """
     held: Dict[str, Dict[str, Any]] = {}
-    for gene, spec in (_panel().get("genes") or {}).items():
+    panel = _panel()
+    from .. import secondary_findings
+    source_label = "ACMG SF" if secondary_findings.active_id() == secondary_findings.DEFAULT else panel.get("_meta", {}).get("version")
+    for gene, spec in (panel.get("genes") or {}).items():
         cat = (spec or {}).get("category")
         key = (cat.get("en") if isinstance(cat, dict) else str(cat or "")) or "—"
         row = held.setdefault(key, {"key": key, "label": _one_language(cat) or key,
                                     "aliases": _aliases(cat), "genes": [],
-                                    "source": "ACMG SF"})
+                                    "source": source_label or "Secondary findings"})
         row["genes"].append(gene)
     for row in held.values():
         row["genes"].sort()
@@ -101,10 +135,17 @@ def disease_classes() -> Dict[str, Any]:
         named.append({"key": key, "label": key, "aliases": [key.strip().lower()],
                       "genes": genes, "count": len(genes), "source": source})
 
-    return {"held": sorted(held.values(), key=lambda r: -r["count"]),
+    from .system_panels import genes_index
+    membership = {gene: {"systems": systems} for gene, systems in genes_index().items()}
+    domains = {d["key"]: t("radar.domain." + d["key"])
+               for d in core._read_knowledge("radar_domains.json").get("domains", [])}
+    for row in [*held.values(), *named]:
+        row["systems"], row["unmapped_genes"] = _system_links(row["genes"], membership, domains)
+        row["primary_system"] = _primary_system(row["key"], row["count"])
+    return {"guide": _guide(), "held": sorted(held.values(), key=lambda r: -r["count"]),
             "named": named, "refused": refused,
-            "panel_version": (_panel().get("_meta") or {}).get("version")
-            or (_panel().get("_meta") or {}).get("updated")}
+            "panel_version": (panel.get("_meta") or {}).get("version")
+            or (panel.get("_meta") or {}).get("updated")}
 
 
 def _aliases(cat: Any) -> List[str]:
@@ -184,16 +225,21 @@ def screen(class_key: Optional[str] = None) -> Dict[str, Any]:
             read, why = panel_form.bases_read(gene, rows=table or {})
             if gene in unread:
                 read, why = False, why or "coverage_low"
+        checked_hits = (by_gene.get(gene) or []) if scan.get("status") == "ok" else []
+        coverage_row = (table or {}).get(gene.upper()) if scan.get("status") == "ok" else None
         rows.append({"gene": gene,
                      "phenotype": _one_language(spec.get("phenotype")) or None,
                      "inheritance": spec.get("inheritance"),
                      "in_panel": gene in panel,
                      "read": read, "read_why": why,
-                     "findings": len(by_gene.get(gene) or [])})
+                     "findings": len(checked_hits),
+                     "screen_coverage": coverage_row,
+                     "screen_hits": checked_hits})
 
     from ..panel_reference import genome_context
     for item in rows:
         item.update(genome_context(item["gene"]))
+    result_verdict = verdict(rows, scan)
     return {"status": "ok", "mode": "class", "class": row["key"],
             "class_label": row.get("label") or row["key"],
             "class_source": row.get("source"), "count": row["count"],
@@ -204,7 +250,8 @@ def screen(class_key: Optional[str] = None) -> Dict[str, Any]:
             "finding_count": sum(r["findings"] for r in rows),
             "reportable": scan.get("reportable"),
             "coverage_threshold": (scan.get("coverage") or {}).get("threshold"),
-            "verdict": verdict(rows, scan), **{"classes": listing}}
+            "primary_system": row["primary_system"], "systems": row["systems"], "unmapped_genes": row["unmapped_genes"],
+            "verdict": result_verdict, "verdict_text": verdict_line(result_verdict), "classes": listing}
 
 
 def verdict(rows: List[Dict[str, Any]], scan: Dict[str, Any]) -> Dict[str, Any]:

@@ -63,7 +63,8 @@ def on_demand_panels() -> List[Dict[str, Any]]:
             out.append({"key": key, "label": panel_form.one_language(spec.get("label")) or key,
                         "why_no_domain": panel_form.one_language(spec.get("why_no_domain")),
                         "positions": len(spec.get("positions") or []), "on_demand": True})
-    return out
+    from .screening import screening_panels
+    return out + screening_panels()
 
 
 def positions_by_marker() -> Dict[str, List[Dict[str, Any]]]:
@@ -325,11 +326,16 @@ def systems(register: Optional[str] = None, *, view: Optional[str] = None) -> Di
             rows[-1]["discussion"] = {
                 "questions": len(questions), "test_ids": [item["id"] for item in tests["rows"]],
                 "has_panel": bool(g.get("positions"))}
+    screening_cards = {}
+    if register is not None and view is None:
+        screening_cards = {row["key"]: panels.system(row["key"], register)
+                           for row in panels.on_demand_panels() if row.get("screening")}
     if view == "navigation":
         return {"status": "ok", "systems": rows, "on_demand": panels.on_demand_panels(),
                 "prescriptions": panels.prescriptions()}
     return {"status": "ok", "systems": rows, "count": len(rows), "on_demand": panels.on_demand_panels(),
-            **({"cards": cards, "register": register} if register is not None and view is None else {}),
+            **({"cards": cards, "screening_cards": screening_cards, "register": register}
+               if register is not None and view is None else {}),
             "why_empty": panel_form.one_language((panels._curated().get("_meta") or {}).get("why_empty")),
             # The joins the other faces read from here rather than recomputing:
             # a prescription's systems, a gene's systems, a class's systems.

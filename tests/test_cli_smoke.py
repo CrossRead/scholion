@@ -10,6 +10,7 @@ The behaviour on an EMPTY profile is checked separately: the application is
 obliged to answer with the words "there is no data" instead of crashing or
 showing empty zeroes.
 """
+from contextlib import contextmanager
 import json
 import os
 import shutil
@@ -46,12 +47,25 @@ class TestSmoke(unittest.TestCase):
                          + " — a writing command has to be excluded from ARGS_FOR and "
                            "tested on a copy")
 
+    @contextmanager
+    def smoke_profile(self, cmd):
+        # These audits intentionally save derived laboratory provenance.
+        # Exercise their entry points without overwriting the shared fixture.
+        if cmd not in ("reconcile", "selfcheck"):
+            yield None
+            return
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = Path(tmp) / "profile"
+            shutil.copytree(support.FIXTURE_PROFILE, profile)
+            yield profile
+
     def test_commands_answer(self):
         before = self.fixture_state()
         for cmd, argv in commands_to_smoke():
             with self.subTest(command=cmd):
                 try:
-                    code, out, err = support.run(argv)
+                    with self.smoke_profile(cmd) as profile:
+                        code, out, err = support.run(argv, profile_dir=profile)
                     self.assertEqual(code, 0, f"{cmd}: exit code {code}\n{err[-800:]}")
                     self.assertNotIn("Traceback", err, f"{cmd}: a traceback in stderr")
                     self.assertTrue(out.strip(), f"{cmd}: empty output")
@@ -66,7 +80,8 @@ class TestSmoke(unittest.TestCase):
                 continue
             with self.subTest(command=cmd):
                 try:
-                    data = support.run_json(argv)
+                    with self.smoke_profile(cmd) as profile:
+                        data = support.run_json(argv, profile_dir=profile)
                     self.assertIsInstance(data, (dict, list), f"{cmd}: --json did not return an object")
                 finally:
                     self.assert_fixture_unchanged(before)

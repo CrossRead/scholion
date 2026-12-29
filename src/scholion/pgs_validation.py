@@ -269,11 +269,19 @@ def recalculation_status(rows: list, population: str | None = None) -> dict:
             if attempt.get("status") in ("source_mismatch", "build_mismatch") or (exact or {}).get("sex_ploidy_unverified"):
                 needs_review = True
                 continue
-            if attempt.get("status") == "unavailable":
-                needs_refresh = True
-                reason = "reference_revision_changed"
-                continue
             from .pgs_reference_revision import model as reference_model, release as reference_release
+            if attempt.get("status") == "unavailable":
+                # The same unsuccessful public-file check must not trigger a
+                # new panel calculation after every application upgrade.
+                # A new reference revision or scoring rule warrants a retry;
+                # the explicit Recalculate action can also retry availability.
+                changed = attempt.get("revision") != reference_release().get("_meta", {}).get("reference_revision")
+                if changed or _current_orientation(model) is None:
+                    needs_refresh = True
+                    reason = "reference_revision_changed"
+                else:
+                    needs_review = True
+                continue
             publication = reference_model(model.get("pgs_id")).get("manifest")
             if attempt.get("status") == "formula_mismatch":
                 changed = attempt.get("revision") != reference_release().get("_meta", {}).get("reference_revision")
@@ -715,6 +723,96 @@ def reviewed_model_range(row, pin, population):
     return result, agreement
 
 
+def panel_result(row: dict) -> dict | None:
+    """One patient-facing projection; keep the complete review in the original report."""
+    from .i18n import t
+
+    region = row.get("model_range") or {}
+    agreement = row.get("model_agreement") or {}
+    matched = row.get("matched_estimate") or {}
+    primary = row.get("pgs_id")
+    current = bool(row.get("reliable") and number(row.get("percentile")) is not None
+                   and not row.get("panel_paused") and row.get("outcome_matches_trait") is not False)
+    if region:
+        models = [{k: v for k, v in m.items() if k not in ("reason", "exclusion_kind", "family_representative", "model_family")}
+                  for m in region.get("models", []) if m.get("role") == "main"
+                  and number(m.get("percentile")) is not None]
+    elif current or agreement.get("models"):
+        levels = {m.get("pgs_id"): m for m in row.get("patient_models", [])}
+        paused = {m.get("pgs_id") for m in row.get("paused_models", [])}
+        models = [{**levels.get(m["pgs_id"], {}), **m} for m in agreement.get("models", [])
+                  if number(m.get("percentile")) is not None and m.get("pgs_id") not in paused]
+        if not models and current:
+            models = [{"pgs_id": primary, "percentile": row["percentile"],
+                       "evidence": row.get("evidence"), "evidence_label": row.get("evidence_label")}]
+    else:
+        models = []
+    subset = bool(row.get("research_only") and matched.get("label") and number(matched.get("rank")) is not None)
+    if not models and not subset:
+        return None
+
+    result = {key: row[key] for key in (
+        "term", "label", "category", "research_only", "evidence", "evidence_label",
+        "panel_summary", "effect_size", "component_model", "model_outcome",
+        "outcome_matches_trait") if key in row}
+    ids = {m["pgs_id"] for m in models}
+    primary_in_view = current and primary in ids
+    result.update(pgs_id=primary if primary_in_view or subset else models[0]["pgs_id"],
+                  reliable=primary_in_view, percentile=row.get("percentile") if primary_in_view else None,
+                  patient_models=models)
+    if subset:
+        result["matched_estimate"] = matched
+        if not models:
+            result["patient_models"] = [{"pgs_id": primary, "evidence": row.get("evidence"),
+                                         "evidence_label": row.get("evidence_label")}]
+    if region and models:
+        visible_range = {key: region[key] for key in ("status", "min", "max", "label", "population",
+                         "reviewed_on", "publication_count") if key in region}
+        visible_range.update(models=models, planned=len(models), available=len(models),
+                             count_label=t("prs.range.results_count", count=len(models)),
+                             note=t("prs.range.definition") if len(models) > 1 else "")
+        if region.get("publication_count"):
+            visible_range["count_label"] += " · " + t("prs.range.publications", count=region["publication_count"])
+        result["model_range"] = visible_range
+    if agreement and models:
+        result["model_agreement"] = dict(agreement, models=[m for m in agreement.get("models", [])
+                                                            if m.get("pgs_id") in ids])
+    if primary_in_view:
+        for key in ("compare_primary", "reading", "stability", "informativeness", "model_applicability",
+                    "reference_panel", "reference_panel_ancestry", "percentile_method",
+                    "reference_validation", "calibration", "reliability_note", "calibration_note",
+                    "model_outcome", "reading_note", "reference_note", "measure", "measurement_note",
+                    "measure_label", "weight_mass_coverage", "variants_total", "variants_matched"):
+            if key in row:
+                result[key] = row[key]
+        if result.get("compare_primary") not in ids:
+            result.pop("compare_primary", None)
+    else:
+        result.pop("panel_summary", None)
+        result.pop("effect_size", None)
+    return result
+
+
+def patient_panel(report: dict) -> dict:
+    """Only applicable estimates, including independently verified discordant ranks."""
+    categories = []
+    by_term = {}
+    for category in report.get("categories", []):
+        rows = [view for row in category.get("traits", []) if (view := panel_result(row)) is not None]
+        if rows:
+            categories.append({"category": category["category"], "traits": rows})
+            by_term.update({row.get("term", row.get("label")): row for row in rows})
+    high = [by_term[key] for row in report.get("high", [])
+            if (key := row.get("term", row.get("label"))) in by_term]
+    research = [view for row in report.get("research_traits", [])
+                if (view := panel_result(row)) is not None]
+    stats = dict(report.get("stats") or {})
+    stats.update(total=len(by_term), calculated_models=sum(len(row["patient_models"]) for row in by_term.values()),
+                 reliable=sum(row["reliable"] for row in by_term.values()), high=len(high))
+    stats.pop("using_alternative", None)
+    return {"categories": categories, "high": high, "research_traits": research, "stats": stats}
+
+
 def displayed_rank(row):
     """One presentation for the panel, systems and the physician's brief."""
     from .i18n import t
@@ -879,6 +977,7 @@ def annotate_model_comparisons(tr: dict, population: str | None, policy: dict | 
     attempted = tr.get("alternative_attempts")
     models = tr.get("models")
     blockers = []
+    refused = {}
     if isinstance(models, dict):
         for item in models.get("refused_rows") or ():
             if not isinstance(item, dict) or not item.get("pgs_id") or item.get("pgs_id") == tr.get("pgs_id"):
@@ -889,6 +988,7 @@ def annotate_model_comparisons(tr: dict, population: str | None, policy: dict | 
                 continue
             checked = validate(item, expected_ancestry=population)
             if not checked["reliable"]:
+                refused[item["pgs_id"]] = checked
                 blockers.append({"pgs_id": item["pgs_id"], "note": refusal_note(checked)})
     if isinstance(attempted, dict):
         operational = {"model_unavailable", "trait_mismatch", "calculation_unavailable"}
@@ -923,6 +1023,33 @@ def annotate_model_comparisons(tr: dict, population: str | None, policy: dict | 
             if item["percentile"] is None and not item.get("reason"):
                 pid = item["pgs_id"]
                 item["reason"] = reasons.get(pid) or (refusal_note(tr) if pid == tr.get("pgs_id") else t("prs.range.pending"))
+        excluded = {"model": 0, "reading": 0, "pending": 0}
+        for item in model_range["models"]:
+            if item["role"] != "main" or item["percentile"] is not None:
+                continue
+            pid = item["pgs_id"]
+            checked_model = tr if pid == tr.get("pgs_id") else refused.get(pid)
+            codes = (checked_model.get("calibration") or {}).get("reasons", []) if checked_model else []
+            model_blockers = {"allele_orientation_unresolved", "reference_orientation_unverified",
+                              "reference_coverage_invalid", "multiplicative_model",
+                              "reference_manifest_formula_mismatch", "calibration_inconsistent"}
+            if conflict := source_conflict({"pgs_id": pid}):
+                kind = "model"
+                if item["reason"] == t("prs.range.pending"):
+                    item["reason"] = t("prs.validation." + conflict)
+            elif item.get("model_family") or model_blockers.intersection(codes):
+                kind = "model"
+            elif checked_model and (checked_model.get("reading") or {}).get("sufficient") is False:
+                kind = "reading"
+            else:
+                kind = "model" if checked_model or pid in detailed else "pending"
+            item["exclusion_kind"] = kind
+            excluded[kind] += 1
+        if sum(excluded.values()):
+            why = "; ".join(t("prs.range.excluded." + kind, count=count)
+                            for kind, count in excluded.items() if count)
+            model_range["excluded"] = excluded
+            model_range["exclusion_label"] = t("prs.range.excluded", count=sum(excluded.values()), reasons=why)
     comparison = agreement_note(agreement)
     if comparison:
         tr["model_comparison_note"] = comparison

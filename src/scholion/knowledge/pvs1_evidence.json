@@ -1,0 +1,347 @@
+{
+  "_meta": {
+    "version": "2026-12-29.1",
+    "updated": "2026-12-29",
+    "source_tier": "guideline_compiled",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/30192042/",
+    "rna_source": "https://pubmed.ncbi.nlm.nih.gov/37352859/",
+    "scope": "Specific expert-reviewed genomic allele, condition and transcript only."
+  },
+  "genes": {
+    "LDLR": [
+      {
+        "condition_id": "MONDO:0007750",
+        "transcript": "NM_000527.5",
+        "hgvs": "c.1045C>T (p.Gln349Ter)",
+        "alleles": [
+          [
+            "GRCh38",
+            "19",
+            11110756,
+            "C",
+            "T"
+          ],
+          [
+            "GRCh37",
+            "19",
+            11221432,
+            "C",
+            "T"
+          ]
+        ],
+        "gene_disease_validity": "definitive",
+        "disease_mechanism": "loss_of_function",
+        "transcript_relevant": true,
+        "exon_relevant": true,
+        "consequence": "premature_stop",
+        "nmd": "predicted",
+        "critical_region": true,
+        "rescue": "none",
+        "expert_code": "PVS1",
+        "rule_source": "https://doi.org/10.1016/j.gim.2021.09.012",
+        "rule_version": "2021 consensus",
+        "evidence_source": "https://erepo.clinicalgenome.org/evrepo/ui/classification/5243c8a2-1b30-4b61-9b6b-262a4531302a?version=1.0",
+        "evidence_version": "1.0",
+        "identity_source": "https://www.ncbi.nlm.nih.gov/clinvar/variation/251611/",
+        "checked_on": "2026-12-29",
+        "patient_summary": {
+          "en": "This change can prevent the LDL receptor from functioning, affecting clearance of LDL cholesterol from blood.",
+          "ru": "Это изменение может нарушать работу рецептора LDL и выведение LDL-холестерина из крови."
+        },
+        "condition_label": {
+          "en": "Familial hypercholesterolemia",
+          "ru": "Семейная гиперхолестеринемия"
+        },
+        "description": {
+          "en": "The early stop is in exon 7; the LDLR VCEP applies PVS1 to premature stops before Lys830, which remove the receptor internalization region.",
+          "ru": "Стоп-кодон в экзоне 7. Для преждевременных стоп-кодонов до Lys830, устраняющих область интернализации рецептора, рабочая группа LDLR применяет PVS1."
+        }
+      },
+      {
+        "condition_id": "MONDO:0007750",
+        "transcript": "NM_000527.4",
+        "hgvs": "c.313+1G>A",
+        "alleles": [
+          [
+            "GRCh38",
+            "19",
+            11102787,
+            "G",
+            "A"
+          ],
+          [
+            "GRCh37",
+            "19",
+            11213463,
+            "G",
+            "A"
+          ]
+        ],
+        "gene_disease_validity": "definitive",
+        "disease_mechanism": "loss_of_function",
+        "transcript_relevant": true,
+        "exon_relevant": true,
+        "consequence": "in_frame_exon_loss",
+        "nmd": "not_expected",
+        "critical_region": true,
+        "rescue": "none",
+        "expert_code": "PVS1_Strong",
+        "rule_source": "https://doi.org/10.1016/j.gim.2021.09.012",
+        "rule_version": "2021 consensus",
+        "evidence_source": "https://erepo.clinicalgenome.org/evrepo/ui/classification/1f8ff66d-e0d4-47ed-af0f-b63b943b5e33?version=1.0",
+        "evidence_version": "1.0",
+        "identity_source": "https://www.ncbi.nlm.nih.gov/clinvar/variation/3736/",
+        "checked_on": "2026-12-29",
+        "patient_summary": {
+          "en": "The change can impair the receptor through altered processing of its RNA.",
+          "ru": "Изменение может нарушать работу рецептора через неправильную обработку его РНК."
+        },
+        "condition_label": {
+          "en": "Familial hypercholesterolemia",
+          "ru": "Семейная гиперхолестеринемия"
+        },
+        "description": {
+          "en": "The canonical donor change is predicted to skip exon 3 without a frameshift, damaging a functionally important part of the receptor.",
+          "ru": "Изменение канонического донорного сайта предсказывает пропуск экзона 3 без сдвига рамки, нарушающий функционально важную часть рецептора."
+        }
+      }
+    ],
+    "BRCA2": [
+      {
+        "condition_id": "MONDO:0012933",
+        "transcript": "NM_000059.4",
+        "hgvs": "c.632-3C>G",
+        "alleles": [
+          [
+            "GRCh38",
+            "13",
+            32329440,
+            "C",
+            "G"
+          ],
+          [
+            "GRCh37",
+            "13",
+            32903577,
+            "C",
+            "G"
+          ]
+        ],
+        "gene_disease_validity": "definitive",
+        "disease_mechanism": "loss_of_function",
+        "transcript_relevant": true,
+        "exon_relevant": true,
+        "consequence": "rna_frameshift",
+        "nmd": "predicted",
+        "critical_region": null,
+        "rescue": "partial",
+        "expert_code": "PVS1_Moderate",
+        "rule_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11393667/",
+        "rule_version": "1.0.0",
+        "evidence_source": "https://erepo.clinicalgenome.org/evrepo/ui/classification/a1d2a9d9-1471-4b81-90ac-a0c1e0672210?version=2.0",
+        "evidence_version": "2.0",
+        "identity_source": "https://www.ncbi.nlm.nih.gov/clinvar/variation/219896/",
+        "checked_on": "2026-12-29",
+        "patient_summary": {
+          "en": "This change can reduce the amount of working DNA-repair protein. The RNA experiments also indicate that the effect may be incomplete.",
+          "ru": "Изменение может уменьшать количество работающего белка репарации ДНК; эксперименты также указывают на неполный эффект."
+        },
+        "condition_label": {
+          "en": "BRCA2-related cancer predisposition",
+          "ru": "Предрасположенность к раку, связанная с BRCA2"
+        },
+        "description": {
+          "en": "RNA experiments detected two extra bases from intron 7, changing the reading frame and creating a premature stop. Incomplete abnormal transcript expression led to a downgraded criterion.",
+          "ru": "Исследования РНК выявили включение двух дополнительных оснований интрона 7, сдвиг рамки и преждевременный стоп-кодон. Неполная экспрессия аномального транскрипта привела к снижению силы критерия."
+        }
+      }
+    ],
+    "BRCA1": [
+      {
+        "condition_id": "MONDO:0700268",
+        "transcript": "NM_007294.4",
+        "hgvs": "c.81-6T>A",
+        "alleles": [
+          [
+            "GRCh38",
+            "17",
+            43115785,
+            "A",
+            "T"
+          ],
+          [
+            "GRCh37",
+            "17",
+            41267802,
+            "A",
+            "T"
+          ]
+        ],
+        "gene_disease_validity": "definitive",
+        "disease_mechanism": "loss_of_function",
+        "transcript_relevant": true,
+        "exon_relevant": true,
+        "consequence": "rna_frameshift",
+        "nmd": "unconfirmed",
+        "critical_region": null,
+        "rescue": "allele_fraction_unknown",
+        "expert_code": "PVS1_Supporting",
+        "rule_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11393667/",
+        "rule_version": "2025 expert decision",
+        "evidence_source": "https://erepo.clinicalgenome.org/evrepo/ui/classification/75bb3eb6-2762-4f33-9059-4847780f2799?version=1.0",
+        "evidence_version": "1.0",
+        "identity_source": "https://www.ncbi.nlm.nih.gov/clinvar/variation/55718/",
+        "checked_on": "2026-12-29",
+        "patient_summary": {
+          "en": "This change can disrupt RNA processing for the DNA-repair protein. The extent of the effect is uncertain.",
+          "ru": "Изменение может нарушать обработку РНК белка репарации ДНК; степень эффекта остаётся неопределённой."
+        },
+        "condition_label": {
+          "en": "BRCA1-related cancer predisposition",
+          "ru": "Предрасположенность к раку, связанная с BRCA1"
+        },
+        "description": {
+          "en": "RNA analysis found four additional bases from intron 2. Both normal and aberrant products were observed; the normal contribution from the altered allele was not established.",
+          "ru": "Анализ РНК выявил четыре дополнительных основания интрона 2. Наблюдались обычный и аномальный продукты; долю нормальной РНК с изменённого аллеля установить не удалось."
+        }
+      },
+      {
+        "condition_id": "MONDO:0700268",
+        "transcript": "NM_007294.4",
+        "hgvs": "c.442-1G>T",
+        "alleles": [
+          [
+            "GRCh38",
+            "17",
+            43099881,
+            "C",
+            "A"
+          ],
+          [
+            "GRCh37",
+            "17",
+            41251898,
+            "C",
+            "A"
+          ]
+        ],
+        "gene_disease_validity": "definitive",
+        "disease_mechanism": "loss_of_function",
+        "transcript_relevant": true,
+        "exon_relevant": true,
+        "consequence": "rna_in_frame",
+        "nmd": "not_expected",
+        "critical_region": false,
+        "rescue": "allele_fraction_unknown",
+        "expert_code": "PVS1_Supporting",
+        "rule_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11393667/",
+        "rule_version": "1.2.0",
+        "evidence_source": "https://erepo.clinicalgenome.org/evrepo/ui/classification/6c49b308-3c3f-45b7-965c-d96bed67512b?version=1.1",
+        "evidence_version": "1.1",
+        "identity_source": "https://www.ncbi.nlm.nih.gov/clinvar/variation/462651/",
+        "checked_on": "2026-12-29",
+        "patient_summary": {
+          "en": "This change affects RNA processing but may leave much of the protein intact. The clinical significance remains uncertain.",
+          "ru": "Изменение влияет на обработку РНК, но может сохранять большую часть белка; клиническое значение остаётся неопределённым."
+        },
+        "condition_label": {
+          "en": "BRCA1-related cancer predisposition",
+          "ru": "Предрасположенность к раку, связанная с BRCA1"
+        },
+        "description": {
+          "en": "RNA assays identified use of an alternative acceptor, removing one amino acid outside a known functional domain. Similar splicing occurs naturally at a lower proportion; the expert panel assigned only supporting evidence.",
+          "ru": "Исследования РНК установили использование альтернативного акцептора и удаление одной аминокислоты вне известного функционального домена. Такой сплайсинг встречается и в норме, поэтому группа присвоила лишь поддерживающий уровень."
+        }
+      },
+      {
+        "condition_id": "MONDO:0700268",
+        "transcript": "NM_007294.4",
+        "hgvs": "c.134+3A>T",
+        "alleles": [
+          [
+            "GRCh38",
+            "17",
+            43115723,
+            "T",
+            "A"
+          ],
+          [
+            "GRCh37",
+            "17",
+            41267740,
+            "T",
+            "A"
+          ]
+        ],
+        "gene_disease_validity": "definitive",
+        "disease_mechanism": "loss_of_function",
+        "transcript_relevant": true,
+        "exon_relevant": true,
+        "consequence": "rna_frameshift",
+        "nmd": "unconfirmed",
+        "critical_region": null,
+        "rescue": "unknown",
+        "expert_code": null,
+        "rule_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11393667/",
+        "rule_version": "2025 expert decision",
+        "evidence_source": "https://erepo.clinicalgenome.org/evrepo/ui/classification/a138bc91-7ca5-431f-beb4-82d9da393b45?version=1.0",
+        "evidence_version": "1.0",
+        "identity_source": "https://www.ncbi.nlm.nih.gov/clinvar/variation/531302/",
+        "checked_on": "2026-12-29",
+        "patient_summary": {
+          "en": "There is evidence of altered RNA processing, but the degree of loss of protein function is still unclear.",
+          "ru": "Есть данные об изменении обработки РНК, однако степень утраты функции белка неясна."
+        },
+        "condition_label": {
+          "en": "BRCA1-related cancer predisposition",
+          "ru": "Предрасположенность к раку, связанная с BRCA1"
+        },
+        "description": {
+          "en": "Although exon skipping was observed, the relative contribution of full-length and altered RNA was not established. The expert panel did not apply PVS1.",
+          "ru": "Хотя обнаружен пропуск экзона, долю полноразмерной и изменённой РНК установить не удалось. Экспертная группа не применяла PVS1."
+        }
+      }
+    ],
+    "PCSK9": [
+      {
+        "condition_id": "MONDO:0007750",
+        "transcript": "NM_174936.4",
+        "hgvs": "c.1120G>T (p.Asp374Tyr)",
+        "alleles": [
+          [
+            "GRCh38",
+            "1",
+            55057454,
+            "G",
+            "T"
+          ]
+        ],
+        "gene_disease_validity": "definitive",
+        "disease_mechanism": "gain_of_function",
+        "transcript_relevant": true,
+        "exon_relevant": true,
+        "consequence": "missense",
+        "nmd": "not_expected",
+        "rescue": "not_applicable",
+        "rule_source": "https://pubmed.ncbi.nlm.nih.gov/30192042/",
+        "rule_version": "SVI 2018",
+        "evidence_source": "https://www.ncbi.nlm.nih.gov/books/NBK174884/",
+        "evidence_version": "2025 GeneReviews",
+        "identity_source": "https://www.ncbi.nlm.nih.gov/clinvar/RCV000505195.4/",
+        "checked_on": "2026-12-29",
+        "patient_summary": {
+          "en": "The variant can make PCSK9 overactive, increasing LDL cholesterol.",
+          "ru": "Вариант может повышать активность PCSK9 и концентрацию LDL-холестерина."
+        },
+        "condition_label": {
+          "en": "Familial hypercholesterolemia",
+          "ru": "Семейная гиперхолестеринемия"
+        },
+        "description": {
+          "en": "Familial hypercholesterolemia due to PCSK9 involves increased function and degradation of the LDL receptor. Loss of PCSK9 function has an opposite LDL effect.",
+          "ru": "Семейная гиперхолестеринемия, связанная с PCSK9, обусловлена усилением функции и деградации рецептора LDL. Утрата функции PCSK9 даёт противоположный эффект на LDL."
+        }
+      }
+    ]
+  }
+}

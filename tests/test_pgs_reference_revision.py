@@ -35,6 +35,11 @@ class ReferenceRevision(unittest.TestCase):
                 "sex_ploidy_unverified": 0, "missing_score_bounds": [row["score"], row["score"]]}}
         return row
 
+    def test_invalid_reference_receipts_do_not_define_a_curve_or_coverage(self):
+        self.assertIsNone(review._coverage({'quality': ['ok', 1, 10]}))
+        self.assertIsNone(review._coverage({'quality': ['ok', True, 1]}))
+        self.assertIsNone(review._curve({}, {'reference_validation': ['invalid']}, 'EUR'))
+
     def test_corrected_reference_has_row_coverage_not_catalogue_count(self):
         record = review.model("PGS000059")
         self.assertEqual(record["quality"], ["ok", 45, 46])

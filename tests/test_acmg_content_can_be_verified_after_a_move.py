@@ -4,10 +4,11 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import unittest
 from unittest import mock
 
 import support  # noqa: F401
-from scholion import acmg_identity, acmg_scan, genome, recompute
+from scholion import acmg_identity, acmg_scan, core, genome, recompute
 from tests.test_an_acmg_table_is_read_with_its_provenance import _Table, hit
 from tests.test_the_acmg_screen_can_be_run_from_the_package import (
     _Files, vcf, personal_row, brca1_clinvar,
@@ -204,3 +205,21 @@ class TestACMGWebParity(_Live):
                 code, text = self.call('/api/acmg?lang='+lang)
             self.assertEqual(code, 200)
             self.assertEqual(json.loads(text), result)
+
+
+class KnowledgeMustBeUpdatedBeforeVerification(unittest.TestCase):
+    def test_stale_knowledge_with_relocated_genome_requires_scan(self):
+        from scholion import acmg_identity, acmg_scan, genome
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as directory:
+            base = Path(directory)
+            (base / "acmg_sf_hits.tsv").write_bytes(b"synthetic")
+            with (mock.patch.object(core, "genome_bases", return_value=[base]),
+                  mock.patch.object(acmg_scan, "read_meta", return_value={"catalogue_sha256": "old"}),
+                  mock.patch.object(acmg_scan, "table_refusal", return_value="source_verification_needed"),
+                  mock.patch.object(genome, "vcf_path", return_value=base / "synthetic.vcf"),
+                  mock.patch.object(acmg_identity, "knowledge", return_value={"status": "update_required", "reason": "knowledge_changed"})):
+                result = acmg_identity.state()
+            self.assertEqual("knowledge_changed", result["reason"])
+            self.assertEqual("scan", result["operation"])

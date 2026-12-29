@@ -3992,6 +3992,14 @@
     "cholesterol_total": {
       "unit": "mmol/L",
       "ref_high": 5.2,
+      "trend_context": {
+        "text": {
+          "en": "Total cholesterol includes several lipid fractions. Cardiovascular risk and treatment goals depend on LDL cholesterol, other lipids and risk factors.",
+          "ru": "Общий холестерин отражает несколько фракций. Сердечно-сосудистый риск и цели лечения оценивают с учётом ЛПНП, других липидов и факторов риска."
+        },
+        "source": "https://professional.heart.org/en/science-news/2026-guideline-on-the-management-of-dyslipidemia/top-things-to-know",
+        "checked_on": "2026-12-29"
+      },
       "labels": {
         "ru": {
           "names": [
@@ -10072,6 +10080,14 @@
     "rheumatoid_factor": {
       "unit": "[IU]/mL",
       "ref_high": 14,
+      "trend_context": {
+        "text": {
+          "en": "A fall in rheumatoid factor alone does not establish lower rheumatoid arthritis activity. Assessment uses symptoms, joint findings and inflammatory markers.",
+          "ru": "Снижение ревматоидного фактора само по себе не подтверждает уменьшение активности ревматоидного артрита. Для этого врач оценивает симптомы, суставы и показатели воспаления."
+        },
+        "source": "https://www.ncbi.nlm.nih.gov/books/NBK519103/",
+        "checked_on": "2026-12-29"
+      },
       "labels": {
         "ru": {
           "names": [

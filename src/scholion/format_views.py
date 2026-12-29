@@ -304,6 +304,9 @@ def overview_report(r: Dict[str, Any]) -> str:
         head += _t("overview.stale_note", n=r["stale_abnormal_count"])
     from .format_prescription import caution_lines, control_lines
     out = caution_lines(r.get("regimen_cautions") or []) + [head + ".", ""]
+    from .y_lineage import summary_text
+    if lineage := summary_text(r.get("y_lineage") or {}):
+        out.extend([_t("y.title") + " · " + lineage, ""])
     feed = r.get("attention")
     if feed:
         from .format_insights import attention_report, summary_report

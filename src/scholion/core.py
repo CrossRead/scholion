@@ -1923,11 +1923,21 @@ def _pattern_hits(text: str, pat: str) -> bool:
     three letters of Russian case inflection are allowed, so a name in its dictionary form still matches
     its inflected forms in the text; for Latin letters and digits an exact boundary is required — that
     is what separates "niacin" from "niacinamide", "b6" from "b60", "mk 7" from "mk 677"."""
-    if not pat:
-        return False
+    return bool(pat and _drug_pattern(pat).search(text))
+
+
+@_functools.lru_cache(maxsize=1024)
+def _drug_pattern(pat: str) -> re.Pattern:
+    """Compile an exact reference pattern, without storing the person's drug name."""
     tail = "[" + _CYR + "]{0,3}" if re.search("[" + _CYR + "]$", pat) else ""
     rx = r"(?<![" + _WORD + r"])" + re.escape(pat).replace(r"\ ", r"\s+") + tail + r"(?![" + _WORD + r"])"
-    return re.search(rx, text) is not None
+    return re.compile(rx)
+
+
+@memo_in_reading
+def _normalized_med_patterns() -> Dict[str, List[str]]:
+    return {cls: [_norm_drug(c) for c in spec.get("names", [])]
+            for cls, spec in med_classes().get("classes", {}).items()}
 
 
 @memo_in_reading
@@ -1944,8 +1954,7 @@ def classify_drug(name: str) -> List[str]:
         return []
     single = n if " " not in n and len(n) >= 3 else None
     out = []
-    for cls, spec in med_classes().get("classes", {}).items():
-        pats = [_norm_drug(c) for c in spec.get("names", [])]
+    for cls, pats in _normalized_med_patterns().items():
         hit = any(_pattern_hits(n, p) for p in pats)
         if not hit and single:
             hit = any(tok.startswith(single) for p in pats for tok in p.split())

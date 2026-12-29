@@ -4,8 +4,10 @@
     python3 src/tools/candidate_evidence.py record --out /tmp/check.json --level 2 -- python3 src/tools/run_tests.py --suite-only tests.test_view_lifecycle
     python3 src/tools/candidate_evidence.py verify /tmp/check.json
 
-Records use the complete declared development input set, not mtimes or Git HEAD.
-Verification is same-root, same-day and same-environment. It says which check was
+Records use declared development inputs, not mtimes or Git HEAD.
+Reviewed structural checks use their dependency boundary and can survive date
+changes; unknown and date-dependent checks retain the full same-day boundary.
+Verification is same-root and same-environment. It says which check was
 performed, not that a whole release passed. Artifacts are explicit --artifact paths.
 """
 from __future__ import annotations
@@ -29,20 +31,87 @@ DIRECTORIES = ('src', 'tests', 'knowledge', 'docs', 'demo', 'share',
 EXCLUDED = {'__pycache__', 'node_modules', '.git', '.venv', '.pytest_cache',
             '.mypy_cache', '.ruff_cache', 'dist', 'build'}
 
+# A scope is authorised only for the exact named command, reviewed test runner,
+# test and its transitively imported local helper. Any edit to these guards
+# initially falls back to the full, calendar-dependent evidence boundary.
+STRUCTURAL_CHECKS = {
+    'tests.test_view_lifecycle': {
+        'level': 2,
+        'guards': {
+            'tests/test_view_lifecycle.py': '575c9f213aec806f3dc8162ade6b4e872e44e0446818166dd26a300cb49df2fd',
+            'tests/support.py': '00ddffde7a6d2d141cfaacd7bbfd38b6bcd74a777bc85a732d2576c4c919b871',
+            'tests/__init__.py': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'src/tools/run_tests.py': 'e9ef03b6b07e1190f64c80d48bcd95901e1740eca9b60b1d361fed18984e5b56',
+        },
+        'directories': ['src/scholion/web'],
+        'files': ['src/tools/candidate_evidence.py', 'pyproject.toml'],
+    },
+    'tests.test_no_import_is_left_unused': {
+        'level': 1,
+        'guards': {
+            'tests/test_no_import_is_left_unused.py': '173dc6515344740571e457f2a2e8960f58313133750e6ec3aaa75a0a05dc6f53',
+            'tests/support.py': '00ddffde7a6d2d141cfaacd7bbfd38b6bcd74a777bc85a732d2576c4c919b871',
+            'tests/__init__.py': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'src/tools/run_tests.py': 'e9ef03b6b07e1190f64c80d48bcd95901e1740eca9b60b1d361fed18984e5b56',
+        },
+        'directories': ['src', 'tests'],
+        'suffixes': ['.py'],
+        'files': ['src/tools/candidate_evidence.py', 'pyproject.toml'],
+    },
+}
+
+
+def check_scope(root: Path, command: list[str], level: int, env: dict) -> dict:
+    full = {'kind': 'full', 'calendar_sensitive': True}
+    if not isinstance(command, list) or len(command) not in (4, 5):
+        return full
+    executable = shutil.which(command[0], path=env.get('PATH'))
+    if not executable or Path(executable).resolve() != Path(sys.executable).resolve():
+        return full
+    arguments = command[1:]
+    if arguments[:1] == ['-B']:
+        arguments = arguments[1:]
+    if len(arguments) != 3 or arguments[:2] != ['src/tools/run_tests.py', '--suite-only']:
+        return full
+    definition = STRUCTURAL_CHECKS.get(arguments[2])
+    if not definition or definition['level'] != level:
+        return full
+    guards = definition['guards']
+    if any(not (root / path).is_file() or digest(root / path) != expected
+           for path, expected in guards.items()):
+        return full
+    return {'kind': 'reviewed_structural', 'check': arguments[2], 'calendar_sensitive': False,
+            'files': sorted(set(guards) | set(definition['files'])),
+            'directories': sorted(definition['directories']), 'suffixes': definition.get('suffixes', [])}
+
+
+def check_context(env: dict, scope: dict) -> dict:
+    value = context(env)
+    if not scope['calendar_sensitive']:
+        value = {key: item for key, item in value.items() if key not in ('day_utc', 'day_local')}
+    return value
+
 
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def inputs(root: Path) -> dict:
+def inputs(root: Path, scope: dict | None = None) -> dict:
     """No personal profile or generated reports; every new/deleted public input counts."""
-    paths = [p for p in root.iterdir() if p.is_file() and
-             (p.suffix in ('.md', '.toml', '.sh', '.cff', '.json') or
-              p.name in ('VERSION', 'NOTICE', 'LICENSE', 'LICENSE-DATA', '.gitignore', '.gitattributes', '.personal_patterns'))]
-    for directory in DIRECTORIES:
+    if scope and scope['kind'] == 'reviewed_structural':
+        paths = [root / name for name in scope['files'] if (root / name).is_file()]
+        directories = scope['directories']
+    else:
+        paths = [p for p in root.iterdir() if p.is_file() and
+                 (p.suffix in ('.md', '.toml', '.sh', '.cff', '.json') or
+                  p.name in ('VERSION', 'NOTICE', 'LICENSE', 'LICENSE-DATA', '.gitignore', '.gitattributes', '.personal_patterns'))]
+        directories = DIRECTORIES
+    suffixes = (scope or {}).get('suffixes', [])
+    for directory in directories:
         paths.extend(p for p in (root / directory).rglob('*') if p.is_file() and
-                     not EXCLUDED.intersection(p.relative_to(root).parts) and
-                     p.suffix not in ('.pyc', '.pyo') and p.name != '.DS_Store')
+                     ((p.suffix in suffixes) if suffixes else
+                      (not EXCLUDED.intersection(p.relative_to(root).parts) and
+                       p.suffix not in ('.pyc', '.pyo') and p.name != '.DS_Store')))
     result = {}
     for path in sorted(set(paths)):
         if not path.resolve().is_relative_to(root.resolve()):
@@ -82,6 +151,7 @@ def context(env: dict) -> dict:
     return {'python': sys.version, 'executable': str(Path(sys.executable).resolve()),
             'python_sha256': digest(Path(sys.executable)), 'platform': platform.platform(),
             'day_utc': datetime.now(timezone.utc).date().isoformat(),
+            'day_local': datetime.now().date().isoformat(),
             'tools': tools, 'packages': packages, 'switches': switches,
             'environment_sha256': hashlib.sha256(
                 json.dumps({k: v for k, v in env.items() if k in
@@ -102,8 +172,9 @@ def record(root: Path, output: Path, command: list[str], level: int,
     if output.exists() or output.with_suffix('.log').exists():
         raise ValueError('Evidence is append-only; choose a new output filename')
     output.parent.mkdir(parents=True, exist_ok=True)
-    before = inputs(root)
-    runtime = context(env)
+    scope = check_scope(root, command, level, env)
+    before = inputs(root, scope)
+    runtime = check_context(env, scope)
     executable = shutil.which(command[0], path=env.get('PATH'))
     if executable is None:
         raise ValueError('Check executable not found: ' + command[0])
@@ -111,7 +182,7 @@ def record(root: Path, output: Path, command: list[str], level: int,
     artifact_before = {str(p.resolve()): digest(p) for p in [*artifacts, program]}
     log = output.with_suffix('.log')
     started = time.time()
-    evidence = {'schema': 1, 'state': 'running', 'root': str(root), 'level': level,
+    evidence = {'schema': 2, 'state': 'running', 'root': str(root), 'level': level, 'scope': scope,
                 'command': command, 'inputs': before, 'context': runtime,
                 'artifacts': artifact_before, 'started': started,
                 'release_acceptance': False}
@@ -119,11 +190,13 @@ def record(root: Path, output: Path, command: list[str], level: int,
     with log.open('wb') as stream:
         result = subprocess.run(command, cwd=root, env=env, stdin=subprocess.DEVNULL,
                                 stdout=stream, stderr=subprocess.STDOUT)
-    after = inputs(root)
+    after_scope = check_scope(root, command, level, env)
+    after = inputs(root, scope)
     changed = sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
     artifact_after = {name: digest(Path(name)) if Path(name).is_file() else None
                       for name in artifact_before}
-    stable = not changed and artifact_before == artifact_after and runtime == context(env)
+    stable = (scope == after_scope and not changed and artifact_before == artifact_after
+              and runtime == check_context(env, scope))
     evidence.update(state='complete', exit=result.returncode, finished=time.time(),
                     seconds=time.time() - started, changed_inputs=changed, stable=stable,
                     log=str(log), log_sha256=digest(log))
@@ -133,19 +206,24 @@ def record(root: Path, output: Path, command: list[str], level: int,
 
 def verify(root: Path, evidence: dict, env: dict) -> dict:
     reasons = []
-    if evidence.get('schema') != 1 or evidence.get('state') != 'complete':
+    if evidence.get('schema') not in (1, 2) or evidence.get('state') != 'complete':
         reasons.append('Missing or incomplete record')
     if evidence.get('exit') != 0 or evidence.get('stable') is not True:
         reasons.append('Check failed or inputs changed during execution')
     if evidence.get('root') != str(root.resolve()):
         reasons.append('Different source/package root')
-    current = inputs(root)
+    scope = {'kind': 'full', 'calendar_sensitive': True}
+    if evidence.get('schema') == 2:
+        scope = check_scope(root, evidence.get('command'), evidence.get('level'), env)
+        if scope != evidence.get('scope'):
+            reasons.append('Reviewed dependency boundary changed')
+    current = inputs(root, scope)
     saved = evidence.get('inputs', {})
     changed = sorted(k for k in current.keys() | saved.keys() if current.get(k) != saved.get(k))
     if changed:
         reasons.append('Input content or membership changed')
-    if evidence.get('context') != context(env):
-        reasons.append('Interpreter, tools, environment or UTC day changed')
+    if evidence.get('context') != check_context(env, scope):
+        reasons.append('Interpreter, tools, environment or applicable date changed')
     log = Path(evidence.get('log', ''))
     if not log.is_file() or digest(log) != evidence.get('log_sha256'):
         reasons.append('Missing or changed check log')
@@ -154,7 +232,7 @@ def verify(root: Path, evidence: dict, env: dict) -> dict:
         if not path.is_file() or digest(path) != value:
             reasons.append('Missing or changed artifact: ' + name)
     return {'reusable': not reasons, 'reasons': reasons, 'changed_inputs': changed,
-            'command': evidence.get('command'), 'level': evidence.get('level'),
+            'command': evidence.get('command'), 'level': evidence.get('level'), 'scope': scope,
             'seconds': evidence.get('seconds'), 'release_acceptance': False,
             'limitations': 'This verifies only the recorded command, including its skips; '
                           'it does not certify other levels, platforms or publication.'}

@@ -6,7 +6,7 @@ from typing import Any
 
 from .. import core
 from ..insight_synthesis import treatment_context as _treatment_context
-from ..i18n import t
+from ..i18n import t, lang
 from ..knowledge_provenance import digest as _digest
 from ..trend_qualification import comparable_observations, observation_day
 from .labs import _flag_value, _trend
@@ -17,7 +17,8 @@ def _fact_identity(fact: dict) -> dict:
     """Translation is presentation, not an observation or a change in evidence."""
     identity = {k: fact.get(k) for k in ("record", "key", "date", "value", "censored", "comparator",
         "source", "date_source", "method", "unit", "stats", "drug", "rsid", "genotype", "state",
-        "genotype_source", "gene", "recorded_reference", "ref_low", "ref_high", "ref_origin", "reference_withheld", "marker", "from", "due", "plan_source", "dose", "target",
+        "genotype_source", "gene", "recorded_reference", "ref_low", "ref_high", "ref_origin", "ref_relation", "reference_withheld",
+        "reference_table", "reference_grade", "verification", "comparison_issue", "trend_withheld", "marker", "from", "due", "plan_source", "dose", "target",
         "system", "aspect", "change", "note", "during_recorded_course", "pgs_id", "percentile", "reference_panel_ancestry", "computed", "class", "end_date", "current",
         "source_record", "ingest_method", "sample_id", "draw_id", "form_id", "measurement_source",
         "aggregation", "device", "variants", "diplotype", "scoring_trace") if k in fact}
@@ -41,16 +42,20 @@ def _event(kind: str, key: str, name: str, facts: list[dict], *, priority: int =
 
 
 def _fact(key: str, point: dict, row: dict) -> dict:
+    own_bounds = "ref_low" in point or "ref_high" in point
     return {"record": "labs.json", "key": key, **{k: point.get(k) for k in (
         "date", "value", "censored", "comparator", "source", "date_source", "method")},
         **{k: point[k] for k in ("source_record", "ingest_method", "sample_id", "draw_id", "form_id") if k in point},
         "unit": point.get("unit") or row.get("unit"),
         "unit_display": point.get("unit_display") or (row.get("unit_display") if not point.get("unit")
                                                         or point["unit"] == row.get("unit") else point["unit"]),
-        "ref_low": point.get("ref_low", row.get("ref_low")),
-        "ref_high": point.get("ref_high", row.get("ref_high")),
+        "ref_low": point.get("ref_low") if own_bounds else row.get("ref_low"),
+        "ref_high": point.get("ref_high") if own_bounds else row.get("ref_high"),
         "ref_origin": "form" if any(point.get(k) is not None for k in ("ref_low", "ref_high")) else row.get("ref_origin"),
-        "reference_withheld": point.get("reference_withheld", row.get("reference_withheld")),
+        "ref_relation": point.get("ref_relation") or (point.get("source_record") or {}).get("relation"),
+        "reference_withheld": point.get("reference_withheld", False if own_bounds else row.get("reference_withheld")),
+        **{k: point[k] for k in ("reference_table", "reference_grade", "verification",
+                                 "comparison_issue", "trend_withheld") if k in point},
         "recorded_reference": {k: point[k] for k in ("ref_low", "ref_high") if k in point}}
 
 
@@ -146,7 +151,7 @@ def insight_events(labs: dict, cautions: list[dict], controls: list[dict],
             continue
         e = _event("prescription_genotype", str(row.get("drug")) + ":" + str(row.get("rsid")),
                    str(row.get("drug") or ""), [{"record": "medications.json",
-                       **{k: row.get(k) for k in ("drug", "class", "gene", "rsid", "genotype", "state", "genotype_source")}}],
+                       **{k: row.get(k) for k in ("drug", "class", "gene", "rsid", "genotype", "state", "genotype_source", "reading", "reference_context")}}],
                    priority=0, destination="medications", rule=[r for r in caution_rules
                        if r.get("class") == row.get("class") and r.get("rsid") == row.get("rsid")], detail=row)
         e["level"] = row.get("level")
@@ -235,6 +240,14 @@ def _annual_events(summary: list[dict], labs: dict, window: int = 365,
             if lab:
                 from ..insight_synthesis import assess_direction
                 event["detail"]["assessment"] = assess_direction(shift, lab, points)
+                guidance = (core._read_knowledge_raw("lab_markers.json").get("markers", {}).get(key) or {}).get("trend_context")
+                if guidance:
+                    from ..knowledge_provenance import sources
+                    event["detail"]["trend_context"] = {
+                        "text": core._localized(guidance["text"], lang()),
+                        "source": guidance["source"], "checked_on": guidance["checked_on"]}
+                    event["rule"]["sources"].extend(sources(guidance))
+                    event["rule"]["digest"] = _digest({"policy": shift["policy"], "guidance": guidance})
                 context = _treatment_context(key, shift["from"], shift["to"])
                 event["detail"]["treatment_context"] = context
                 measurement_count = len(event["facts"])

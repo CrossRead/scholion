@@ -9,8 +9,9 @@ function create(services){
   const {t,esc,fmtNum,fmtDate,measurementLabel,levelChip,geneticComparisonHTML,genSummaryHtml,geneticCatalogueFold,panelLabsHtml,fib4Html,badge,sparkline,bodyMassMetric,genTableHtml,systemPolygenicHtml,thematicPanelLinks,correctionRoutesHtml,visibleTestProposals,testItem,basketRowHtml,systemLinkHtml,noteHtml,visitReportGenes}=services;
   const FLAG=services.flags;
 function insightFactHTML(f){
+  if(f.gene&&f.rsid)return '<li>'+services.geneDisplayCard(f)+'</li>';
   const target=f.target, bounds=target?(target.value!=null?target.value:(target.low??'—')+'–'+(target.high??'—')):null;
-  const value=target?esc(t('insight.target',{value:bounds,unit:target.unit||''})):f.percentile!=null?esc(t('insight.pgs',{model:f.pgs_id,value:f.percentile,population:f.reference_panel_ancestry})):f.genotype?esc((f.gene||'')+' '+(f.rsid||'')+': '+f.genotype):f.value==null?'':`${esc(f.censored||'')}${esc(String(f.value))} ${esc(f.unit_display||f.unit||'')}`;
+  const value=target?esc(t('insight.target',{value:bounds,unit:target.unit||''})):f.percentile!=null?esc(t('insight.pgs',{model:f.pgs_id,value:f.percentile,population:f.reference_panel_ancestry})):f.genotype?esc((f.gene||'')+' '+(f.rsid||'')+': '+(services.geneReadingLabel?.(f)||t('finding.alleles_unresolved'))):f.value==null?'':`${esc(f.censored||'')}${esc(String(f.value))} ${esc(f.unit_display||f.unit||'')}`;
   const source=typeof f.source==='string'?f.source:(f.source?.path||f.record||'');
   return `<li><time>${esc(f.date||'—')}</time> ${value}<span class="meta"> · ${esc(source)}</span>${f.ref_low!=null||f.ref_high!=null?`<span class="meta"> · ${esc(t('insight.reference',{low:f.ref_low??'—',high:f.ref_high??'—'}))}</span>`:''}</li>`;
 }
@@ -42,13 +43,14 @@ function insightChartHTML(change){
   const min=Math.min(...points.map(p=>p.y),...limits),max=Math.max(...points.map(p=>p.y),...limits),span=max-min||1;
   const x=p=>8+184*(p.x-points[0].x)/(points.at(-1).x-points[0].x||1),y=v=>54-44*(v-min)/span;
   const path=points.map(p=>x(p).toFixed(2)+','+y(p.y).toFixed(2)).join(' ');
-  const meaning=t('insight.direction.'+change.status,{basis:t('insight.basis.'+(['target','reference'].includes(b.basis)?b.basis:'unknown'))});
+  const meaning=change.meaning||t('insight.direction.'+change.status,{basis:t('insight.basis.'+(['target','reference'].includes(b.basis)?b.basis:'unknown'))});
   const label=change.name+' · '+t('insight.window.'+change.window)+' · '+t('insight.arrow.'+c.direction);
   const boundLines=limits.map(v=>`<path d="${esc('M8 '+y(v).toFixed(2)+' H192')}" stroke="currentColor" stroke-dasharray="3 4" opacity=".4"><title>${esc(t('insight.chart.range')+': '+fmtNum(v))}</title></path>`).join('');
   return `<figure class="insight-chart" data-direction="${esc(change.status)}"><figcaption><b>${esc(change.name)}</b> <span>${esc(c.direction==='up'?'↗':'↘')} ${esc(t('insight.arrow.'+c.direction))}</span></figcaption>
     <svg viewBox="0 0 200 64" role="img" aria-label="${esc(label)}"><title>${esc(label)}</title>${boundLines}<polyline points="${esc(path)}" fill="none" stroke="currentColor" stroke-width="2"/>${points.map(p=>`<circle cx="${esc(x(p).toFixed(2))}" cy="${esc(y(p.y).toFixed(2))}" r="2.5" fill="currentColor"><title>${esc(p.date+': '+fmtNum(p.y))}</title></circle>`).join('')}</svg>
     <div class="chart-dates"><span><strong>${esc(fmtNum(points[0].y))} ${esc(change.series[0].unit_display||change.series[0].unit||'')}</strong><br>${esc(fmtDate(points[0].date))}</span><span><strong>${esc(fmtNum(points.at(-1).y))} ${esc(change.series[0].unit_display||change.series[0].unit||'')}</strong><br>${esc(fmtDate(points.at(-1).date))}</span></div><p class="chart-meaning">${esc(meaning)}</p>
-    ${change.show_latest!==false&&b.latest_outside?`<p class="meta">${esc(t('insight.latest_outside'))}</p>`:''}${change.show_latest!==false&&b.latest_reversal?`<p class="meta">${esc(t('insight.latest_reversal'))}</p>`:''}
+    ${change.guidance?.text?`<p class="meta">${esc(change.guidance.text)} ${/^https:\/\//.test(change.guidance.source||'')?`<a class="cr-source" href="${esc(change.guidance.source)}" target="_blank" rel="noopener noreferrer">${esc(t('genlab.source'))}</a>`:''}</p>`:''}
+    ${change.show_latest!==false&&b.latest_outside?`<p class="meta">${esc(change.latest_note||t('insight.latest_outside'))}</p>`:''}${change.show_latest!==false&&b.latest_reversal?`<p class="meta">${esc(t('insight.latest_reversal'))}</p>`:''}
     <span class="meta">${change.series[0]?.measurement_source?esc(measurementLabel(change.series[0]))+" · ":""}${esc(t('insight.chart.readings',{n:points.length,unit:change.series[0].unit_display||change.series[0].unit||''}))}</span></figure>`;
 }
 
@@ -132,14 +134,48 @@ function geneticPanelSummary(r){
   return lines.length?`<section class="layer" data-system-genetic-summary><h3 class="cr-h3">${esc(t('web.system.genetic_summary'))}</h3>${lines.map(line=>`<p class="muted">${esc(line)}</p>`).join('')}</section>`:'';
 }
 
-function mitochondrialContextHtml(c){
-  const group=c.haplogroup?.name||'—';
-  const source=s=>/^https:\/\//.test(s)?`<a href="${esc(s)}" target="_blank" rel="noopener noreferrer">${esc(s)}</a>`:'';
-  const observations=p=>(p.observations||[]).map(m=>`<div class="row-l"><b>${esc(m.name)}</b>: ${esc(m.censored||'')}${esc(fmtNum(m.value))} ${esc(m.unit_display||m.unit||'')} <span class="meta">${esc(fmtDate(m.date))}</span>${m.series?.length>1?sparkline(m.series):''}</div>`).join('');
+function mitochondrialVariantTableHtml(variants){
+  return `${variants.length?`<div style="overflow:auto"><table class="cr-table mito-table">
+          <thead><tr>${['variant','fraction','support','annotation'].map(k=>`<th scope="col">${esc(t('mt.'+k+'_column'))}</th>`).join('')}</tr></thead>
+          <tbody>${variants.map(v=>{
+            const c=v.clinvar;
+            const label=c?`<br><span class="cr-caption">ClinVar · ${c.id&&/^\d+$/.test(c.id)?`<a href="https://www.ncbi.nlm.nih.gov/clinvar/variation/${c.id}/" target="_blank" rel="noopener noreferrer">${esc(c.label)}</a>`:esc(c.label)}${c.gene?' · '+esc(c.gene):''}${c.review_label?' · '+esc(c.review_label):''}</span>`:'';
+            const fraction=Number.isFinite(v.fraction)?new Intl.NumberFormat(services.language?.()||'en',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2}).format(v.fraction):'—';
+            return `<tr><th scope="row" data-label="${esc(t('mt.variant_column'))}">m.${esc(v.position)}${esc(v.ref)}&gt;${esc(v.alt)}</th><td data-label="${esc(t('mt.fraction_column'))}">${esc(fraction)}</td>
+              <td data-label="${esc(t('mt.support_column'))}">${esc(t('mt.strand_reads',{alt:v.forward_alt+v.reverse_alt,depth:v.depth,forward:v.forward_alt,reverse:v.reverse_alt}))}</td>
+              <td data-label="${esc(t('mt.annotation_column'))}">${esc(v.label)}${v.discuss?`<br><strong>${esc(t('mt.review_candidate'))}</strong>`:''}${label}${v.evidence?`<br><span class="cr-caption">${esc(t('mt.match.'+v.evidence.clinical.match_status))}</span>${(v.evidence.curated_sources||[]).map(x=>`<p class="cr-caption">${esc(x.description)} · Scholion ${esc(x.level)} · ${(x.sources||[]).map(url=>`<a href="${esc(url)}" rel="noopener noreferrer" target="_blank">${esc(url)}</a>`).join(' · ')}</p>`).join('')}`:''}</td></tr>`;
+          }).join('')}</tbody></table></div>`:`<p>${esc(t('mt.variant_none'))}</p>`}`;
+}
+
+function mitochondrialOverviewHtml(r){
+  const q=r.quality, g=r.haplogroup, o=r.overview;
+  return `<h3 class="cr-h3">${esc(t('mt.overview.title'))}</h3>
+    ${g?`<p><strong>${esc(t('mt.lineage_value',{group:g.name||t('mt.lineage_unresolved')}))}</strong> · ${g.status?esc(t('mt.haplogroup.'+g.status)):''}</p>`:''}
+    ${o?`<p>${esc(t('mt.overview.counts',o))}</p>${o.health_summary?`<p><strong>${esc(o.health_summary)}</strong></p>`:''}
+      ${o.annotation_checked&&o.supported_unannotated?`<p>${esc(t('mt.overview.unannotated',{n:o.supported_unannotated}))}</p>`:''}`:''}
+    ${q?`<p>${esc(t('mt.quality_value',{covered:q.at_min_depth,total:q.positions,minimum:q.minimum_usable_depth,median:q.median_depth}))}</p>`:''}`;
+}
+
+function mitochondrialClinicalContextHtml(c){
+  const observations=p=>(p.observations||[]).map(m=>`<div class="row-l"><b>${esc(m.name)}</b>: ${esc(m.censored||'')}${esc(fmtNum(m.value))} ${esc(m.unit_display||m.unit||'')} <span class="meta">${esc(fmtDate(m.date))}${m.display_recency===false?' · '+esc(t('mt.overview.older')):''}</span>${m.series?.length>1?sparkline(m.series):''}</div>`).join('');
   const reports=rows=>(rows||[]).map(e=>`<p>${esc(e.detail?.summary||'')}</p>`).join('');
-  return `<p>${esc(c.message)}</p>${c.status==='available'?`<p>${esc(t('mt.system.readings',{n:(c.variants||[]).length,group}))}</p>${!c.current?`<p class="cr-caption">${esc(t('mt.stale'))}</p>`:''}`:''}
+  return `    <h3 class="cr-h3">${esc(t('mt.overview.context_labs'))}</h3>
+    <p class="cr-caption">${esc(t('mt.overview.context_note'))}</p>
+    ${(c.observations||[]).length?observations(c):`<p>${esc(t('mt.overview.no_labs'))}</p>`}
+    ${(c.pathways||[]).length?`<h3 class="cr-h3">${esc(t('mt.overview.clinical_context'))}</h3>`:''}
+    ${(c.pathways||[]).map(p=>services.mitochondrialGeneCard(p.variant,{gene:p.gene,referenceContext:p.reference_context,summary:p.summary,
+      level:p.level,statusText:p.status_text,sources:p.sources,
+      contextHtml:`<p>${esc(p.clinical_context_text||'')}</p>${observations(p)}${(p.medications||[]).length?`<p>${esc(t('mt.system.related_treatment'))}: ${p.medications.map(m=>esc(m.name)).join(', ')}</p>`:''}${reports(p.reported_responses)}` })).join('')}
+`;
+}
+function mitochondrialContextHtml(c){
+  const inPathway=v=>(c.pathways||[]).some(p=>p.variant?.position===v.position&&p.variant?.ref===v.ref&&p.variant?.alt===v.alt);
+  const reports=rows=>(rows||[]).map(e=>`<p>${esc(e.detail?.summary||'')}</p>`).join('');
+  return `<p>${esc(c.message)}</p>${c.status==='available'?`${!c.current?`<p class="cr-caption">${esc(t('mt.stale'))}</p>`:''}${mitochondrialOverviewHtml(c)}`:''}
+    ${mitochondrialClinicalContextHtml(c)}
+    ${c.status==='available'?`<h3 class="cr-h3">${esc(t('mt.variants'))}</h3>${(c.variants||[]).filter(v=>v.status==='supported'&&!inPathway(v)).map(v=>services.mitochondrialGeneCard(v,{classificationNote:t(c.clinvar?.status==='matched_locally'?'mt.overview.no_classification':'mt.overview.classification_unavailable')})).join('')}<details class="fold"><summary>${esc(t('mt.overview.variants_detail'))}</summary>${mitochondrialVariantTableHtml(c.variants||[])}</details>
+    <details class="fold"><summary>${esc(t('mt.overview.unconfirmed'))}</summary><p>${esc(t('mt.origin.unverified'))}</p>${c.research?.status==='not_calculated'?`<p>${esc(t('mt.research.unavailable'))}</p>`:''}</details>`:''}
     <a class="cr-btn cr-btn--ghost" href="#genome/mito" data-genome-pane="mito">${esc(t('mt.system.open'))}</a>
-    ${(c.pathways||[]).map(p=>`<section class="cr-card card mt-2"><h4>${esc(p.title)}</h4><p><b>${esc(p.gene)} m.${esc(p.variant.position)}${esc(p.variant.ref)}&gt;${esc(p.variant.alt)}</b> · ${esc(fmtNum(p.variant.fraction*100))}%</p><p>${esc(p.summary)}</p><p class="cr-caption">${esc(p.status_text)}</p><p>${esc(p.clinical_context_text||'')}</p>${observations(p)}${(p.medications||[]).length?`<p>${esc(t('mt.system.related_treatment'))}: ${p.medications.map(m=>esc(m.name)).join(', ')}</p>`:''}${reports(p.reported_responses)}<details class="fold"><summary>${esc(t('mt.meaning'))}</summary>${levelChip(p.level)} <span>${esc(p.level_scope||'')}</span><p>${p.sources.map(source).join(' · ')}</p></details></section>`).join('')}
     ${(c.lifestyle||[]).length||(c.responses||[]).length?`<details class="fold"><summary>${esc(t('mt.system.context'))}</summary>${reports(c.responses)}${(c.lifestyle||[]).map(l=>`<p>${esc(l.note||[l.label||l.key,l.value_display??l.value,l.unit_display,l.date].filter(x=>x!=null).join(' · '))}</p>`).join('')}</details>`:''}
     <details class="fold"><summary>${esc(t('mt.meaning'))}</summary>${(c.limitations||[]).map(s=>`<p>${esc(s)}</p>`).join('')}</details>`;
 }
@@ -156,6 +192,9 @@ function systemCardHtml(r){
     L.push(`<div class="layer"><h3 class="cr-h3">${esc(t('system.layer.on_demand_genetics'))}</h3>${b}</div>`);
     return L.join('')+geneticPanelSummary(r);
   }
+  if(r.screening_classes?.length)L.push(`<section class="layer"><h3 class="cr-h3">${esc(t('screen.guide.related'))}</h3>
+    <div class="row">${r.screening_classes.map(x=>`<button class="cr-btn cr-btn--ghost" data-genome-pane="screen" data-screen-class="${esc(x.key)}">${esc(t('screen.guide.system_link',{name:x.label,count:x.count}))}</button>`).join('')}</div></section>`);
+  if(r.mitochondrial_context)L.push(`<section class="layer" data-mitochondrial-overview>${mitochondrialContextHtml(r.mitochondrial_context)}</section>`);
   const lab=r.labs||{};
   let b='';
   if(lab.status==='context') b=`<p>${esc(t('system.labs.context',{measured:lab.measured||0}))}</p><p class="cr-caption">${esc(lab.score_note||'')}</p>`;
@@ -185,7 +224,7 @@ function systemCardHtml(r){
   // The genotype of the system first, in the words a person reads; the list it
   // was composed from, every position's card and the scores fold under it —
   // open in the clinician's register, where they are the point.
-  const summary=r.mitochondrial_context?mitochondrialContextHtml(r.mitochondrial_context):genSummaryHtml(gen,r);
+  const summary=r.mitochondrial_context?'':genSummaryHtml(gen,r);
   b='';
   if(gen.status==='composed'){
     const base=gen.base||{};
@@ -303,7 +342,7 @@ function visitReportSystem(s,short){
     ${s.more_discussion_genetics?`<button class="cr-btn cr-btn--ghost cr-btn--s visit-actions" data-visit-open-system="${esc(s.key)}">${esc(t('visit.report.more_factors',{n:s.more_discussion_genetics}))}</button>`:''}
     </article>`;
 }
-return Object.freeze({insightFactHTML,comparisonHTML,insightChartHTML,insightWindowsHTML,insightContextHTML,insightBasisHTML,attentionItemHTML,attentionHTML,visitInsightHTML,systemMedicationsHtml,systemCardHtml,actsOnHtml,medStatusText,controlsHtml,treatmentHtml,medItem,visitReportChart,visitReportSystem});
+return Object.freeze({mitochondrialVariantTableHtml,mitochondrialOverviewHtml,mitochondrialClinicalContextHtml,insightFactHTML,comparisonHTML,insightChartHTML,insightWindowsHTML,insightContextHTML,insightBasisHTML,attentionItemHTML,attentionHTML,visitInsightHTML,systemMedicationsHtml,systemCardHtml,actsOnHtml,medStatusText,controlsHtml,treatmentHtml,medItem,visitReportChart,visitReportSystem});
 }
 return Object.freeze({create});
 });

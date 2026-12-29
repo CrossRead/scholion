@@ -91,6 +91,40 @@ class TestBamPositionConfirmation(unittest.TestCase):
         Path(str(self.bam) + ".bai").unlink()
         self.assertEqual(self.read(), {"reason": "no_index"})
 
+    def test_addressed_cache_reuses_only_the_same_verified_sample_and_input(self):
+        reference = self.root / "reference.fa"
+        reference.write_bytes(b">1\nA\n")
+        Path(str(reference) + ".fai").write_bytes(b"synthetic reference index")
+        index = Path(str(self.bam) + ".bai")
+        sites._position_reads.clear()
+        self.addCleanup(sites._position_reads.clear)
+        with mock.patch.object(gene_region, "reference_path", return_value=reference), \
+             mock.patch.object(sites, "_reference_binding", return_value={"sample": "FIRST"}) as binding, \
+             mock.patch.object(sites, "verify_position", return_value={"genotype": "AG", "depth": 30}) as verify:
+            first = sites.cached_verify_position(self.loc, "GRCh38", self.bam)
+            first["genotype"] = "TT"
+            self.assertEqual("AG", sites.cached_verify_position(self.loc, "GRCh38", self.bam)["genotype"])
+            self.assertEqual(1, verify.call_count)
+
+            binding.return_value = {"sample": "SECOND"}
+            sites.cached_verify_position(self.loc, "GRCh38", self.bam)
+            sites.cached_verify_position({**self.loc, "chrom": "2"}, "GRCh38", self.bam)
+            index.write_bytes(b"revised alignment index")
+            sites.cached_verify_position(self.loc, "GRCh38", self.bam)
+            self.assertEqual(4, verify.call_count)
+
+            verify.return_value = {"reason": "low_quality"}
+            uncalled = {**self.loc, "pos": 101}
+            for _ in range(2):
+                self.assertEqual({"reason": "low_quality"}, sites.cached_verify_position(uncalled, "GRCh38", self.bam))
+            self.assertEqual(6, verify.call_count)
+
+            binding.return_value = {}
+            sites.cached_verify_position(self.loc, "GRCh38", self.bam)
+            binding.side_effect = OSError("unavailable source")
+            sites.cached_verify_position(self.loc, "GRCh38", self.bam)
+            self.assertEqual(8, verify.call_count)
+
     def test_persisted_reference_is_private_and_bound_to_unchanged_sources(self):
         loc = {**self.loc, "rsid": "rs100"}
         value = self.read(gt="0/0", fmt="GT:DP:PL", values="0/0:31:0,40,80")

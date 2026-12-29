@@ -1400,7 +1400,28 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/130013",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:19288",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=ACMSD%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/ACMSD",
+          "https://www.uniprot.org/uniprotkb/Q8TDX5/entry"
+        ],
+        "selected_positions": [
+          "rs17322550"
+        ],
+        "clinical_snapshot_records": 64,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 78,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "ACO2": {
       "status": "gencc_source_export_verified",
@@ -3074,7 +3095,28 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/51094",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:24040",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=ADIPOR1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/ADIPOR1",
+          "https://www.uniprot.org/uniprotkb/Q96A54/entry"
+        ],
+        "selected_positions": [
+          "rs7539542"
+        ],
+        "clinical_snapshot_records": 236,
+        "clinical_positive_records": 1,
+        "gwas_exact_candidates": 10,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "ADIPOR2": {
       "status": "stored_source_record_reverified",
@@ -3094,7 +3136,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/79602",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:24041",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=ADIPOR2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/ADIPOR2",
+          "https://www.uniprot.org/uniprotkb/Q86V24/entry"
+        ],
+        "selected_positions": [
+          "rs10848558"
+        ],
+        "clinical_snapshot_records": 41,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 2,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "ADK": {
       "status": "gencc_source_export_verified",
@@ -4470,7 +4533,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/8644",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:386",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=AKR1C3%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/AKR1C3",
+          "https://www.uniprot.org/uniprotkb/P42330/entry"
+        ],
+        "selected_positions": [
+          "rs2398186"
+        ],
+        "clinical_snapshot_records": 79,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 5,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "AKR1C4": {
       "status": "gencc_source_export_verified",
@@ -4604,7 +4688,28 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/208",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:392",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=AKT2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/AKT2",
+          "https://www.uniprot.org/uniprotkb/P31751/entry"
+        ],
+        "selected_positions": [
+          "rs184042322"
+        ],
+        "clinical_snapshot_records": 267,
+        "clinical_positive_records": 2,
+        "gwas_exact_candidates": 6,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "AKT3": {
       "status": "gencc_source_export_verified",
@@ -4723,7 +4828,28 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/8854",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:15472",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=ALDH1A2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/ALDH1A2",
+          "https://www.uniprot.org/uniprotkb/O94788/entry"
+        ],
+        "selected_positions": [
+          "rs3204689"
+        ],
+        "clinical_snapshot_records": 91,
+        "clinical_positive_records": 4,
+        "gwas_exact_candidates": 6345,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "ALDH1A3": {
       "status": "gencc_source_export_verified",
@@ -11067,7 +11193,35 @@
         "gene_function_and_disease_name_reference",
         "prescription_exception_pending_or_authored",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 8 reviewed positions: 7 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 8 (клинические — 7, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/5205",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:3706",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=ATP8B1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/ATP8B1",
+          "https://www.uniprot.org/uniprotkb/O43520/entry"
+        ],
+        "selected_positions": [
+          "rs121909100",
+          "rs121909104",
+          "rs121909105",
+          "rs761575295",
+          "rs1202682161",
+          "rs775370485",
+          "rs1443328607",
+          "rs11543269"
+        ],
+        "clinical_snapshot_records": 1407,
+        "clinical_positive_records": 177,
+        "gwas_exact_candidates": 49,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "ATP9A": {
       "status": "gencc_source_export_verified",
@@ -11870,7 +12024,28 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/570",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:932",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=BAAT%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/BAAT",
+          "https://www.uniprot.org/uniprotkb/Q14032/entry"
+        ],
+        "selected_positions": [
+          "rs1341761"
+        ],
+        "clinical_snapshot_records": 225,
+        "clinical_positive_records": 8,
+        "gwas_exact_candidates": 6,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "BABAM2": {
       "status": "source_verified_for_stored_annotation_or_identity",
@@ -12397,7 +12572,29 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 1 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/587",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:977",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=BCAT2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/BCAT2",
+          "https://www.uniprot.org/uniprotkb/O15382/entry"
+        ],
+        "selected_positions": [
+          "rs755640785",
+          "rs4801776"
+        ],
+        "clinical_snapshot_records": 183,
+        "clinical_positive_records": 9,
+        "gwas_exact_candidates": 36,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "BCHE": {
       "status": "gencc_source_export_verified",
@@ -12504,7 +12701,28 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/10295",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:16902",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=BCKDK%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/BCKDK",
+          "https://www.uniprot.org/uniprotkb/O14874/entry"
+        ],
+        "selected_positions": [
+          "rs14235"
+        ],
+        "clinical_snapshot_records": 207,
+        "clinical_positive_records": 18,
+        "gwas_exact_candidates": 8,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "BCL10": {
       "status": "gencc_source_export_verified",
@@ -13056,7 +13274,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/23743",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:1048",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=BHMT2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/BHMT2",
+          "https://www.uniprot.org/uniprotkb/Q9H2M3/entry"
+        ],
+        "selected_positions": [
+          "rs595653"
+        ],
+        "clinical_snapshot_records": 68,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 9,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "BICC1": {
       "status": "gencc_source_export_verified",
@@ -13412,7 +13651,28 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/406",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:701",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=BMAL1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/BMAL1",
+          "https://www.uniprot.org/uniprotkb/O00327/entry"
+        ],
+        "selected_positions": [
+          "rs2896635"
+        ],
+        "clinical_snapshot_records": 87,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 224,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "BMF": {
       "status": "official_NCBI_identity_and_function_source_available",
@@ -16135,7 +16395,28 @@
         "gene_function_and_disease_name_reference",
         "topic_membership_only",
         "versioned_actionable_gene_list_and_reporting_rule"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 1 limited ClinVar, 0 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 0)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/805",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:1445",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=CALM2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/CALM2",
+          "https://www.uniprot.org/uniprotkb/P0DP24/entry"
+        ],
+        "selected_positions": [
+          "rs398124647"
+        ],
+        "clinical_snapshot_records": 250,
+        "clinical_positive_records": 21,
+        "gwas_exact_candidates": 1,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "CALM3": {
       "status": "gencc_source_export_verified",
@@ -16165,7 +16446,28 @@
         "gene_function_and_disease_name_reference",
         "topic_membership_only",
         "versioned_actionable_gene_list_and_reporting_rule"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 1 limited ClinVar, 0 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 0)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/808",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:1449",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=CALM3%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/CALM3",
+          "https://www.uniprot.org/uniprotkb/P0DP25/entry"
+        ],
+        "selected_positions": [
+          "rs1060502607"
+        ],
+        "clinical_snapshot_records": 220,
+        "clinical_positive_records": 9,
+        "gwas_exact_candidates": 5,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "CALR3": {
       "status": "gencc_source_export_verified",
@@ -17037,7 +17339,34 @@
         "gene_function_and_disease_name_reference",
         "topic_membership_only",
         "versioned_actionable_gene_list_and_reporting_rule"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 7 reviewed positions: 6 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 7 (клинические — 6, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/845",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:1513",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=CASQ2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/CASQ2",
+          "https://www.uniprot.org/uniprotkb/O14958/entry"
+        ],
+        "selected_positions": [
+          "rs397507556",
+          "rs139228801",
+          "rs776874142",
+          "rs1436844070",
+          "rs749547712",
+          "rs753636068",
+          "rs4073778"
+        ],
+        "clinical_snapshot_records": 896,
+        "clinical_positive_records": 81,
+        "gwas_exact_candidates": 53,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "CASR": {
       "status": "gencc_source_export_verified",
@@ -17133,7 +17462,28 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/847",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:1516",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=CAT%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/CAT",
+          "https://www.uniprot.org/uniprotkb/P04040/entry"
+        ],
+        "selected_positions": [
+          "rs769218"
+        ],
+        "clinical_snapshot_records": 88,
+        "clinical_positive_records": 5,
+        "gwas_exact_candidates": 6,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "CATSPER1": {
       "status": "gencc_source_export_verified",
@@ -18792,7 +19142,28 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/51293",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:16692",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=CD320%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/CD320",
+          "https://www.uniprot.org/uniprotkb/Q9NPF0/entry"
+        ],
+        "selected_positions": [
+          "rs2232775"
+        ],
+        "clinical_snapshot_records": 235,
+        "clinical_positive_records": 1,
+        "gwas_exact_candidates": 8,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "CD33": {
       "status": "source_verified_for_stored_annotation_or_identity",
@@ -22136,7 +22507,29 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 0 limited ClinVar, 2 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 2)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/55349",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:24288",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=CHDH%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/CHDH",
+          "https://www.uniprot.org/uniprotkb/Q8NE62/entry"
+        ],
+        "selected_positions": [
+          "rs12676",
+          "rs9001"
+        ],
+        "clinical_snapshot_records": 121,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 31,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "CHEK1": {
       "status": "gencc_source_export_verified",
@@ -24380,7 +24773,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/84735",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:20675",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=CNDP1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/CNDP1",
+          "https://www.uniprot.org/uniprotkb/Q96KN2/entry"
+        ],
+        "selected_positions": [
+          "rs17817077"
+        ],
+        "clinical_snapshot_records": 97,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 26,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "CNGA1": {
       "status": "gencc_source_export_verified",
@@ -27259,7 +27673,29 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 0 limited ClinVar, 2 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 2)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/1385",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:2345",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=CREB1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/CREB1",
+          "https://www.uniprot.org/uniprotkb/P16220/entry"
+        ],
+        "selected_positions": [
+          "rs6740584",
+          "rs387906617"
+        ],
+        "clinical_snapshot_records": 37,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 20,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "CREB3L1": {
       "status": "gencc_source_export_verified",
@@ -27398,7 +27834,28 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/1392",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:2355",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=CRH%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/CRH",
+          "https://www.uniprot.org/uniprotkb/P06850/entry"
+        ],
+        "selected_positions": [
+          "rs28364018"
+        ],
+        "clinical_snapshot_records": 49,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 1,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "CRHR1": {
       "status": "official_NCBI_identity_and_function_source_available",
@@ -27442,7 +27899,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/1395",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:2358",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=CRHR2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/CRHR2",
+          "https://www.uniprot.org/uniprotkb/Q13324/entry"
+        ],
+        "selected_positions": [
+          "rs2267716"
+        ],
+        "clinical_snapshot_records": 84,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 37,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "CRIM1": {
       "status": "gencc_source_export_verified",
@@ -28608,7 +29086,30 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 3 reviewed positions: 0 clinical, 1 limited ClinVar, 2 research.",
+          "ru": "Добавлены проверенные позиции: 3 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 2)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/1491",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:2501",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=CTH%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/CTH",
+          "https://www.uniprot.org/uniprotkb/P32929/entry"
+        ],
+        "selected_positions": [
+          "rs773107808",
+          "rs28941785",
+          "rs1021737"
+        ],
+        "clinical_snapshot_records": 115,
+        "clinical_positive_records": 4,
+        "gwas_exact_candidates": 6,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "CTHRC1": {
       "status": "gencc_source_export_verified",
@@ -29808,7 +30309,29 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 0 limited ClinVar, 2 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 2)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/1543",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:2595",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=CYP1A1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/CYP1A1",
+          "https://www.uniprot.org/uniprotkb/P04798/entry"
+        ],
+        "selected_positions": [
+          "rs2472297",
+          "rs1048943"
+        ],
+        "clinical_snapshot_records": 80,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 105,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "CYP1A2": {
       "status": "source_verified_for_stored_annotation_or_identity",
@@ -30246,7 +30769,29 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 0 limited ClinVar, 2 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 2)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/1571",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:2631",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=CYP2E1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/CYP2E1",
+          "https://www.uniprot.org/uniprotkb/P05181/entry"
+        ],
+        "selected_positions": [
+          "rs12257054",
+          "rs72559710"
+        ],
+        "clinical_snapshot_records": 76,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 4,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "CYP2R1": {
       "status": "gencc_source_export_verified",
@@ -30514,7 +31059,28 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/1581",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:2651",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=CYP7A1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/CYP7A1",
+          "https://www.uniprot.org/uniprotkb/P22680/entry"
+        ],
+        "selected_positions": [
+          "rs112784971"
+        ],
+        "clinical_snapshot_records": 271,
+        "clinical_positive_records": 1,
+        "gwas_exact_candidates": 22,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "CYP7B1": {
       "status": "gencc_source_export_verified",
@@ -30563,7 +31129,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/1582",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:2653",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=CYP8B1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/CYP8B1",
+          "https://www.uniprot.org/uniprotkb/Q9UNU6/entry"
+        ],
+        "selected_positions": [
+          "rs3732861"
+        ],
+        "clinical_snapshot_records": 65,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 116,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "CYRIB": {
       "status": "source_verified_for_stored_annotation_or_identity",
@@ -32246,7 +32833,26 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "ClinVar: 164 records examined; no eligible condition-specific clinical allele confirmed. GWAS Catalog: 4 mapped exact SNP association records; no supported interpretation selected.",
+          "ru": "ClinVar: проверено записей — 164; подходящая классификация точного варианта для конкретного заболевания не подтверждена. GWAS Catalog: записей об ассоциациях точных SNP в участке — 4; подходящая для интерпретации связь не подтверждена."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/1719",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:2861",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=DHFR%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/DHFR",
+          "https://www.uniprot.org/uniprotkb/P00374/entry"
+        ],
+        "selected_positions": [],
+        "clinical_snapshot_records": 164,
+        "clinical_positive_records": 4,
+        "gwas_exact_candidates": 4,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "DHH": {
       "status": "gencc_source_export_verified",
@@ -32842,7 +33448,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/22943",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:2891",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=DKK1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/DKK1",
+          "https://www.uniprot.org/uniprotkb/O94907/entry"
+        ],
+        "selected_positions": [
+          "rs149268042"
+        ],
+        "clinical_snapshot_records": 48,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 1,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "DKK2-AS1": {
       "status": "source_verified_for_stored_annotation_or_identity",
@@ -35980,7 +36607,28 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/53905",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:3062",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=DUOX1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/DUOX1",
+          "https://www.uniprot.org/uniprotkb/Q9NRD9/entry"
+        ],
+        "selected_positions": [
+          "rs76275337"
+        ],
+        "clinical_snapshot_records": 256,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "DUOX2": {
       "status": "gencc_source_export_verified",
@@ -38198,7 +38846,26 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "ClinVar: 181 records examined; no eligible condition-specific clinical allele confirmed. GWAS Catalog: 16 mapped exact SNP association records; no supported interpretation selected.",
+          "ru": "ClinVar: проверено записей — 181; подходящая классификация точного варианта для конкретного заболевания не подтверждена. GWAS Catalog: записей об ассоциациях точных SNP в участке — 16; подходящая для интерпретации связь не подтверждена."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/60481",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:21308",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=ELOVL5%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/ELOVL5",
+          "https://www.uniprot.org/uniprotkb/Q9NYP7/entry"
+        ],
+        "selected_positions": [],
+        "clinical_snapshot_records": 181,
+        "clinical_positive_records": 2,
+        "gwas_exact_candidates": 16,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "ELP1": {
       "status": "gencc_source_export_verified",
@@ -38608,7 +39275,29 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 1 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 1, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/5167",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:3356",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=ENPP1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/ENPP1",
+          "https://www.uniprot.org/uniprotkb/P22413/entry"
+        ],
+        "selected_positions": [
+          "rs373044722",
+          "rs117080755"
+        ],
+        "clinical_snapshot_records": 976,
+        "clinical_positive_records": 103,
+        "gwas_exact_candidates": 11,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "ENTPD1": {
       "status": "gencc_source_export_verified",
@@ -41104,7 +41793,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/9415",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:3575",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=FADS2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/FADS2",
+          "https://www.uniprot.org/uniprotkb/O95864/entry"
+        ],
+        "selected_positions": [
+          "rs174566"
+        ],
+        "clinical_snapshot_records": 40,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 12220,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "FAH": {
       "status": "gencc_source_export_verified",
@@ -42599,7 +43309,26 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "ClinVar: 33 records examined; no eligible condition-specific clinical allele confirmed. GWAS Catalog and UniProt reviewed; no supported interpretation selected.",
+          "ru": "ClinVar: проверено записей — 33; подходящая классификация точного варианта для конкретного заболевания не подтверждена. Записи GWAS Catalog и UniProt проверены; пригодная для индивидуальной интерпретации связь не подтверждена."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/2230",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:3638",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=FDX1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/FDX1",
+          "https://www.uniprot.org/uniprotkb/P10109/entry"
+        ],
+        "selected_positions": [],
+        "clinical_snapshot_records": 33,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "FDX2": {
       "status": "gencc_source_export_verified",
@@ -44431,7 +45160,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/2350",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:3793",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=FOLR2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/FOLR2",
+          "https://www.uniprot.org/uniprotkb/P14207/entry"
+        ],
+        "selected_positions": [
+          "rs536192362"
+        ],
+        "clinical_snapshot_records": 41,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 2,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "FOSL2": {
       "status": "gencc_source_export_verified",
@@ -46334,7 +47084,30 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 3 reviewed positions: 2 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 3 (клинические — 2, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/2566",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4087",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=GABRG2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/GABRG2",
+          "https://www.uniprot.org/uniprotkb/P18507/entry"
+        ],
+        "selected_positions": [
+          "rs796052505",
+          "rs1045493304",
+          "rs1997583"
+        ],
+        "clinical_snapshot_records": 799,
+        "clinical_positive_records": 138,
+        "gwas_exact_candidates": 3,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "GAD1": {
       "status": "gencc_source_export_verified",
@@ -46363,7 +47136,28 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 1 limited ClinVar, 0 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 0)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/2571",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4092",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=GAD1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/GAD1",
+          "https://www.uniprot.org/uniprotkb/Q99259/entry"
+        ],
+        "selected_positions": [
+          "rs1181224255"
+        ],
+        "clinical_snapshot_records": 312,
+        "clinical_positive_records": 18,
+        "gwas_exact_candidates": 5,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "GAD2": {
       "status": "stored_source_record_reverified",
@@ -47417,7 +48211,28 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/2729",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4311",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=GCLC%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/GCLC",
+          "https://www.uniprot.org/uniprotkb/P48506/entry"
+        ],
+        "selected_positions": [
+          "rs760031222"
+        ],
+        "clinical_snapshot_records": 240,
+        "clinical_positive_records": 2,
+        "gwas_exact_candidates": 10,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "GCLM": {
       "status": "stored_source_record_reverified",
@@ -47437,7 +48252,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/2730",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4312",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=GCLM%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/GCLM",
+          "https://www.uniprot.org/uniprotkb/P48507/entry"
+        ],
+        "selected_positions": [
+          "rs12563495"
+        ],
+        "clinical_snapshot_records": 25,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 1,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "GCM2": {
       "status": "gencc_source_export_verified",
@@ -47558,7 +48394,29 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 1 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/2653",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4208",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=GCSH%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/GCSH",
+          "https://www.uniprot.org/uniprotkb/P23434/entry"
+        ],
+        "selected_positions": [
+          "rs769222264",
+          "rs142446613"
+        ],
+        "clinical_snapshot_records": 157,
+        "clinical_positive_records": 12,
+        "gwas_exact_candidates": 9,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "GDAP1": {
       "status": "gencc_source_export_verified",
@@ -48115,7 +48973,28 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 1 clinical, 0 limited ClinVar, 0 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 1, ClinVar с ограниченной проверкой — 0, исследовательские — 0)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/2677",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4247",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=GGCX%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/GGCX",
+          "https://www.uniprot.org/uniprotkb/P38435/entry"
+        ],
+        "selected_positions": [
+          "rs753122975"
+        ],
+        "clinical_snapshot_records": 625,
+        "clinical_positive_records": 56,
+        "gwas_exact_candidates": 45,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "GGN": {
       "status": "gencc_source_export_verified",
@@ -49137,7 +50016,29 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 1 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/2744",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4331",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=GLS%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/GLS",
+          "https://www.uniprot.org/uniprotkb/O94925/entry"
+        ],
+        "selected_positions": [
+          "rs2124851950",
+          "rs13399044"
+        ],
+        "clinical_snapshot_records": 225,
+        "clinical_positive_records": 21,
+        "gwas_exact_candidates": 18,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "GLS2": {
       "status": "official_NCBI_identity_and_function_source_available",
@@ -50066,7 +50967,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/2805",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4432",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=GOT1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/GOT1",
+          "https://www.uniprot.org/uniprotkb/P17174/entry"
+        ],
+        "selected_positions": [
+          "rs76850691"
+        ],
+        "clinical_snapshot_records": 68,
+        "clinical_positive_records": 1,
+        "gwas_exact_candidates": 13,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "GOT2": {
       "status": "gencc_source_export_verified",
@@ -50756,7 +51678,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/2875",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4552",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=GPT%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/GPT",
+          "https://www.uniprot.org/uniprotkb/P24298/entry"
+        ],
+        "selected_positions": [
+          "rs147998249"
+        ],
+        "clinical_snapshot_records": 124,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 22,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "GPT2": {
       "status": "gencc_source_export_verified",
@@ -52640,7 +53583,29 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 1 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/23498",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:4796",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=HAAO%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/HAAO",
+          "https://www.uniprot.org/uniprotkb/P46952/entry"
+        ],
+        "selected_positions": [
+          "rs1135401743",
+          "rs55802110"
+        ],
+        "clinical_snapshot_records": 99,
+        "clinical_positive_records": 13,
+        "gwas_exact_candidates": 6,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "HACD1": {
       "status": "gencc_source_export_verified",
@@ -52821,7 +53786,29 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 1 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/57817",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:15598",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=HAMP%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/HAMP",
+          "https://www.uniprot.org/uniprotkb/P81172/entry"
+        ],
+        "selected_positions": [
+          "rs944843686",
+          "rs104894696"
+        ],
+        "clinical_snapshot_records": 99,
+        "clinical_positive_records": 8,
+        "gwas_exact_candidates": 8,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "HAND1": {
       "status": "gencc_source_export_verified",
@@ -56029,7 +57016,26 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "ClinVar: 34 records examined; no eligible condition-specific clinical allele confirmed. GWAS Catalog: 3 mapped exact SNP association records; no supported interpretation selected.",
+          "ru": "ClinVar: проверено записей — 34; подходящая классификация точного варианта для конкретного заболевания не подтверждена. GWAS Catalog: записей об ассоциациях точных SNP в участке — 3; подходящая для интерпретации связь не подтверждена."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/3290",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:5208",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=HSD11B1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/HSD11B1",
+          "https://www.uniprot.org/uniprotkb/P28845/entry"
+        ],
+        "selected_positions": [],
+        "clinical_snapshot_records": 34,
+        "clinical_positive_records": 2,
+        "gwas_exact_candidates": 3,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "HSD11B2": {
       "status": "gencc_source_export_verified",
@@ -56078,7 +57084,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/3292",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:5210",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=HSD17B1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/HSD17B1",
+          "https://www.uniprot.org/uniprotkb/P14061/entry"
+        ],
+        "selected_positions": [
+          "rs676387"
+        ],
+        "clinical_snapshot_records": 87,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "HSD17B10": {
       "status": "gencc_source_export_verified",
@@ -56137,7 +57164,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/3294",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:5211",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=HSD17B2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/HSD17B2",
+          "https://www.uniprot.org/uniprotkb/P37059/entry"
+        ],
+        "selected_positions": [
+          "rs200540657"
+        ],
+        "clinical_snapshot_records": 90,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 3,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "HSD17B3": {
       "status": "gencc_source_export_verified",
@@ -59929,7 +60977,29 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 1 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 1, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/3643",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6091",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=INSR%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/INSR",
+          "https://www.uniprot.org/uniprotkb/P06213/entry"
+        ],
+        "selected_positions": [
+          "rs2512363368",
+          "rs75253922"
+        ],
+        "clinical_snapshot_records": 891,
+        "clinical_positive_records": 77,
+        "gwas_exact_candidates": 429,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "INSRR": {
       "status": "gencc_source_export_verified",
@@ -60652,7 +61722,28 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/3667",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6125",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=IRS1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/IRS1",
+          "https://www.uniprot.org/uniprotkb/P35568/entry"
+        ],
+        "selected_positions": [
+          "rs142101835"
+        ],
+        "clinical_snapshot_records": 228,
+        "clinical_positive_records": 2,
+        "gwas_exact_candidates": 19,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "IRS2": {
       "status": "source_verified_for_stored_annotation_or_identity",
@@ -60674,7 +61765,26 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "ClinVar: 167 records examined; no eligible condition-specific clinical allele confirmed. GWAS Catalog: 51 mapped exact SNP association records; no supported interpretation selected.",
+          "ru": "ClinVar: проверено записей — 167; подходящая классификация точного варианта для конкретного заболевания не подтверждена. GWAS Catalog: записей об ассоциациях точных SNP в участке — 51; подходящая для интерпретации связь не подтверждена."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/8660",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6126",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=IRS2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/IRS2",
+          "https://www.uniprot.org/uniprotkb/Q9Y4H2/entry"
+        ],
+        "selected_positions": [],
+        "clinical_snapshot_records": 167,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 51,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "IRS4": {
       "status": "gencc_source_export_verified",
@@ -62825,7 +63935,39 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 12 reviewed positions: 11 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 12 (клинические — 11, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/3758",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6255",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=KCNJ1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/KCNJ1",
+          "https://www.uniprot.org/uniprotkb/P48048/entry"
+        ],
+        "selected_positions": [
+          "rs104894254",
+          "rs201707868",
+          "rs377205432",
+          "rs746509804",
+          "rs1380025163",
+          "rs764078087",
+          "rs373745258",
+          "rs779864905",
+          "rs373198476",
+          "rs764778741",
+          "rs755164642",
+          "rs619399"
+        ],
+        "clinical_snapshot_records": 363,
+        "clinical_positive_records": 81,
+        "gwas_exact_candidates": 18,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "KCNJ10": {
       "status": "gencc_source_export_verified",
@@ -64927,7 +66069,28 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/9365",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6344",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=KL%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/KL",
+          "https://www.uniprot.org/uniprotkb/Q9UEF7/entry"
+        ],
+        "selected_positions": [
+          "rs7997728"
+        ],
+        "clinical_snapshot_records": 580,
+        "clinical_positive_records": 1,
+        "gwas_exact_candidates": 3,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "KLB": {
       "status": "gencc_source_export_verified",
@@ -65513,7 +66676,28 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/8564",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6381",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=KMO%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/KMO",
+          "https://www.uniprot.org/uniprotkb/O15229/entry"
+        ],
+        "selected_positions": [
+          "rs61825638"
+        ],
+        "clinical_snapshot_records": 58,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": 30,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "KMT2A": {
       "status": "gencc_source_export_verified",
@@ -67299,7 +68483,28 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/3952",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6553",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=LEP%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/LEP",
+          "https://www.uniprot.org/uniprotkb/P41159/entry"
+        ],
+        "selected_positions": [
+          "rs17151919"
+        ],
+        "clinical_snapshot_records": 146,
+        "clinical_positive_records": 9,
+        "gwas_exact_candidates": 6,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "LEPR": {
       "status": "identity_and_held_GO_assertion_fields_verified",
@@ -67330,7 +68535,29 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 1 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 1, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/3953",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6554",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=LEPR%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/LEPR",
+          "https://www.uniprot.org/uniprotkb/P48357/entry"
+        ],
+        "selected_positions": [
+          "rs757358893",
+          "rs2767486"
+        ],
+        "clinical_snapshot_records": 745,
+        "clinical_positive_records": 51,
+        "gwas_exact_candidates": 193,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "LETM1": {
       "status": "gencc_source_export_verified",
@@ -70447,7 +71674,28 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 1 limited ClinVar, 0 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 0)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/9227",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6685",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=LRAT%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/LRAT",
+          "https://www.uniprot.org/uniprotkb/O95237/entry"
+        ],
+        "selected_positions": [
+          "rs527236079"
+        ],
+        "clinical_snapshot_records": 300,
+        "clinical_positive_records": 37,
+        "gwas_exact_candidates": 1,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "LRBA": {
       "status": "gencc_source_export_verified",
@@ -70747,7 +71995,29 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 1 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/4040",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6698",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=LRP6%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/LRP6",
+          "https://www.uniprot.org/uniprotkb/O75581/entry"
+        ],
+        "selected_positions": [
+          "rs1184430122",
+          "rs137926455"
+        ],
+        "clinical_snapshot_records": 843,
+        "clinical_positive_records": 83,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "LRP8": {
       "status": "gencc_source_export_verified",
@@ -73181,7 +74451,28 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/4144",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6904",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=MAT2A%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/MAT2A",
+          "https://www.uniprot.org/uniprotkb/P31153/entry"
+        ],
+        "selected_positions": [
+          "rs2028900"
+        ],
+        "clinical_snapshot_records": 341,
+        "clinical_positive_records": 1,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "MAT2B": {
       "status": "stored_source_record_reverified",
@@ -73201,7 +74492,26 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "ClinVar: 54 records examined; no eligible condition-specific clinical allele confirmed. GWAS Catalog and UniProt reviewed; no supported interpretation selected.",
+          "ru": "ClinVar: проверено записей — 54; подходящая классификация точного варианта для конкретного заболевания не подтверждена. Записи GWAS Catalog и UniProt проверены; пригодная для индивидуальной интерпретации связь не подтверждена."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/27430",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:6905",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=MAT2B%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/MAT2B",
+          "https://www.uniprot.org/uniprotkb/Q9NZL9/entry"
+        ],
+        "selected_positions": [],
+        "clinical_snapshot_records": 54,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "MATN3": {
       "status": "gencc_source_export_verified",
@@ -76862,7 +78172,29 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 1 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/51660",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:21606",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=MPC1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/MPC1",
+          "https://www.uniprot.org/uniprotkb/Q9Y5U8/entry"
+        ],
+        "selected_positions": [
+          "rs387907237",
+          "rs11557064"
+        ],
+        "clinical_snapshot_records": 66,
+        "clinical_positive_records": 6,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "MPC2": {
       "status": "gencc_source_export_verified",
@@ -76891,7 +78223,28 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/25874",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:24515",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=MPC2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/MPC2",
+          "https://www.uniprot.org/uniprotkb/O95563/entry"
+        ],
+        "selected_positions": [
+          "rs185759645"
+        ],
+        "clinical_snapshot_records": 18,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "MPDU1": {
       "status": "gencc_source_export_verified",
@@ -79153,7 +80506,28 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/25902",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:21055",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=MTHFD1L%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/MTHFD1L",
+          "https://www.uniprot.org/uniprotkb/Q6UB35/entry"
+        ],
+        "selected_positions": [
+          "rs11754661"
+        ],
+        "clinical_snapshot_records": 202,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "MTHFD2": {
       "status": "stored_source_record_reverified",
@@ -79173,7 +80547,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/10797",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:7434",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=MTHFD2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/MTHFD2",
+          "https://www.uniprot.org/uniprotkb/P13995/entry"
+        ],
+        "selected_positions": [
+          "rs12469365"
+        ],
+        "clinical_snapshot_records": 67,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "MTHFR": {
       "status": "gencc_source_export_verified",
@@ -79574,7 +80969,28 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/4582",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:7508",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=MUC1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/MUC1",
+          "https://www.uniprot.org/uniprotkb/P15941/entry"
+        ],
+        "selected_positions": [
+          "rs4072037"
+        ],
+        "clinical_snapshot_records": 180,
+        "clinical_positive_records": 8,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "MUC5B": {
       "status": "gencc_source_export_verified",
@@ -84357,7 +85773,29 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 0 limited ClinVar, 2 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 2)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/7080",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11825",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=NKX2-1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/NKX2-1",
+          "https://www.uniprot.org/uniprotkb/P43699/entry"
+        ],
+        "selected_positions": [
+          "rs2076751",
+          "rs537209983"
+        ],
+        "clinical_snapshot_records": 414,
+        "clinical_positive_records": 128,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "NKX2-2": {
       "status": "gencc_source_export_verified",
@@ -85889,7 +87327,28 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/1728",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:2874",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=NQO1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/NQO1",
+          "https://www.uniprot.org/uniprotkb/P15559/entry"
+        ],
+        "selected_positions": [
+          "rs2917677"
+        ],
+        "clinical_snapshot_records": 280,
+        "clinical_positive_records": 2,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "NR0B1": {
       "status": "gencc_source_export_verified",
@@ -85988,7 +87447,29 @@
         "gene_function_and_disease_name_reference",
         "prescription_exception_pending_or_authored",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 1 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/9971",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:7967",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=NR1H4%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/NR1H4",
+          "https://www.uniprot.org/uniprotkb/Q96RI1/entry"
+        ],
+        "selected_positions": [
+          "rs1313639936",
+          "rs7970999"
+        ],
+        "clinical_snapshot_records": 190,
+        "clinical_positive_records": 19,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "NR1I2": {
       "status": "gencc_source_export_verified",
@@ -86341,7 +87822,28 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/4899",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:7996",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=NRF1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/NRF1",
+          "https://www.uniprot.org/uniprotkb/Q16656/entry"
+        ],
+        "selected_positions": [
+          "rs17556694"
+        ],
+        "clinical_snapshot_records": 41,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "NRG1": {
       "status": "gencc_source_export_verified",
@@ -90323,7 +91825,28 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/7849",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:8622",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=PAX8%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/PAX8",
+          "https://www.uniprot.org/uniprotkb/Q06710/entry"
+        ],
+        "selected_positions": [
+          "rs3748916"
+        ],
+        "clinical_snapshot_records": 292,
+        "clinical_positive_records": 23,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "PAX9": {
       "status": "gencc_source_export_verified",
@@ -90806,7 +92329,28 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/5122",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:8743",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=PCSK1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/PCSK1",
+          "https://www.uniprot.org/uniprotkb/P29120/entry"
+        ],
+        "selected_positions": [
+          "rs6234"
+        ],
+        "clinical_snapshot_records": 571,
+        "clinical_positive_records": 44,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "PCSK5": {
       "status": "gencc_source_export_verified",
@@ -91709,7 +93253,29 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 1 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/8566",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:8819",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=PDXK%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/PDXK",
+          "https://www.uniprot.org/uniprotkb/O00764/entry"
+        ],
+        "selected_positions": [
+          "rs757480516",
+          "rs117050103"
+        ],
+        "clinical_snapshot_records": 121,
+        "clinical_positive_records": 4,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "PDYN": {
       "status": "gencc_source_export_verified",
@@ -93002,7 +94568,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/162466",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:16815",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=PHOSPHO1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/PHOSPHO1",
+          "https://www.uniprot.org/uniprotkb/Q8TCT1/entry"
+        ],
+        "selected_positions": [
+          "rs36036830"
+        ],
+        "clinical_snapshot_records": 46,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "PHOX2A": {
       "status": "gencc_source_export_verified",
@@ -95400,7 +96987,28 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 1 limited ClinVar, 0 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 0)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/5358",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:9091",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=PLS3%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/PLS3",
+          "https://www.uniprot.org/uniprotkb/P13797/entry"
+        ],
+        "selected_positions": [
+          "rs2147551760"
+        ],
+        "clinical_snapshot_records": 448,
+        "clinical_positive_records": 54,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "PLVAP": {
       "status": "gencc_source_export_verified",
@@ -96910,7 +98518,29 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 0 limited ClinVar, 2 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 2)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/5443",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:9201",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=POMC%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/POMC",
+          "https://www.uniprot.org/uniprotkb/P01189/entry"
+        ],
+        "selected_positions": [
+          "rs934778",
+          "rs28932472"
+        ],
+        "clinical_snapshot_records": 280,
+        "clinical_positive_records": 25,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "POMGNT1": {
       "status": "gencc_source_export_verified",
@@ -97534,7 +99164,28 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/5465",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:9232",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=PPARA%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/PPARA",
+          "https://www.uniprot.org/uniprotkb/Q07869/entry"
+        ],
+        "selected_positions": [
+          "rs4253766"
+        ],
+        "clinical_snapshot_records": 61,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "PPARD": {
       "status": "source_verified_for_stored_annotation_or_identity",
@@ -97556,7 +99207,28 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/5467",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:9235",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=PPARD%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/PPARD",
+          "https://www.uniprot.org/uniprotkb/Q03181/entry"
+        ],
+        "selected_positions": [
+          "rs3734254"
+        ],
+        "clinical_snapshot_records": 51,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "PPARG": {
       "status": "gencc_source_export_verified",
@@ -97615,7 +99287,28 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/10891",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:9237",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=PPARGC1A%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/PPARGC1A",
+          "https://www.uniprot.org/uniprotkb/Q9UBK2/entry"
+        ],
+        "selected_positions": [
+          "rs7667050"
+        ],
+        "clinical_snapshot_records": 151,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "PPCDC": {
       "status": "gencc_source_export_verified",
@@ -101955,7 +103648,26 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "ClinVar: 52 records examined; no eligible condition-specific clinical allele confirmed. GWAS Catalog and UniProt reviewed; no supported interpretation selected.",
+          "ru": "ClinVar: проверено записей — 52; подходящая классификация точного варианта для конкретного заболевания не подтверждена. Записи GWAS Catalog и UniProt проверены; пригодная для индивидуальной интерпретации связь не подтверждена."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/23475",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:9755",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=QPRT%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/QPRT",
+          "https://www.uniprot.org/uniprotkb/Q15274/entry"
+        ],
+        "selected_positions": [],
+        "clinical_snapshot_records": 52,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "QRICH1": {
       "status": "gencc_source_export_verified",
@@ -103818,7 +105530,29 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 1 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/5950",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:9922",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=RBP4%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/RBP4",
+          "https://www.uniprot.org/uniprotkb/P02753/entry"
+        ],
+        "selected_positions": [
+          "rs2058283703",
+          "rs10882283"
+        ],
+        "clinical_snapshot_records": 221,
+        "clinical_positive_records": 19,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "RBPJ": {
       "status": "gencc_source_export_verified",
@@ -108972,7 +110706,28 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/1757",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:10536",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SARDH%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SARDH",
+          "https://www.uniprot.org/uniprotkb/Q9UL12/entry"
+        ],
+        "selected_positions": [
+          "rs111389997"
+        ],
+        "clinical_snapshot_records": 248,
+        "clinical_positive_records": 2,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SARS1": {
       "status": "gencc_source_export_verified",
@@ -109349,7 +111104,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/949",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:1664",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SCARB1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SCARB1",
+          "https://www.uniprot.org/uniprotkb/Q8WTV0/entry"
+        ],
+        "selected_positions": [
+          "rs10773112"
+        ],
+        "clinical_snapshot_records": 230,
+        "clinical_positive_records": 1,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SCARB2": {
       "status": "gencc_source_export_verified",
@@ -109960,7 +111736,29 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 1 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/6340",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:10602",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SCNN1G%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SCNN1G",
+          "https://www.uniprot.org/uniprotkb/P51170/entry"
+        ],
+        "selected_positions": [
+          "rs764425655",
+          "rs5735"
+        ],
+        "clinical_snapshot_records": 389,
+        "clinical_positive_records": 19,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SCO1": {
       "status": "gencc_source_export_verified",
@@ -110702,7 +112500,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/6414",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:10751",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SELENOP%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SELENOP",
+          "https://www.uniprot.org/uniprotkb/P49908/entry"
+        ],
+        "selected_positions": [
+          "rs541480742"
+        ],
+        "clinical_snapshot_records": 58,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SEMA3A": {
       "status": "gencc_source_export_verified",
@@ -112477,7 +114296,29 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 1 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/6472",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:10852",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SHMT2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SHMT2",
+          "https://www.uniprot.org/uniprotkb/P34897/entry"
+        ],
+        "selected_positions": [
+          "rs2037465152",
+          "rs2229716"
+        ],
+        "clinical_snapshot_records": 116,
+        "clinical_positive_records": 3,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SHOC1": {
       "status": "gencc_source_export_verified",
@@ -112796,7 +114637,28 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 1 limited ClinVar, 0 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 0)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/6492",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:10882",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SIM1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SIM1",
+          "https://www.uniprot.org/uniprotkb/P81133/entry"
+        ],
+        "selected_positions": [
+          "rs2114540946"
+        ],
+        "clinical_snapshot_records": 594,
+        "clinical_positive_records": 18,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SIN3A": {
       "status": "gencc_source_export_verified",
@@ -112921,7 +114783,28 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/23410",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:14931",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SIRT3%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SIRT3",
+          "https://www.uniprot.org/uniprotkb/Q9NTG7/entry"
+        ],
+        "selected_positions": [
+          "rs492715"
+        ],
+        "clinical_snapshot_records": 108,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SIRT6": {
       "status": "source_verified_for_stored_annotation_or_identity",
@@ -113144,7 +115027,29 @@
         "gene_function_reference",
         "prescription_exception_pending_or_authored",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 1 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/6554",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:10905",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SLC10A1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SLC10A1",
+          "https://www.uniprot.org/uniprotkb/Q14973/entry"
+        ],
+        "selected_positions": [
+          "rs777701095",
+          "rs2296651"
+        ],
+        "clinical_snapshot_records": 214,
+        "clinical_positive_records": 23,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SLC10A2": {
       "status": "gencc_source_export_verified",
@@ -113815,7 +115720,29 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 0 limited ClinVar, 2 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 2)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/6505",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:10939",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SLC1A1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SLC1A1",
+          "https://www.uniprot.org/uniprotkb/P43005/entry"
+        ],
+        "selected_positions": [
+          "rs16921385",
+          "rs587777696"
+        ],
+        "clinical_snapshot_records": 251,
+        "clinical_positive_records": 2,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SLC1A2": {
       "status": "gencc_source_export_verified",
@@ -113844,7 +115771,29 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 1 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/6506",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:10940",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SLC1A2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SLC1A2",
+          "https://www.uniprot.org/uniprotkb/P43004/entry"
+        ],
+        "selected_positions": [
+          "rs781379291",
+          "rs11033115"
+        ],
+        "clinical_snapshot_records": 560,
+        "clinical_positive_records": 10,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SLC1A3": {
       "status": "gencc_source_export_verified",
@@ -113873,7 +115822,26 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "ClinVar: 348 records examined; no eligible condition-specific clinical allele confirmed. GWAS Catalog and UniProt reviewed; no supported interpretation selected.",
+          "ru": "ClinVar: проверено записей — 348; подходящая классификация точного варианта для конкретного заболевания не подтверждена. Записи GWAS Catalog и UniProt проверены; пригодная для индивидуальной интерпретации связь не подтверждена."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/6507",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:10941",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SLC1A3%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SLC1A3",
+          "https://www.uniprot.org/uniprotkb/P43003/entry"
+        ],
+        "selected_positions": [],
+        "clinical_snapshot_records": 348,
+        "clinical_positive_records": 2,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SLC1A4": {
       "status": "gencc_source_export_verified",
@@ -114810,7 +116778,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/10998",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:10999",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SLC27A5%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SLC27A5",
+          "https://www.uniprot.org/uniprotkb/Q9Y2P5/entry"
+        ],
+        "selected_positions": [
+          "rs11670192"
+        ],
+        "clinical_snapshot_records": 340,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SLC29A3": {
       "status": "gencc_source_export_verified",
@@ -115566,7 +117555,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/54407",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:13448",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SLC38A2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SLC38A2",
+          "https://www.uniprot.org/uniprotkb/Q96QD8/entry"
+        ],
+        "selected_positions": [
+          "rs74385174"
+        ],
+        "clinical_snapshot_records": 67,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SLC38A3": {
       "status": "gencc_source_export_verified",
@@ -115913,7 +117923,29 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 1 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/23446",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:18798",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SLC44A1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SLC44A1",
+          "https://www.uniprot.org/uniprotkb/Q8WWI5/entry"
+        ],
+        "selected_positions": [
+          "rs2538237773",
+          "rs7032034"
+        ],
+        "clinical_snapshot_records": 141,
+        "clinical_positive_records": 8,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SLC44A4": {
       "status": "gencc_source_export_verified",
@@ -116607,7 +118639,31 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 4 reviewed positions: 0 clinical, 0 limited ClinVar, 4 research.",
+          "ru": "Добавлены проверенные позиции: 4 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 4)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/6532",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11050",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SLC6A4%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SLC6A4",
+          "https://www.uniprot.org/uniprotkb/P31645/entry"
+        ],
+        "selected_positions": [
+          "rs6355",
+          "rs28914832",
+          "rs28914833",
+          "rs28914834"
+        ],
+        "clinical_snapshot_records": 149,
+        "clinical_positive_records": 1,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SLC6A5": {
       "status": "gencc_source_export_verified",
@@ -116805,7 +118861,28 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/8140",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11063",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SLC7A5%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SLC7A5",
+          "https://www.uniprot.org/uniprotkb/Q01650/entry"
+        ],
+        "selected_positions": [
+          "rs4843718"
+        ],
+        "clinical_snapshot_records": 100,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SLC7A6OS": {
       "status": "gencc_source_export_verified",
@@ -116872,7 +118949,32 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 5 reviewed positions: 0 clinical, 0 limited ClinVar, 5 research.",
+          "ru": "Добавлены проверенные позиции: 5 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 5)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/23428",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11066",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SLC7A8%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SLC7A8",
+          "https://www.uniprot.org/uniprotkb/Q9UHI5/entry"
+        ],
+        "selected_positions": [
+          "rs1569951",
+          "rs142951280",
+          "rs758342760",
+          "rs146946494",
+          "rs2048595742"
+        ],
+        "clinical_snapshot_records": 93,
+        "clinical_positive_records": 3,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SLC7A9": {
       "status": "gencc_source_export_verified",
@@ -117156,7 +119258,26 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "ClinVar: 97 records examined; no eligible condition-specific clinical allele confirmed. GWAS Catalog and UniProt reviewed; no supported interpretation selected.",
+          "ru": "ClinVar: проверено записей — 97; подходящая классификация точного варианта для конкретного заболевания не подтверждена. Записи GWAS Catalog и UniProt проверены; пригодная для индивидуальной интерпретации связь не подтверждена."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/53919",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:13819",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SLCO1C1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SLCO1C1",
+          "https://www.uniprot.org/uniprotkb/Q9NYB5/entry"
+        ],
+        "selected_positions": [],
+        "clinical_snapshot_records": 97,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SLCO2A1": {
       "status": "gencc_source_export_verified",
@@ -118908,7 +121029,28 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/6648",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11180",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SOD2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SOD2",
+          "https://www.uniprot.org/uniprotkb/P04179/entry"
+        ],
+        "selected_positions": [
+          "rs5746105"
+        ],
+        "clinical_snapshot_records": 47,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SOD3": {
       "status": "source_verified_for_stored_annotation_or_identity",
@@ -119199,7 +121341,28 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 1 limited ClinVar, 0 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 0)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/50964",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:13771",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SOST%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SOST",
+          "https://www.uniprot.org/uniprotkb/Q9BQB4/entry"
+        ],
+        "selected_positions": [
+          "rs387906320"
+        ],
+        "clinical_snapshot_records": 110,
+        "clinical_positive_records": 7,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SOX10": {
       "status": "gencc_source_export_verified",
@@ -119579,7 +121742,26 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "ClinVar: 204 records examined; no eligible condition-specific clinical allele confirmed. GWAS Catalog and UniProt reviewed; no supported interpretation selected.",
+          "ru": "ClinVar: проверено записей — 204; подходящая классификация точного варианта для конкретного заболевания не подтверждена. Записи GWAS Catalog и UniProt проверены; пригодная для индивидуальной интерпретации связь не подтверждена."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/121340",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:17321",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SP7%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SP7",
+          "https://www.uniprot.org/uniprotkb/Q8TDD2/entry"
+        ],
+        "selected_positions": [],
+        "clinical_snapshot_records": 204,
+        "clinical_positive_records": 2,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SP9": {
       "status": "gencc_source_export_verified",
@@ -122730,7 +124912,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/6783",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11377",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=SULT1E1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/SULT1E1",
+          "https://www.uniprot.org/uniprotkb/P49888/entry"
+        ],
+        "selected_positions": [
+          "rs1881668"
+        ],
+        "clinical_snapshot_records": 50,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "SULT2A1": {
       "status": "official_NCBI_identity_and_function_source_available",
@@ -125849,7 +128052,29 @@
         "gene_disease_validity_assertion",
         "gene_function_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 0 limited ClinVar, 2 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 2)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/6999",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11708",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=TDO2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/TDO2",
+          "https://www.uniprot.org/uniprotkb/P48775/entry"
+        ],
+        "selected_positions": [
+          "rs77969526",
+          "rs1553957997"
+        ],
+        "clinical_snapshot_records": 68,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "TDP1": {
       "status": "gencc_source_export_verified",
@@ -126430,7 +128655,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/80312",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:29484",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=TET1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/TET1",
+          "https://www.uniprot.org/uniprotkb/Q8NFU7/entry"
+        ],
+        "selected_positions": [
+          "rs10998338"
+        ],
+        "clinical_snapshot_records": 276,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "TET2": {
       "status": "gencc_source_export_verified",
@@ -126459,7 +128705,28 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/54790",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:25941",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=TET2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/TET2",
+          "https://www.uniprot.org/uniprotkb/Q6N021/entry"
+        ],
+        "selected_positions": [
+          "rs9790517"
+        ],
+        "clinical_snapshot_records": 2206,
+        "clinical_positive_records": 179,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "TET3": {
       "status": "gencc_source_export_verified",
@@ -126601,7 +128868,29 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 1 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/7019",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11741",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=TFAM%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/TFAM",
+          "https://www.uniprot.org/uniprotkb/Q00059/entry"
+        ],
+        "selected_positions": [
+          "rs757075712",
+          "rs1049432"
+        ],
+        "clinical_snapshot_records": 108,
+        "clinical_positive_records": 2,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "TFAP2A": {
       "status": "gencc_source_export_verified",
@@ -127843,7 +130132,30 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 3 reviewed positions: 2 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 3 (клинические — 2, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/9414",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11828",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=TJP2%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/TJP2",
+          "https://www.uniprot.org/uniprotkb/Q9UDY2/entry"
+        ],
+        "selected_positions": [
+          "rs749237210",
+          "rs1225374015",
+          "rs144127357"
+        ],
+        "clinical_snapshot_records": 1006,
+        "clinical_positive_records": 94,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "TK2": {
       "status": "gencc_source_export_verified",
@@ -129613,7 +131925,28 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/8792",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11908",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=TNFRSF11A%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/TNFRSF11A",
+          "https://www.uniprot.org/uniprotkb/Q9Y6Q6/entry"
+        ],
+        "selected_positions": [
+          "rs884205"
+        ],
+        "clinical_snapshot_records": 810,
+        "clinical_positive_records": 36,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "TNFRSF11B": {
       "status": "identity_and_held_GO_assertion_fields_verified",
@@ -129842,7 +132175,29 @@
         "literature_association_catalogue_not_personal_direction",
         "study_gene_set_index_only",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 0 clinical, 1 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/8600",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:11926",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=TNFSF11%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/TNFSF11",
+          "https://www.uniprot.org/uniprotkb/O14788/entry"
+        ],
+        "selected_positions": [
+          "rs267603829",
+          "rs138818878"
+        ],
+        "clinical_snapshot_records": 265,
+        "clinical_positive_records": 5,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "TNFSF12": {
       "status": "gencc_source_export_verified",
@@ -130929,7 +133284,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/7166",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:12008",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=TPH1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/TPH1",
+          "https://www.uniprot.org/uniprotkb/P17752/entry"
+        ],
+        "selected_positions": [
+          "rs593839"
+        ],
+        "clinical_snapshot_records": 61,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "TPH2": {
       "status": "gencc_source_export_verified",
@@ -134526,7 +136902,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/7298",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:12441",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=TYMS%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/TYMS",
+          "https://www.uniprot.org/uniprotkb/P04818/entry"
+        ],
+        "selected_positions": [
+          "rs3891167"
+        ],
+        "clinical_snapshot_records": 38,
+        "clinical_positive_records": 5,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "TYR": {
       "status": "gencc_source_export_verified",
@@ -135371,7 +137768,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/7366",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:12546",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=UGT2B15%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/UGT2B15",
+          "https://www.uniprot.org/uniprotkb/P54855/entry"
+        ],
+        "selected_positions": [
+          "rs1902023"
+        ],
+        "clinical_snapshot_records": 103,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "UGT2B17": {
       "status": "stored_source_record_reverified",
@@ -135391,7 +137809,28 @@
         "gene_function_reference",
         "gene_reference_no_assertions_or_membership",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/7367",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:12547",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=UGT2B17%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/UGT2B17",
+          "https://www.uniprot.org/uniprotkb/O75795/entry"
+        ],
+        "selected_positions": [
+          "rs7435827"
+        ],
+        "clinical_snapshot_records": 97,
+        "clinical_positive_records": 0,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "UHRF1": {
       "status": "gencc_source_export_verified",
@@ -138819,7 +141258,28 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 1 reviewed positions: 0 clinical, 1 limited ClinVar, 0 research.",
+          "ru": "Добавлены проверенные позиции: 1 (клинические — 0, ClinVar с ограниченной проверкой — 1, исследовательские — 0)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/65266",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:14544",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=WNK4%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/WNK4",
+          "https://www.uniprot.org/uniprotkb/Q96J92/entry"
+        ],
+        "selected_positions": [
+          "rs137853092"
+        ],
+        "clinical_snapshot_records": 679,
+        "clinical_positive_records": 7,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "WNT1": {
       "status": "gencc_source_export_verified",
@@ -138848,7 +141308,29 @@
         "gene_disease_validity_assertion",
         "gene_function_and_disease_name_reference",
         "topic_membership_only"
-      ]
+      ],
+      "variant_catalogue_review": {
+        "reviewed_on": "2026-12-30",
+        "summary": {
+          "en": "Added 2 reviewed positions: 1 clinical, 0 limited ClinVar, 1 research.",
+          "ru": "Добавлены проверенные позиции: 2 (клинические — 1, ClinVar с ограниченной проверкой — 0, исследовательские — 1)."
+        },
+        "sources": [
+          "https://www.ncbi.nlm.nih.gov/gene/7471",
+          "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:12774",
+          "https://www.ncbi.nlm.nih.gov/clinvar/?term=WNT1%5Bgene%5D",
+          "https://www.ebi.ac.uk/gwas/genes/WNT1",
+          "https://www.uniprot.org/uniprotkb/P04628/entry"
+        ],
+        "selected_positions": [
+          "rs2137625459",
+          "rs61758378"
+        ],
+        "clinical_snapshot_records": 313,
+        "clinical_positive_records": 51,
+        "gwas_exact_candidates": null,
+        "scope": "Exact variants with scoped clinical classification or supported research association; region reading remains available."
+      }
     },
     "WNT10A": {
       "status": "gencc_source_export_verified",

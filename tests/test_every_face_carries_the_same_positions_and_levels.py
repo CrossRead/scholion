@@ -180,7 +180,7 @@ class TestC22AtENothingIsSaid(_Read):
         text = ouroboros_tools._h_system(ouroboros_tools.ToolContext(), key="cardio",
                                          register="clinician")
         line = next(ln for ln in text.splitlines() if "rs699 — level E:" in ln)
-        self.assertIn("A/G", line)
+        self.assertIn("level E: AG;", line)
         row = next(r for r in engine.system("cardio", "clinician")["genetics"]["rows"]
                    if r.get("rsid") == "rs699")
         self.assertFalse(row["pending"], "a value at E waits for no phrase")

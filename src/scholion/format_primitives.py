@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
+from .variant_readings import visible_genotype
 from .i18n import plural as _plural, t as _t  # noqa: F401
 
 
@@ -59,7 +60,7 @@ def genotype_conclusion_lines(positions: List[Dict[str, Any]]) -> List[str]:
                     positions=_plural(len(positions) - len(unread), "count.positions")))
     if absent:
         L.append(_t("system.panel.conclusion_absent", genes=", ".join(name(p) for p in absent)))
-    L += [name(p) + " — " + str((p.get("genotype") or {}).get("genotype") or "—") + "; " +
+    L += [name(p) + " — " + (visible_genotype((p.get("genotype") or {}).get("genotype")) or "—") + "; " +
           p["conclusion_basis"]["reason"] for p in held]
     L += [name(p) + " — " + detail for p in positions for detail in subclaim_lines(p)]
     from .genome_routes import route_text
@@ -354,7 +355,8 @@ def _clinvar_block(cv: Dict[str, Any]) -> str:
         via = (_t("clinvar_block.via_gene", gene=h["gene"]) if h.get("gene")
                else _t("clinvar_block.via_name"))
         dis = f" — {h['disease']}" if h.get("disease") else ""
-        gt = _t("clinvar_block.genotype", genotype=h.get("genotype", "?"))
+        from .finding_context import display_call
+        gt = _t("clinvar_block.genotype", genotype=display_call(h))
         out.append(f"{ic} `{h.get('rsid','')}` {sig} ({gt}, {via}){dis}")
         from .panel_reference import reference_lines
         for gene_context in h.get("gene_contexts") or []:

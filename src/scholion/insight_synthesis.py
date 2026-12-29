@@ -15,35 +15,133 @@ def _num(value: float) -> str:
     return text.replace(".", ",") if lang() == "ru" else text
 
 
+def _valid_bounds(low, high):
+    return (any(_number(v) for v in (low, high))
+            and all(v is None or _number(v) for v in (low, high))
+            and (low is None or high is None or low <= high))
+
+
+def _desirable_band(point):
+    """Use an explicitly desirable category on a verified laboratory scale."""
+    proof = point.get("verification") or {}
+    if proof.get("measurement") is not True or proof.get("reference") != "category":
+        return None
+    table = point.get("reference_table") or []
+    labels = {"желательный уровень", "оптимальный уровень", "desirable", "desirable level",
+              "optimal", "optimal level"}
+    desired = [r for r in table if isinstance(r, dict) and
+               " ".join(str(r.get("label") or "").casefold().split()) in labels]
+    if len(table) < 2 or len(desired) != 1:
+        return None
+    band = desired[0]
+    low, high, relation = band.get("ref_low"), band.get("ref_high"), band.get("relation")
+    if not _valid_bounds(low, high) or relation not in ("<", "<=", "≤", ">", ">=", "≥", "range"):
+        return None
+    return low, high, relation
+
+
+def _point_bounds(point, row):
+    band = _desirable_band(point)
+    if band is not None:
+        return "category", band
+    if point.get("reference_withheld"):
+        return None
+    # A newer form's range never completes a partially specified older range.
+    if "ref_low" in point or "ref_high" in point:
+        low, high = point.get("ref_low"), point.get("ref_high")
+    elif not row.get("reference_withheld"):
+        low, high = row.get("ref_low"), row.get("ref_high")
+    else:
+        return None
+    if not _valid_bounds(low, high):
+        return None
+    return "reference", (low, high, point.get("ref_relation") or row.get("ref_relation") or "range")
+
+
+def _against_bounds(change, bounds):
+    low, high, relation = bounds
+
+    def distance(value):
+        return max(low - value if low is not None else 0, value - high if high is not None else 0, 0)
+
+    def side(value):
+        if not _number(value):
+            return None
+        if high is not None and (value > high or value == high and relation == "<"):
+            return "above"
+        if low is not None and (value < low or value == low and relation == ">"):
+            return "below"
+        return "within"
+
+    a, b = distance(change["before"]), distance(change["after"])
+    status = ("toward" if b < a else "away" if b > a else
+              "within" if side(change["before"]) == side(change["after"]) == "within" else "unchanged")
+    latest = change.get("latest", {}).get("value")
+    return {"status": status, "latest_side": side(latest),
+            "latest_reversal": _number(latest) and status == "toward" and distance(latest) > b}
+
+
 def assess_direction(change: dict, row: dict, points: list[dict]) -> dict:
-    """Closer to a recorded target/range is not a finding of clinical benefit."""
+    """Interpret movement against documented targets, intervals or desirable categories.
+
+    A numerical movement can be favourable with respect to a reference without
+    establishing clinical improvement or response to treatment.
+    """
+    if any(p.get("comparison_issue") or p.get("trend_withheld") or
+           (p.get("verification") or {}).get("measurement") is False for p in points):
+        return {"status": "unclassified", "basis": "measurement_unverified"}
     target = row.get("clinician_target") or row.get("target") or {}
-    basis = "target"
     if isinstance(target, dict) and any(_number(target.get(k)) for k in ("low", "high", "value")):
-        if target.get("unit") and target["unit"] != row.get("unit"):
+        if target.get("unit") and core.unit_identity(target["unit"]) != core.unit_identity(row.get("unit") or ""):
             return {"status": "unclassified", "basis": "unit_conflict"}
         low, high = target.get("low"), target.get("high")
         if _number(target.get("value")):
             low = high = target["value"]
+        if not _valid_bounds(low, high):
+            return {"status": "unclassified", "basis": "invalid_bounds"}
+        basis, bounds = "target", [(low, high, "range")]
     else:
-        basis = "reference"
-        bounds = {(p.get("ref_low", row.get("ref_low")), p.get("ref_high", row.get("ref_high"))) for p in points}
-        if len(bounds) != 1 or row.get("reference_withheld"):
+        references = [_point_bounds(p, row) for p in points]
+        if not references or any(r is None for r in references):
+            reason = "category_unsupported" if any((p.get("verification") or {}).get("reference") == "category"
+                                                   for p in points) else "no_target"
+            return {"status": "unclassified", "basis": reason}
+        kinds = {r[0] for r in references if r is not None}
+        if len(kinds) != 1:
             return {"status": "unclassified", "basis": "reference_changed"}
-        low, high = next(iter(bounds))
-    if not any(_number(x) for x in (low, high)):
-        return {"status": "unclassified", "basis": "no_target"}
-    if (low is not None and not _number(low)) or (high is not None and not _number(high)) or (
-            low is not None and high is not None and low > high):
-        return {"status": "unclassified", "basis": "invalid_bounds"}
-    def distance(value):
-        return max(low - value if low is not None else 0, value - high if high is not None else 0, 0)
-    a, b = distance(change["before"]), distance(change["after"])
-    status = "toward" if b < a else "away" if b > a else "within" if b == 0 else "unchanged"
-    latest = change.get("latest", {}).get("value")
-    return {"status": status, "basis": basis, "low": low, "high": high,
-            "latest_outside": _number(latest) and distance(latest) > 0,
-            "latest_reversal": _number(latest) and status == "toward" and distance(latest) > b}
+        basis = next(iter(kinds))
+        bounds = list(dict.fromkeys(r[1] for r in references if r is not None))
+    results = [_against_bounds(change, bound) for bound in bounds]
+    if len({r["status"] for r in results}) != 1:
+        return {"status": "unclassified", "basis": "reference_changed"}
+    sides = {r["latest_side"] for r in results}
+    side = next(iter(sides)) if len(sides) == 1 else None
+    low, high = bounds[0][:2] if len(bounds) == 1 else (None, None)
+    return {"status": results[0]["status"], "basis": basis, "low": low, "high": high,
+            "reference_bounds": [{"low": lo, "high": hi, "relation": relation} for lo, hi, relation in bounds],
+            "latest_side": side, "latest_outside": side in ("above", "below"),
+            "latest_reversal": all(r["latest_reversal"] for r in results),
+            "variable_bounds": len(bounds) > 1}
+
+
+def assessment_text(assessment: dict) -> str:
+    status = assessment["status"]
+    basis = assessment["basis"]
+    if status == "unclassified":
+        return t("insight.direction.reason." + basis)
+    label = t("insight.basis." + basis)
+    if assessment.get("variable_bounds"):
+        label = t("insight.basis.consensus", basis=label)
+    elif status in ("toward", "away"):
+        return t("insight.direction." + status + "." + basis)
+    return t("insight.direction." + status, basis=label)
+
+
+def latest_text(assessment: dict) -> str:
+    side = assessment.get("latest_side")
+    if not assessment.get("latest_outside"):
+        return ""
+    return t("insight.latest_" + side) if side in ("above", "below") else t("insight.latest_outside")
 
 
 @core.memo_in_reading
@@ -117,8 +215,7 @@ def _responses(system: str, events: list[dict]) -> list[dict]:
             comparison["summary"] = t("insight.rx_pair", name=(event or {}).get("name") or key,
                 before=_num(comparison["before"]), after=_num(comparison["after"]),
                 unit=row.get("unit_display") or row.get("unit") or "",
-                meaning=t("insight.direction." + direction["status"], basis=t("insight.basis." + (
-                    direction["basis"] if direction["basis"] in ("target", "reference") else "unknown"))))
+                meaning=assessment_text(direction))
             annual = (event or {}).get("detail") or {}
             if (annual.get("before"), annual.get("after")) != (comparison["before"], comparison["after"]):
                 result["summary"] += " " + comparison["summary"]
@@ -134,22 +231,23 @@ def enrich_system(group: dict) -> None:
             continue
         d = event["detail"]
         a = d.get("assessment") or {"status": "unclassified", "basis": "no_target"}
-        basis = t("insight.basis." + (a["basis"] if a["basis"] in ("target", "reference") else "unknown"))
+        meaning = assessment_text(a)
+        latest = latest_text(a)
         status = a["status"]
         unit = event["facts"][0].get("unit_display") or event["facts"][0].get("unit") or ""
         line = t("insight.change_line", name=event["name"], before=_num(d["before"]),
-                 after=_num(d["after"]), unit=unit, direction=t("insight.window_direction", window=t("insight.window." + str(d.get("window", 365))), direction=t("insight.arrow." + d["direction"])), meaning=t("insight.direction." + status, basis=basis))
-        if status == "unclassified":
-            line = t("insight.change_neutral", name=event["name"], before=_num(d["before"]),
-                     after=_num(d["after"]), unit=unit, direction=t("insight.window_direction", window=t("insight.window." + str(d.get("window", 365))), direction=t("insight.arrow." + d["direction"]))).replace(" .", ".")
+                 after=_num(d["after"]), unit=unit, direction=t("insight.window_direction", window=t("insight.window." + str(d.get("window", 365))), direction=t("insight.arrow." + d["direction"])), meaning=meaning.rstrip("."))
         if d.get("stage") == "forming":
             line = t("insight.forming_short" if d.get("window", 365) < 365 else "insight.forming") + " " + line
-        if a.get("latest_outside"):
-            line += " " + t("insight.latest_outside")
+        if latest:
+            line += " " + latest
         if a.get("latest_reversal"):
             line += " " + t("insight.latest_reversal")
+        guidance = d.get("trend_context") or {}
+        if guidance.get("text"):
+            line += " " + guidance["text"]
         changes.append({"event_id": event["id"], "marker": event["facts"][0]["key"], "name": event["name"], "status": status,
-                        "basis": a, "summary": line, "comparison": d, "window": d.get("window", 365),
+                        "basis": a, "summary": line, "meaning": meaning, "latest_note": latest, "guidance": guidance, "comparison": d, "window": d.get("window", 365),
                         "series": [f for f in event["facts"] if f.get("value") is not None]})
     reported = sorted([e for e in group["events"] if e["kind"] == "reported_response"],
                       key=lambda e: e["date"], reverse=True)

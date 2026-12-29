@@ -77,7 +77,7 @@ def _intake_reading(rsid: str, state: Dict[str, Any], refusal: Optional[str] = N
     selected = resolve(rsid, value or {"confidence": out["reason"]}, recorded) or {}
     out.update({k: selected[k] for k in ("reading_record", "conflict", "interpretation_applicable", "interpretation_restriction",
                 "variant_identity", "raw_genotype", "phased", "assembly", "read_pos", "note",
-                "source_identity", "from_profile", "reference_presumed", "bam_check") if k in selected})
+                "source_identity", "from_profile", "reference_presumed", "bam_check", "genotype_quality", "likelihood_gap_phred") if k in selected})
     if selected.get("confidence") in ("called", "confirmed_ref", "called_array", "reported") and selected.get("genotype"):
         is_report = selected.get("confidence") == "reported"
         out.update(read=True, genotype=selected["genotype"],

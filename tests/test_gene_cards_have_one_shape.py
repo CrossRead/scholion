@@ -108,25 +108,59 @@ const row={gene:'GENE',rsid:'rs123',read:true,genotype:'AG',state:'het',unit:'po
   context:[{comparison:'Supplied lab context.'}],limitations:'Supplied limitation.'},
  personal_context:{status:'carrier_context',label:'Existing carriage',summary:'Existing meaning',zygosity:'heterozygous',alternative_copies:1}};
 const gen={rows:[row],positions:[row]},before=JSON.stringify(gen);
-const views=[genomeCard(row),genomeGeneTable([row]),genSummaryHtml(gen,{register:'patient'}),
- genTableHtml(gen,{register:'patient'},'patient'),panelHtml(gen,{register:'patient'},'patient'),
+const viewsFor=row=>{
+ const data={rows:[row],positions:[row]};
+ return [genomeCard(row),genomeGeneTable([row]),genSummaryHtml(data,{register:'patient'}),
+ genTableHtml(data,{register:'patient'},'patient'),panelHtml(data,{register:'patient'},'patient'),
  markerGeneticsRow({positions:[row]}),renderClinvar({status:'ok',count:1,hits:[row],counts:{}}),
  renderACMG({status:'ok',carriers:[row]}),screenClassHtml({genes:[row]}),visitReportGenes([row],'synthetic'),
  pgxCard({status:'ok',gene:'GENE',markers_found:[row]})];
+};
+const views=viewsFor(row);
 const baseOf=html=>html.match(/<div class="gene-card-grid">[\s\S]*?(?=<details)/)[0].replace(/<\/?(?:a|b|strong)(?:\s[^>]*)?>/g,'');
 const base=baseOf(views[0]);
+const compactOf=html=>html.match(/<article class="gene-card"[\s\S]*?(?=<details class="gene-card-expansion")/)[0];
+const compact=compactOf(views[0]);
 for(const html of views){
  assert.equal((html.match(/data-gene-card /g)||[]).length,1);
  assert.equal(baseOf(html),base);
+ assert.equal(compactOf(html),compact);
  assert.ok(!/<details[^>]*\bopen(?:\s|>)/.test(html));
  assert.ok(html.includes('Existing carriage')&&html.includes('Existing meaning'));
- const chain=['Shared biology.','meaning.personal','Supplied possible meaning.','Supplied comparison.',
-  'Supplied mechanism.','Supplied lab context.','Supplied limitation.','data-grade="A"'];
+ const chain=['Shared biology.','meaning.personal','Supplied possible meaning.','Supplied limitation.',
+  'data-grade="A"','data-gene-expand','Supplied comparison.','Supplied mechanism.','Supplied lab context.'];
  assert.ok(chain.every((value,i)=>html.includes(value) && (!i || html.indexOf(chain[i-1]) < html.indexOf(value))));
  assert.ok(html.includes('href="https://www.ncbi.nlm.nih.gov/gene/1557" target="_blank" rel="noopener noreferrer">GENE</a>'));
  assert.ok(html.includes('href="#variant/rs123" data-rs-open="rs123"'));
 }
 assert.equal(JSON.stringify(gen),before);
+// ClinVar and ACMG deliver technical GT indices plus a core-verified literal
+// call. Every real consumer must display exactly the same compact card.
+const indexed={...row,genotype:'0/1',raw_genotype:'0/1',
+ personal_context:{...row.personal_context,genotype:'0/1',display_genotype:'AG',raw_genotype:'0/1',
+  personal_alleles:['A','G'],allele_display_status:'verified'}};
+for(const html of viewsFor(indexed)){
+ assert.equal(compactOf(html),compact);
+ assert.ok(!compactOf(html).includes('0/1'));
+ assert.ok(html.indexOf('finding.raw_genotype0/1')>html.indexOf('data-gene-expand'));
+}
+const separated={...row,genotype:'A/G',
+ personal_meaning:{...row.personal_meaning,reading_binding:{status:'verified',genotype:'A/G'}}};
+for(const html of viewsFor(separated))assert.equal(compactOf(html),compact,'literal source spelling');
+const regionCall={...row,genotype:'0/1',raw_genotype:'0/1',personal_alleles:['A','G']};
+for(const html of viewsFor(regionCall)){
+ assert.equal(compactOf(html),compact,'original alleles from a whole-gene region');
+ assert.ok(!compactOf(html).includes('0/1'));
+}
+const unresolved={...row,genotype:'0/2',raw_genotype:'0/2',personal_meaning:null,
+ personal_context:{...row.personal_context,genotype:'0/2',display_genotype:'',raw_genotype:'0/2',
+  allele_display_status:'unresolved',allele_identity_supported:false,alternative_copies:null}};
+for(const html of viewsFor(unresolved)){
+ assert.ok(compactOf(html).includes('finding.alleles_unresolved'));
+ assert.ok(!compactOf(html).includes('0/2'));
+ assert.ok(!compactOf(html).includes('class="gene-card-genotype"'));
+ assert.ok(html.indexOf('finding.raw_genotype0/2')>html.indexOf('data-gene-expand'));
+}
 const prescription={...row,rsid:null,personal_meaning:null,personal_context:null,genotype:null,
  label:'Supplied drug assessment.',phenotype:'IM',cpic_level:'A',coverage:{state:'low'},markers:[row]};
 for(const computable of [true,false]){
@@ -151,7 +185,7 @@ assert.ok(!lipid.includes('Do not show a result from a conflicted reading.'));
 const lipidRead=renderLipidGenetics({status:'ok',pcsk9:[{...row,status:'read',label:'Supplied possible meaning.',
  verdict:'Supplied copy count.',action:'Supplied action.',population_note:'Population limit.'}]});
 assert.equal(lipidRead.split('Supplied possible meaning.').length,2);
-const lipidChain=['Supplied possible meaning.','Supplied copy count.','Supplied mechanism.','Supplied action.','Population limit.'];
+const lipidChain=['Supplied possible meaning.','Population limit.','data-gene-expand','Supplied copy count.','Supplied mechanism.','Supplied action.'];
 assert.ok(lipidChain.every((value,i)=>lipidRead.includes(value)&&(!i||lipidRead.indexOf(lipidChain[i-1])<lipidRead.indexOf(value))));
 
 // A conflict between sites files has no historical-report/current-call pair.

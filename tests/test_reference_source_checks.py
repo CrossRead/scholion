@@ -309,6 +309,29 @@ class ReferenceHTTPControls(RefreshReferenceKnowledge):
         self.assertIn(updates.status()["job"]["status"], ("interrupted", "failed"))
         self.assertEqual(self.bundled.read_bytes(), self.original)
 
+    def test_freshness_distinguishes_record_dates_and_primary_review(self):
+        from datetime import date
+        rows = [("recent", "2026-10-31", False), ("old", "2026-10-30", False),
+                ("missing", None, False), ("offline", "2026-12-01", True)]
+        counts = updates._freshness_counts(rows, date(2027, 1, 31))
+        self.assertEqual([counts[k] for k in ("current", "due", "date_unknown", "unavailable")], [1, 1, 1, 1])
+        self.assertEqual(counts["examples"][0]["id"], "old")
+        audit = updates.freshness_audit(date(2027, 1, 31))
+        self.assertFalse(audit["primary_review_renewed"])
+        self.assertIn("primary_model", audit["collections"])
+        self.assertIn("variant_source", audit["collections"])
+
+    def test_current_snapshot_does_not_hide_old_linked_source(self):
+        from datetime import date
+        updates.configure(True, 3)
+        with patch.object(annotations, "catalogue_metadata",
+                          return_value={"updated": "2026-12-01", "check_linked_sources": True}), \
+             patch.object(updates, "freshness_audit", return_value={
+                 "linked_sources": {"HGNC": {"due": 1, "date_unknown": 0, "unavailable": 0}}}), \
+             patch.object(updates, "start", return_value={"status": "running"}) as start:
+            self.assertEqual(updates.check_due(date(2026, 12, 29), background=True)["status"], "running")
+            start.assert_called_once()
+
     def test_due_background_check_is_staged_and_large_population_loss_is_refused(self):
         updates.configure(True, 3)
         with patch.object(updates, 'start', return_value={'status': 'running'}) as start:

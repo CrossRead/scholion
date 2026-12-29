@@ -79,13 +79,15 @@
     "redact",
     "remove-med",
     "second-opinion",
+    "secondary-standard",
     "selfcheck",
     "serve",
     "set-folder",
     "skill",
     "sources",
     "suggest-tests",
-    "tools"
+    "tools",
+    "y-lineage"
   ],
   "json_fields": {
     "overview": [
@@ -105,7 +107,8 @@
       "subject_id",
       "suggestions_count",
       "synthetic",
-      "watch_flags"
+      "watch_flags",
+      "y_lineage"
     ],
     "labs": [
       "abnormal_count",
@@ -313,19 +316,36 @@
       "missing",
       "recalculation_required",
       "result",
+      "selected_sample",
       "status",
       "tools_folder"
+    ],
+    "y-lineage": [
+      "adapted_source",
+      "can_analyze",
+      "current",
+      "data_status",
+      "job",
+      "license",
+      "limits",
+      "message",
+      "result",
+      "source",
+      "status",
+      "tree"
     ]
   },
   "profile_files": [
+    "experiments.json",
+    "focus.json",
+    "health_goals.json",
     "labs.json",
+    "lifestyle_brief.json",
     "medications.json",
     "metrics.json",
-    "health_goals.json",
-    "focus.json",
-    "lifestyle_brief.json",
+    "mitochondria.json",
     "pharmacogenomics.json",
-    "experiments.json",
-    "mitochondria.json"
+    "secondary_findings.json",
+    "y_lineage.json"
   ]
 }

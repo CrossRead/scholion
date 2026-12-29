@@ -143,7 +143,7 @@ assert.ok(shell.indexOf('data-read-gene=')<shell.indexOf('</article>'));
 const withPositions={...region,positions:[{rsid:'rs1',genotype:'AG',read:true},{rsid:'rs2',genotype:'AA',read:true}]};
 const grouped=renderThematicPanel({label:'Synthetic',counts:{},patient_readings:true,genes:[withPositions]});
 assert.equal((grouped.match(/data-panel-region=/g)||[]).length,1);
-assert.match(grouped, /<\/article><details class="gene-card-fold gene-card-region"[\s\S]*?<\/details><\/div>\s*<\/section>/);
+assert.match(grouped, /<article[^>]*data-position="rs2"[\s\S]*?<details class="gene-card-fold gene-card-region"[\s\S]*?<\/details>[\s\S]*?<\/article>/);
 assert.ok(!shell.includes('data-gene-region-records'));
 assert.equal((shell.match(/data-gene-card /g)||[]).length,1);
 const handlers={},close={},body={innerHTML:'',querySelector:()=>close};

@@ -1197,7 +1197,8 @@ def answerable_paths(profile: Optional[str], ready: bool,
             item["open"] = False
             item["why"] = "needs_index"
         elif path in ("clinvar", "acmg"):
-            scan = "clinvar_hits.tsv" if path == "clinvar" else "acmg_sf_hits.tsv"
+            from . import secondary_findings
+            scan = "clinvar_hits.tsv" if path == "clinvar" else secondary_findings.table_name()
             if narrow:
                 item["open"] = False
                 item["why"] = "input_too_narrow"
@@ -1970,7 +1971,17 @@ def _ref_evidence(loc: Dict[str, Any]) -> Optional[Dict[str, Any]]:
                     dp = int(sample[fmt.index("DP")])
                 except Exception:
                     dp = None
+            from .variant_readings import sample_quality
+            call_fields = dict(zip(fmt, sample))
+            call_quality = sample_quality(call_fields)
+            likelihood_gap = None
+            if all(i == "0" for i in idx) and call_quality.get("genotype_quality") is None:
+                likelihoods = call_fields.get("PL", "").split(",")
+                if len(likelihoods) >= 3 and all(value.isdigit() for value in likelihoods):
+                    likelihood_gap = min(map(int, likelihoods[1:])) - int(likelihoods[0])
             observations.append({"depth": dp, "evidence_file": Path(vcf).name,
+                                 "genotype_quality": call_quality.get("genotype_quality"),
+                                 "likelihood_gap_phred": likelihood_gap,
                                  "genotype": genotype, "assembly": assembly_of(vcf),
                                  "read_pos": pos, "raw_genotype": gt_raw,
                                  "phased": "|" in gt_raw,
@@ -2481,7 +2492,7 @@ def _read_gt_at(loc: Dict[str, Any]) -> Optional[Dict[str, Any]]:
                    "observations": ev.get("observations", []),
                    "assembly": ev.get("assembly"),
                    "read_pos": locus_position(catalogue_loc, ev.get("assembly")),
-                   **{k: ev[k] for k in ("variant_identity", "raw_genotype", "phased") if k in ev},
+                   **{k: ev[k] for k in ("variant_identity", "raw_genotype", "phased", "genotype_quality", "likelihood_gap_phred") if k in ev},
                    "note": _t("genome.confirmed_ref")}
             if dp is not None and dp < _MIN_DEPTH:
                 out["note"] += _t("genome.low_depth_suffix", depth=dp)
@@ -2732,7 +2743,7 @@ def _verify_missing_position(rsid, loc, current, state):
     bam = gene_region.bam_path()
     assembly = current.get("assembly")
     if bam is not None:
-        checked = sites.verify_position(loc, assembly, bam) if assembly else {"reason": "build_mismatch"}
+        checked = sites.cached_verify_position(loc, assembly, bam) if assembly else {"reason": "build_mismatch"}
         if checked.get("genotype"):
             return {**checked, "note": _t("genome.bam_check.called"),
                     **({"interpretation_applicable": False} if current.get("interpretation_applicable") is False else {})}
@@ -2951,7 +2962,20 @@ def _clinvar_local_gene_map() -> Dict[tuple, str]:
     return out
 
 
-def clinvar_hits(limit: int = 400) -> Dict[str, Any]:
+def clinvar_hits(limit: Optional[int] = 400) -> Dict[str, Any]:
+    from .i18n import lang
+    source = vcf_path()
+    return _clinvar_reading(str(core.profile_dir()), str(source or ""), lang(), limit)
+
+
+@core.memo_in_reading
+def _clinvar_reading(profile: str, source: str, language: str, limit: Optional[int]) -> Dict[str, Any]:
+    # Each profile/source/language has its own snapshot within a single
+    # request. The existing memo returns independent copies to its consumers.
+    return _clinvar_hits_unmemoized(limit)
+
+
+def _clinvar_hits_unmemoized(limit: Optional[int]) -> Dict[str, Any]:
     """The patient's clinically significant findings from genome/clinvar_hits.tsv, laid out
     by tiers of actionability: pathogenic → pharmacogenetics → risk factors → protective →
     weak associations → uncertain. Within a tier, low-confidence records follow
@@ -2971,7 +2995,7 @@ def clinvar_hits(limit: int = 400) -> Dict[str, Any]:
         lines = content.decode("utf-8").splitlines()
     except Exception as e:
         return {"status": "error", "message": str(e), "hits": []}
-    from .clinvar_reference import table_assembly
+    from .clinvar_reference import personal_matches, table_assembly
     try:
         metadata = json.loads((f.parent / "clinvar_meta.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -2996,12 +3020,13 @@ def clinvar_hits(limit: int = 400) -> Dict[str, Any]:
         if (table_digest != metadata["table_sha256"]
                 or sha256(f.read_bytes()).hexdigest() != metadata["table_sha256"]):
             refusal = "table_changed"
-    if metadata.get("personal_identity") and personal:
+    if not refusal and metadata.get("personal_identity") and not personal:
+        refusal = "source_unavailable"
+    if not refusal and metadata.get("personal_identity") and personal:
         try:
-            current = Path(personal).stat()
-            if any(getattr(current, key) != value for key, value in metadata["personal_identity"].items()):
+            if not personal_matches(personal, metadata["personal_identity"], metadata.get("personal_sha256")):
                 refusal = "source_changed"
-        except OSError:
+        except (OSError, ValueError, TypeError):
             refusal = "source_unavailable"
     if refusal:
         fields = lines[0].split("\t") if lines else []
@@ -3038,7 +3063,10 @@ def clinvar_hits(limit: int = 400) -> Dict[str, Any]:
         rec["low_confidence"] = rec["stars"] <= 1 and tier in ("pathogenic", "risk", "drug")
         rows.append(rec)
     from .finding_context import attach as attach_context
-    personal_counts = attach_context(rows)
+    # Only a table bound to the selected, unchanged VCF can be enriched
+    # with literal alleles from that VCF. Legacy rows remain recorded evidence.
+    source = personal if metadata.get("personal_identity") and metadata.get("table_sha256") and metadata.get("sample") else None
+    personal_counts = attach_context(rows, personal_vcf=source)
 
     def rank(row: Dict[str, Any]) -> tuple[int, bool, bool, int]:
         reading = row["personal_context"]
@@ -3075,7 +3103,8 @@ def clinvar_hits(limit: int = 400) -> Dict[str, Any]:
 
 
 def acmg_sf_catalog() -> Dict[str, Any]:
-    return core._read_knowledge("acmg_sf.json")
+    from . import secondary_findings
+    return secondary_findings.catalogue()
 
 
 def penetrance_notes() -> Dict[str, Any]:
@@ -3152,15 +3181,17 @@ def acmg_sf_findings() -> Dict[str, Any]:
 
     The file is prepared by `scholion acmg-scan`.
     """
+    from . import secondary_findings as standards
     cat = acmg_sf_catalog()
     meta = cat.get("_meta", {})
     for base in core.genome_bases():
-        f = base / "acmg_sf_hits.tsv"
+        f = base / standards.table_name()
         if f.exists():
             break
     else:
         return {"status": "not_run", "version": meta.get("version"), "hits": [],
-                "message": _t("genome.acmg_not_run")}
+                "message": _t("genome.acmg_not_run"),
+                "recalculation": {"required": True, "operation": "scan", "command": "scholion acmg-scan"}}
     # WHICH BUILDS the table was matched in, before a single row of it is read.
     # A table is written once and read for months; the file it was matched
     # against can be replaced by one in another build, and a table written by
@@ -3215,7 +3246,14 @@ def acmg_sf_findings() -> Dict[str, Any]:
     for r in rows:
         # The phenotype is printed, and the TSV keeps it in the language of the scan.
         # The catalogue is already resolved to the reader's language — take it from there.
-        phenotype = (cat.get("genes", {}).get(r.get("gene")) or {}).get("phenotype")
+        gene_spec = cat.get("genes", {}).get(r.get("gene")) or {}
+        phenotype = gene_spec.get("phenotype")
+        if standards.active_id() == standards.ROMG:
+            matching = [condition for condition in gene_spec.get("conditions", []) if condition.get("omim") == r.get("scope_condition")]
+            if len(matching) == 1:
+                phenotype = matching[0].get("condition") or matching[0].get("phenotype") or phenotype
+        if r.get("reportable") == "needs_variant_class" and r.get("report_rule") in ("condition_review", "classification_review"):
+            r["report_rule_note"] = _t("acmg.standard.condition_review")
         if phenotype:
             r["phenotype"] = phenotype
     # THE LAST GATE, applied from the catalogue rather than from the TSV.
@@ -3227,11 +3265,11 @@ def acmg_sf_findings() -> Dict[str, Any]:
     # Re-deciding here, from the catalogue, means a TSV produced before this rule
     # existed cannot walk past it: the file on disk outlives the code that wrote
     # it, and «reportable=yes» in it is only as good as the day it was written.
-    narrow = {"truncating_only", "mh_associated_only"}
+    narrow = {"truncating_only", "mh_associated_only", "cardiac_associated_only"}
     needs_class = []
     for r in rows:
         rule = (cat.get("genes", {}).get(r.get("gene")) or {}).get("report_rule")
-        if rule in narrow and r.get("reportable") == "yes":
+        if rule in narrow and r.get("reportable") in ("yes", "needs_variant_class"):
             r["reportable"] = "needs_variant_class"
             r["report_rule"] = rule
             r["report_rule_note"] = (cat.get("genes", {}).get(r.get("gene")) or {}
@@ -3261,6 +3299,8 @@ def acmg_sf_findings() -> Dict[str, Any]:
                     r["reportable"] = "needs_phase"
                 if r not in needs_phase:
                     needs_phase.append(r)
+    needs_class = [r for r in rows if r.get("reportable") == "needs_variant_class"]
+    needs_phase = [r for r in rows if r.get("reportable") == "needs_phase"] + [r for r in needs_phase if r.get("reportable") != "needs_phase"]
     reportable = [r for r in rows if r.get("reportable") == "yes"]
     # `filtered` is the scan's own bucket for a row whose FILTER was not PASS:
     # the caller flagged it, and it is listed on its own — neither a finding nor
@@ -3273,7 +3313,7 @@ def acmg_sf_findings() -> Dict[str, Any]:
     if refusal:
         return _acmg_unverified(refusal, meta, prov, f)
     from .finding_context import attach as attach_context
-    personal_counts = attach_context(rows, cat)
+    personal_counts = attach_context(rows, cat, personal_vcf=vp)
     from .panel_reference import attach_finding_biology
     attach_finding_biology(rows, table_asm)
     from .knowledge_provenance import record
@@ -3281,8 +3321,8 @@ def acmg_sf_findings() -> Dict[str, Any]:
     for hit in rows:
         gene = hit.get("gene") or ""
         if gene not in witnesses:
-            witnesses[gene] = record("acmg_sf.json", "genes", gene)
-        hit["finding_trace"].update(policy="acmg-reportability-v1", result=hit.get("reportable"),
+            witnesses[gene] = record(standards.catalogue_file(), "genes", gene)
+        hit["finding_trace"].update(policy="acmg-reportability-v1" if standards.active_id() == standards.DEFAULT else "romg-condition-reportability-v1", result=hit.get("reportable"),
                                     rule=witnesses[gene], reference_version=meta.get("version"))
     return {"status": "ok", "version": meta.get("version"), "published": meta.get("published"),
             "clinvar_scope_note": (_t("acmg.no_alt_records", count=prov["clinvar_no_alt_records"])

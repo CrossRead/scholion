@@ -1,0 +1,1725 @@
+{
+  "_meta": {
+    "source": "https://doi.org/10.25557/2073-7998.2019.02.3-23",
+    "source_table": "Table 4, pp. 12–13; reporting rules p. 14",
+    "source_tier": "guideline_compiled",
+    "version": "ROMG 2018 v2 (published 2019)",
+    "published": "2019",
+    "updated": "2026-12-29",
+    "gene_count": 69,
+    "provenance": "Medical Genetics 2019, 18(2):3–23, DOI 10.25557/2073-7998.2019.02.3-23, factual catalogue reconstructed from Table 4; 69 unique gene symbols. Scope and classification restrictions are retained per disease rather than inferred from the other catalogue. Original table has a duplicated OMIM number for MYBPC3-associated dilated cardiomyopathy and uncertain dominant inheritance for SPR, kept as review-required. The original grouped or transposed condition IDs are retained as table_omim; exact gene–condition IDs were corrected from the 2025 primary ACMG Table 1 for FBN1, MEN1, MLH1, MSH6, PMS2, APOB, SMAD4 and CACNA1S. NF2 has an unattached adjacent 162300 identifier in the historical table, belonging to RET in the primary ACMG table; it was not admitted for NF2.",
+    "caveats": "Historical 2018 guideline revised version. Includes conditions and differences in inheritance and classification requirements; unmatched conditions are retained for review. A finding is a candidate for expert review and requires clinical confirmation."
+  },
+  "genes": {
+    "TMEM43": {
+      "phenotype": {
+        "en": "Arrhythmogenic cardiomyopathy",
+        "ru": "Аритмогенная кардиомиопатия"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "604400",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Arrhythmogenic cardiomyopathy",
+            "ru": "Аритмогенная кардиомиопатия"
+          }
+        }
+      ]
+    },
+    "DSP": {
+      "phenotype": {
+        "en": "Arrhythmogenic cardiomyopathy",
+        "ru": "Аритмогенная кардиомиопатия"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "607450",
+          "inheritance": "AD",
+          "classification": "P",
+          "phenotype": {
+            "en": "Arrhythmogenic cardiomyopathy",
+            "ru": "Аритмогенная кардиомиопатия"
+          }
+        }
+      ]
+    },
+    "PKP2": {
+      "phenotype": {
+        "en": "Arrhythmogenic cardiomyopathy",
+        "ru": "Аритмогенная кардиомиопатия"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "609040",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Arrhythmogenic cardiomyopathy",
+            "ru": "Аритмогенная кардиомиопатия"
+          }
+        }
+      ]
+    },
+    "DSG2": {
+      "phenotype": {
+        "en": "Arrhythmogenic cardiomyopathy",
+        "ru": "Аритмогенная кардиомиопатия"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "610193",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Arrhythmogenic cardiomyopathy",
+            "ru": "Аритмогенная кардиомиопатия"
+          }
+        }
+      ]
+    },
+    "DSC2": {
+      "phenotype": {
+        "en": "Arrhythmogenic cardiomyopathy",
+        "ru": "Аритмогенная кардиомиопатия"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "conditional",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "610476",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Arrhythmogenic cardiomyopathy",
+            "ru": "Аритмогенная кардиомиопатия"
+          }
+        },
+        {
+          "omim": "610476",
+          "inheritance": "AR",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Arrhythmogenic cardiomyopathy",
+            "ru": "Аритмогенная кардиомиопатия"
+          }
+        }
+      ]
+    },
+    "BRCA1": {
+      "phenotype": {
+        "en": "Hereditary breast and ovarian cancer",
+        "ru": "Наследственный рак молочной железы и яичников"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "604370",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Hereditary breast and ovarian cancer",
+            "ru": "Наследственный рак молочной железы и яичников"
+          }
+        }
+      ]
+    },
+    "BRCA2": {
+      "phenotype": {
+        "en": "Hereditary breast and ovarian cancer",
+        "ru": "Наследственный рак молочной железы и яичников"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "612555",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Hereditary breast and ovarian cancer",
+            "ru": "Наследственный рак молочной железы и яичников"
+          }
+        }
+      ]
+    },
+    "SCN5A": {
+      "phenotype": {
+        "en": "Brugada syndrome; Long QT syndrome",
+        "ru": "Синдром Бругада; Синдром удлинённого QT"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "601144",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Brugada syndrome",
+            "ru": "Синдром Бругада"
+          }
+        },
+        {
+          "omim": "603830",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Long QT syndrome",
+            "ru": "Синдром удлинённого QT"
+          }
+        }
+      ]
+    },
+    "RYR2": {
+      "phenotype": {
+        "en": "Catecholaminergic polymorphic ventricular tachycardia",
+        "ru": "Катехоламинергическая полиморфная желудочковая тахикардия"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "604772",
+          "inheritance": "AD",
+          "classification": "P",
+          "phenotype": {
+            "en": "Catecholaminergic polymorphic ventricular tachycardia",
+            "ru": "Катехоламинергическая полиморфная желудочковая тахикардия"
+          }
+        }
+      ]
+    },
+    "LMNA": {
+      "phenotype": {
+        "en": "Dilated cardiomyopathy",
+        "ru": "Дилатационная кардиомиопатия"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "conditional",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "115200",
+          "inheritance": "AD",
+          "classification": "P",
+          "phenotype": {
+            "en": "Dilated cardiomyopathy",
+            "ru": "Дилатационная кардиомиопатия"
+          }
+        },
+        {
+          "omim": "115200",
+          "inheritance": "AR",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Dilated cardiomyopathy",
+            "ru": "Дилатационная кардиомиопатия"
+          }
+        }
+      ]
+    },
+    "MYBPC3": {
+      "phenotype": {
+        "en": "Dilated cardiomyopathy (table's OMIM entry requires review); Hypertrophic cardiomyopathy",
+        "ru": "Дилатационная кардиомиопатия (OMIM в таблице требует сверки); Гипертрофическая кардиомиопатия"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "conditional",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "115200",
+          "inheritance": "uncertain",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Dilated cardiomyopathy (table's OMIM entry requires review)",
+            "ru": "Дилатационная кардиомиопатия (OMIM в таблице требует сверки)"
+          }
+        },
+        {
+          "omim": "115197",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Hypertrophic cardiomyopathy",
+            "ru": "Гипертрофическая кардиомиопатия"
+          }
+        }
+      ]
+    },
+    "COL3A1": {
+      "phenotype": {
+        "en": "Vascular Ehlers-Danlos syndrome",
+        "ru": "Сосудистый синдром Элерса-Данло"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "130050",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Vascular Ehlers-Danlos syndrome",
+            "ru": "Сосудистый синдром Элерса-Данло"
+          }
+        }
+      ]
+    },
+    "GLA": {
+      "phenotype": {
+        "en": "Fabry disease",
+        "ru": "Болезнь Фабри"
+      },
+      "category": {
+        "en": "metabolic",
+        "ru": "метаболические"
+      },
+      "inheritance": "XL",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "301500",
+          "inheritance": "XL",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Fabry disease",
+            "ru": "Болезнь Фабри"
+          }
+        }
+      ]
+    },
+    "APC": {
+      "phenotype": {
+        "en": "Familial adenomatous polyposis",
+        "ru": "Семейный аденоматозный полипоз"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "175100",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Familial adenomatous polyposis",
+            "ru": "Семейный аденоматозный полипоз"
+          }
+        }
+      ]
+    },
+    "MUTYH": {
+      "phenotype": {
+        "en": "MUTYH-associated polyposis",
+        "ru": "MUTYH-ассоциированный полипоз"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AR",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "608456",
+          "inheritance": "AR",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "MUTYH-associated polyposis",
+            "ru": "MUTYH-ассоциированный полипоз"
+          }
+        }
+      ]
+    },
+    "APOB": {
+      "phenotype": {
+        "en": "Familial hypercholesterolemia",
+        "ru": "Семейная гиперхолестеринемия"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "144010",
+          "inheritance": "AD",
+          "classification": "P",
+          "phenotype": {
+            "en": "Familial hypercholesterolemia",
+            "ru": "Семейная гиперхолестеринемия"
+          },
+          "table_omim": "143890",
+          "identity_review_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12318660/",
+          "identity_review_reason": "Primary ROMG table uses a shared or transposed accession; the exact gene-condition ID was checked against primary ACMG Table 1."
+        }
+      ]
+    },
+    "LDLR": {
+      "phenotype": {
+        "en": "Familial hypercholesterolemia",
+        "ru": "Семейная гиперхолестеринемия"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "143890",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Familial hypercholesterolemia",
+            "ru": "Семейная гиперхолестеринемия"
+          }
+        }
+      ]
+    },
+    "MYH7": {
+      "phenotype": {
+        "en": "Hypertrophic cardiomyopathy",
+        "ru": "Гипертрофическая кардиомиопатия"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "192600",
+          "inheritance": "AD",
+          "classification": "P",
+          "phenotype": {
+            "en": "Hypertrophic cardiomyopathy",
+            "ru": "Гипертрофическая кардиомиопатия"
+          }
+        }
+      ]
+    },
+    "TPM1": {
+      "phenotype": {
+        "en": "Hypertrophic cardiomyopathy",
+        "ru": "Гипертрофическая кардиомиопатия"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "115196",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Hypertrophic cardiomyopathy",
+            "ru": "Гипертрофическая кардиомиопатия"
+          }
+        }
+      ]
+    },
+    "PRKAG2": {
+      "phenotype": {
+        "en": "Hypertrophic cardiomyopathy",
+        "ru": "Гипертрофическая кардиомиопатия"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "600858",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Hypertrophic cardiomyopathy",
+            "ru": "Гипертрофическая кардиомиопатия"
+          }
+        }
+      ]
+    },
+    "TNNI3": {
+      "phenotype": {
+        "en": "Hypertrophic cardiomyopathy",
+        "ru": "Гипертрофическая кардиомиопатия"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "613690",
+          "inheritance": "AD",
+          "classification": "P",
+          "phenotype": {
+            "en": "Hypertrophic cardiomyopathy",
+            "ru": "Гипертрофическая кардиомиопатия"
+          }
+        }
+      ]
+    },
+    "MYL3": {
+      "phenotype": {
+        "en": "Hypertrophic cardiomyopathy",
+        "ru": "Гипертрофическая кардиомиопатия"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "conditional",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "608751",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Hypertrophic cardiomyopathy",
+            "ru": "Гипертрофическая кардиомиопатия"
+          }
+        },
+        {
+          "omim": "608751",
+          "inheritance": "AR",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Hypertrophic cardiomyopathy",
+            "ru": "Гипертрофическая кардиомиопатия"
+          }
+        }
+      ]
+    },
+    "MYL2": {
+      "phenotype": {
+        "en": "Hypertrophic cardiomyopathy",
+        "ru": "Гипертрофическая кардиомиопатия"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "608758",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Hypertrophic cardiomyopathy",
+            "ru": "Гипертрофическая кардиомиопатия"
+          }
+        }
+      ]
+    },
+    "ACTC1": {
+      "phenotype": {
+        "en": "Hypertrophic cardiomyopathy",
+        "ru": "Гипертрофическая кардиомиопатия"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "612098",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Hypertrophic cardiomyopathy",
+            "ru": "Гипертрофическая кардиомиопатия"
+          }
+        }
+      ]
+    },
+    "RET": {
+      "phenotype": {
+        "en": "Familial medullary thyroid cancer; Multiple endocrine neoplasia type 2",
+        "ru": "Семейный медуллярный рак щитовидной железы; Множественная эндокринная неоплазия 2 типа"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "155240",
+          "inheritance": "AD",
+          "classification": "P",
+          "phenotype": {
+            "en": "Familial medullary thyroid cancer",
+            "ru": "Семейный медуллярный рак щитовидной железы"
+          }
+        },
+        {
+          "omim": "171400",
+          "inheritance": "AD",
+          "classification": "P",
+          "phenotype": {
+            "en": "Multiple endocrine neoplasia type 2",
+            "ru": "Множественная эндокринная неоплазия 2 типа"
+          }
+        },
+        {
+          "omim": "162300",
+          "inheritance": "AD",
+          "classification": "P",
+          "phenotype": {
+            "en": "Multiple endocrine neoplasia type 2",
+            "ru": "Множественная эндокринная неоплазия 2 типа"
+          }
+        }
+      ]
+    },
+    "PCSK9": {
+      "phenotype": {
+        "en": "Familial hypercholesterolemia",
+        "ru": "Семейная гиперхолестеринемия"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "603776",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Familial hypercholesterolemia",
+            "ru": "Семейная гиперхолестеринемия"
+          }
+        }
+      ]
+    },
+    "BMPR1A": {
+      "phenotype": {
+        "en": "Juvenile polyposis",
+        "ru": "Ювенильный полипоз"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "174900",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Juvenile polyposis",
+            "ru": "Ювенильный полипоз"
+          }
+        }
+      ]
+    },
+    "SMAD4": {
+      "phenotype": {
+        "en": "Juvenile polyposis",
+        "ru": "Ювенильный полипоз"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "175050",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Juvenile polyposis",
+            "ru": "Ювенильный полипоз"
+          },
+          "table_omim": "174900",
+          "identity_review_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12318660/",
+          "identity_review_reason": "Primary ROMG table uses a shared or transposed accession; the exact gene-condition ID was checked against primary ACMG Table 1."
+        }
+      ]
+    },
+    "TNNT2": {
+      "phenotype": {
+        "en": "Left ventricular noncompaction",
+        "ru": "Некомпактный миокард левого желудочка"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "601494",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Left ventricular noncompaction",
+            "ru": "Некомпактный миокард левого желудочка"
+          }
+        }
+      ]
+    },
+    "TP53": {
+      "phenotype": {
+        "en": "Li-Fraumeni syndrome",
+        "ru": "Синдром Ли-Фраумени"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "151623",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Li-Fraumeni syndrome",
+            "ru": "Синдром Ли-Фраумени"
+          }
+        }
+      ]
+    },
+    "TGFBR1": {
+      "phenotype": {
+        "en": "Loeys-Dietz syndrome",
+        "ru": "Синдром Лойса-Дитца"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "609192",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Loeys-Dietz syndrome",
+            "ru": "Синдром Лойса-Дитца"
+          }
+        }
+      ]
+    },
+    "TGFBR2": {
+      "phenotype": {
+        "en": "Loeys-Dietz syndrome",
+        "ru": "Синдром Лойса-Дитца"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "610168",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Loeys-Dietz syndrome",
+            "ru": "Синдром Лойса-Дитца"
+          }
+        }
+      ]
+    },
+    "SMAD3": {
+      "phenotype": {
+        "en": "Loeys-Dietz syndrome",
+        "ru": "Синдром Лойса-Дитца"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "613795",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Loeys-Dietz syndrome",
+            "ru": "Синдром Лойса-Дитца"
+          }
+        }
+      ]
+    },
+    "KCNQ1": {
+      "phenotype": {
+        "en": "Long QT syndrome",
+        "ru": "Синдром удлинённого QT"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "192500",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Long QT syndrome",
+            "ru": "Синдром удлинённого QT"
+          }
+        }
+      ]
+    },
+    "KCNH2": {
+      "phenotype": {
+        "en": "Long QT syndrome",
+        "ru": "Синдром удлинённого QT"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "613688",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Long QT syndrome",
+            "ru": "Синдром удлинённого QT"
+          }
+        }
+      ]
+    },
+    "MLH1": {
+      "phenotype": {
+        "en": "Lynch syndrome",
+        "ru": "Синдром Линча"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "609310",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Lynch syndrome",
+            "ru": "Синдром Линча"
+          },
+          "table_omim": "120435",
+          "identity_review_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12318660/",
+          "identity_review_reason": "Primary ROMG table uses a shared or transposed accession; the exact gene-condition ID was checked against primary ACMG Table 1."
+        }
+      ]
+    },
+    "MSH2": {
+      "phenotype": {
+        "en": "Lynch syndrome",
+        "ru": "Синдром Линча"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "120435",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Lynch syndrome",
+            "ru": "Синдром Линча"
+          }
+        }
+      ]
+    },
+    "MSH6": {
+      "phenotype": {
+        "en": "Lynch syndrome",
+        "ru": "Синдром Линча"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "614350",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Lynch syndrome",
+            "ru": "Синдром Линча"
+          },
+          "table_omim": "120435",
+          "identity_review_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12318660/",
+          "identity_review_reason": "Primary ROMG table uses a shared or transposed accession; the exact gene-condition ID was checked against primary ACMG Table 1."
+        }
+      ]
+    },
+    "PMS2": {
+      "phenotype": {
+        "en": "Lynch syndrome",
+        "ru": "Синдром Линча"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "614337",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Lynch syndrome",
+            "ru": "Синдром Линча"
+          },
+          "table_omim": "120435",
+          "identity_review_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12318660/",
+          "identity_review_reason": "Primary ROMG table uses a shared or transposed accession; the exact gene-condition ID was checked against primary ACMG Table 1."
+        }
+      ]
+    },
+    "RYR1": {
+      "phenotype": {
+        "en": "Malignant hyperthermia susceptibility",
+        "ru": "Предрасположенность к злокачественной гипертермии"
+      },
+      "category": {
+        "en": "other",
+        "ru": "прочие"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "145600",
+          "inheritance": "AD",
+          "classification": "P",
+          "phenotype": {
+            "en": "Malignant hyperthermia susceptibility",
+            "ru": "Предрасположенность к злокачественной гипертермии"
+          }
+        }
+      ]
+    },
+    "CACNA1S": {
+      "phenotype": {
+        "en": "Malignant hyperthermia susceptibility",
+        "ru": "Предрасположенность к злокачественной гипертермии"
+      },
+      "category": {
+        "en": "other",
+        "ru": "прочие"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "601887",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Malignant hyperthermia susceptibility",
+            "ru": "Предрасположенность к злокачественной гипертермии"
+          },
+          "table_omim": "145600",
+          "identity_review_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12318660/",
+          "identity_review_reason": "Primary ROMG table uses a shared or transposed accession; the exact gene-condition ID was checked against primary ACMG Table 1."
+        }
+      ]
+    },
+    "FBN1": {
+      "phenotype": {
+        "en": "Marfan syndrome",
+        "ru": "Синдром Марфана"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "154700",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Marfan syndrome",
+            "ru": "Синдром Марфана"
+          },
+          "table_omim": "131100",
+          "identity_review_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12318660/",
+          "identity_review_reason": "Primary ROMG table uses a shared or transposed accession; the exact gene-condition ID was checked against primary ACMG Table 1."
+        }
+      ]
+    },
+    "MEN1": {
+      "phenotype": {
+        "en": "Multiple endocrine neoplasia type 1",
+        "ru": "Множественная эндокринная неоплазия 1 типа"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "131100",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Multiple endocrine neoplasia type 1",
+            "ru": "Множественная эндокринная неоплазия 1 типа"
+          },
+          "table_omim": "154700",
+          "identity_review_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12318660/",
+          "identity_review_reason": "Primary ROMG table uses a shared or transposed accession; the exact gene-condition ID was checked against primary ACMG Table 1."
+        }
+      ]
+    },
+    "NF2": {
+      "phenotype": {
+        "en": "Neurofibromatosis type 2",
+        "ru": "Нейрофиброматоз 2 типа"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "101000",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Neurofibromatosis type 2",
+            "ru": "Нейрофиброматоз 2 типа"
+          }
+        }
+      ]
+    },
+    "OTC": {
+      "phenotype": {
+        "en": "Ornithine transcarbamylase deficiency",
+        "ru": "Недостаточность орнитинтранскарбамилазы"
+      },
+      "category": {
+        "en": "metabolic",
+        "ru": "метаболические"
+      },
+      "inheritance": "XL",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "311250",
+          "inheritance": "XL",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Ornithine transcarbamylase deficiency",
+            "ru": "Недостаточность орнитинтранскарбамилазы"
+          }
+        }
+      ]
+    },
+    "SDHD": {
+      "phenotype": {
+        "en": "Paraganglioma",
+        "ru": "Параганглиома"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "168000",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Paraganglioma",
+            "ru": "Параганглиома"
+          }
+        }
+      ]
+    },
+    "SDHAF2": {
+      "phenotype": {
+        "en": "Paraganglioma",
+        "ru": "Параганглиома"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "601650",
+          "inheritance": "AD",
+          "classification": "P",
+          "phenotype": {
+            "en": "Paraganglioma",
+            "ru": "Параганглиома"
+          }
+        }
+      ]
+    },
+    "SDHC": {
+      "phenotype": {
+        "en": "Paraganglioma",
+        "ru": "Параганглиома"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "605373",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Paraganglioma",
+            "ru": "Параганглиома"
+          }
+        }
+      ]
+    },
+    "SDHB": {
+      "phenotype": {
+        "en": "Paraganglioma",
+        "ru": "Параганглиома"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "115310",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Paraganglioma",
+            "ru": "Параганглиома"
+          }
+        }
+      ]
+    },
+    "STK11": {
+      "phenotype": {
+        "en": "Peutz-Jeghers syndrome",
+        "ru": "Синдром Пейтца-Егерса"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "175200",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Peutz-Jeghers syndrome",
+            "ru": "Синдром Пейтца-Егерса"
+          }
+        }
+      ]
+    },
+    "PTEN": {
+      "phenotype": {
+        "en": "PTEN hamartoma tumor syndrome",
+        "ru": "PTEN-ассоциированный гамартомный синдром"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "153480",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "PTEN hamartoma tumor syndrome",
+            "ru": "PTEN-ассоциированный гамартомный синдром"
+          }
+        }
+      ]
+    },
+    "RB1": {
+      "phenotype": {
+        "en": "Retinoblastoma",
+        "ru": "Ретинобластома"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "180200",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Retinoblastoma",
+            "ru": "Ретинобластома"
+          }
+        }
+      ]
+    },
+    "MYH11": {
+      "phenotype": {
+        "en": "Thoracic aortic aneurysm",
+        "ru": "Аневризма грудной аорты"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "132900",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Thoracic aortic aneurysm",
+            "ru": "Аневризма грудной аорты"
+          }
+        }
+      ]
+    },
+    "ACTA2": {
+      "phenotype": {
+        "en": "Thoracic aortic aneurysm",
+        "ru": "Аневризма грудной аорты"
+      },
+      "category": {
+        "en": "cardiac",
+        "ru": "кардио"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "611788",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Thoracic aortic aneurysm",
+            "ru": "Аневризма грудной аорты"
+          }
+        }
+      ]
+    },
+    "TSC1": {
+      "phenotype": {
+        "en": "Tuberous sclerosis",
+        "ru": "Туберозный склероз"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "191100",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Tuberous sclerosis",
+            "ru": "Туберозный склероз"
+          }
+        }
+      ]
+    },
+    "TSC2": {
+      "phenotype": {
+        "en": "Tuberous sclerosis",
+        "ru": "Туберозный склероз"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "613254",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Tuberous sclerosis",
+            "ru": "Туберозный склероз"
+          }
+        }
+      ]
+    },
+    "VHL": {
+      "phenotype": {
+        "en": "Von Hippel-Lindau disease",
+        "ru": "Болезнь фон Гиппеля-Линдау"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "193300",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Von Hippel-Lindau disease",
+            "ru": "Болезнь фон Гиппеля-Линдау"
+          }
+        }
+      ]
+    },
+    "WT1": {
+      "phenotype": {
+        "en": "Wilms tumor",
+        "ru": "Опухоль Вильмса"
+      },
+      "category": {
+        "en": "oncology",
+        "ru": "онкология"
+      },
+      "inheritance": "AD",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "194070",
+          "inheritance": "AD",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Wilms tumor",
+            "ru": "Опухоль Вильмса"
+          }
+        }
+      ]
+    },
+    "ATP7B": {
+      "phenotype": {
+        "en": "Wilson disease",
+        "ru": "Болезнь Вильсона"
+      },
+      "category": {
+        "en": "other",
+        "ru": "прочие"
+      },
+      "inheritance": "AR",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "277900",
+          "inheritance": "AR",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Wilson disease",
+            "ru": "Болезнь Вильсона"
+          }
+        }
+      ]
+    },
+    "PAH": {
+      "phenotype": {
+        "en": "Phenylketonuria",
+        "ru": "Фенилкетонурия"
+      },
+      "category": {
+        "en": "metabolic or other",
+        "ru": "метаболические или другие"
+      },
+      "inheritance": "AR",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "261600",
+          "inheritance": "AR",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Phenylketonuria",
+            "ru": "Фенилкетонурия"
+          }
+        }
+      ]
+    },
+    "CFTR": {
+      "phenotype": {
+        "en": "Cystic fibrosis",
+        "ru": "Муковисцидоз"
+      },
+      "category": {
+        "en": "metabolic or other",
+        "ru": "метаболические или другие"
+      },
+      "inheritance": "AR",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "219700",
+          "inheritance": "AR",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Cystic fibrosis",
+            "ru": "Муковисцидоз"
+          }
+        }
+      ]
+    },
+    "GALT": {
+      "phenotype": {
+        "en": "Galactosemia",
+        "ru": "Галактоземия"
+      },
+      "category": {
+        "en": "metabolic or other",
+        "ru": "метаболические или другие"
+      },
+      "inheritance": "AR",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "230400",
+          "inheritance": "AR",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Galactosemia",
+            "ru": "Галактоземия"
+          }
+        }
+      ]
+    },
+    "GJB2": {
+      "phenotype": {
+        "en": "Recessive hearing loss; Dominant hearing loss",
+        "ru": "Рецессивная тугоухость; Доминантная тугоухость"
+      },
+      "category": {
+        "en": "metabolic or other",
+        "ru": "метаболические или другие"
+      },
+      "inheritance": "conditional",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "220290",
+          "inheritance": "AR",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Recessive hearing loss",
+            "ru": "Рецессивная тугоухость"
+          }
+        },
+        {
+          "omim": "601544",
+          "inheritance": "AD",
+          "classification": "P",
+          "phenotype": {
+            "en": "Dominant hearing loss",
+            "ru": "Доминантная тугоухость"
+          }
+        }
+      ]
+    },
+    "PCBD1": {
+      "phenotype": {
+        "en": "Hyperphenylalaninemia (BH4 deficiency)",
+        "ru": "Гиперфенилаланинемия (дефицит BH4)"
+      },
+      "category": {
+        "en": "metabolic or other",
+        "ru": "метаболические или другие"
+      },
+      "inheritance": "AR",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "264070",
+          "inheritance": "AR",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Hyperphenylalaninemia (BH4 deficiency)",
+            "ru": "Гиперфенилаланинемия (дефицит BH4)"
+          }
+        }
+      ]
+    },
+    "DNAJC12": {
+      "phenotype": {
+        "en": "Hyperphenylalaninemia",
+        "ru": "Гиперфенилаланинемия"
+      },
+      "category": {
+        "en": "metabolic or other",
+        "ru": "метаболические или другие"
+      },
+      "inheritance": "AR",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "617384",
+          "inheritance": "AR",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Hyperphenylalaninemia",
+            "ru": "Гиперфенилаланинемия"
+          }
+        }
+      ]
+    },
+    "PTS": {
+      "phenotype": {
+        "en": "Hyperphenylalaninemia (BH4 deficiency)",
+        "ru": "Гиперфенилаланинемия (дефицит BH4)"
+      },
+      "category": {
+        "en": "metabolic or other",
+        "ru": "метаболические или другие"
+      },
+      "inheritance": "AR",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "216640",
+          "inheritance": "AR",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Hyperphenylalaninemia (BH4 deficiency)",
+            "ru": "Гиперфенилаланинемия (дефицит BH4)"
+          }
+        }
+      ]
+    },
+    "QDPR": {
+      "phenotype": {
+        "en": "Hyperphenylalaninemia (BH4 deficiency)",
+        "ru": "Гиперфенилаланинемия (дефицит BH4)"
+      },
+      "category": {
+        "en": "metabolic or other",
+        "ru": "метаболические или другие"
+      },
+      "inheritance": "AR",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "261630",
+          "inheritance": "AR",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Hyperphenylalaninemia (BH4 deficiency)",
+            "ru": "Гиперфенилаланинемия (дефицит BH4)"
+          }
+        }
+      ]
+    },
+    "GCH1": {
+      "phenotype": {
+        "en": "Hyperphenylalaninemia (BH4 deficiency); Dopa-responsive dystonia",
+        "ru": "Гиперфенилаланинемия (дефицит BH4); Дофа-чувствительная дистония"
+      },
+      "category": {
+        "en": "metabolic or other",
+        "ru": "метаболические или другие"
+      },
+      "inheritance": "conditional",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "233910",
+          "inheritance": "AR",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Hyperphenylalaninemia (BH4 deficiency)",
+            "ru": "Гиперфенилаланинемия (дефицит BH4)"
+          }
+        },
+        {
+          "omim": "128230",
+          "inheritance": "AD",
+          "classification": "P",
+          "phenotype": {
+            "en": "Dopa-responsive dystonia",
+            "ru": "Дофа-чувствительная дистония"
+          }
+        },
+        {
+          "omim": "128230",
+          "inheritance": "AR",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Dopa-responsive dystonia",
+            "ru": "Дофа-чувствительная дистония"
+          }
+        }
+      ]
+    },
+    "SPR": {
+      "phenotype": {
+        "en": "Dopa-responsive dystonia (dominant inheritance uncertain in table); Dopa-responsive dystonia",
+        "ru": "Дофа-чувствительная дистония (доминантный тип в таблице не определён); Дофа-чувствительная дистония"
+      },
+      "category": {
+        "en": "metabolic or other",
+        "ru": "метаболические или другие"
+      },
+      "inheritance": "conditional",
+      "report_rule": "condition_specific",
+      "conditions": [
+        {
+          "omim": "612716",
+          "inheritance": "uncertain",
+          "classification": "P",
+          "phenotype": {
+            "en": "Dopa-responsive dystonia (dominant inheritance uncertain in table)",
+            "ru": "Дофа-чувствительная дистония (доминантный тип в таблице не определён)"
+          }
+        },
+        {
+          "omim": "612716",
+          "inheritance": "AR",
+          "classification": "PLP",
+          "phenotype": {
+            "en": "Dopa-responsive dystonia",
+            "ru": "Дофа-чувствительная дистония"
+          }
+        }
+      ]
+    }
+  }
+}

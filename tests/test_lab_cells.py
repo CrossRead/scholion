@@ -27,6 +27,56 @@ class TestCellEvidence(TableCase):
             evidence = reconcile.CitedForms(self.forms, self.markers)
             return evidence.check(key, point, unit)
 
+    def test_archived_locator_resolution_is_scoped_to_one_review(self):
+        outside = self.root / "outside.pdf"
+        archive = self.root / "raw" / "lab"
+        with mock.patch.object(core, "raw_dir", return_value=archive) as raw_dir:
+            review = reconcile.CitedForms(self.forms, self.markers)
+            for _ in range(50):
+                self.assertIsNone(review.archived_root(str(outside)))
+            self.assertEqual(raw_dir.call_count, 1)
+            next_review = reconcile.CitedForms(self.forms, self.markers)
+            self.assertIsNone(next_review.archived_root(str(outside)))
+            self.assertEqual(raw_dir.call_count, 2)
+
+    def test_exact_archived_citation_remains_available_when_import_folder_changes(self):
+        archive = self.root / "raw" / "lab"
+        archive.mkdir(parents=True)
+        archived = archive / self.path.name
+        self.path.rename(archived)
+        text = report((DRAW, [[HEADER, ["Фолиевая кислота", "8,4", "нг/мл", "1 - 20"]]]))
+        point = {"source_record": {**self.link, "path": str(archived)}, "date": self.date, "value": 19.03}
+        with mock.patch.object(core, "raw_dir", return_value=archive), \
+                mock.patch.object(ingest_labs, "_read_pdf", return_value=text):
+            citations = reconcile.CitedForms(self.forms, self.markers)
+            self.assertIn("value", citations.check("folate", point, "nmol/L"))
+            with mock.patch.object(core, "patient_source_allowed", return_value=False):
+                self.assertEqual({}, citations.check("folate", point, "nmol/L"))
+            outside = self.root / "outside.pdf"
+            outside.write_bytes(b"synthetic")
+            self.assertEqual({}, citations.check("folate", {**point, "source_record": {
+                **point["source_record"], "path": str(outside)}}, "nmol/L"))
+            marker = {"unit": "nmol/L", "series": [point]}
+            token = lab_review.token("folate", marker["unit"], point, profile={})
+            stale = {"reason": "unverified", "verification": {"file": False, "measurement": False}}
+            batch = {"checks": {token: stale}, "profile": {}, "archived_citations": citations}
+            result = lab_review.project("folate", marker, batch=batch)["series"][0]
+            self.assertTrue(result["verification"]["measurement"])
+            self.assertIsNone(result["comparison_issue"])
+            self.assertEqual(stale["verification"]["measurement"], False)
+            self.assertNotIn("verification", point)
+            with mock.patch.object(core, "patient_source_allowed", return_value=False):
+                refused = lab_review.project("folate", marker, batch=batch)["series"][0]
+                self.assertFalse(refused["verification"]["measurement"])
+            fresh_batch = {"checks": {token: stale}, "profile": {}}
+            fresh = lab_review.project("folate", marker, batch=fresh_batch)["series"][0]
+            self.assertTrue(fresh["verification"]["measurement"])
+            with mock.patch.object(reconcile.CitedForms, "archived_root", side_effect=OSError("unavailable")):
+                failed = lab_review.project("folate", marker, batch={
+                    "checks": {token: stale}, "profile": {}})["series"][0]
+            self.assertFalse(failed["verification"]["measurement"])
+
+
     def test_rounding_is_exact_and_scale_specific(self):
         for name, key, raw, unit, saved, target in [
                 ("Фолиевая кислота", "folate", "8,4", "нг/мл", 19.03, "nmol/L"),

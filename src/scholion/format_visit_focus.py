@@ -1,6 +1,7 @@
 """Compact visit rendering from the shared appointment projection."""
 from __future__ import annotations
 
+from .variant_readings import visible_genotype
 from .i18n import t
 from .format_primitives import _n
 
@@ -58,7 +59,7 @@ def report(data: dict) -> str:
         if section['more_medications']:
             lines.append(t('visit.focus.more_medications', n=section['more_medications']))
         for row in section['genetics']:
-            lines.append(f"• {row['gene']} {row['rsid']}: {row.get('genotype') or '—'} · "
+            lines.append(f"• {row['gene']} {row['rsid']}: {visible_genotype(row.get('genotype')) or '—'} · "
                          + t('visit.focus.level', level=row.get('level') or '—'))
             lines.extend(_gene_lines(row))
             for assertion in row['gencc']:
@@ -116,7 +117,7 @@ def _document_report(data: dict) -> str:
             if not chart['connect']:
                 lines.append(t('visit.report.separate'))
         for gene in section['discussion_genetics']:
-            lines += [f"{gene['gene']} {gene['rsid']}: {gene.get('genotype') or '—'} · Scholion {gene.get('level') or '—'}"]
+            lines += [f"{gene['gene']} {gene['rsid']}: {visible_genotype(gene.get('genotype')) or '—'} · Scholion {gene.get('level') or '—'}"]
             lines.extend(_gene_lines(gene))
             for link in gene['visit_links']:
                 lines.extend([t('visit.report.gene_reason')+': '+link['reason'], link['qualification']])
@@ -143,7 +144,7 @@ def _document_report(data: dict) -> str:
         if panel['readings']:
             lines.extend(['', panel['label'], panel['note']])
         for gene in panel['readings']:
-            lines.append(f"{gene['gene']} {gene['rsid']}: {gene.get('genotype') or '—'} · Scholion {gene.get('level') or '—'}")
+            lines.append(f"{gene['gene']} {gene['rsid']}: {visible_genotype(gene.get('genotype')) or '—'} · Scholion {gene.get('level') or '—'}")
             lines.extend(_gene_lines(gene))
     for estimate in doc['clinical_estimates']:
         lines.extend([estimate['name']+': '+str(estimate['value'])+' '+estimate['unit']+' · '+str(estimate['date']),

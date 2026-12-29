@@ -56,7 +56,7 @@ class TestMitochondrialAnalysis(_Live):
         self.assertFalse(self.result.exists())
         quality = {"positions": mt.LENGTH - 1}
         group = {"name": None, "status": "insufficient_coverage"}
-        with (mock.patch.object(mt, "_reference", return_value=("MT", "A" * mt.LENGTH, "md5")),
+        with (mock.patch.object(mt, "_reference", return_value=("MT", "A" * mt.LENGTH, "md5", "GRCh38")),
               mock.patch.object(mt, "_run"),
               mock.patch.object(mt, "_confirmed", return_value=set()),
               mock.patch.object(mt, "_summarize", return_value=([], quality, [], [])),
@@ -93,7 +93,7 @@ class TestMitochondrialAnalysis(_Live):
             self.assertEqual("needs_reference", mt.report()["status"])
         with mock.patch.object(mt, "_alignment", return_value=(alignment, index)), \
                 mock.patch.object(mt.gene_region, "reference_path", return_value=fasta), \
-                mock.patch.object(mt, "_reference", return_value=("chrM", "A" * mt.LENGTH, "md5")) as reference, \
+                mock.patch.object(mt, "_reference", return_value=("chrM", "A" * mt.LENGTH, "md5", "GRCh38")) as reference, \
                 mock.patch.object(mt, "_run") as run, \
                 mock.patch.object(mt, "_confirmed", return_value=set()), \
                 mock.patch.object(mt, "_summarize", return_value=([], {}, [], [])), \
@@ -118,7 +118,7 @@ class TestMitochondrialAnalysis(_Live):
                  "import pathlib,sys,time; pathlib.Path(sys.argv[1]).touch(); time.sleep(30)",
                  str(started)], work)
 
-        with (mock.patch.object(mt, "_reference", return_value=("MT", "A" * mt.LENGTH, "md5")),
+        with (mock.patch.object(mt, "_reference", return_value=("MT", "A" * mt.LENGTH, "md5", "GRCh38")),
               mock.patch.object(mt, "_run", side_effect=long_tool),
               ThreadPoolExecutor(max_workers=1) as worker):
             pending = worker.submit(self.json_of, "/api/mitochondria", data={"confirm": True})

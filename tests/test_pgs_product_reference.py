@@ -18,6 +18,13 @@ from scholion.pgs_validation import reference_snapshot, validate
 
 
 class ProductReference(unittest.TestCase):
+    def test_missing_or_ambiguous_weight_columns_are_refused(self):
+        from scholion.pgs_scoring import weight_formula, DOSAGE_COLUMNS
+        with self.assertRaisesRegex(ValueError, "Ambiguous"):
+            weight_formula([DOSAGE_COLUMNS[0], 'effect_weight'])
+        with self.assertRaisesRegex(ValueError, "Missing"):
+            weight_formula(['hm_chr', 'hm_pos'])
+
     def test_exact_formula_for_each_dose_and_missing_row(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

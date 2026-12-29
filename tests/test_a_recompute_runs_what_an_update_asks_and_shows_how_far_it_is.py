@@ -223,6 +223,30 @@ class TestTheRun(_Profile):
         self.assertTrue((backup / "labs.json").is_file(), "a rewritten file is archived first")
         self.assertEqual("9.0.2", updates.last_used(), "nothing is left, so the version is recorded")
 
+    def test_estimate_resets_when_the_calculation_enters_a_new_phase(self):
+        self.ready_profile()
+        seen = {}
+        clock = [1000.0]
+
+        def labs(step, tick):
+            tick(0, 10, "first phase")
+            clock[0] += 100
+            tick(5, 10, "first phase")
+            tick(0, 20, "second phase")
+            clock[0] += 2
+            tick(2, 20, "second phase")
+            seen["step"] = recompute.status()["steps"][0]
+            return {"ok": True, "files_seen": 20}
+
+        with mock.patch.object(recompute.time, "monotonic", side_effect=lambda: clock[0]):
+            r = recompute.run(confirm=True, since="9.0.0", text=ONLY_RUNNABLE,
+                              calls={"scholion ingest-labs": labs,
+                                     "scholion ingest-garmin": lambda s, tick: {"ok": True}})
+        self.assertTrue(r["ok"])
+        self.assertEqual(102.0, seen["step"]["elapsed"])
+        self.assertEqual(2.0, seen["step"]["phase_elapsed"])
+        self.assertEqual(18.0, seen["step"]["left"])
+
     def test_data_that_never_recorded_its_version_is_not_marked_done_by_a_genome_step(self):
         """Nothing from the journal was planned, so nothing from it may be claimed."""
         self.ready_profile()

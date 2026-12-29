@@ -73,8 +73,8 @@ const html=geneRegionCard({gene:'SYNTHETIC',reference_context:{gene_function:'Kn
 assert.ok(html.indexOf('Known function')<html.indexOf('A/G'));
 assert.ok(html.includes('p.A1G')&&html.includes('1:456')&&html.includes('T/T'));
 assert.equal((html.match(/class="gene-card-function"/g)||[]).length,1);
-assert.ok(html.includes('data-gene-positions="SYNTHETIC"')&&html.includes('1:123')&&html.includes('1:124'));
-assert.match(html,/<details class="fold"><summary>gene.noncoding_rows 1/);
+assert.ok(html.includes('data-gene-region-records')&&html.includes('1:123')&&html.includes('1:124'));
+assert.ok(html.indexOf('data-gene-expand')<html.indexOf('1:123'));
 assert.ok(html.includes('Coverage explicitly unknown')&&html.includes('gene.annotation_scope'));
 """
         script = gene_card_support.javascript() + script

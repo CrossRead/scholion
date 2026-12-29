@@ -60,5 +60,7 @@ class TestReviewedReferenceBoundaries(unittest.TestCase):
   self.assertNotIn('waiting',book['_meta'])
   final=book['_meta']['reviewed_candidates'];self.assertEqual(len(final),3)
   for row in final.values():self.assertEqual(row['status'],'not_eligible_for_automatic_route')
+  self.assertIn('Genetic testing',final['otc_carrier_on_the_iv_route']['reason'])
+  self.assertIn('https://pubmed.ncbi.nlm.nih.gov/7797025/',final['otc_carrier_on_the_iv_route']['sources'])
   active={r['key'] for r in book['rules']}
   self.assertFalse(active&set(final))

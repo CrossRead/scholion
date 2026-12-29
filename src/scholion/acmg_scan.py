@@ -56,13 +56,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Callable
 
-from . import core
+from . import core, secondary_findings as standards
 from .i18n import plural as _plural
 from .i18n import t as _t
 
 PATHO_TOKENS = ("Pathogenic", "Likely_pathogenic")
 INFO_RE = {k: re.compile(rf"(?:^|;){k}=([^;]*)")
-           for k in ("GENEINFO", "CLNSIG", "CLNREVSTAT", "CLNDN", "RS", "CLNALLE")}
+           for k in ("GENEINFO", "CLNSIG", "CLNREVSTAT", "CLNDN", "CLNDISDB", "RS", "CLNALLE")}
 
 #: Where the published file for each build lives. Named here rather than left to
 #: the reader, because «download ClinVar» is the instruction that produced the
@@ -177,7 +177,7 @@ def _catalogue() -> Dict[str, Any]:
     the resolved catalogue here would make the file itself depend on the language
     of whoever happened to run the scan.
     """
-    return core._read_knowledge_raw("acmg_sf.json")
+    return standards.catalogue(raw=True)
 
 
 def _index(clinvar_vcf: str, genes: Dict[str, Any]):
@@ -211,7 +211,7 @@ def _index(clinvar_vcf: str, genes: Dict[str, Any]):
                     no_alt_records += 1
                 continue
             alts = f[4].split(",")
-            fields = {key: _info(info, key) for key in ("CLNSIG", "CLNREVSTAT", "CLNDN", "RS", "GENEINFO")}
+            fields = {key: _info(info, key) for key in ("CLNSIG", "CLNREVSTAT", "CLNDN", "CLNDISDB", "RS", "GENEINFO")}
             assigned = _info(info, "CLNALLE")
             single_assignment = int(assigned) - 1 if assigned.isdigit() else None
             if len(alts) > 1 and numbers.get("CLNSIG") != "A" and not (
@@ -240,7 +240,7 @@ def _index(clinvar_vcf: str, genes: Dict[str, Any]):
                 chrom, pos, ref, variant = _variant_key(f[0], f[1], f[3], alt)
                 idx[(chrom, pos, ref, variant)] = {
                     "genes": sorted(allele_genes), "clnsig": values["CLNSIG"],
-                    "review": values["CLNREVSTAT"], "clndn": values["CLNDN"],
+                    "review": values["CLNREVSTAT"], "clndn": values["CLNDN"], "clndisdb": values["CLNDISDB"],
                     "rsid": ("rs" + values["RS"]) if values["RS"] else ""}
     return idx, scanned, no_alt_records
 
@@ -269,20 +269,23 @@ def _decide(rows: List[Dict[str, Any]]) -> None:
     not turn the other, clean heterozygote into «needs phase», and must not be
     handed over as a finding on its own.
     """
-    per_gene: Dict[str, List[Dict[str, Any]]] = {}
+    per_gene: Dict[tuple, List[Dict[str, Any]]] = {}
     for r in rows:
         if not r["passed"]:
             r["reportable"] = "filtered"
             continue
-        per_gene.setdefault(r["gene"], []).append(r)
+        if r["report_rule"] in ("condition_review", "classification_review"):
+            r["reportable"] = "needs_variant_class"
+            continue
+        per_gene.setdefault((r["gene"], r.get("scope_condition"), r["report_rule"]), []).append(r)
     for _gene, rs in per_gene.items():
         rule = rs[0]["report_rule"]
-        if rule == "biallelic":
+        if rule in ("biallelic", "xlinked_multiallele"):
             # A homozygote is unambiguous. Two heterozygotes are not: they are
             # biallelic only in trans, and an unphased file cannot tell that from
             # cis — where the person is a carrier with a normal second copy.
             # Calling two hets «biallelic» turns a carrier into a patient.
-            if any(r["zygosity"] == "hom" for r in rs):
+            if any(r["zygosity"] == "hom" or (rule == "xlinked_multiallele" and r["zygosity"] == "hemi") for r in rs):
                 verdict = "yes"
             elif len(rs) >= 2:
                 verdict = "needs_phase"
@@ -294,7 +297,7 @@ def _decide(rows: List[Dict[str, Any]]) -> None:
             for r in rs:
                 r["reportable"] = ("yes" if (r["rsid"] == "rs1800562" and r["zygosity"] == "hom")
                                    else "carrier_only")
-        elif rule in ("truncating_only", "mh_associated_only"):
+        elif rule in ("truncating_only", "mh_associated_only", "cardiac_associated_only"):
             # The molecular class decides, and this pass reads significance rather
             # than consequence. So it does not decide: the hit is handed over
             # marked as needing that class established.
@@ -315,8 +318,9 @@ def read_meta(base) -> Optional[Dict[str, Any]]:
     """
     p = Path(base)
     if p.suffix == ".tsv":
-        p = p.parent
-    p = p / META_NAME
+        p = p.parent / p.name.replace(".tsv", ".meta.json")
+    else:
+        p = p / standards.meta_name()
     if not p.exists():
         return None
     try:
@@ -410,6 +414,8 @@ def table_refusal(table: Path, meta: Optional[Dict[str, Any]], personal,
     from . import genome
     if not meta:
         return "metadata_unverified"
+    if meta.get("standard", standards.DEFAULT) != standards.active_id():
+        return "knowledge_changed"
     if not personal:
         return "source_unavailable"
     try:
@@ -540,6 +546,7 @@ def scan(personal_vcf: Optional[str] = None, clinvar_vcf: Optional[str] = None,
                 "message": _t("acmg_scan.clinvar_assembly_unknown", assembly=asm,
                               url=CLINVAR_URL.get(asm, ""))}
 
+    standard = standards.active_id()
     cat = _catalogue()
     genes = cat["genes"]
     clinical_before = source_identity(clinvar_vcf)
@@ -601,19 +608,37 @@ def scan(personal_vcf: Optional[str] = None, clinvar_vcf: Optional[str] = None,
                     if zyg is None:
                         continue
                     for g in rec["genes"]:
-                        rows.append({"gene": g, "chrom": f[0], "pos": f[1], "ref": f[3], "alt": alt,
-                                     "rsid": rec["rsid"], "zygosity": zyg, "clnsig": rec["clnsig"],
-                                     "review": rec["review"], "clndn": rec["clndn"],
-                                     "phenotype": _text(genes[g]["phenotype"]),
-                                     "inheritance": genes[g]["inheritance"],
-                                     "report_rule": genes[g]["report_rule"],
-                                     "filter": filt, "passed": filt in _FILTER_PASSED})
+                        row = {"gene": g, "chrom": f[0], "pos": f[1], "ref": f[3], "alt": alt,
+                               "rsid": rec["rsid"], "zygosity": zyg, "clnsig": rec["clnsig"],
+                               "review": rec["review"], "clndn": rec["clndn"],
+                               "phenotype": _text(genes[g]["phenotype"]),
+                               "inheritance": genes[g]["inheritance"],
+                               "report_rule": genes[g]["report_rule"],
+                               "filter": filt, "passed": filt in _FILTER_PASSED}
+                        row["clndisdb"] = rec.get("clndisdb", "")
+                        if standard == standards.ROMG:
+                            rule, condition, inheritance = standards.romg_scope(row, genes[g])
+                            # Do not accept an incomplete or haploid autosomal call.
+                            if rule == "xlinked_multiallele" and chrom == "X" and len(alleles) == 1:
+                                row["zygosity"] = "hemi"
+                            elif len(alleles) != 2 or any(a == "." for a in alleles):
+                                rule = "condition_review"
+                            row.update(report_rule=rule, scope_condition=condition, inheritance=inheritance)
+                        else:
+                            rule, condition = standards.acmg_scope(row, genes[g])
+                            if rule == "xlinked_multiallele" and len(alleles) == 1:
+                                row["zygosity"] = "hemi"
+                            if rule == "xlinked_multiallele" and "." in alleles:
+                                rule = "condition_review"
+                            row.update(report_rule=rule, scope_condition=condition)
+                        rows.append(row)
     _decide(rows)
 
     # A source replaced during a scan must not give the old rows a new identity.
     try:
         unchanged = (source_identity(personal) == personal_identity
                      and source_identity(clinvar_vcf) == clinical_identity
+                     and standards.active_id() == standard
                      and catalogue_digest() == catalogue_before)
     except OSError:
         unchanged = False
@@ -626,9 +651,11 @@ def scan(personal_vcf: Optional[str] = None, clinvar_vcf: Optional[str] = None,
     # scan has not been run».
     target = Path(out_dir) if out_dir else core.genome_bases()[0]
     target.mkdir(parents=True, exist_ok=True)
-    out = target / OUT_NAME
-    lines = ["\t".join(COLS)] + [
-        "\t".join(str(r.get(c, "")).replace("\t", " ") for c in COLS)
+    out = target / standards.table_name(standard)
+    meta_path = target / standards.meta_name(standard)
+    columns = COLS + ["clndisdb", "scope_condition"]
+    lines = ["\t".join(columns)] + [
+        "\t".join(str(r.get(c, "")).replace("\t", " ") for c in columns)
         for r in sorted(rows, key=lambda r: (r["reportable"] != "yes", r["gene"]))]
     table_content = ("\n".join(lines) + "\n").encode("utf-8")
     yes = sum(1 for r in rows if r["reportable"] == "yes")
@@ -640,7 +667,8 @@ def scan(personal_vcf: Optional[str] = None, clinvar_vcf: Optional[str] = None,
         "clinvar_identity": clinical_identity,
         "catalogue_sha256": catalogue_digest(),
         "rules_version": RULES_VERSION,
-        "table": OUT_NAME,
+        "table": out.name,
+        "standard": standard,
         "assembly": asm,
         "clinvar_assembly": cv_asm,
         "clinvar_path": str(Path(clinvar_vcf).resolve()),
@@ -660,10 +688,10 @@ def scan(personal_vcf: Optional[str] = None, clinvar_vcf: Optional[str] = None,
     }
     # Preserve both old halves if the second atomic write fails. A reader in
     # the small interval refuses by digest instead of combining generations.
-    previous = {p: p.read_bytes() if p.exists() else None for p in (out, target / META_NAME)}
+    previous = {p: p.read_bytes() if p.exists() else None for p in (out, meta_path)}
     try:
         _atomic_bytes(out, table_content)
-        _atomic_bytes(target / META_NAME,
+        _atomic_bytes(meta_path,
                       (json.dumps(meta, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     except BaseException:
         for path, content in previous.items():
@@ -689,5 +717,5 @@ def scan(personal_vcf: Optional[str] = None, clinvar_vcf: Optional[str] = None,
             "found": len(rows), "to_discuss": yes,
             "carrier_only": len(rows) - yes - filtered,
             "no_calls": no_calls, "filtered": filtered,
-            "table": str(out), "meta": str(target / META_NAME),
+            "table": str(out), "meta": str(meta_path),
             "message": message}

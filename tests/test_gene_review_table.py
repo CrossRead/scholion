@@ -25,6 +25,12 @@ class GeneReviewTable(unittest.TestCase):
             for assembly in ('GRCh37', 'GRCh38'):
                 if not loc.get('repeat_call'):
                     self.assertTrue(genome._literal_snp_identity(loc, assembly), (rsid, assembly))
+        from scholion.genotype_reference import describe
+        for rsid, loc in refs['review_loci'].items():
+            guide = describe(rsid, loc['gene'])
+            if not loc.get('repeat_call'):
+                self.assertTrue(guide.get('frames'), (rsid, 'missing genotype reference'))
+                self.assertTrue(all(frame['source'] for frame in guide['frames']), rsid)
         self.assertEqual(len({row['rsid'] for row in rows}), 36)
         for row in rows:
             locus = genome.resolve_rsid(row['rsid'], allow_network=False)

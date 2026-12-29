@@ -180,7 +180,11 @@ def _add_answers_commands(sub, common) -> None:
     # alternative — leaving the layer unaskable by gene — is what produced «there
     # is nothing to say about these genes» about a table holding 386 findings.
     cv.add_argument("--gene", help="only the findings that fall inside this gene")
-    sub.add_parser("acmg", parents=[common], help="ACMG SF v3.3 secondary findings (the actionable minimum)")
+    cv.add_argument("--limit", type=int, help="maximum findings to show; 0 shows all")
+    sub.add_parser("acmg", parents=[common], help="secondary findings according to the selected standard")
+    sf = sub.add_parser("secondary-standard", parents=[common],
+                        help="select the secondary-findings standard for this profile")
+    sf.add_argument("standard", nargs="?", choices=("acmg-sf-v3.3", "romg-2018-v2"))
     sc = sub.add_parser("screen", parents=[common],
                         help="screening by class of disease: what this build holds for a class, "
                              "gene by gene, and what it does not hold at all")
@@ -423,6 +427,13 @@ def _add_maintenance_commands(sub, common) -> None:
                         help="read or run the local mitochondrial BAM analysis")
     mt.add_argument("--yes", action="store_true", help="run and save the analysis")
     mt.add_argument("--cancel", action="store_true", help="stop the running analysis and retain the saved result")
+    mt.add_argument("--sample-material", choices=("unknown", "blood", "saliva", "buccal", "muscle", "urine", "other"),
+                    help="explicitly recorded material of the selected alignment specimen")
+    mt.add_argument("--sample-date", help="collection date (YYYY-MM or YYYY-MM-DD; empty means unknown)")
+    y = sub.add_parser("y-lineage", parents=[common], help="read or run local Y chromosome lineage analysis")
+    y.add_argument("--yes", action="store_true", help="confirm the requested operation")
+    y.add_argument("--prepare-data", action="store_true", help="download the pinned, licensed public YFull reference data")
+    y.add_argument("--cancel", action="store_true", help="cancel the running analysis")
     sub.add_parser("genome-status", parents=[common],
                    help="the state of the genome base: is the VCF connected, is there an index, gaps")
     sub.add_parser("genome-updates", parents=[common],
@@ -432,8 +443,10 @@ def _add_maintenance_commands(sub, common) -> None:
     # Task 5. The weak list existed as a BED since 0.4.8 and no door reached it.
     lp.add_argument("--bed", action="store_true",
                     help="the genes a «nothing found» cannot rest on, as a BED a laboratory can re-read")
+    lp.add_argument("--exact", action="store_true",
+                    help="with --bed, measure precise low-depth intervals in the selected alignment")
     lp.add_argument("--panel", action="append", default=[],
-                    help="only genes of this panel (ACMG, PGX, HLA …); repeatable, or comma-separated")
+                    help="only genes of this panel (ACMG, ROMG, PGX, HLA …); repeatable, or comma-separated")
     lp.add_argument("--out", default="",
                     help="write the BED to this file instead of printing it")
     sub.add_parser("evidence-levels", parents=[common],
@@ -1169,7 +1182,7 @@ def _cmd_limits(args) -> Any:
     from . import limits as _lim
     if args.bed:
         panels = [x.strip() for v in args.panel for x in v.split(",") if x.strip()]
-        res = _lim.weak_regions_bed(panels)
+        res = _lim.weak_regions_bed(panels, exact=args.exact)
         if res.get("ok") and res.get("bed") and args.out:
             out = Path(args.out).expanduser()
             out.write_text(res["bed"], encoding="utf-8")
@@ -1386,10 +1399,18 @@ def _cmd_goal_suggest(args) -> Any:
 
 
 def _cmd_clinvar(args) -> Any:
-    res, render = ((engine.clinvar_for_gene(args.gene), fmt.clinvar_gene_report)
+    limit = getattr(args, "limit", None)
+    res, render = ((engine.clinvar_for_gene(args.gene, 2000 if limit is None else limit), fmt.clinvar_gene_report)
                    if getattr(args, "gene", None)
-                   else (engine.clinvar_findings(), fmt.clinvar_report))
+                   else (engine.clinvar_findings(200 if limit is None else limit), fmt.clinvar_report))
     return res, render
+
+
+def _cmd_secondary_standard(args) -> Any:
+    from .secondary_findings import choose, selection
+    if args.standard is None:
+        return selection(), lambda result: result["active"]
+    return choose(args.standard), fmt.write_result
 
 
 def _cmd_acmg(args) -> Any:
@@ -1546,9 +1567,15 @@ def _cmd_recompute(args) -> Any:
     return res, render
 
 
+def _cmd_y_lineage(args) -> Any:
+    from . import y_lineage
+    return y_lineage.analyze(args.yes, args.cancel, args.prepare_data), y_lineage.markdown
+
+
 def _cmd_mitochondria(args) -> Any:
     from . import mitochondria
-    return mitochondria.analyze(args.yes, args.cancel), mitochondria.markdown
+    return mitochondria.analyze(args.yes, args.cancel, sample_material=args.sample_material,
+                                 sample_date=args.sample_date), mitochondria.markdown
 
 
 def _cmd_coverage(args) -> Any:
@@ -1753,6 +1780,7 @@ _QUERIES = [
     (_is("medications"), _cmd_medications),
     (_is("genome-status"), _cmd_genome_status),
     (_is("mitochondria"), _cmd_mitochondria),
+    (_is("y-lineage"), _cmd_y_lineage),
     (_is("genome-updates"), _cmd_genome_updates),
     (_is("limits"), _cmd_limits),
     (_is("evidence-levels"), _cmd_evidence_levels),
@@ -1785,6 +1813,7 @@ _QUERIES = [
     (_is("goal-suggest"), _cmd_goal_suggest),
     (_is("clinvar"), _cmd_clinvar),
     (_is("acmg"), _cmd_acmg),
+    (_is("secondary-standard"), _cmd_secondary_standard),
     (_is("prs"), _cmd_prs),
     (_is("longevity"), _cmd_longevity),
     (_is("acmg-scan"), _cmd_acmg_scan),
@@ -1843,7 +1872,8 @@ def _main(argv=None) -> int:
         from . import core
         with _container.pinned(), core.command_genome_input(getattr(args, "vcf", None), getattr(args, "sample", None)):
             from . import lifecycle, contract
-            lifecycle.record_current('write' if args.cmd in contract.WRITES or
+            writes = args.cmd in contract.WRITES and not (args.cmd == 'secondary-standard' and args.standard is None)
+            lifecycle.record_current('write' if writes or
                                      (args.cmd == 'prs' and getattr(args, 'recalculate', False) and getattr(args, 'yes', False)) else 'read',
                                      'cli-tty' if sys.stdin.isatty() else 'cli-script')
             return _dispatch(p, args)

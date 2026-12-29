@@ -76,12 +76,16 @@ def _digest(path):
     return result.hexdigest()
 
 
-@lru_cache(maxsize=16)
-def _verified_digest(path, identity):
+def _digest_with_identity(path, identity):
     digest = _digest(path)
     if _file_identity(path) != dict(identity):
         raise OSError('ClinVar file changed during verification')
     return digest
+
+
+@lru_cache(maxsize=16)
+def _verified_digest(path, identity):
+    return _digest_with_identity(path, identity)
 
 
 def personal_matches(path, recorded, digest=None):
@@ -89,10 +93,11 @@ def personal_matches(path, recorded, digest=None):
     source = Path(path).resolve(strict=True)
     current = _file_identity(source)
     if all(current.get(key) == value for key, value in recorded.items()):
-        return True
+        if not digest or current["st_size"] > core.SMALL_FILE_DIGEST_LIMIT:
+            return True
     if not digest or current.get("st_size") != recorded.get("st_size"):
         return False
-    return _verified_digest(source, tuple(sorted(current.items()))) == digest
+    return _digest_with_identity(source, current) == digest
 
 
 def personal_witness(path):

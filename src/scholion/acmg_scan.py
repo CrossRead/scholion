@@ -348,7 +348,7 @@ def source_identity(path) -> Dict[str, Any]:
         # Small inputs get a complete witness even on filesystems with coarse
         # timestamps. Large genomes retain the bounded stat check; their full
         # content witness is established by the explicit verification operation.
-        digest = hashlib.sha256(stream.read(before.st_size + 1)).hexdigest() if before.st_size <= 8 * 1024 * 1024 else None
+        digest = hashlib.sha256(stream.read(before.st_size + 1)).hexdigest() if before.st_size <= core.SMALL_FILE_DIGEST_LIMIT else None
         if digest is None:
             stream.read(1)
         after = os.fstat(stream.fileno())

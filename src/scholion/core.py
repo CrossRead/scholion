@@ -10,6 +10,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
+# Small file witnesses can verify every byte even on coarse timestamp filesystems.
+SMALL_FILE_DIGEST_LIMIT = 8 * 1024 * 1024
+
+
 def windows_change_time(fd: int) -> int:
     """Windows stat.ctime is creation time; use the actual NT change timestamp."""
     import ctypes

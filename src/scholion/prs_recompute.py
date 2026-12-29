@@ -236,10 +236,11 @@ def _model_digest(path, identity):
 def _file_identity(path):
     return core.file_revision(path)
 
-def _stable_digest(path):
+def _stable_digest(path, *, fresh=False):
     path = Path(path).resolve()
     before = _file_identity(path)
-    digest = _model_digest(path, before)
+    digest = (_sha(path) if fresh or before[2] <= core.SMALL_FILE_DIGEST_LIMIT
+              else _model_digest(path, before))
     if before != _file_identity(path):
         raise ValueError("Genomic source changed while its content was verified")
     return digest
@@ -247,12 +248,13 @@ def _stable_digest(path):
 
 def _content_changed(path, prior_stat, prior_digest):
     stamp = _stamp(path)
-    if stamp == prior_stat:
+    if stamp == prior_stat and (not prior_digest or not stamp or
+                                stamp["size"] > core.SMALL_FILE_DIGEST_LIMIT):
         return False
     if not prior_digest or not stamp or not prior_stat or stamp["size"] != prior_stat.get("size"):
         return True
     try:
-        return _stable_digest(path) != prior_digest
+        return _stable_digest(path, fresh=True) != prior_digest
     except (OSError, ValueError):
         return True
 
@@ -264,20 +266,20 @@ def _connected_changed(path, witness):
         try:
             identity = witness.get("identity")
             if identity is not None and tuple(identity) != _file_identity(path):
-                return not witness.get("sha256") or _stable_digest(path) != witness["sha256"]
+                return not witness.get("sha256") or _stable_digest(path, fresh=True) != witness["sha256"]
         except (OSError, ValueError, TypeError):
             return True
         return _content_changed(path, witness.get("stat"), witness.get("sha256"))
     # A moved file needs independent byte-level identity even when the timestamps match.
     try:
-        return not witness.get("sha256") or _stable_digest(path) != witness["sha256"]
+        return not witness.get("sha256") or _stable_digest(path, fresh=True) != witness["sha256"]
     except (OSError, ValueError):
         return True
 
 
 def _connected_witness(path):
     identity = _file_identity(path)
-    digest = _stable_digest(path)
+    digest = _stable_digest(path, fresh=True)
     if identity != _file_identity(path):
         raise ValueError("Connected genome changed while its content was verified")
     return {"path": str(path.resolve()), "stat": {"size": identity[2], "mtime_ns": identity[3]},

@@ -392,6 +392,17 @@ class ClinVarTableProvenance(unittest.TestCase):
             os.utime(moved, ns=(before, before))
             self.assertFalse(personal_matches(moved, witness["identity"], witness["sha256"]))
 
+    def test_small_clinvar_source_uses_content_when_revision_is_identical(self):
+        from scholion import clinvar_reference as reference
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "source.vcf"
+            path.write_bytes(b"synthetic A")
+            witness = reference.personal_witness(path)
+            with mock.patch.object(reference, "_file_identity", return_value=witness["identity"]):
+                self.assertTrue(reference.personal_matches(path, witness["identity"], witness["sha256"]))
+                path.write_bytes(b"synthetic G")
+                self.assertFalse(reference.personal_matches(path, witness["identity"], witness["sha256"]))
+
 
 
 class ClinVarRefusalPresentation(unittest.TestCase):

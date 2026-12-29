@@ -54,6 +54,23 @@ class PreparationCheckpoints(unittest.TestCase):
             legacy = {"path": str(first), "stat": witness["stat"]}
             self.assertTrue(prs_recompute._connected_changed(second, legacy))
 
+    def test_small_genome_is_reverified_even_when_file_identity_cannot_detect_edit(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "synthetic.vcf"
+            path.write_bytes(b"original")
+            identity = prs_recompute._file_identity(path)
+            with (
+                mock.patch.object(prs_recompute, "_file_identity", return_value=identity),
+                mock.patch.object(prs_recompute, "_stamp", return_value={
+                    "size": identity[2], "mtime_ns": identity[3]}),
+            ):
+                witness = prs_recompute._connected_witness(path)
+                self.assertFalse(prs_recompute._connected_changed(path, witness))
+                path.write_bytes(b"modified")
+                self.assertTrue(prs_recompute._connected_changed(path, witness))
+                current = prs_recompute._connected_witness(path)
+                self.assertNotEqual(witness["sha256"], current["sha256"])
+
     def test_corrupt_checkpoint_is_a_cache_miss(self):
         with tempfile.TemporaryDirectory() as folder, closing(
                 pgs_preparation_cache.MissingPositions(Path(folder) / "checkpoints.sqlite", "input")) as cache:
